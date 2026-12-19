@@ -1,0 +1,349 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { v7 as uuidv7 } from "uuid";
+
+/**
+ * Accounts, wallet, security and privacy.
+ *
+ * Auth itself (sessions, linked logins, passkeys, 2FA secrets) will come
+ * from Better Auth's own tables, keyed on users.id. Everything here is
+ * data Swapyx owns.
+ */
+
+const id = () => uuid().primaryKey().$defaultFn(uuidv7);
+const createdAt = () =>
+  timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+const userRef = () =>
+  uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" });
+
+// ── Users ────────────────────────────────────────────────────────────────
+
+export const accountStatus = pgEnum("account_status", [
+  "active",
+  "suspended",
+  /** Deletion requested; recoverable until deleteAfter. */
+  "pending_deletion",
+]);
+
+export const users = pgTable(
+  "users",
+  {
+    id: id(),
+    /** Always lowercase. */
+    email: text().notNull().unique(),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    status: accountStatus().notNull().default("active"),
+    deleteAfter: timestamp("delete_after", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("users_email_lowercase", sql`${t.email} = lower(${t.email})`),
+    check(
+      "users_delete_after_matches_status",
+      sql`(${t.status} = 'pending_deletion') = (${t.deleteAfter} is not null)`,
+    ),
+  ],
+);
+
+/** What other members see. Never holds private data. */
+export const userProfiles = pgTable("user_profiles", {
+  userId: userRef().primaryKey(),
+  displayName: text("display_name").notNull(),
+  avatarUrl: text("avatar_url"),
+  bio: text(),
+  work: text(),
+  languages: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  wantsToVisit: text("wants_to_visit")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  updatedAt: updatedAt(),
+});
+
+/** Only the member and support can read this. Kept apart from the profile
+ *  so it can't leak into a public API response by accident. */
+export const userPrivate = pgTable("user_private", {
+  userId: userRef().primaryKey(),
+  legalName: text("legal_name"),
+  phone: text(),
+  phoneVerified: boolean("phone_verified").notNull().default(false),
+  birthDate: date("birth_date"),
+  address: jsonb().$type<{
+    line1: string;
+    line2?: string;
+    city: string;
+    postalCode: string;
+    country: string;
+  }>(),
+  emergencyContact: jsonb("emergency_contact").$type<{
+    name: string;
+    relationship: string;
+    phone: string;
+  }>(),
+  updatedAt: updatedAt(),
+});
+
+export const userPreferences = pgTable("user_preferences", {
+  userId: userRef().primaryKey(),
+  locale: text().notNull().default("en"),
+  currency: text().notNull().default("EUR"),
+  timeZone: text("time_zone").notNull().default("Europe/Bucharest"),
+  units: text().notNull().default("metric"),
+  /** Only members with a verified ID can send this member requests. */
+  verifiedOnlyRequests: boolean("verified_only_requests")
+    .notNull()
+    .default(false),
+  minStayWeeks: integer("min_stay_weeks").notNull().default(1),
+  profileInSearchEngines: boolean("profile_in_search_engines")
+    .notNull()
+    .default(true),
+  readReceipts: boolean("read_receipts").notNull().default(true),
+  updatedAt: updatedAt(),
+});
+
+// ── Notifications ───────────────────────────────────────────────────────
+
+export const notificationCategory = pgEnum("notification_category", [
+  "swap_requests",
+  "messages",
+  "trip_reminders",
+  "matches",
+  "reviews",
+  "points",
+  "news",
+]);
+export const notificationChannel = pgEnum("notification_channel", [
+  "email",
+  "push",
+  "sms",
+]);
+
+/** One row per switch the member changed; missing rows use the defaults.
+ *  Security alerts are not a category: they always go out. */
+export const notificationPreferences = pgTable(
+  "notification_preferences",
+  {
+    userId: userRef(),
+    category: notificationCategory().notNull(),
+    channel: notificationChannel().notNull(),
+    enabled: boolean().notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.category, t.channel] })],
+);
+
+// ── Verification ────────────────────────────────────────────────────────
+
+export const verificationKind = pgEnum("verification_kind", [
+  "identity",
+  "address",
+  "linkedin",
+]);
+export const verificationStatus = pgEnum("verification_status", [
+  "pending",
+  "verified",
+  "rejected",
+  "expired",
+]);
+
+/** The provider's result only. Document images stay with the provider. */
+export const identityVerifications = pgTable(
+  "identity_verifications",
+  {
+    id: id(),
+    userId: userRef(),
+    kind: verificationKind().notNull(),
+    status: verificationStatus().notNull().default("pending"),
+    provider: text().notNull(),
+    providerRef: text("provider_ref").notNull(),
+    failureReason: text("failure_reason"),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("identity_verifications_user_idx").on(t.userId, t.kind),
+    uniqueIndex("identity_verifications_provider_ref_idx").on(
+      t.provider,
+      t.providerRef,
+    ),
+  ],
+);
+
+// ── Security ────────────────────────────────────────────────────────────
+
+export const securityEventType = pgEnum("security_event_type", [
+  "sign_in",
+  "sign_in_failed",
+  "sign_out",
+  "new_device",
+  "password_changed",
+  "email_changed",
+  "two_factor_enabled",
+  "two_factor_disabled",
+  "passkey_added",
+  "passkey_removed",
+  "session_revoked",
+  "data_export_requested",
+  "deletion_requested",
+  "deletion_cancelled",
+]);
+
+/** Append only. Shown to the member as their security activity. */
+export const securityEvents = pgTable(
+  "security_events",
+  {
+    id: id(),
+    userId: userRef(),
+    type: securityEventType().notNull(),
+    ip: text(),
+    userAgent: text("user_agent"),
+    /** Approximate place from the IP, such as "Cluj-Napoca, RO". */
+    location: text(),
+    metadata: jsonb().$type<Record<string, unknown>>(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("security_events_user_time_idx").on(t.userId, t.createdAt.desc()),
+  ],
+);
+
+// ── Points wallet ───────────────────────────────────────────────────────
+
+export const pointsEntryKind = pgEnum("points_entry_kind", [
+  "hosting_earned",
+  "stay_spent",
+  "welcome_bonus",
+  "referral_bonus",
+  "purchase",
+  "refund",
+  "expiry",
+  "adjustment",
+]);
+
+/**
+ * Every change to a balance. A balance is the sum of a member's rows;
+ * rows are never updated or deleted. The idempotency key makes a retried
+ * request (a double click, a replayed webhook) write once.
+ */
+export const pointsLedger = pgTable(
+  "points_ledger",
+  {
+    id: id(),
+    userId: userRef(),
+    kind: pointsEntryKind().notNull(),
+    /** Positive adds points, negative removes them. */
+    amount: integer().notNull(),
+    exchangeId: uuid("exchange_id"),
+    description: text().notNull(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("points_ledger_user_time_idx").on(t.userId, t.createdAt.desc()),
+    check("points_ledger_amount_not_zero", sql`${t.amount} <> 0`),
+  ],
+);
+
+export const pointsHoldStatus = pgEnum("points_hold_status", [
+  "held",
+  "captured",
+  "released",
+]);
+
+/** Points set aside for a confirmed stay until check-in. */
+export const pointsHolds = pgTable(
+  "points_holds",
+  {
+    id: id(),
+    userId: userRef(),
+    exchangeId: uuid("exchange_id").notNull(),
+    amount: integer().notNull(),
+    status: pointsHoldStatus().notNull().default("held"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("points_holds_exchange_user_idx").on(t.exchangeId, t.userId),
+    check("points_holds_amount_positive", sql`${t.amount} > 0`),
+  ],
+);
+
+// ── Billing ─────────────────────────────────────────────────────────────
+
+export const plan = pgEnum("plan", ["free", "pro"]);
+export const subscriptionStatus = pgEnum("subscription_status", [
+  "active",
+  "trialing",
+  "past_due",
+  "canceled",
+]);
+
+/** Mirrors Stripe, updated only from its webhooks. No card data here. */
+export const subscriptions = pgTable("subscriptions", {
+  userId: userRef().primaryKey(),
+  plan: plan().notNull().default("free"),
+  status: subscriptionStatus().notNull().default("active"),
+  stripeCustomerId: text("stripe_customer_id").unique(),
+  stripeSubscriptionId: text("stripe_subscription_id").unique(),
+  currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  updatedAt: updatedAt(),
+});
+
+// ── Privacy ─────────────────────────────────────────────────────────────
+
+export const dataRequestKind = pgEnum("data_request_kind", [
+  "export",
+  "deletion",
+]);
+export const dataRequestStatus = pgEnum("data_request_status", [
+  "requested",
+  "processing",
+  "ready",
+  "completed",
+  "cancelled",
+]);
+
+/** GDPR export and deletion requests, worked by background jobs. */
+export const dataRequests = pgTable(
+  "data_requests",
+  {
+    id: id(),
+    userId: userRef(),
+    kind: dataRequestKind().notNull(),
+    status: dataRequestStatus().notNull().default("requested"),
+    /** Signed download link for an export; expires after 7 days. */
+    downloadUrl: text("download_url"),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("data_requests_user_idx").on(t.userId, t.createdAt.desc())],
+);

@@ -456,6 +456,7 @@ export const myHome: Listing = {
   kind: "Apartment",
   wifiMbps: 180,
   wifiTested: "Today",
+  pointsPerNight: 50,
   workspace: "Desk by the window",
   timezone: "UTC+2",
   coworking: { name: "Cowork Cluj", walkMinutes: 6, count: 8 },

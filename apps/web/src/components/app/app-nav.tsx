@@ -13,7 +13,12 @@ const items = [
     match: ["/explore", "/homes"],
   },
   { href: "/swaps", label: "Swaps", icon: ArrowLeftRight, match: ["/swaps"] },
-  { href: "/profile", label: "Profile", icon: UserRound, match: ["/profile"] },
+  {
+    href: "/account",
+    label: "Account",
+    icon: UserRound,
+    match: ["/account", "/profile"],
+  },
 ];
 
 function useActive() {

@@ -38,7 +38,7 @@ const ledger = [
   },
   {
     label: "Hosted Tom from Melbourne",
-    detail: "12 nights",
+    detail: "12 nights + 10 for a review",
     amount: 610,
     when: "Aug 2026",
   },

@@ -17,7 +17,7 @@ export function AppHeader() {
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
-            href="/profile#points"
+            href="/account/wallet"
             className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-semibold text-primary tabular-nums transition hover:bg-primary/15"
           >
             <Coins className="size-4" aria-hidden />
@@ -32,8 +32,8 @@ export function AppHeader() {
             Your home
           </Link>
           <Link
-            href="/profile"
-            aria-label="Your profile"
+            href="/account"
+            aria-label="Your account"
             className="rounded-full"
           >
             <Avatar
