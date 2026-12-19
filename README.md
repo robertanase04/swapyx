@@ -1,6 +1,6 @@
 # Swapyx
 
-Home swapping for digital nomads. This repository holds the website; the iOS
+Home swapping for stays of weeks or months. This repository holds the website; the iOS
 and Android apps will join it later and use the same API.
 
 ## Run it locally

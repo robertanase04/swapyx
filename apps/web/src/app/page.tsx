@@ -91,9 +91,9 @@ export default function HomePage() {
               No home to offer? Join anyway
             </h2>
             <p className="mt-4 max-w-[52ch] leading-relaxed text-muted-foreground">
-              Plenty of nomads gave up their lease. We’re planning a points
-              system, so a stay won’t always need a direct swap. Tell us where
-              you want to go and you’ll help shape it.
+              Plenty of people who travel for months gave up their lease. We’re
+              planning a points system, so a stay won’t always need a direct
+              swap. Tell us where you want to go and you’ll help shape it.
             </p>
           </div>
         </section>
@@ -122,7 +122,7 @@ export default function HomePage() {
       </main>
 
       <footer className={`${container} py-8 text-sm text-muted-foreground`}>
-        Swapyx, home swapping for digital nomads
+        Swapyx, swap homes for weeks or months
       </footer>
     </>
   );
