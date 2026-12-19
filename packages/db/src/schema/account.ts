@@ -15,6 +15,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { v7 as uuidv7 } from "uuid";
+// A cycle with ./core, safe because references() is read lazily.
+import { exchanges } from "./core";
 
 /**
  * Accounts, wallet, security and privacy.
@@ -260,7 +262,9 @@ export const pointsLedger = pgTable(
     kind: pointsEntryKind().notNull(),
     /** Positive adds points, negative removes them. */
     amount: integer().notNull(),
-    exchangeId: uuid("exchange_id"),
+    exchangeId: uuid("exchange_id").references(() => exchanges.id, {
+      onDelete: "restrict",
+    }),
     description: text().notNull(),
     idempotencyKey: text("idempotency_key").notNull().unique(),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
@@ -284,7 +288,9 @@ export const pointsHolds = pgTable(
   {
     id: id(),
     userId: userRef(),
-    exchangeId: uuid("exchange_id").notNull(),
+    exchangeId: uuid("exchange_id")
+      .notNull()
+      .references(() => exchanges.id, { onDelete: "restrict" }),
     amount: integer().notNull(),
     status: pointsHoldStatus().notNull().default("held"),
     createdAt: createdAt(),
