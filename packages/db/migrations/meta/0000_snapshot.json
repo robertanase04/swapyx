@@ -1,0 +1,126 @@
+{
+  "id": "af28267f-f210-4461-9422-b63122e8d9d9",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.waitlist_signups": {
+      "name": "waitlist_signups",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "has_home": {
+          "name": "has_home",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "home_location": {
+          "name": "home_location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "city_wishlist": {
+          "name": "city_wishlist",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stay_length": {
+          "name": "stay_length",
+          "type": "stay_length",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "waitlist_signups_created_at_idx": {
+          "name": "waitlist_signups_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "waitlist_signups_email_unique": {
+          "name": "waitlist_signups_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "waitlist_signups_email_lowercase": {
+          "name": "waitlist_signups_email_lowercase",
+          "value": "\"waitlist_signups\".\"email\" = lower(\"waitlist_signups\".\"email\")"
+        },
+        "waitlist_signups_home_location_matches": {
+          "name": "waitlist_signups_home_location_matches",
+          "value": "\"waitlist_signups\".\"has_home\" = (\"waitlist_signups\".\"home_location\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.stay_length": {
+      "name": "stay_length",
+      "schema": "public",
+      "values": [
+        "under_2_weeks",
+        "2_to_4_weeks",
+        "1_to_3_months",
+        "over_3_months"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.turbo/
+.vercel/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Secrets: only the example file is committed
+.env
+.env.*
+!.env.example
+
+# Local database files
+.data/

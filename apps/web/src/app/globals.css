@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+
+/* The site is light only. Without this, shadcn's dark: styles would follow the
+   visitor's system setting. Add the .dark class here if a dark theme comes. */
+@custom-variant dark (&:is(.dark *));
+
+/* Two homes, two colours: cobalt is yours, coral is theirs. */
+:root {
+  color-scheme: light;
+  --background: #f3f6fc;
+  --foreground: #131c3a;
+  --card: #ffffff;
+  --card-foreground: #131c3a;
+  --primary: #2743dd;
+  --primary-foreground: #ffffff;
+  --secondary: #e3e9f8;
+  --secondary-foreground: #131c3a;
+  --muted: #e3e9f8;
+  --muted-foreground: #505b7d;
+  --accent: #ff8660;
+  --accent-foreground: #131c3a;
+  --destructive: #b3261e;
+  --border: #ccd5ea;
+  --input: #8b97b8;
+  --ring: #2743dd;
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+}
+
+/* The hero homes start in each other's place and trade once on load. */
+@keyframes trade-places {
+  from {
+    transform: translate(var(--trade-x), 0);
+  }
+  50% {
+    transform: translate(calc(var(--trade-x) / 2), var(--trade-y));
+  }
+  to {
+    transform: none;
+  }
+}
+
+.trade-places {
+  animation: trade-places 1.5s cubic-bezier(0.65, 0, 0.25, 1) 0.5s backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .trade-places {
+    animation: none;
+  }
+}
