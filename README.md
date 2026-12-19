@@ -101,3 +101,24 @@ response and keeps the first answers.
 - Drizzle stays on 0.45 while 1.0 is a release candidate.
 - If a build still can't find a package you just installed, delete
   `apps/web/.next` and build again.
+
+## Packages
+
+- `packages/db`: Drizzle schema and migrations. Migration 0002 adds the
+  exclusion constraint that stops two confirmed stays from overlapping.
+- `packages/core`: exchanges, calendar locking, points wallet, messaging and
+  the outbox, with no framework code.
+- `packages/auth`: sign-in on Better Auth (e-mail and password, e-mail code,
+  Google, Apple, LinkedIn, passkeys, two-step verification).
+
+## Tests
+
+`packages/core` and `packages/auth` test against a real Postgres, because
+the race tests need concurrent connections. Point `TEST_DATABASE_URL` at
+any Postgres 16+ you can create databases on (default
+`postgres://postgres@127.0.0.1:5432/postgres`); each run makes a fresh
+database and drops it after. CI does the same with a Postgres service.
+
+```sh
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm test
+```

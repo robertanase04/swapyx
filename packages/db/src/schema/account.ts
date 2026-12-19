@@ -21,9 +21,9 @@ import { exchanges } from "./core";
 /**
  * Accounts, wallet, security and privacy.
  *
- * Auth itself (sessions, linked logins, passkeys, 2FA secrets) will come
- * from Better Auth's own tables, keyed on users.id. Everything here is
- * data Swapyx owns.
+ * users doubles as Better Auth's user table; its sessions, linked logins,
+ * passkeys and 2FA secrets are in ./auth.ts. Everything else here is data
+ * Swapyx owns.
  */
 
 const id = () => uuid().primaryKey().$defaultFn(uuidv7);
@@ -55,6 +55,11 @@ export const users = pgTable(
     /** Always lowercase. */
     email: text().notNull().unique(),
     emailVerified: boolean("email_verified").notNull().default(false),
+    /** The name from sign-up or the social login; the public one is
+     *  user_profiles.display_name. */
+    name: text().notNull().default(""),
+    image: text(),
+    twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
     status: accountStatus().notNull().default("active"),
     deleteAfter: timestamp("delete_after", { withTimezone: true }),
     createdAt: createdAt(),
