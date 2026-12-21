@@ -23,3 +23,10 @@ export {
   type OutboxTopic,
 } from "./outbox";
 export * from "./reviews";
+export {
+  decideReport,
+  hasAccepted,
+  hitRateLimit,
+  recordAcceptance,
+  submitReport,
+} from "./legal";

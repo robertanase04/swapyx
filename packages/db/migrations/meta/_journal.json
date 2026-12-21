@@ -36,6 +36,13 @@
       "when": 1797858641879,
       "tag": "0004_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797864875786,
+      "tag": "0005_legal",
+      "breakpoints": true
     }
   ]
 }

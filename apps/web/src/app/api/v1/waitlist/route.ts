@@ -1,11 +1,11 @@
 import { waitlistSignupSchema } from "@swapyx/validation";
 import { z } from "zod";
 import { apiError } from "@/lib/api-response";
-import { rateLimiter, rateLimitKey } from "@/lib/rate-limit";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { joinWaitlist } from "@/modules/waitlist/server";
 
 export async function POST(request: Request) {
-  const limit = await rateLimiter.check(rateLimitKey(request, "waitlist"));
+  const limit = await checkRateLimit(request, "waitlist");
   if (!limit.allowed) {
     return apiError(
       429,

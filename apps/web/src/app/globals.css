@@ -116,3 +116,68 @@
     animation: none;
   }
 }
+
+/* Long legal text: comfortable measure, clear hierarchy, prints cleanly. */
+.legal-prose {
+  max-width: 72ch;
+  font-size: 0.975rem;
+  line-height: 1.7;
+}
+.legal-prose section + section {
+  margin-top: 2.75rem;
+}
+.legal-prose h2 {
+  @apply mb-3 text-2xl font-bold tracking-[-0.02em];
+}
+.legal-prose h3 {
+  @apply mt-6 mb-2 text-lg font-semibold;
+}
+.legal-prose p {
+  @apply mt-3;
+}
+.legal-prose ul,
+.legal-prose ol {
+  @apply mt-3 space-y-1.5 pl-5;
+}
+.legal-prose ul {
+  list-style: disc;
+}
+.legal-prose ol {
+  list-style: lower-alpha;
+}
+.legal-prose li::marker {
+  @apply text-muted-foreground;
+}
+.legal-prose a {
+  @apply font-medium text-primary underline-offset-2 hover:underline;
+}
+.legal-prose strong {
+  @apply font-semibold text-foreground;
+}
+.legal-prose table {
+  @apply mt-4 w-full border-collapse text-left text-sm;
+}
+.legal-prose th,
+.legal-prose td {
+  @apply border-b py-2.5 pr-4 align-top;
+}
+.legal-prose th {
+  @apply font-semibold;
+}
+.legal-prose .callout {
+  @apply mt-4 rounded-xl border-l-4 border-primary bg-primary-soft/60 px-4 py-3;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .legal-prose {
+    max-width: none;
+    font-size: 10.5pt;
+  }
+  .legal-prose a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}

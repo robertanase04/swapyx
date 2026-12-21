@@ -4,6 +4,7 @@ export const API_ERROR_CODES = [
   "invalid_json",
   "validation_failed",
   "rate_limited",
+  "unauthorized",
   "internal_error",
 ] as const;
 

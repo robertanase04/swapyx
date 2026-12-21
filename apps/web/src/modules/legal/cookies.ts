@@ -1,0 +1,61 @@
+/**
+ * Every cookie and browser storage item Swapyx sets. The Cookie Policy is
+ * rendered from this list, so add an entry here in the same change that
+ * adds a cookie. All are strictly necessary today, which is why there is
+ * no consent banner: ePrivacy (Law 506/2004 art. 4(5) in Romania) exempts
+ * them. The first non-essential entry must come with a consent banner.
+ */
+export type CookieEntry = {
+  name: string;
+  purpose: string;
+  duration: string;
+  kind: "cookie" | "local storage";
+  category: "strictly necessary" | "preferences" | "analytics" | "marketing";
+  setBy: "Swapyx";
+};
+
+export const cookieInventory: CookieEntry[] = [
+  {
+    name: "swapyx.session_token",
+    purpose: "Keeps you signed in. Holds a random token, not your password.",
+    duration: "30 days, renewed while you use Swapyx",
+    kind: "cookie",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+  {
+    name: "swapyx.dont_remember",
+    purpose:
+      "Set when you sign in without “remember me”, so the session ends when you close the browser.",
+    duration: "Until you close the browser",
+    kind: "cookie",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+  {
+    name: "swapyx.two_factor",
+    purpose:
+      "Remembers, for a few minutes, that you entered your password and still need your two-step code.",
+    duration: "10 minutes",
+    kind: "cookie",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+  {
+    name: "swapyx.state, swapyx.oauth_state",
+    purpose:
+      "Protects sign-in with Google, Apple or LinkedIn from forged requests.",
+    duration: "10 minutes",
+    kind: "cookie",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+  {
+    name: "swapyx.better-auth-passkey",
+    purpose: "Holds the one-time challenge while you use a passkey.",
+    duration: "5 minutes",
+    kind: "cookie",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+];
