@@ -19,6 +19,6 @@
     "topo": { "dependsOn": ["^topo"] },
     "lint": { "dependsOn": ["topo"] },
     "typecheck": { "dependsOn": ["topo"] },
-    "test": { "dependsOn": ["topo"] }
+    "test": { "dependsOn": ["topo"], "env": ["TEST_DATABASE_URL"] }
   }
 }
