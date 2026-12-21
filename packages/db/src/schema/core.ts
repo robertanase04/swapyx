@@ -9,6 +9,7 @@ import {
   index,
   integer,
   jsonb,
+  real,
   pgEnum,
   pgTable,
   primaryKey,
@@ -45,6 +46,19 @@ const daterange = customType<{ data: string; driverData: string }>({
   dataType: () => "daterange",
 });
 
+/** A PostGIS point in WGS 84 (longitude, latitude). Map boxes use it as
+ *  is; distances cast it to geography, which measures in metres. */
+const geometryPoint = customType<{ data: string; driverData: string }>({
+  dataType: () => "geometry(Point,4326)",
+});
+
+/** Full-text search document. */
+const tsvector = customType<{ data: string; driverData: string }>({
+  dataType: () => "tsvector",
+});
+
+/** Amenity words (listings.amenities) are listed in @swapyx/validation. */
+
 // ── Listings ────────────────────────────────────────────────────────────
 
 export const listingStatus = pgEnum("listing_status", [
@@ -74,10 +88,32 @@ export const listings = pgTable(
     longitude: integer("longitude_e5"),
     /** Private: only the guest of a confirmed exchange sees it. */
     streetAddress: text("street_address"),
+    /** Public, such as "Alfama". */
+    neighborhood: text(),
+    /** From latitude/longitude, for map and distance search (PostGIS). */
+    location: geometryPoint("location").generatedAlwaysAs(
+      sql`case when latitude_e5 is not null and longitude_e5 is not null
+        then st_setsrid(st_makepoint(longitude_e5 / 1e5, latitude_e5 / 1e5), 4326) end`,
+    ),
     timeZone: text("time_zone").notNull(),
     bedrooms: smallint().notNull(),
+    beds: smallint(),
     sleeps: smallint().notNull(),
+    sizeM2: smallint("size_m2"),
     wifiMbps: smallint("wifi_mbps"),
+    /** When the owner last ran a speed test from the listing editor. */
+    wifiTestedAt: timestamp("wifi_tested_at", { withTimezone: true }),
+    /** Such as "Separate office with a door, 27-inch monitor". */
+    workspaceNote: text("workspace_note"),
+    /** Words from AMENITIES. */
+    amenities: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    houseRules: text("house_rules")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     hasWorkspace: boolean("has_workspace").notNull().default(false),
     hasOfficeWithDoor: boolean("has_office_with_door").notNull().default(false),
     acceptsSwaps: boolean("accepts_swaps").notNull().default(true),
@@ -85,6 +121,15 @@ export const listings = pgTable(
     pointsPerNight: integer("points_per_night").notNull(),
     minNights: smallint("min_nights").notNull().default(7),
     maxNights: smallint("max_nights").notNull().default(180),
+    /** Average of published reviews of this home; kept by reviews.ts. */
+    ratingAvg: real("rating_avg"),
+    reviewCount: integer("review_count").notNull().default(0),
+    /** What the search box matches: title, place and description, without
+     *  accents, so "Brasov" finds "Brașov". */
+    searchDocument: tsvector("search_document").generatedAlwaysAs(
+      sql`to_tsvector('simple', swapyx_unaccent(coalesce(title, '') || ' ' || city || ' ' || coalesce(neighborhood, '') || ' ' || coalesce(description, '')))`,
+    ),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     /** Bumped on every edit, so two tabs editing at once can't overwrite
      *  each other: an update must name the version it started from. */
     version: integer().notNull().default(1),
@@ -94,6 +139,31 @@ export const listings = pgTable(
   (t) => [
     index("listings_owner_idx").on(t.ownerId),
     index("listings_search_idx").on(t.status, t.countryCode, t.city),
+    /** For the map: points inside the visible box. */
+    index("listings_location_idx")
+      .using("gist", t.location)
+      .where(sql`${t.status} = 'published'`),
+    /** For "within N km of": distances on the sphere, in metres. */
+    index("listings_location_geog_idx")
+      .using("gist", sql`(${t.location}::geography)`)
+      .where(sql`${t.status} = 'published'`),
+    index("listings_search_document_idx")
+      .using("gin", t.searchDocument)
+      .where(sql`${t.status} = 'published'`),
+    index("listings_amenities_idx")
+      .using("gin", t.amenities)
+      .where(sql`${t.status} = 'published'`),
+    index("listings_city_trgm_idx")
+      .using("gin", sql`swapyx_unaccent(lower(${t.city})) gin_trgm_ops`)
+      .where(sql`${t.status} = 'published'`),
+    index("listings_published_idx")
+      .on(t.publishedAt.desc(), t.id)
+      .where(sql`${t.status} = 'published'`),
+    check(
+      "listings_coordinates",
+      sql`(${t.latitude} is null) = (${t.longitude} is null)
+        and (${t.latitude} is null or (${t.latitude} between -9000000 and 9000000 and ${t.longitude} between -18000000 and 18000000))`,
+    ),
     check("listings_points_per_night_positive", sql`${t.pointsPerNight} > 0`),
     check(
       "listings_nights_range",

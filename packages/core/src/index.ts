@@ -23,3 +23,4 @@ export {
   type OutboxTopic,
 } from "./outbox";
 export * from "./reviews";
+export * from "./search";

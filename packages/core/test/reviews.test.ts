@@ -2,6 +2,7 @@ import {
   calendarEntries,
   conversations,
   exchanges,
+  listings,
   messages,
   outboxEvents,
   reviews,
@@ -579,5 +580,42 @@ describe("reminders", () => {
         (p) => p.exchangeId,
       ),
     ).toEqual([s.exchangeId]);
+  });
+});
+
+describe("the rating shown in search", () => {
+  it("is the average of published reviews of the home, kept up to date", async () => {
+    const first = await completedSwap();
+    const [before] = await db
+      .select({ avg: listings.ratingAvg, n: listings.reviewCount })
+      .from(listings)
+      .where(eq(listings.id, first.hostHome.id));
+    expect(before).toEqual({ avg: null, n: 0 });
+
+    // A review waiting for the other side doesn't count yet.
+    await submitReview(db, {
+      exchangeId: first.exchangeId,
+      authorId: first.guest.id,
+      rating: 4,
+      body: GOOD,
+    });
+    const hidden = await db
+      .select({ n: listings.reviewCount })
+      .from(listings)
+      .where(eq(listings.id, first.hostHome.id));
+    expect(hidden[0]!.n).toBe(0);
+
+    await submitReview(db, {
+      exchangeId: first.exchangeId,
+      authorId: first.host.id,
+      rating: 5,
+      body: FINE,
+    });
+    const [after] = await db
+      .select({ avg: listings.ratingAvg, n: listings.reviewCount })
+      .from(listings)
+      .where(eq(listings.id, first.hostHome.id));
+    // Only the guest's review is about the home; the host's is about the guest.
+    expect(after).toEqual({ avg: 4, n: 1 });
   });
 });

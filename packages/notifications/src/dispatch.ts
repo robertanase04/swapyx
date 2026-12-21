@@ -1,0 +1,523 @@
+import {
+  REVIEW_WINDOW_DAYS,
+  type OutboxEvent,
+  type OutboxTopic,
+} from "@swapyx/core";
+import { sql } from "drizzle-orm";
+import type { Recipient } from "./preferences";
+import { sendToUser, type MailContext } from "./send";
+import type { SwapData } from "./templates";
+
+/**
+ * Turns outbox events into e-mails. processOutbox() calls handleEvent for
+ * each event, at least once: every e-mail has a dedupe key made of the
+ * event id, the template and the member, so running an event twice sends
+ * nothing new. Events no e-mail is about are accepted and ignored.
+ */
+
+const DAY_MS = 86_400_000;
+/** At most one "new message" e-mail per conversation and member per window. */
+export const MESSAGE_EMAIL_WINDOW_MS = 15 * 60_000;
+
+type ExchangeRow = {
+  id: string;
+  kind: "reciprocal" | "points";
+  status: string;
+  requester_id: string;
+  host_id: string;
+  points_total: number;
+  close_reason: string | null;
+  expires_at: Date;
+  created_at: Date;
+  completed_at: Date | null;
+  host_title: string;
+  host_city: string;
+  requester_city: string | null;
+  guest_check_in: string | null;
+  guest_check_out: string | null;
+  host_check_in: string | null;
+  host_check_out: string | null;
+  requester_name: string;
+  host_name: string;
+};
+
+async function loadExchange(ctx: MailContext, exchangeId: string) {
+  const { rows } = await ctx.db.execute<ExchangeRow>(sql`
+    select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total,
+           e.close_reason, e.expires_at, e.created_at, e.completed_at,
+           hl.title as host_title, hl.city as host_city, rl.city as requester_city,
+           g.check_in::text as guest_check_in, g.check_out::text as guest_check_out,
+           h.check_in::text as host_check_in, h.check_out::text as host_check_out,
+           coalesce(rp.display_name, 'A member') as requester_name,
+           coalesce(hp.display_name, 'A member') as host_name
+    from exchanges e
+    join listings hl on hl.id = e.host_listing_id
+    left join listings rl on rl.id = e.requester_listing_id
+    left join lateral (
+      select check_in, check_out from calendar_entries
+      where exchange_id = e.id and listing_id = e.host_listing_id
+      order by created_at limit 1
+    ) g on true
+    left join lateral (
+      select check_in, check_out from calendar_entries
+      where exchange_id = e.id and listing_id = e.requester_listing_id
+      order by created_at limit 1
+    ) h on true
+    left join user_profiles rp on rp.user_id = e.requester_id
+    left join user_profiles hp on hp.user_id = e.host_id
+    where e.id = ${exchangeId}::uuid
+  `);
+  return rows[0];
+}
+
+function swapData(e: ExchangeRow, recipient: Recipient): SwapData {
+  const recipientIsHost = recipient.userId === e.host_id;
+  return {
+    exchangeId: e.id,
+    recipientName: recipient.name,
+    otherName: recipientIsHost ? e.requester_name : e.host_name,
+    kind: e.kind,
+    homeTitle: e.host_title,
+    homeCity: e.host_city,
+    checkIn: e.guest_check_in ?? "",
+    checkOut: e.guest_check_out ?? "",
+    otherHomeCity: e.requester_city,
+    otherCheckIn: e.host_check_in,
+    otherCheckOut: e.host_check_out,
+    pointsTotal: e.points_total,
+  };
+}
+
+export async function handleEvent(
+  ctx: MailContext,
+  event: OutboxEvent,
+): Promise<void> {
+  const topic = event.topic as OutboxTopic;
+  const payload = event.payload as Record<string, string | number | null>;
+  const key = (template: string, userId: string) =>
+    `outbox:${event.id}:${template}:${userId}`;
+
+  if (topic.startsWith("exchange.")) {
+    const exchange = await loadExchange(ctx, String(payload.exchangeId));
+    if (!exchange) return;
+    const { requester_id: requester, host_id: host } = exchange;
+    const actor = payload.actorId ? String(payload.actorId) : null;
+
+    switch (topic) {
+      case "exchange.requested": {
+        // Only worth sending while the request is still open.
+        if (exchange.status !== "requested") return;
+        const { rows } = await ctx.db.execute<{ body: string }>(sql`
+          select m.body from messages m
+          join conversations c on c.id = m.conversation_id
+          where c.exchange_id = ${exchange.id}::uuid and m.kind = 'text'
+            and m.sender_id = ${requester}::uuid
+          order by m.seq limit 1
+        `);
+        const hours = Math.max(
+          1,
+          Math.round(
+            (new Date(exchange.expires_at).getTime() -
+              new Date(exchange.created_at).getTime()) /
+              3_600_000,
+          ),
+        );
+        await sendToUser(ctx, host, {
+          dedupeKey: key("exchange_requested", host),
+          template: "exchange_requested",
+          data: (user) => ({
+            ...swapData(exchange, user),
+            note: rows[0]?.body ?? "",
+            hoursToAnswer: hours,
+          }),
+        });
+        return;
+      }
+      case "exchange.confirmed":
+        await sendToUser(ctx, requester, {
+          dedupeKey: key("exchange_confirmed", requester),
+          template: "exchange_confirmed",
+          data: (user) => swapData(exchange, user),
+        });
+        return;
+      case "exchange.declined":
+        await sendToUser(ctx, requester, {
+          dedupeKey: key("exchange_declined", requester),
+          template: "exchange_declined",
+          data: (user) => swapData(exchange, user),
+        });
+        return;
+      case "exchange.withdrawn":
+        await sendToUser(ctx, host, {
+          dedupeKey: key("exchange_withdrawn", host),
+          template: "exchange_withdrawn",
+          data: (user) => swapData(exchange, user),
+        });
+        return;
+      case "exchange.expired": {
+        const reason =
+          payload.reason === "dates_taken" ? "dates_taken" : "no_answer";
+        await sendToUser(ctx, requester, {
+          dedupeKey: key("exchange_expired", requester),
+          template: "exchange_expired",
+          data: (user) => ({
+            ...swapData(exchange, user),
+            reason,
+            youWereHost: false,
+          }),
+        });
+        if (reason === "no_answer") {
+          await sendToUser(ctx, host, {
+            dedupeKey: key("exchange_expired", host),
+            template: "exchange_expired",
+            data: (user) => ({
+              ...swapData(exchange, user),
+              reason,
+              youWereHost: true,
+            }),
+          });
+        }
+        return;
+      }
+      case "exchange.cancelled": {
+        for (const userId of [requester, host]) {
+          if (userId === actor) continue;
+          await sendToUser(ctx, userId, {
+            dedupeKey: key("exchange_cancelled", userId),
+            template: "exchange_cancelled",
+            data: (user) => ({
+              ...swapData(exchange, user),
+              reason:
+                (payload.reason as string | null) ?? exchange.close_reason,
+              pointsReturned:
+                exchange.kind === "points" && userId === requester
+                  ? exchange.points_total
+                  : 0,
+            }),
+          });
+        }
+        return;
+      }
+      case "exchange.completed":
+        for (const userId of [requester, host]) {
+          await sendToUser(ctx, userId, {
+            dedupeKey: key("exchange_completed", userId),
+            template: "exchange_completed",
+            data: (user) => ({
+              ...swapData(exchange, user),
+              reviewDays: REVIEW_WINDOW_DAYS,
+            }),
+          });
+        }
+        return;
+      default:
+        return;
+    }
+  }
+
+  switch (topic) {
+    case "message.created":
+      await messageCreated(ctx, String(payload.messageId));
+      return;
+
+    case "points.captured": {
+      const hostId = String(payload.hostId);
+      const { rows } = await ctx.db.execute<{
+        available: number;
+        guest: string;
+      }>(sql`
+        select coalesce(a.available, 0)::int as available,
+               coalesce((select display_name from user_profiles where user_id = ${String(payload.guestId)}::uuid), 'Your guest') as guest
+        from (select 1) one
+        left join points_accounts a on a.user_id = ${hostId}::uuid
+      `);
+      await sendToUser(ctx, hostId, {
+        dedupeKey: key("points_earned", hostId),
+        template: "points_earned",
+        data: (user) => ({
+          recipientName: user.name,
+          guestName: rows[0]?.guest ?? "Your guest",
+          amount: Number(payload.amount),
+          balance: rows[0]?.available ?? 0,
+        }),
+      });
+      return;
+    }
+
+    case "review.submitted": {
+      const { rows } = await ctx.db.execute<{
+        published_at: Date | null;
+        completed_at: Date | null;
+        author: string;
+      }>(sql`
+        select r.published_at, e.completed_at,
+               coalesce(p.display_name, 'Your swap partner') as author
+        from reviews r
+        join exchanges e on e.id = r.exchange_id
+        left join user_profiles p on p.user_id = r.author_id
+        where r.id = ${String(payload.reviewId)}::uuid
+      `);
+      const review = rows[0];
+      // If it was published at once, the other side wrote first and gets
+      // the "reviews are live" e-mail instead.
+      if (!review || review.published_at || !review.completed_at) return;
+      const closes =
+        new Date(review.completed_at).getTime() + REVIEW_WINDOW_DAYS * DAY_MS;
+      const daysLeft = Math.max(1, Math.ceil((closes - Date.now()) / DAY_MS));
+      const subjectId = String(payload.subjectId);
+      await sendToUser(ctx, subjectId, {
+        dedupeKey: key("review_received", subjectId),
+        template: "review_received",
+        data: (user) => ({
+          recipientName: user.name,
+          authorName: review.author,
+          exchangeId: String(payload.exchangeId),
+          daysLeft,
+        }),
+      });
+      return;
+    }
+
+    case "review.published": {
+      const exchangeId = String(payload.exchangeId);
+      const { rows } = await ctx.db.execute<{
+        author_id: string;
+        subject_id: string;
+        rating: number;
+        body: string;
+        author_name: string;
+        subject_name: string;
+      }>(sql`
+        select r.author_id, r.subject_id, r.rating, r.body,
+               coalesce(a.display_name, 'Your swap partner') as author_name,
+               coalesce(s.display_name, 'Your swap partner') as subject_name
+        from reviews r
+        left join user_profiles a on a.user_id = r.author_id
+        left join user_profiles s on s.user_id = r.subject_id
+        where r.exchange_id = ${exchangeId}::uuid and r.published_at is not null
+      `);
+      const members = [String(payload.requesterId), String(payload.hostId)];
+      for (const userId of members) {
+        const aboutMe = rows.find((r) => r.subject_id === userId);
+        const mine = rows.find((r) => r.author_id === userId);
+        if (!aboutMe && !mine) continue;
+        const otherName =
+          aboutMe?.author_name ?? mine?.subject_name ?? "Your swap partner";
+        await sendToUser(ctx, userId, {
+          dedupeKey: key("reviews_published", userId),
+          template: "reviews_published",
+          data: (user) => ({
+            recipientName: user.name,
+            otherName,
+            exchangeId,
+            rating: aboutMe?.rating ?? null,
+            body: aboutMe?.body ?? null,
+          }),
+        });
+      }
+      return;
+    }
+
+    case "review.responded": {
+      const authorId = String(payload.authorId);
+      const { rows } = await ctx.db.execute<{
+        response: string | null;
+        subject: string;
+      }>(sql`
+        select r.response, coalesce(p.display_name, 'The member you reviewed') as subject
+        from reviews r left join user_profiles p on p.user_id = r.subject_id
+        where r.id = ${String(payload.reviewId)}::uuid
+      `);
+      if (!rows[0]?.response) return;
+      await sendToUser(ctx, authorId, {
+        dedupeKey: key("review_response", authorId),
+        template: "review_response",
+        data: (user) => ({
+          recipientName: user.name,
+          subjectName: rows[0]!.subject,
+          response: rows[0]!.response!,
+        }),
+      });
+      return;
+    }
+
+    default:
+      return;
+  }
+}
+
+/**
+ * A new message: e-mail the other members of the conversation, but not if
+ * they already read it (they were online), muted the conversation, or got
+ * a message e-mail for it in the last 15 minutes.
+ */
+async function messageCreated(ctx: MailContext, messageId: string) {
+  const { rows } = await ctx.db.execute<{
+    conversation_id: string;
+    exchange_id: string | null;
+    seq: number;
+    sender_id: string | null;
+    body: string;
+    created_at: Date;
+    sender_name: string;
+    home_city: string | null;
+    client_id: string | null;
+  }>(sql`
+    select m.conversation_id, c.exchange_id, m.seq, m.sender_id, m.body, m.created_at, m.client_id,
+           coalesce(p.display_name, 'A member') as sender_name, l.city as home_city
+    from messages m
+    join conversations c on c.id = m.conversation_id
+    left join user_profiles p on p.user_id = m.sender_id
+    left join exchanges e on e.id = c.exchange_id
+    left join listings l on l.id = e.host_listing_id
+    where m.id = ${messageId}::uuid
+  `);
+  const message = rows[0];
+  if (!message || !message.sender_id) return;
+  // The note sent with a request is already in the request e-mail.
+  if (message.client_id?.startsWith("request:")) return;
+
+  const { rows: readers } = await ctx.db.execute<{ user_id: string }>(sql`
+    select user_id from conversation_participants
+    where conversation_id = ${message.conversation_id}::uuid
+      and user_id <> ${message.sender_id}::uuid
+      and last_read_seq < ${message.seq}
+      and (muted_until is null or muted_until < now())
+  `);
+  const window = Math.floor(
+    new Date(message.created_at).getTime() / MESSAGE_EMAIL_WINDOW_MS,
+  );
+  const preview =
+    message.body.length > 280
+      ? `${message.body.slice(0, 277)}...`
+      : message.body;
+
+  for (const { user_id: userId } of readers) {
+    await sendToUser(ctx, userId, {
+      dedupeKey: `message:${message.conversation_id}:${userId}:${window}`,
+      template: "message_received",
+      data: (user) => ({
+        recipientName: user.name,
+        senderName: message.sender_name,
+        exchangeId: message.exchange_id,
+        conversationId: message.conversation_id,
+        preview,
+        homeCity: message.home_city,
+      }),
+    });
+  }
+}
+
+// ── Scheduled e-mails ───────────────────────────────────────────────────
+
+/** Reminders 7 days and 1 day before each check-in, to guest and host. */
+export async function sendTripReminders(
+  ctx: MailContext,
+  today: string,
+): Promise<number> {
+  let sent = 0;
+  for (const days of [7, 1]) {
+    const { rows } = await ctx.db.execute<{
+      entry_id: string;
+      exchange_id: string;
+      guest_id: string;
+      owner_id: string;
+    }>(sql`
+      select c.id as entry_id, c.exchange_id, c.guest_id, l.owner_id
+      from calendar_entries c
+      join exchanges e on e.id = c.exchange_id and e.status = 'confirmed'
+      join listings l on l.id = c.listing_id
+      where c.kind = 'stay' and c.status = 'confirmed'
+        and c.check_in = ${today}::date + ${days}::int
+    `);
+    for (const row of rows) {
+      const exchange = await loadExchange(ctx, row.exchange_id);
+      if (!exchange) continue;
+      const { rows: entry } = await ctx.db.execute<{
+        check_in: string;
+        check_out: string;
+        title: string;
+        city: string;
+      }>(sql`
+        select c.check_in::text, c.check_out::text, l.title, l.city
+        from calendar_entries c join listings l on l.id = c.listing_id
+        where c.id = ${row.entry_id}::uuid
+      `);
+      const stay = entry[0]!;
+      const names: Record<string, string> = {
+        [exchange.requester_id]: exchange.requester_name,
+        [exchange.host_id]: exchange.host_name,
+      };
+      for (const [userId, role] of [
+        [row.guest_id, "guest"],
+        [row.owner_id, "host"],
+      ] as const) {
+        const result = await sendToUser(ctx, userId, {
+          dedupeKey: `trip:${row.entry_id}:${days}d:${userId}`,
+          template: "trip_reminder",
+          data: (user) => ({
+            ...swapData(exchange, user),
+            otherName:
+              role === "guest" ? names[row.owner_id]! : names[row.guest_id]!,
+            homeTitle: stay.title,
+            homeCity: stay.city,
+            checkIn: stay.check_in,
+            checkOut: stay.check_out,
+            otherHomeCity: null,
+            otherCheckIn: null,
+            otherCheckOut: null,
+            daysLeft: days,
+            role,
+          }),
+        });
+        if (result.status === "sent") sent++;
+      }
+    }
+  }
+  return sent;
+}
+
+/** One reminder in the last 3 days of the review window, to whoever
+ *  hasn't written yet. */
+export async function sendReviewReminders(
+  ctx: MailContext,
+  now: Date = new Date(),
+): Promise<number> {
+  const { rows } = await ctx.db.execute<{
+    exchange_id: string;
+    user_id: string;
+    other_name: string;
+    home_city: string;
+    completed_at: Date;
+  }>(sql`
+    select e.id as exchange_id, m.user_id, coalesce(p.display_name, 'your swap partner') as other_name,
+           l.city as home_city, e.completed_at
+    from exchanges e
+    join listings l on l.id = e.host_listing_id
+    cross join lateral (values (e.requester_id, e.host_id), (e.host_id, e.requester_id)) as m(user_id, other_id)
+    left join user_profiles p on p.user_id = m.other_id
+    where e.status = 'completed'
+      and e.completed_at <= ${now.toISOString()}::timestamptz - make_interval(days => ${REVIEW_WINDOW_DAYS - 3}::int)
+      and e.completed_at > ${now.toISOString()}::timestamptz - make_interval(days => ${REVIEW_WINDOW_DAYS}::int)
+      and not exists (select 1 from reviews r where r.exchange_id = e.id and r.author_id = m.user_id)
+  `);
+  let sent = 0;
+  for (const row of rows) {
+    const closes =
+      new Date(row.completed_at).getTime() + REVIEW_WINDOW_DAYS * DAY_MS;
+    const daysLeft = Math.max(1, Math.ceil((closes - now.getTime()) / DAY_MS));
+    const result = await sendToUser(ctx, row.user_id, {
+      dedupeKey: `review-reminder:${row.exchange_id}:${row.user_id}`,
+      template: "review_reminder",
+      data: (user) => ({
+        recipientName: user.name,
+        otherName: row.other_name,
+        exchangeId: row.exchange_id,
+        daysLeft,
+        homeCity: row.home_city,
+      }),
+    });
+    if (result.status === "sent") sent++;
+  }
+  return sent;
+}

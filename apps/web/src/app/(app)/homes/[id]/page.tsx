@@ -24,6 +24,7 @@ import { Avatar } from "@/components/app/avatar";
 import { SaveButton } from "@/components/app/save-button";
 import { HomeCover } from "@/components/brand/home-cover";
 import { currentUser, getListing, listings, myHome } from "@/modules/listings";
+import { getHomeDetail } from "@/modules/search/server";
 import { RequestCard } from "./request-card";
 
 const MONTHS = [
@@ -49,7 +50,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/homes/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const listing = getListing(id);
+  const listing = getListing(id) ?? (await getHomeDetail(id));
   return {
     title: listing
       ? `${listing.title} · ${listing.city} · Swapyx`
@@ -76,7 +77,8 @@ function Section({
 
 export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
   const { id } = await params;
-  const listing = getListing(id);
+  // Sample homes first (the design pages), then real ones from the database.
+  const listing = getListing(id) ?? (await getHomeDetail(id));
   if (!listing) notFound();
 
   const wantsYou = listing.wantsToVisit.includes(currentUser.city);
@@ -89,7 +91,7 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
       label: `${listing.bedrooms} bedroom${listing.bedrooms > 1 ? "s" : ""}, ${listing.beds} bed${listing.beds > 1 ? "s" : ""}`,
     },
     { icon: Users, label: `Up to ${listing.guests} guests` },
-    { icon: Ruler, label: `${listing.sizeM2} m²` },
+    ...(listing.sizeM2 ? [{ icon: Ruler, label: `${listing.sizeM2} m²` }] : []),
   ];
 
   return (
@@ -109,15 +111,26 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span className="inline-flex items-center gap-1 font-medium">
               <MapPin className="size-4 text-primary" aria-hidden />
-              {listing.neighborhood}, {listing.city}, {listing.country}
+              {[listing.neighborhood, listing.city, listing.country]
+                .filter(Boolean)
+                .join(", ")}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <Star className="size-4 fill-ink" aria-hidden />
-              <span className="font-semibold">{listing.rating.toFixed(2)}</span>
-              <span className="text-muted-foreground">
-                ({listing.reviewCount} reviews)
+            {listing.reviewCount > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                <Star className="size-4 fill-ink" aria-hidden />
+                <span className="font-semibold">
+                  {listing.rating.toFixed(2)}
+                </span>
+                <span className="text-muted-foreground">
+                  ({listing.reviewCount} review
+                  {listing.reviewCount === 1 ? "" : "s"})
+                </span>
               </span>
-            </span>
+            ) : (
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold">
+                New home
+              </span>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -221,7 +234,12 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                   ))}
                 </ul>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div
+                className={cn(
+                  "grid gap-3",
+                  listing.coworking.count > 0 && "grid-cols-2",
+                )}
+              >
                 <div className="rounded-xl bg-white/[0.06] p-4">
                   <p className="inline-flex items-center gap-2 text-sm text-white/70">
                     <Clock className="size-4" aria-hidden /> Time zone
@@ -230,20 +248,24 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                     {listing.timezone}
                   </p>
                 </div>
-                <div className="rounded-xl bg-white/[0.06] p-4">
-                  <p className="inline-flex items-center gap-2 text-sm text-white/70">
-                    <Building2 className="size-4" aria-hidden /> Coworking
-                  </p>
-                  <p className="mt-1.5 font-display text-xl font-semibold">
-                    {listing.coworking.count} nearby
-                  </p>
-                </div>
+                {listing.coworking.count > 0 && (
+                  <div className="rounded-xl bg-white/[0.06] p-4">
+                    <p className="inline-flex items-center gap-2 text-sm text-white/70">
+                      <Building2 className="size-4" aria-hidden /> Coworking
+                    </p>
+                    <p className="mt-1.5 font-display text-xl font-semibold">
+                      {listing.coworking.count} nearby
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
-            <p className="mt-4 text-sm text-white/70">
-              Closest: {listing.coworking.name}, {listing.coworking.walkMinutes}{" "}
-              min walk.
-            </p>
+            {listing.coworking.count > 0 && (
+              <p className="mt-4 text-sm text-white/70">
+                Closest: {listing.coworking.name},{" "}
+                {listing.coworking.walkMinutes} min walk.
+              </p>
+            )}
           </section>
 
           <div className="mt-10">
@@ -343,32 +365,36 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
               </p>
             </Section>
 
-            <Section title="What's there">
-              <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {listing.amenities.map((amenity) => (
-                  <li key={amenity} className="flex items-center gap-3">
-                    <span className="flex size-7 items-center justify-center rounded-full bg-success-soft">
-                      <Check className="size-4 text-success" aria-hidden />
-                    </span>
-                    {amenity}
-                  </li>
-                ))}
-              </ul>
-            </Section>
+            {listing.amenities.length > 0 && (
+              <Section title="What's there">
+                <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                  {listing.amenities.map((amenity) => (
+                    <li key={amenity} className="flex items-center gap-3">
+                      <span className="flex size-7 items-center justify-center rounded-full bg-success-soft">
+                        <Check className="size-4 text-success" aria-hidden />
+                      </span>
+                      {amenity}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
 
-            <Section title="House rules">
-              <ul className="space-y-2">
-                {listing.rules.map((rule) => (
-                  <li key={rule} className="flex gap-3">
-                    <span
-                      aria-hidden
-                      className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent"
-                    />
-                    {rule}
-                  </li>
-                ))}
-              </ul>
-            </Section>
+            {listing.rules.length > 0 && (
+              <Section title="House rules">
+                <ul className="space-y-2">
+                  {listing.rules.map((rule) => (
+                    <li key={rule} className="flex gap-3">
+                      <span
+                        aria-hidden
+                        className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent"
+                      />
+                      {rule}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
 
             <Section
               title={
@@ -394,7 +420,9 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                             </span>
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            {review.stay} · {review.when}
+                            {[review.stay, review.when]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </p>
                         </div>
                       </div>

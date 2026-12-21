@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     "@swapyx/auth",
     "@swapyx/core",
     "@swapyx/db",
+    "@swapyx/notifications",
     "@swapyx/validation",
   ],
   poweredByHeader: false,

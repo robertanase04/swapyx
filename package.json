@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "db:local": "pnpm --filter @swapyx/db local",
     "db:generate": "pnpm --filter @swapyx/db generate",
-    "db:migrate": "pnpm --filter @swapyx/db migrate"
+    "db:migrate": "pnpm --filter @swapyx/db migrate",
+    "db:seed": "pnpm --filter @swapyx/seed seed"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -1,25 +1,15 @@
 import "server-only";
 
-import { createAuth, type Auth, type Mail } from "@swapyx/auth";
+import { createAuth, type Auth } from "@swapyx/auth";
 import { getDb } from "@swapyx/db";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
+import { sendAccountMail } from "@/modules/notifications/server";
 
 const globalForAuth = globalThis as typeof globalThis & { swapyxAuth?: Auth };
 
 function pair(id?: string, secret?: string) {
   return id && secret ? { clientId: id, clientSecret: secret } : undefined;
-}
-
-/** Until an e-mail provider is chosen, mails go to the server log. */
-async function sendMail(mail: Mail) {
-  if (process.env.NODE_ENV === "production") {
-    console.warn(
-      JSON.stringify({ event: "mail.not_sent", subject: mail.subject }),
-    );
-    return;
-  }
-  console.info(`\n── mail to ${mail.to}: ${mail.subject}\n${mail.text}\n`);
 }
 
 /** Built on first use, so pages that don't sign anyone in need no secrets. */
@@ -40,7 +30,7 @@ export function getAuth(): Auth {
       env.BETTER_AUTH_URL ??
       env.NEXT_PUBLIC_SITE_URL ??
       "http://localhost:3000",
-    sendMail,
+    sendMail: sendAccountMail,
     social: {
       google: pair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
       apple: pair(env.APPLE_CLIENT_ID, env.APPLE_CLIENT_SECRET),

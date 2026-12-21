@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate",
-    "local": "mkdir -p ../../.data && pglite-server --db=../../.data/postgres --port=5433 --max-connections=10 --extensions=btree_gist"
+    "local": "node scripts/local-db.mjs"
   },
   "dependencies": {
     "@swapyx/validation": "workspace:*",
@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-postgis": "0.3.3",
     "@electric-sql/pglite-socket": "^0.3.4",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11"

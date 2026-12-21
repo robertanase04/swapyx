@@ -1,0 +1,98 @@
+/**
+ * How an e-mail leaves Swapyx. Everything above this file builds an
+ * EmailMessage; only a transport knows about a provider.
+ *
+ * Until a provider is chosen, the "log" transport prints e-mails to the
+ * server log (and the dev mailbox at /dev/emails shows them). Adding a
+ * provider later is one function here that maps EmailMessage onto its
+ * API (Resend, Postmark, Amazon SES...), and setting EMAIL_PROVIDER.
+ */
+
+export type EmailMessage = {
+  to: string;
+  from: string;
+  replyTo?: string;
+  subject: string;
+  text: string;
+  html: string;
+  /** Such as List-Unsubscribe; providers pass them through. */
+  headers?: Record<string, string>;
+  /** For the provider's dashboard and webhooks: template name, ids. */
+  tags?: Record<string, string>;
+  /** The provider drops a second send with the same key. */
+  idempotencyKey?: string;
+};
+
+export type EmailTransport = {
+  /** Stored on each delivery, such as "log" or "resend". */
+  name: string;
+  /** Resolves once the provider accepted the e-mail. Throws if it didn't;
+   *  the caller retries later. */
+  send(message: EmailMessage): Promise<{ messageId: string }>;
+};
+
+/** Prints a short version of each e-mail. Never fails. */
+export function logTransport(
+  print: (line: string) => void = (line) => console.info(line),
+): EmailTransport {
+  let counter = 0;
+  return {
+    name: "log",
+    async send(message) {
+      counter++;
+      const messageId = `log-${Date.now().toString(36)}-${counter}`;
+      print(
+        [
+          "",
+          `── e-mail to ${message.to}: ${message.subject}`,
+          message.text,
+          "",
+        ].join("\n"),
+      );
+      return { messageId };
+    },
+  };
+}
+
+/** Keeps e-mails in memory, for tests. `fail` makes the next sends throw. */
+export function memoryTransport() {
+  const sent: EmailMessage[] = [];
+  let failures = 0;
+  const transport: EmailTransport & {
+    sent: EmailMessage[];
+    failNext(times?: number): void;
+  } = {
+    name: "memory",
+    sent,
+    failNext(times = 1) {
+      failures = times;
+    },
+    async send(message) {
+      if (failures > 0) {
+        failures--;
+        throw new Error("Provider unavailable (test)");
+      }
+      sent.push(message);
+      return { messageId: `mem-${sent.length}` };
+    },
+  };
+  return transport;
+}
+
+/**
+ * The transport named by EMAIL_PROVIDER. Only "log" exists so far; naming
+ * another one fails loudly at start-up rather than dropping e-mails.
+ */
+export function transportFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): EmailTransport {
+  const provider = (env.EMAIL_PROVIDER ?? "log").toLowerCase();
+  switch (provider) {
+    case "log":
+      return logTransport();
+    default:
+      throw new Error(
+        `EMAIL_PROVIDER=${provider} is not set up yet. Add it in packages/notifications/src/transport.ts.`,
+      );
+  }
+}

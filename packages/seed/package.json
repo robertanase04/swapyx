@@ -1,0 +1,23 @@
+{
+  "name": "@swapyx/seed",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx src/seed.ts"
+  },
+  "dependencies": {
+    "@swapyx/core": "workspace:*",
+    "@swapyx/db": "workspace:*",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "kysely": "0.29.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "tsx": "4.23.16"
+  }
+}

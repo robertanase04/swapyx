@@ -1,0 +1,489 @@
+import {
+  acceptExchange,
+  cancelExchange,
+  completeFinishedExchanges,
+  declineExchange,
+  expireRequests,
+  markRead,
+  processOutbox,
+  requestExchange,
+  respondToReview,
+  sendMessage,
+  submitReview,
+  withdrawExchange,
+} from "@swapyx/core";
+import {
+  emailDeliveries,
+  emailSuppressions,
+  exchanges,
+  users,
+} from "@swapyx/db";
+import { eq, sql } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  EMAIL_DEFAULTS,
+  emailEnabled,
+  handleEvent,
+  memoryTransport,
+  readUnsubscribeToken,
+  renderTemplate,
+  runScheduledJobs,
+  sendReviewReminders,
+  sendTemplate,
+  sendTripReminders,
+  setEmailEnabled,
+  templates,
+  unsubscribeToken,
+  type MailContext,
+  type TemplateId,
+} from "../src";
+import {
+  createListing,
+  createUser,
+  day,
+  db,
+  NOTE,
+  NOW,
+} from "../../core/test/helpers";
+
+const SECRET = "test-secret-test-secret-test-secret";
+let transport: ReturnType<typeof memoryTransport>;
+let ctx: MailContext;
+
+beforeEach(() => {
+  transport = memoryTransport();
+  ctx = {
+    db,
+    transport,
+    baseUrl: "https://swapyx.test",
+    secret: SECRET,
+    from: "Swapyx <hello@swapyx.test>",
+    keepBodies: true,
+  };
+});
+
+/** Delivers everything queued so far. */
+async function deliver() {
+  for (let i = 0; i < 20; i++) {
+    const { delivered, failed } = await processOutbox(db, (event) =>
+      handleEvent(ctx, event),
+    );
+    if (delivered + failed === 0) return;
+  }
+}
+
+const to = (email: string) => transport.sent.filter((m) => m.to === email);
+const subjects = (email: string) => to(email).map((m) => m.subject);
+
+async function pair(guestPoints = 0) {
+  const host = await createUser("Ana", 0);
+  const guest = await createUser("Mira", guestPoints);
+  const hostHome = await createListing(host.id, { city: "Lisbon" });
+  return { host, guest, hostHome };
+}
+
+async function request(
+  guestId: string,
+  listingId: string,
+  kind: "points" | "reciprocal" = "points",
+  extra: Record<string, unknown> = {},
+) {
+  return requestExchange(db, {
+    requesterId: guestId,
+    hostListingId: listingId,
+    kind,
+    checkIn: day(30),
+    checkOut: day(44),
+    message: NOTE,
+    now: NOW,
+    ...extra,
+  });
+}
+
+describe("templates", () => {
+  it("all render from their samples, in HTML and text", () => {
+    const url = (path: string) => `https://swapyx.test${path}`;
+    for (const id of Object.keys(templates) as TemplateId[]) {
+      const { subject, content } = renderTemplate(
+        id,
+        templates[id].sample as never,
+        url,
+      );
+      expect(subject.length, id).toBeGreaterThan(5);
+      expect(content.heading.length, id).toBeGreaterThan(3);
+    }
+  });
+
+  it("escapes what members wrote", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    await requestExchange(db, {
+      requesterId: guest.id,
+      hostListingId: hostHome.id,
+      kind: "points",
+      checkIn: day(30),
+      checkOut: day(44),
+      message: `<script>alert("hi")</script> I'd love to stay for a while!`,
+      now: NOW,
+    });
+    await deliver();
+    const [mail] = to(host.email);
+    expect(mail!.html).not.toContain("<script>");
+    expect(mail!.html).toContain("&lt;script&gt;");
+    expect(mail!.text).toContain("<script>");
+  });
+});
+
+describe("swap e-mails", () => {
+  it("tells the host about a request, once, even if the event runs twice", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    await request(guest.id, hostHome.id);
+    await deliver();
+    expect(subjects(host.email)).toEqual(["Mira wants to stay at your home"]);
+    const mail = to(host.email)[0]!;
+    expect(mail.text).toContain(NOTE);
+    expect(mail.text).toContain("14 nights");
+    expect(mail.headers?.["List-Unsubscribe-Post"]).toBe(
+      "List-Unsubscribe=One-Click",
+    );
+    expect(to(guest.email)).toEqual([]);
+
+    // Run the same event again, as a retry after a crash would.
+    const [row] = await db
+      .select()
+      .from(emailDeliveries)
+      .where(eq(emailDeliveries.toEmail, host.email));
+    const eventId = Number(row!.dedupeKey.split(":")[1]);
+    await handleEvent(ctx, {
+      id: eventId,
+      topic: "exchange.requested",
+      payload: {
+        exchangeId: (
+          await db.select().from(exchanges).where(eq(exchanges.hostId, host.id))
+        )[0]!.id,
+      },
+      attempts: 1,
+    });
+    expect(to(host.email)).toHaveLength(1);
+  });
+
+  it("follows the request to the end: accepted, then cancelled with points back", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { exchangeId } = await request(guest.id, hostHome.id);
+    await deliver();
+    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await cancelExchange(db, {
+      exchangeId,
+      actorId: host.id,
+      reason: "A family emergency, I'm so sorry.",
+      today: day(0),
+    });
+    await deliver();
+    expect(subjects(guest.email)).toEqual([
+      `Confirmed: Lisbon, ${new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${day(30)}T00:00:00Z`))}`,
+      "Ana cancelled the swap",
+    ]);
+    expect(to(guest.email)[1]!.text).toContain(
+      "700 points are back in your wallet",
+    );
+    // The host acted, so the host gets neither.
+    expect(subjects(host.email)).toEqual(["Mira wants to stay at your home"]);
+  });
+
+  it("covers declined, withdrawn and expired requests", async () => {
+    const a = await pair(5000);
+    const declined = await request(a.guest.id, a.hostHome.id);
+    await declineExchange(db, {
+      exchangeId: declined.exchangeId,
+      hostId: a.host.id,
+    });
+
+    const b = await pair(5000);
+    const withdrawn = await request(b.guest.id, b.hostHome.id);
+    await deliver();
+    await withdrawExchange(db, {
+      exchangeId: withdrawn.exchangeId,
+      requesterId: b.guest.id,
+    });
+
+    const c = await pair(5000);
+    await request(c.guest.id, c.hostHome.id);
+    await expireRequests(db, new Date(NOW.getTime() + 80 * 3_600_000));
+
+    await deliver();
+    expect(subjects(a.guest.email)).toEqual(["Ana can't host you this time"]);
+    expect(subjects(b.host.email)).toEqual([
+      "Mira wants to stay at your home",
+      "Mira withdrew their request",
+    ]);
+    expect(subjects(c.guest.email)).toEqual([
+      "Your request for Lisbon expired",
+    ]);
+    expect(subjects(c.host.email)).toContain("You missed a request from Mira");
+  });
+
+  it("doesn't mail the request if it was already answered before delivery", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { exchangeId } = await request(guest.id, hostHome.id);
+    await withdrawExchange(db, { exchangeId, requesterId: guest.id });
+    await deliver();
+    expect(subjects(host.email)).toEqual(["Mira withdrew their request"]);
+  });
+});
+
+describe("who gets e-mail", () => {
+  it("respects a switched-off category and the one-click unsubscribe link", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const token = unsubscribeToken(SECRET, host.id, "swap_requests");
+    expect(readUnsubscribeToken(SECRET, token)).toEqual({
+      userId: host.id,
+      category: "swap_requests",
+    });
+    expect(readUnsubscribeToken("other-secret", token)).toBeNull();
+    expect(readUnsubscribeToken(SECRET, token.replace(/.$/, "x"))).toBeNull();
+
+    await setEmailEnabled(db, host.id, "swap_requests", false);
+    expect(await emailEnabled(db, host.id, "swap_requests")).toBe(false);
+    expect(await emailEnabled(db, host.id, "messages")).toBe(
+      EMAIL_DEFAULTS.messages,
+    );
+
+    await request(guest.id, hostHome.id);
+    await deliver();
+    expect(to(host.email)).toEqual([]);
+    const [row] = await db
+      .select()
+      .from(emailDeliveries)
+      .where(eq(emailDeliveries.toEmail, host.email));
+    expect(row).toMatchObject({ status: "skipped", skipReason: "turned_off" });
+  });
+
+  it("skips unverified, suspended and suppressed addresses", async () => {
+    for (const change of ["unverified", "suspended", "suppressed"] as const) {
+      const { host, guest, hostHome } = await pair(5000);
+      if (change === "unverified") {
+        await db
+          .update(users)
+          .set({ emailVerified: false })
+          .where(eq(users.id, host.id));
+      } else if (change === "suspended") {
+        await db
+          .update(users)
+          .set({ status: "suspended" })
+          .where(eq(users.id, host.id));
+      } else {
+        await db
+          .insert(emailSuppressions)
+          .values({ email: host.email, reason: "bounce" });
+      }
+      await request(guest.id, hostHome.id);
+      await deliver();
+      expect(to(host.email), change).toEqual([]);
+    }
+  });
+
+  it("always sends security e-mails, without storing their body", async () => {
+    const user = await createUser("Ana");
+    await setEmailEnabled(db, user.id, "news", false);
+    const result = await sendTemplate(ctx, {
+      dedupeKey: `auth:${user.id}:1`,
+      to: { email: user.email },
+      template: "account_email",
+      data: {
+        subject: "Reset your Swapyx password",
+        text: "Someone asked to reset your password:\n\nhttps://swapyx.test/reset?token=SECRET\n\nIf not, ignore this.",
+      },
+    });
+    expect(result.status).toBe("sent");
+    expect(to(user.email)[0]!.html).toContain(
+      "https://swapyx.test/reset?token=SECRET",
+    );
+    const [row] = await db
+      .select()
+      .from(emailDeliveries)
+      .where(eq(emailDeliveries.dedupeKey, `auth:${user.id}:1`));
+    expect(row).toMatchObject({
+      status: "sent",
+      textBody: null,
+      htmlBody: null,
+    });
+  });
+
+  it("retries after the provider fails, and sends once it's back", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    await request(guest.id, hostHome.id);
+    transport.failNext(1);
+    await processOutbox(db, (event) => handleEvent(ctx, event));
+    expect(to(host.email)).toEqual([]);
+    const [failed] = await db
+      .select()
+      .from(emailDeliveries)
+      .where(eq(emailDeliveries.toEmail, host.email));
+    expect(failed!.status).toBe("failed");
+
+    // The outbox waits before a retry; pretend that time passed.
+    await db.execute(
+      sql`update outbox_events set available_at = now() where processed_at is null`,
+    );
+    await deliver();
+    expect(subjects(host.email)).toEqual(["Mira wants to stay at your home"]);
+  });
+});
+
+describe("message e-mails", () => {
+  it("mails the other member once per 15 minutes, and not if they already read it", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { conversationId } = await request(guest.id, hostHome.id);
+    await deliver();
+    transport.sent.length = 0;
+
+    await sendMessage(db, {
+      conversationId,
+      senderId: host.id,
+      body: "Hi Mira, March works!",
+      clientId: "message-1",
+    });
+    await sendMessage(db, {
+      conversationId,
+      senderId: host.id,
+      body: "Also, bring a raincoat.",
+      clientId: "message-2",
+    });
+    await deliver();
+    expect(subjects(guest.email)).toEqual(["New message from Ana"]);
+    expect(to(host.email)).toEqual([]);
+
+    // Read straight away (online): no e-mail.
+    const { message } = await sendMessage(db, {
+      conversationId,
+      senderId: guest.id,
+      body: "Perfect, thank you!",
+      clientId: "message-3",
+    });
+    await markRead(db, {
+      conversationId,
+      userId: host.id,
+      upToSeq: message.seq,
+    });
+    await deliver();
+    expect(to(host.email)).toEqual([]);
+  });
+});
+
+describe("after the stay", () => {
+  it("asks both for reviews, tells each about the other's, and pays the host", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { exchangeId } = await request(guest.id, hostHome.id);
+    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await deliver();
+    transport.sent.length = 0;
+
+    await completeFinishedExchanges(db, day(45));
+    await deliver();
+    expect(subjects(host.email)).toEqual([
+      "You earned 700 points",
+      "How was Lisbon? Review Mira",
+    ]);
+    expect(subjects(guest.email)).toEqual(["How was Lisbon? Review Ana"]);
+    expect(to(host.email)[0]!.text).toContain("Balance: 700 points");
+
+    transport.sent.length = 0;
+    await submitReview(db, {
+      exchangeId,
+      authorId: guest.id,
+      rating: 5,
+      body: "Lovely home, the desk by the window was perfect for calls.",
+    });
+    await deliver();
+    expect(subjects(host.email)).toEqual([
+      "Mira reviewed you. Write yours to read it",
+    ]);
+
+    const { reviewId } = await submitReview(db, {
+      exchangeId,
+      authorId: host.id,
+      rating: 4,
+      body: "Easy guest, left the flat tidy and watered the plants.",
+    });
+    await deliver();
+    expect(subjects(host.email).at(-1)).toBe("Mira's review of you is live");
+    expect(subjects(guest.email).at(-1)).toBe("Ana's review of you is live");
+    expect(to(guest.email).at(-1)!.text).toContain("★★★★");
+
+    await respondToReview(db, {
+      reviewId,
+      subjectId: guest.id,
+      body: "Thanks Ana!",
+    });
+    await deliver();
+    expect(subjects(host.email).at(-1)).toBe("Mira answered your review");
+  });
+});
+
+describe("scheduled e-mails", () => {
+  it("reminds guest and host 7 days and 1 day before check-in, once each", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { exchangeId } = await request(guest.id, hostHome.id);
+    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await deliver();
+    transport.sent.length = 0;
+
+    expect(await sendTripReminders(ctx, day(23))).toBe(2);
+    expect(await sendTripReminders(ctx, day(23))).toBe(0);
+    expect(subjects(guest.email)).toEqual([
+      "Lisbon in 7 days: check-in details",
+    ]);
+    expect(subjects(host.email)).toEqual(["Mira arrives in 7 days"]);
+    expect(await sendTripReminders(ctx, day(29))).toBe(2);
+    expect(subjects(guest.email).at(-1)).toBe(
+      "Lisbon tomorrow: check-in details",
+    );
+  });
+
+  it("reminds whoever hasn't reviewed, in the last 3 days", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { exchangeId } = await request(guest.id, hostHome.id);
+    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    const completedAt = new Date("2027-03-01T10:00:00Z");
+    await db
+      .update(exchanges)
+      .set({ status: "completed", completedAt })
+      .where(eq(exchanges.id, exchangeId));
+    await submitReview(db, {
+      exchangeId,
+      authorId: host.id,
+      rating: 5,
+      body: "Easy guest, left the flat tidy and watered the plants.",
+      now: new Date("2027-03-02T10:00:00Z"),
+    });
+
+    expect(
+      await sendReviewReminders(ctx, new Date("2027-03-05T10:00:00Z")),
+    ).toBe(0);
+    expect(
+      await sendReviewReminders(ctx, new Date("2027-03-12T12:00:00Z")),
+    ).toBe(1);
+    expect(
+      await sendReviewReminders(ctx, new Date("2027-03-13T12:00:00Z")),
+    ).toBe(0);
+    expect(subjects(guest.email)).toEqual(["3 days left to review Ana"]);
+    expect(to(host.email)).toEqual([]);
+  });
+
+  it("runs every job in one call", async () => {
+    const report = await runScheduledJobs(ctx, new Date());
+    expect(Object.keys(report)).toEqual([
+      "expired",
+      "completed",
+      "reviewsPublished",
+      "outboxDelivered",
+      "outboxFailed",
+      "tripReminders",
+      "reviewReminders",
+      "pruned",
+    ]);
+    const pending = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from outbox_events where processed_at is null and attempts < 8`,
+    );
+    expect(pending.rows[0]!.n).toBe(0);
+  });
+});

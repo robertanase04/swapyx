@@ -138,6 +138,34 @@ async function conversationIdFor(tx: Tx, exchangeId: string) {
   return row?.id;
 }
 
+/**
+ * Recomputes the average shown on the homes reviewed in this exchange.
+ * The listing rows are locked first, and the average read in a statement
+ * after that, so two exchanges publishing at once can't both write a
+ * count that misses the other's review.
+ */
+async function refreshListingRatings(tx: Tx, exchangeId: string) {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    select id from listings
+    where id in (
+      select listing_id from reviews
+      where exchange_id = ${exchangeId} and listing_id is not null
+    )
+    order by id
+    for update
+  `);
+  for (const { id } of rows) {
+    await tx.execute(sql`
+      update listings set
+        rating_avg = (select avg(rating)::real from reviews
+                      where listing_id = ${id} and published_at is not null),
+        review_count = (select count(*)::int from reviews
+                        where listing_id = ${id} and published_at is not null)
+      where id = ${id}
+    `);
+  }
+}
+
 /** Publishes every unpublished review of an exchange, in one go. */
 async function publishExchangeReviews(
   tx: Tx,
@@ -155,6 +183,7 @@ async function publishExchangeReviews(
     )
     .returning({ id: reviews.id });
   if (published.length === 0) return [];
+  await refreshListingRatings(tx, exchange.id);
 
   const conversationId = await conversationIdFor(tx, exchange.id);
   if (conversationId) {

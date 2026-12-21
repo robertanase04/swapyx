@@ -116,3 +116,56 @@
     animation: none;
   }
 }
+
+/* Map pins on the explore page (MapLibre markers are plain DOM). */
+.swapyx-pin {
+  border-radius: 9999px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 4px 10px;
+  font: 700 13px/1.2 var(--font-sans);
+  box-shadow:
+    0 1px 2px rgb(19 28 58 / 0.18),
+    0 0 0 1px rgb(19 28 58 / 0.08);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 120ms ease,
+    background 120ms ease,
+    color 120ms ease;
+}
+.swapyx-pin:hover,
+.swapyx-pin.is-active {
+  background: var(--ink);
+  color: #fff;
+  transform: scale(1.08);
+  z-index: 2;
+}
+.swapyx-cluster {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: #fff;
+  font: 700 13px/1 var(--font-sans);
+  box-shadow: 0 0 0 6px rgb(39 67 221 / 0.22);
+  cursor: pointer;
+}
+.swapyx-popup {
+  display: grid;
+  gap: 2px;
+  color: var(--ink);
+  font: 400 13px/1.35 var(--font-sans);
+  text-decoration: none;
+}
+.swapyx-popup strong {
+  font-size: 14px;
+}
+.swapyx-popup em {
+  font-style: normal;
+  color: var(--muted-foreground);
+}
+.maplibregl-popup-content {
+  border-radius: 14px;
+  padding: 10px 12px;
+}

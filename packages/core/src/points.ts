@@ -6,6 +6,7 @@ import {
 } from "@swapyx/db";
 import { and, eq, sql } from "drizzle-orm";
 import { DomainError } from "./errors";
+import { enqueue } from "./outbox";
 import { inTransaction, type Executor, type Tx } from "./tx";
 
 /**
@@ -200,6 +201,12 @@ export async function captureHold(
     exchangeId: capture.exchangeId,
     description: capture.description,
     idempotencyKey: `capture:${capture.exchangeId}:host`,
+  });
+  await enqueue(tx, "points.captured", {
+    exchangeId: capture.exchangeId,
+    hostId: capture.hostId,
+    guestId: hold.userId,
+    amount: hold.amount,
   });
   return hold.amount;
 }
