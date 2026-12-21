@@ -22,3 +22,4 @@ export {
   type OutboxEvent,
   type OutboxTopic,
 } from "./outbox";
+export * from "./reviews";

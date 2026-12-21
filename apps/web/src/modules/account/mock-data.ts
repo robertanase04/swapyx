@@ -187,11 +187,34 @@ export type HistoryItem = {
   points: number | null;
   year: number;
   coverId: string;
+  /** A swap of homes, or a stay paid in points. */
+  kind: "reciprocal" | "points";
+  other: { name: string; initials: string; tone: string };
   reviewGiven: boolean;
+  /** Stars they gave, once both reviews are public. */
   reviewReceived: number | null;
+  /** While reviews can still be written: when that ends, and whether the
+   *  other member has already written theirs (still hidden). */
+  reviewWindow: { closesOn: string; theirsWritten: boolean } | null;
 };
 
 export const history: HistoryItem[] = [
+  {
+    id: "h3",
+    role: "host",
+    title: "Hosted Tom",
+    place: "Your home in Cluj-Napoca",
+    dates: "7 – 20 Dec 2026",
+    nights: 13,
+    points: 650,
+    year: 2026,
+    coverId: "lisbon-alfama",
+    kind: "points",
+    other: { name: "Tom", initials: "TR", tone: "#7a4fd6" },
+    reviewGiven: false,
+    reviewReceived: null,
+    reviewWindow: { closesOn: "3 Jan 2027", theirsWritten: true },
+  },
   {
     id: "h1",
     role: "host",
@@ -202,8 +225,11 @@ export const history: HistoryItem[] = [
     points: 700,
     year: 2026,
     coverId: "berlin-kreuzberg",
+    kind: "points",
+    other: { name: "Mira", initials: "MK", tone: "#2c6e5c" },
     reviewGiven: true,
     reviewReceived: 5,
+    reviewWindow: null,
   },
   {
     id: "h2",
@@ -215,21 +241,11 @@ export const history: HistoryItem[] = [
     points: -320,
     year: 2026,
     coverId: "canggu-villa",
+    kind: "points",
+    other: { name: "Wayan", initials: "WS", tone: "#b25c1d" },
     reviewGiven: true,
     reviewReceived: 5,
-  },
-  {
-    id: "h3",
-    role: "host",
-    title: "Hosted Tom",
-    place: "Your home in Cluj-Napoca",
-    dates: "18 – 30 Aug 2026",
-    nights: 12,
-    points: 610,
-    year: 2026,
-    coverId: "lisbon-alfama",
-    reviewGiven: false,
-    reviewReceived: null,
+    reviewWindow: null,
   },
 ];
 

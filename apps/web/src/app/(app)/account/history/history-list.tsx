@@ -1,6 +1,7 @@
 "use client";
 
-import { Coins, PenLine, Star } from "lucide-react";
+import { Coins, Lock, PenLine, Star } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { cn } from "cn";
 import { Pill, actionClass } from "@/components/account/ui";
@@ -96,16 +97,24 @@ export function HistoryList({ items }: { items: Item[] }) {
                           {item.reviewReceived}.0 from them
                         </span>
                       )}
-                      {!item.reviewGiven && (
-                        <button
-                          type="button"
+                      {!item.reviewGiven && item.reviewWindow && (
+                        <Link
+                          href={`/account/history/${item.id}/review`}
                           className={actionClass("primary", "px-3 py-1.5")}
                         >
                           <PenLine className="size-4" aria-hidden /> Write your
                           review
-                        </button>
+                        </Link>
                       )}
                     </div>
+                    {!item.reviewGiven && item.reviewWindow && (
+                      <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
+                        <Lock className="mt-px size-3.5 shrink-0" aria-hidden />
+                        {item.reviewWindow.theirsWritten
+                          ? `${item.other.name} has reviewed you. Write yours to read it, by ${item.reviewWindow.closesOn}.`
+                          : `Open until ${item.reviewWindow.closesOn}. Neither of you sees the other's review until both are in.`}
+                      </p>
+                    )}
                   </div>
                 </li>
               ))}

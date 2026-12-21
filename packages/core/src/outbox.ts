@@ -11,7 +11,10 @@ export type OutboxTopic =
   | "exchange.cancelled"
   | "exchange.completed"
   | "message.created"
-  | "points.captured";
+  | "points.captured"
+  | "review.submitted"
+  | "review.published"
+  | "review.responded";
 
 /** Call inside the transaction that makes the change. */
 export async function enqueue(

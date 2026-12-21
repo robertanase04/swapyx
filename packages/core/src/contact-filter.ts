@@ -43,14 +43,17 @@ function looksLikePhone(candidate: string): boolean {
   return true;
 }
 
-export function redactContactInfo(text: string): {
+export function redactContactInfo(
+  text: string,
+  replacement: string = HIDDEN,
+): {
   text: string;
   redacted: boolean;
 } {
   let redacted = false;
   const hide = () => {
     redacted = true;
-    return HIDDEN;
+    return replacement;
   };
 
   let result = text
@@ -59,7 +62,7 @@ export function redactContactInfo(text: string): {
     .replace(APP_HANDLE, hide)
     .replace(HANDLE, (_match, lead: string) => {
       redacted = true;
-      return `${lead}${HIDDEN}`;
+      return `${lead}${replacement}`;
     });
 
   result = result.replace(PHONE_CANDIDATE, (match) =>

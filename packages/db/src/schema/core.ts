@@ -157,6 +157,8 @@ export const exchanges = pgTable(
       onDelete: "set null",
     }),
     closeReason: text("close_reason"),
+    /** When the last check-out passed; reviews close 14 days later. */
+    completedAt: timestamp("completed_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -171,6 +173,10 @@ export const exchanges = pgTable(
       .on(t.requesterId, t.hostListingId)
       .where(sql`${t.status} = 'requested'`),
     check("exchanges_not_self", sql`${t.requesterId} <> ${t.hostId}`),
+    check(
+      "exchanges_completed_at",
+      sql`(${t.status} = 'completed') = (${t.completedAt} is not null)`,
+    ),
     check(
       "exchanges_kind_matches",
       sql`(${t.kind} = 'reciprocal') = (${t.requesterListingId} is not null)`,

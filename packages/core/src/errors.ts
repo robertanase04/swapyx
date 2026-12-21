@@ -15,7 +15,10 @@ export type DomainErrorCode =
   | "INSUFFICIENT_POINTS"
   | "BLOCKED"
   | "CONTACT_LOCKED"
-  | "STAY_STARTED";
+  | "STAY_STARTED"
+  /** The 14 days to write a review have passed. */
+  | "REVIEW_CLOSED"
+  | "ALREADY_REVIEWED";
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode;

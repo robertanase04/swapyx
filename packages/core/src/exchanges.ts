@@ -650,7 +650,7 @@ export async function completeFinishedExchanges(
   return inTransaction(db, async (tx) => {
     const done = await tx
       .update(exchanges)
-      .set({ status: "completed" })
+      .set({ status: "completed", completedAt: sql`now()` })
       .where(
         and(
           eq(exchanges.status, "confirmed"),
