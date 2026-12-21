@@ -2,12 +2,12 @@ import { isDomainError } from "@swapyx/core";
 import { listingSearchSchema, searchParamsToObject } from "@swapyx/validation";
 import { z } from "zod";
 import { apiError } from "@/lib/api-response";
-import { rateLimiter, rateLimitKey } from "@/lib/rate-limit";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { findListings } from "@/modules/search/server";
 
 /** GET /api/v1/listings?q=lisbon&checkIn=…&checkOut=…&amenities=bikes,garden */
 export async function GET(request: Request) {
-  const limit = await rateLimiter.check(rateLimitKey(request, "search"));
+  const limit = await checkRateLimit(request, "search");
   if (!limit.allowed) {
     return apiError(429, "rate_limited", "Too many searches. Wait a moment.", {
       headers: { "Retry-After": String(limit.retryAfterSeconds) },

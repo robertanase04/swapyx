@@ -2,3 +2,4 @@ export * from "./api";
 export * from "./waitlist";
 export * from "./amenities";
 export * from "./search";
+export * from "./legal";

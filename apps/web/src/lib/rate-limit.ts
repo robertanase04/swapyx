@@ -1,25 +1,51 @@
 import "server-only";
 
+import { hitRateLimit } from "@swapyx/core";
+import { getDb } from "@swapyx/db";
+
 export type RateLimitResult =
   { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
-export interface RateLimiter {
-  check(key: string): Promise<RateLimitResult>;
-}
+/** How many requests each action allows per IP address, and per how long. */
+const limits = {
+  waitlist: { max: 5, windowSeconds: 600 },
+  report: { max: 5, windowSeconds: 3600 },
+  legal: { max: 10, windowSeconds: 600 },
+  // Typing in the "Where" box and panning the map send many requests.
+  search: { max: 120, windowSeconds: 60 },
+  map: { max: 240, windowSeconds: 60 },
+  places: { max: 240, windowSeconds: 60 },
+} as const;
+
+export type RateLimitedAction = keyof typeof limits;
 
 /**
- * Hook point: allows everything for now. Replace with a shared store such as
- * Upstash Redis before launch. An in-memory counter would not work, because
- * each serverless instance has its own memory.
+ * Counted in Postgres, so every serverless instance sees the same numbers.
+ * If the database can't be reached we let the request through: the
+ * request itself will then fail on the database anyway.
  */
-export const rateLimiter: RateLimiter = {
-  async check() {
+export async function checkRateLimit(
+  request: Request,
+  action: RateLimitedAction,
+): Promise<RateLimitResult> {
+  const { max, windowSeconds } = limits[action];
+  try {
+    return await hitRateLimit(
+      getDb(),
+      rateLimitKey(request, action),
+      max,
+      windowSeconds,
+    );
+  } catch {
     return { allowed: true };
-  },
-};
+  }
+}
 
 /** Vercel sets x-forwarded-for itself, so clients cannot spoof it there. */
-export function rateLimitKey(request: Request, action: string): string {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return `${action}:${ip || "unknown"}`;
+function rateLimitKey(request: Request, action: string): string {
+  return `${action}:${clientIp(request) ?? "unknown"}`;
+}
+
+export function clientIp(request: Request): string | null {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
 }

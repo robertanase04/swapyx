@@ -2,6 +2,7 @@ import { SwapScene } from "@/components/landing/swap-scene";
 import { Wordmark } from "@/components/landing/wordmark";
 import { Button } from "@/components/ui/button";
 import { WaitlistForm } from "@/modules/waitlist";
+import { SiteFooter } from "@/components/legal/site-footer";
 
 const steps = [
   {
@@ -121,9 +122,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className={`${container} py-8 text-sm text-muted-foreground`}>
-        Swapyx, swap homes for weeks or months
-      </footer>
+      <SiteFooter narrow />
     </>
   );
 }
