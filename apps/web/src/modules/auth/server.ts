@@ -4,6 +4,7 @@ import { createAuth, type Auth } from "@swapyx/auth";
 import { getDb } from "@swapyx/db";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
+import { siteUrl } from "@/lib/site-url";
 import { sendAccountMail } from "@/modules/notifications/server";
 
 const globalForAuth = globalThis as typeof globalThis & { swapyxAuth?: Auth };
@@ -26,10 +27,7 @@ export function getAuth(): Auth {
   globalForAuth.swapyxAuth = createAuth({
     db: getDb(),
     secret,
-    baseURL:
-      env.BETTER_AUTH_URL ??
-      env.NEXT_PUBLIC_SITE_URL ??
-      "http://localhost:3000",
+    baseURL: siteUrl(),
     sendMail: sendAccountMail,
     social: {
       google: pair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),

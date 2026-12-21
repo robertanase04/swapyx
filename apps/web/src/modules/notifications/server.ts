@@ -7,18 +7,11 @@ import {
   type MailContext,
 } from "@swapyx/notifications";
 import { randomUUID } from "node:crypto";
+import { siteUrl } from "@/lib/site-url";
 
 const globalForMail = globalThis as typeof globalThis & {
   swapyxMail?: MailContext;
 };
-
-export function siteUrl(): string {
-  return (
-    process.env.BETTER_AUTH_URL ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "http://localhost:3000"
-  );
-}
 
 /**
  * Everything that sends e-mail shares this. EMAIL_PROVIDER picks the

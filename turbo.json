@@ -9,6 +9,8 @@
         "DATABASE_URL",
         "NEXT_PUBLIC_SITE_URL",
         "BETTER_AUTH_*",
+        "VERCEL_ENV",
+        "VERCEL_BRANCH_URL",
         "GOOGLE_*",
         "APPLE_*",
         "LINKEDIN_*"
