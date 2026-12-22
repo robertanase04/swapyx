@@ -1,16 +1,22 @@
-import { exchanges, subscriptions } from "@swapyx/db";
+import { exchanges, listings, outboxEvents, subscriptions } from "@swapyx/db";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   FOUNDING_HOMES,
   acceptExchange,
+  endingMemberships,
   foundingHomesLeft,
   hasFoundingOffer,
   isAvailable,
+  matchHomesToMemberships,
   membershipLevel,
+  pauseHome,
   proposeDates,
   publishHome,
+  removeHome,
   requestExchange,
+  showHomesAgain,
+  updateHome,
 } from "../src";
 import {
   createListing,
@@ -192,5 +198,160 @@ describe("asking and confirming", () => {
         now: NOW,
       }),
     ).rejects.toMatchObject({ code: "MEMBERSHIP_REQUIRED" });
+  });
+});
+
+describe("when a membership ends", () => {
+  const ended: Subscription = { plan: "pro", status: "canceled" };
+  const statusOf = async (id: string) =>
+    (await db.select().from(listings).where(eq(listings.id, id)))[0]!.status;
+  const setPlan = (userId: string, plan: Subscription) =>
+    db.update(subscriptions).set(plan).where(eq(subscriptions.userId, userId));
+  const told = async (userId: string) =>
+    (await db.select().from(outboxEvents)).filter(
+      (e) =>
+        e.topic === "membership.homes_hidden" &&
+        (e.payload as { userId: string }).userId === userId,
+    ).length;
+
+  it("hides public homes once, tells the owner, and shows them again", async () => {
+    const owner = await member(ended);
+    const [home, second] = [
+      await createListing(owner.id),
+      await createListing(owner.id),
+    ];
+    const paused = await createListing(owner.id, { status: "paused" });
+    await matchHomesToMemberships(db, true, NOW);
+    await matchHomesToMemberships(db, true, NOW);
+    expect(await statusOf(home.id)).toBe("paused");
+    expect(await statusOf(second.id)).toBe("paused");
+    expect(await told(owner.id)).toBe(1);
+
+    expect(await showHomesAgain(db, owner.id, NOW)).toBe(0);
+    await setPlan(owner.id, { status: "trialing" });
+    expect(await showHomesAgain(db, owner.id, NOW)).toBe(2);
+    expect(await statusOf(home.id)).toBe("published");
+    // The owner's own pause is theirs to end.
+    expect(await statusOf(paused.id)).toBe("paused");
+  });
+
+  it("hides only after free months, and never what was not required", async () => {
+    const free = await member({ foundingAt: NOW, freeUntil: NOW });
+    const running = await member({
+      ...ended,
+      freeUntil: new Date(NOW.getTime() + 1000),
+    });
+    const late = await member({ plan: "pro", status: "past_due" });
+    const never = await member(null);
+    const opened = await member({});
+    const homes: { id: string }[] = [];
+    for (const { id } of [free, running, late, never, opened]) {
+      homes.push(await createListing(id));
+    }
+    const statuses = () => Promise.all(homes.map(({ id }) => statusOf(id)));
+    await matchHomesToMemberships(db, false, NOW);
+    expect(await statuses()).toEqual(Array(5).fill("published"));
+    await matchHomesToMemberships(db, true, NOW);
+    expect(await statuses()).toEqual(["paused", ...Array(4).fill("published")]);
+    // Turning the rule off brings everything back.
+    await matchHomesToMemberships(db, false, NOW);
+    expect(await statuses()).toEqual(Array(5).fill("published"));
+  });
+
+  it("brings homes back by the job too", async () => {
+    const owner = await member(ended);
+    const home = await createListing(owner.id);
+    await matchHomesToMemberships(db, true, NOW);
+    await setPlan(owner.id, paid);
+    await matchHomesToMemberships(db, true, NOW);
+    expect(await statusOf(home.id)).toBe("published");
+  });
+
+  it("leaves a confirmed stay as agreed", async () => {
+    const host = await member(paid);
+    const guest = await member(paid, 5000);
+    const home = await createListing(host.id);
+    const { exchangeId } = await requestExchange(db, {
+      kind: "points",
+      requesterId: guest.id,
+      hostListingId: home.id,
+      checkIn: day(30),
+      checkOut: day(40),
+      message: NOTE,
+      now: NOW,
+    });
+    await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
+    await setPlan(host.id, ended);
+    await matchHomesToMemberships(db, true, NOW);
+    expect(await statusOf(home.id)).toBe("paused");
+    const [row] = await db
+      .select()
+      .from(exchanges)
+      .where(eq(exchanges.id, exchangeId));
+    expect(row!.status).toBe("confirmed");
+    expect(await isAvailable(db, home.id, day(30), day(40))).toBe(false);
+  });
+
+  it("keeps a hidden home complete, and lets the owner publish or remove it", async () => {
+    const owner = await member(ended);
+    const [home, other] = [
+      await createListing(owner.id, {
+        latitude: 3_871_000,
+        longitude: -914_000,
+        description: "A quiet flat with a desk by the window. ".repeat(10),
+      }),
+      await createListing(owner.id),
+    ];
+    await matchHomesToMemberships(db, true, NOW);
+    await expect(
+      updateHome(db, {
+        ownerId: owner.id,
+        listingId: home.id,
+        version: 2,
+        section: "about",
+        values: { title: "Bright flat with a desk", description: "" },
+      } as never),
+    ).rejects.toMatchObject({ code: "INVALID" });
+    await removeHome(db, { ownerId: owner.id, listingId: other.id });
+    await publishHome(db, {
+      ownerId: owner.id,
+      listingId: home.id,
+      photosRequired: false,
+    });
+    await pauseHome(db, { ownerId: owner.id, listingId: home.id });
+    await setPlan(owner.id, paid);
+    await matchHomesToMemberships(db, true, NOW);
+    expect(await statusOf(home.id)).toBe("paused");
+  });
+
+  it("knows which memberships end and which renew", async () => {
+    const soon = new Date(NOW.getTime() + 5 * 86_400_000);
+    const later = new Date(NOW.getTime() + 60 * 86_400_000);
+    const cancelled = { ...paid, cancelAtPeriodEnd: true };
+    const cases: [Subscription, { free: boolean } | null][] = [
+      [{ freeUntil: soon }, { free: true }],
+      [{ freeUntil: later }, null],
+      [{ freeUntil: NOW }, null],
+      [{ ...paid, currentPeriodEnd: soon }, null],
+      [{ ...cancelled, currentPeriodEnd: soon }, { free: false }],
+      [{ ...paid, freeUntil: soon, currentPeriodEnd: later }, null],
+      [{ ...cancelled, freeUntil: soon, currentPeriodEnd: later }, null],
+      [{ ...cancelled, freeUntil: later, currentPeriodEnd: soon }, null],
+      [{ ...ended, freeUntil: soon, currentPeriodEnd: later }, { free: true }],
+      [{ ...ended, currentPeriodEnd: soon }, null],
+    ];
+    const members: { id: string }[] = [];
+    for (const [plan] of cases) members.push(await member(plan));
+    const until = new Date(NOW.getTime() + 14 * 86_400_000);
+    const ending = await endingMemberships(db, until, NOW);
+    for (const [index, [, expected]] of cases.entries()) {
+      const found = ending.find((e) => e.userId === members[index]!.id);
+      if (expected) {
+        expect(found, `case ${index}`).toMatchObject({
+          ...expected,
+          endsAt: soon,
+        });
+      } else expect(found, `case ${index}`).toBeUndefined();
+    }
   });
 });

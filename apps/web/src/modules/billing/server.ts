@@ -7,6 +7,7 @@ import {
   handleStripeEvent,
   loadPrices,
   sendDueRefunds,
+  stopClosedSubscriptions,
   type Billing,
   type Prices,
 } from "@swapyx/billing";
@@ -100,6 +101,23 @@ export async function settleRefunds(): Promise<number> {
     return await sendDueRefunds(billing);
   } catch (error) {
     console.error("Could not send refunds", error);
+    return 0;
+  }
+}
+
+/**
+ * Stops the payments of a member who is closing their account, or of all of
+ * them. Never throws: the scheduled jobs try again.
+ */
+export async function settleClosedSubscriptions(
+  userId?: string,
+): Promise<number> {
+  const billing = getBilling();
+  if (!billing) return 0;
+  try {
+    return await stopClosedSubscriptions(billing, userId);
+  } catch (error) {
+    console.error("Could not stop subscriptions of closing accounts", error);
     return 0;
   }
 }

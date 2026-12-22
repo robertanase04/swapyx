@@ -97,6 +97,9 @@ function swapDetails(data: SwapData): EmailContent["details"] {
   return rows;
 }
 
+/** "home is" or "homes are". */
+const homesWord = (homes: number) => (homes === 1 ? "home is" : "homes are");
+
 const swapUrl = (data: { exchangeId: string }, url: Url) =>
   url(`/swaps?exchange=${data.exchangeId}`);
 
@@ -763,6 +766,97 @@ export const templates = {
           label: d.reason ? "Try again" : "See your verification",
           url: url("/account/verification"),
         },
+      },
+    }),
+  }),
+
+  // Sent whatever the settings say: they are about what the member pays for.
+  membership_ending: define<{
+    recipientName: string;
+    endsOn: string;
+    /** The free months of one of the first homes, not a cancelled plan. */
+    free: boolean;
+    /** Public homes that will be hidden. */
+    homes: number;
+  }>({
+    category: "security",
+    sample: {
+      recipientName: "Ana",
+      endsOn: "2027-07-10",
+      free: true,
+      homes: 1,
+    },
+    render: (d, url) => ({
+      subject: `Your ${d.free ? "free months end" : "membership ends"} on ${formatDate(d.endsOn)}`,
+      content: {
+        preheader: "Nothing is charged. Swaps you've agreed go ahead.",
+        heading: `Your ${d.free ? "free months end" : "membership ends"} on ${formatDate(d.endsOn)}`,
+        paragraphs: [
+          d.free
+            ? `Hi ${d.recipientName}, your home was one of the first on Swapyx, and the free months that came with it are almost over. Nothing renews by itself and nothing is charged.`
+            : `Hi ${d.recipientName}, you cancelled your membership, so it won't renew and nothing more is charged.`,
+          `After that day ${
+            d.homes > 0
+              ? `your ${homesWord(d.homes)} hidden from other members, and you can't`
+              : "you can't"
+          } ask for or confirm new stays. Swaps that are already confirmed go ahead as agreed.`,
+          d.free
+            ? "To carry on without a break, start a membership before then."
+            : "Changed your mind? Turn renewing back on before then.",
+        ],
+        cta: {
+          label: d.free ? "See the membership" : "Keep your membership",
+          url: url("/account/membership"),
+        },
+      },
+    }),
+  }),
+
+  membership_ended: define<{ recipientName: string; homes: number }>({
+    category: "security",
+    sample: { recipientName: "Ana", homes: 1 },
+    render: (d, url) => ({
+      subject: `Your membership ended, and your ${homesWord(d.homes)} hidden`,
+      content: {
+        preheader: "Nothing is lost: it all comes back with your membership.",
+        heading: `Your ${homesWord(d.homes)} hidden for now`,
+        paragraphs: [
+          `Hi ${d.recipientName}, your membership has ended, so other members can't find your ${d.homes === 1 ? "home" : "homes"} any more.`,
+          "Swaps that are already confirmed go ahead as agreed. Photos, texts and calendar are kept.",
+          `Start your membership again and your ${d.homes === 1 ? "home is" : "homes are"} public again right away.`,
+        ],
+        cta: {
+          label: "Start your membership",
+          url: url("/account/membership"),
+        },
+      },
+    }),
+  }),
+
+  account_closing: define<{
+    recipientName: string;
+    closesOn: string;
+    hasMembership: boolean;
+  }>({
+    category: "security",
+    sample: {
+      recipientName: "Ana",
+      closesOn: "2027-02-09",
+      hasMembership: true,
+    },
+    render: (d, url) => ({
+      subject: `Your Swapyx account closes on ${formatDate(d.closesOn)}`,
+      content: {
+        preheader: "You can keep it until then.",
+        heading: `Your account closes on ${formatDate(d.closesOn)}`,
+        paragraphs: [
+          `Hi ${d.recipientName}, you asked us to close your account. Your profile and homes are hidden, and open requests and swaps that hadn't started are cancelled.`,
+          ...(d.hasMembership
+            ? ["Your membership won't renew, so you aren't charged again."]
+            : []),
+          "Changed your mind, or wasn't it you? Sign in before that day and keep your account.",
+        ],
+        cta: { label: "Keep my account", url: url("/account/privacy") },
       },
     }),
   }),

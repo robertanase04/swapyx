@@ -127,8 +127,13 @@ export default async function AccountOverview() {
     <>
       {member.deleteAfter && (
         <p className="mb-4 rounded-2xl bg-warning-soft px-5 py-4 text-warning">
-          Your account closes on {formatDate(member.deleteAfter)}. Contact us
-          before then if you want to keep it.
+          Your account closes on {formatDate(member.deleteAfter)}.{" "}
+          <Link
+            href="/account/privacy#close"
+            className="font-semibold underline underline-offset-2"
+          >
+            Keep it
+          </Link>
         </p>
       )}
       <section className="relative overflow-hidden rounded-2xl bg-ink p-6 text-white sm:p-8">

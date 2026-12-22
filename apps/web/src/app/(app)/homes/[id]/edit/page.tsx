@@ -70,16 +70,20 @@ export default async function EditorOverview({
           ) : (
             <>
               <h2 className="text-3xl font-bold tracking-tight">
-                {home.status === "paused"
-                  ? "Your home is paused"
-                  : ready
-                    ? "Ready when you are"
-                    : "Almost there"}
+                {home.membershipPausedAt
+                  ? "Your home is hidden"
+                  : home.status === "paused"
+                    ? "Your home is paused"
+                    : ready
+                      ? "Ready when you are"
+                      : "Almost there"}
               </h2>
               <p className="mt-2 max-w-[46ch] text-white/75">
-                {ready
-                  ? "Once it's public, members can find it and ask for a stay. Nothing is agreed until you say yes."
-                  : "This is what your home still needs before others can see it."}
+                {home.membershipPausedAt
+                  ? "Your membership ended, so other members can't find it. Stays you agreed to go ahead, and it's public again as soon as you have a membership."
+                  : ready
+                    ? "Once it's public, members can find it and ask for a stay. Nothing is agreed until you say yes."
+                    : "This is what your home still needs before others can see it."}
               </p>
               {!ready && (
                 <ul className="mt-5 divide-y divide-white/10 rounded-xl bg-white/[0.06]">

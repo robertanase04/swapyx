@@ -365,6 +365,8 @@ export async function getOwnHomes(userId: string) {
   const { rows } = await getDb().execute<{
     id: string;
     status: "draft" | "published" | "paused" | "archived";
+    /** Paused because the membership ended, not by the member. */
+    membership_paused_at: string | null;
     title: string;
     city: string;
     neighborhood: string | null;
@@ -377,7 +379,7 @@ export async function getOwnHomes(userId: string) {
     accepts_points: boolean;
     photo_url: string | null;
   }>(sql`
-    select id, status, title, city, neighborhood, wifi_mbps, wifi_tested_at,
+    select id, status, membership_paused_at, title, city, neighborhood, wifi_mbps, wifi_tested_at,
            workspace_note, description, house_rules, points_per_night,
            accepts_points, ${coverPhotoSql("listings")} as photo_url
     from listings

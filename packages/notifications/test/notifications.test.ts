@@ -2,6 +2,7 @@ import {
   grantPoints,
   acceptExchange,
   cancelExchange,
+  closeAccount,
   completeFinishedExchanges,
   declineExchange,
   expireRequests,
@@ -19,6 +20,7 @@ import {
   emailDeliveries,
   emailSuppressions,
   exchanges,
+  subscriptions,
   users,
 } from "@swapyx/db";
 import { eq, sql } from "drizzle-orm";
@@ -33,6 +35,7 @@ import {
   runSteps,
   scheduledJobs,
   sendExpiryReminders,
+  sendMembershipReminders,
   sendReviewReminders,
   sendTemplate,
   sendTripReminders,
@@ -586,6 +589,55 @@ describe("scheduled e-mails", () => {
     ]);
   });
 
+  it("reminds twice before free months end, and says when homes are hidden", async () => {
+    const owner = await createUser("Ana");
+    await createListing(owner.id);
+    // Off in the settings doesn't matter: it's about their membership.
+    await setEmailEnabled(db, owner.id, "news", false);
+    await db.insert(subscriptions).values({
+      userId: owner.id,
+      freeUntil: new Date("2031-06-30T10:00:00Z"),
+    });
+    for (const now of ["06-10", "06-17", "06-18", "06-28", "06-29"]) {
+      await sendMembershipReminders(ctx, new Date(`2031-${now}T10:00:00Z`));
+    }
+    const reminder = "Your free months end on Mon, 30 Jun 2031";
+    expect(subjects(owner.email)).toEqual([reminder, reminder]);
+    expect(to(owner.email)[0]!.text).toContain("your home is hidden");
+
+    const after = new Date("2031-06-30T10:01:00Z");
+    await runSteps(scheduledJobs(ctx, after, true));
+    await runSteps(scheduledJobs(ctx, after, true));
+    expect(subjects(owner.email).slice(2)).toEqual([
+      "Your membership ended, and your home is hidden",
+    ]);
+  });
+
+  it("sends one reminder for a plan cancelled in its last days", async () => {
+    const member = await createUser("Mira");
+    await db.insert(subscriptions).values({
+      userId: member.id,
+      plan: "pro",
+      cancelAtPeriodEnd: true,
+      currentPeriodEnd: new Date("2031-09-30T10:00:00Z"),
+    });
+    await sendMembershipReminders(ctx, new Date("2031-09-28T10:00:00Z"));
+    await sendMembershipReminders(ctx, new Date("2031-09-29T10:00:00Z"));
+    expect(subjects(member.email)).toEqual([
+      "Your membership ends on Tue, 30 Sept 2031",
+    ]);
+    expect(to(member.email)[0]!.text).not.toContain("hidden");
+  });
+
+  it("confirms by e-mail that an account is closing", async () => {
+    const member = await createUser("Greta");
+    await closeAccount(db, { userId: member.id, now: NOW });
+    await deliver();
+    expect(subjects(member.email)).toEqual([
+      "Your Swapyx account closes on Tue, 9 Feb 2027",
+    ]);
+  });
+
   it("runs every job in one call", async () => {
     const { report, broken } = await runSteps(scheduledJobs(ctx, new Date()));
     expect(broken).toEqual([]);
@@ -593,12 +645,14 @@ describe("scheduled e-mails", () => {
       "expired",
       "completed",
       "pointsExpired",
+      "homesMatched",
       "reviewsPublished",
       "outboxDelivered",
       "outboxFailed",
       "tripReminders",
       "reviewReminders",
       "expiryReminders",
+      "membershipReminders",
       "pruned",
     ]);
     const pending = await db.execute<{ n: number }>(

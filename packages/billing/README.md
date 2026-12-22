@@ -9,6 +9,7 @@ is kept here.
 - `checkout.ts`: starts a purchase. It grants nothing.
 - `sync.ts`: applies what Stripe reports, through the webhook at
   `/api/v1/stripe/webhook` or when the member returns to their swaps or the membership page.
+- `closing.ts`: stops the subscription of a member who closes their account.
 - `refunds.ts`: sends back the money of stays that didn't happen.
 
 Without `STRIPE_SECRET_KEY` nothing is for sale, and a guest needs all the
@@ -73,8 +74,23 @@ of them again.
 - The first 100 members to publish a home without a membership get 6 months
   free, with no card.
 
-A home stays public when its owner's membership ends, but they can't confirm
-anything until they pay again.
+When a membership ends, a timed job hides its member's public homes
+(`matchHomesToMemberships`) and e-mails them; confirmed swaps go ahead. The
+homes come back by themselves with the next membership, but not the ones the
+owner had paused. A failed payment hides nothing while Stripe is still trying.
+Members get an e-mail 14 and 3 days before free months or a cancelled plan
+end. All of this is off while the rules are.
+
+A home that was already public when the rules are turned on, of a member who
+never had a membership, stays public. Decide what to do with those first.
+
+## Closing an account
+
+Closing stops the renewal at once; after the 30 days to change one's mind the
+subscription is cancelled at Stripe. One with a failed payment is cancelled at
+once. `/api/v1/cron/tick` tries again what Stripe missed. Coming back doesn't
+turn renewing on again. Nothing erases the member's data after the 30 days yet;
+that has to come after the cancellation.
 
 ## Membership bonuses
 

@@ -1,0 +1,2 @@
+ALTER TABLE "listings" ADD COLUMN "membership_paused_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "listings" ADD CONSTRAINT "listings_membership_pause_is_paused" CHECK ("listings"."membership_paused_at" is null or "listings"."status" = 'paused');

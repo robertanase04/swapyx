@@ -47,6 +47,8 @@ export class FakeStripe {
   refunds = new Map<string, string>();
   refundsFail = false;
   cardDeclined = false;
+  /** Changes to subscriptions fail. */
+  down = false;
   /** Runs before a session is returned, such as to deliver a webhook early. */
   onSessionCreated: ((session: Fake) => Promise<void>) | null = null;
 
@@ -100,7 +102,21 @@ export class FakeStripe {
     },
     subscriptions: {
       retrieve: async (id: string) => this.get(this.subscriptions, id),
-      update: async (id: string) => {
+      cancel: async (id: string) => {
+        if (this.down) throw new Error("Stripe is down");
+        const subscription = this.subscriptions.get(id)!;
+        if (subscription.status === "canceled") throw new Error("Already");
+        subscription.status = "canceled";
+      },
+      update: async (
+        id: string,
+        { cancel_at_period_end, trial_end }: Stripe.SubscriptionUpdateParams,
+      ) => {
+        if (this.down) throw new Error("Stripe is down");
+        if (!trial_end) {
+          Object.assign(this.subscriptions.get(id)!, { cancel_at_period_end });
+          return;
+        }
         if (this.cardDeclined) {
           throw new StripeLib.errors.StripeCardError({
             type: "card_error",

@@ -170,7 +170,14 @@ export async function getHomeDetail(
     join user_profiles p on p.user_id = l.owner_id
     where l.id = ${id}::uuid
       and ((l.status = 'published' and u.status = 'active')
-           or (l.owner_id = ${viewerId}::uuid and l.status <> 'archived'))
+           or (l.owner_id = ${viewerId}::uuid and l.status <> 'archived')
+           -- Hidden or paused, but part of a swap this member still has.
+           or (l.status = 'paused' and exists (
+             select 1 from exchanges e
+             where ${viewerId}::uuid in (e.host_id, e.requester_id)
+               and l.id in (e.host_listing_id, e.requester_listing_id)
+               and (e.status = 'confirmed'
+                    or (e.status = 'requested' and e.expires_at > now())))))
   `);
   const row = rows[0];
   if (!row) return null;
