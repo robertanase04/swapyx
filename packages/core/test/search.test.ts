@@ -54,7 +54,11 @@ describe("text helpers", () => {
     expect(countryCodeFor("Allemagne")).toBe("DE");
     expect(countryCodeFor("Rumänien")).toBe("RO");
     expect(countryCodeFor("葡萄牙")).toBe("PT");
+    expect(countryCodeFor("United Kingdom")).toBe("GB");
+    expect(countryCodeFor("Frankreich")).toBe("FR");
+    expect(countryCodeFor("Serbia")).toBe("RS");
     expect(countryCodeFor("ro")).toBe("RO");
+    expect(countryCodeFor("uk")).toBe("GB");
     expect(countryCodeFor("Lisbon")).toBeNull();
   });
 });
