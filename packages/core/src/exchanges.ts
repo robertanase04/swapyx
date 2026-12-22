@@ -10,6 +10,12 @@ import {
 import { stayPoints } from "@swapyx/validation";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { isAvailable, lockListings, rethrowOverlap } from "./calendar";
+import {
+  hostAgreed,
+  missingFor,
+  PAY_WITHIN_MS,
+  returnBoughtPoints,
+} from "./bookings";
 import { redactContactInfo } from "./contact-filter";
 import { formatRange, nightsBetween, parseDate, toDateString } from "./dates";
 import { DomainError } from "./errors";
@@ -37,6 +43,10 @@ import { inTransaction, PG, pgCode, pgConstraint, type Tx } from "./tx";
  * not put them there can accept them, and that confirms the swap: the other
  * member agreed by offering them. The tentative calendar entries always hold
  * those dates, so the rules about overlapping stays see what may happen.
+ *
+ * A guest short of points can still ask, if points are for sale. The host's
+ * yes then waits (hostAcceptedOffer) for the guest to buy what is missing,
+ * and the payment confirms the stay.
  *
  * Every transition is one conditional UPDATE ... WHERE status = <from>.
  * If two people act at once (the host accepts while the guest withdraws),
@@ -125,7 +135,9 @@ async function afterTransition(
   const text =
     reason === "dates_taken"
       ? "These dates were confirmed for another swap, so this request was closed."
-      : SYSTEM_TEXT[to];
+      : reason === "not_paid"
+        ? "The missing points weren't bought in time, so this request was closed."
+        : SYSTEM_TEXT[to];
   if (conversationId && text) {
     await postSystemMessage(tx, conversationId, text, actorId);
   }
@@ -184,8 +196,31 @@ export type RequestInput = {
   hostCheckIn?: string;
   hostCheckOut?: string;
   message: string;
+  /** Points are for sale, so the guest may ask with too few. */
+  mayBuyPoints?: boolean;
   now?: Date;
 };
+
+/** Early answer for a guest: enough points, or allowed to buy the rest. */
+async function checkPoints(
+  tx: Tx,
+  guestId: string,
+  total: number,
+  nights: number,
+  mayBuy = false,
+) {
+  if (mayBuy) {
+    await missingFor(tx, guestId, total, nights);
+    return;
+  }
+  const { available } = await getBalance(tx, guestId);
+  if (available < total) {
+    throw new DomainError(
+      "INSUFFICIENT_POINTS",
+      `This stay costs ${total} points and you have ${available}.`,
+    );
+  }
+}
 
 export async function requestExchange(
   db: Database,
@@ -251,13 +286,13 @@ export async function requestExchange(
         listing.pointsPerNight,
         nights,
       ));
-      const balance = await getBalance(tx, input.requesterId);
-      if (balance.available < pointsTotal) {
-        throw new DomainError(
-          "INSUFFICIENT_POINTS",
-          `This stay costs ${pointsTotal} points and you have ${balance.available}.`,
-        );
-      }
+      await checkPoints(
+        tx,
+        input.requesterId,
+        pointsTotal,
+        nights,
+        input.mayBuyPoints,
+      );
     } else {
       if (!listing.acceptsSwaps) {
         throw new DomainError("INVALID", "This home only takes points.");
@@ -430,97 +465,131 @@ const DATES_CHANGED = "The dates have changed. Look at the new ones first.";
  * offerNumber is the offer the member was looking at: if another has
  * replaced it since, nothing is confirmed.
  */
-export async function acceptExchange(
+export function acceptExchange(
   db: Database,
-  input: {
-    exchangeId: string;
-    memberId: string;
-    offerNumber?: number;
-    now?: Date;
-  },
-): Promise<{ declinedOverlapping: string[] }> {
+  input: AcceptInput,
+): Promise<Accepted> {
+  return inTransaction(db, (tx) => acceptExchangeIn(tx, input));
+}
+
+export type AcceptInput = {
+  exchangeId: string;
+  memberId: string;
+  offerNumber?: number;
+  /** Points are for sale, so a guest without enough gets time to buy. */
+  mayBuyPoints?: boolean;
+  now?: Date;
+};
+export type Accepted = {
+  declinedOverlapping: string[];
+  /** The host agreed, and the guest now has to buy points. */
+  awaitingPayment: boolean;
+};
+
+/** acceptExchange inside a transaction that does more, such as a payment. */
+export async function acceptExchangeIn(
+  tx: Tx,
+  input: AcceptInput,
+): Promise<Accepted> {
   const now = input.now ?? new Date();
+  let exchange = await loadExchange(tx, input.exchangeId);
+  if (
+    !exchange ||
+    (exchange.hostId !== input.memberId &&
+      exchange.requesterId !== input.memberId)
+  ) {
+    throw new DomainError("NOT_FOUND", "Request not found.");
+  }
 
-  return inTransaction(db, async (tx) => {
-    const exchange = await loadExchange(tx, input.exchangeId);
-    if (
-      !exchange ||
-      (exchange.hostId !== input.memberId &&
-        exchange.requesterId !== input.memberId)
-    ) {
-      throw new DomainError("NOT_FOUND", "Request not found.");
+  // Layer 1: one calendar change per listing at a time.
+  await lockListings(
+    tx,
+    [exchange.hostListingId, exchange.requesterListingId].filter(
+      (id): id is string => id !== null,
+    ),
+  );
+
+  // From here on nobody can suggest other dates or close the request.
+  await lockExchange(tx, exchange.id);
+  exchange = (await loadExchange(tx, exchange.id))!;
+  const offer = await currentOffer(tx, exchange.id);
+  if (input.offerNumber !== undefined && input.offerNumber !== offer.number) {
+    throw new DomainError("STATE_CHANGED", DATES_CHANGED);
+  }
+
+  if (
+    input.mayBuyPoints &&
+    exchange.kind === "points" &&
+    exchange.status === "requested" &&
+    exchange.expiresAt > now &&
+    input.memberId === exchange.hostId &&
+    offer.proposerId === exchange.requesterId
+  ) {
+    const { available } = await getBalance(tx, exchange.requesterId);
+    if (available < offer.pointsTotal) {
+      await waitForPayment(tx, exchange, offer, now);
+      return { declinedOverlapping: [], awaitingPayment: true };
     }
+  }
 
-    // Layer 1: one calendar change per listing at a time.
-    await lockListings(
-      tx,
-      [exchange.hostListingId, exchange.requesterListingId].filter(
-        (id): id is string => id !== null,
+  const [confirmed] = await tx
+    .update(exchanges)
+    .set({ status: "confirmed", decidedAt: now })
+    .where(
+      and(
+        eq(exchanges.id, exchange.id),
+        eq(exchanges.status, "requested"),
+        sql`${exchanges.expiresAt} > ${now.toISOString()}::timestamptz`,
       ),
-    );
-
-    // From here on nobody can suggest other dates or close the request.
-    await lockExchange(tx, exchange.id);
-    const offer = await currentOffer(tx, exchange.id);
-    if (input.offerNumber !== undefined && input.offerNumber !== offer.number) {
-      throw new DomainError("STATE_CHANGED", DATES_CHANGED);
+    )
+    .returning();
+  if (!confirmed) {
+    const current = await loadExchange(tx, exchange.id);
+    if (current?.status === "requested") {
+      throw new DomainError("REQUEST_EXPIRED", "This request has expired.");
     }
+    throw new DomainError(
+      "STATE_CHANGED",
+      `This request is already ${current?.status ?? "gone"}.`,
+    );
+  }
 
-    const [confirmed] = await tx
-      .update(exchanges)
-      .set({ status: "confirmed", decidedAt: now })
+  if (
+    offer.proposerId === input.memberId &&
+    !(input.memberId === exchange.requesterId && hostAgreed(exchange, offer))
+  ) {
+    throw new DomainError(
+      "FORBIDDEN",
+      "These are your dates, so the other member has to accept them.",
+    );
+  }
+
+  // Layer 2: the exclusion constraint has the final word.
+  try {
+    await tx
+      .update(calendarEntries)
+      .set({ status: "confirmed" })
       .where(
         and(
-          eq(exchanges.id, exchange.id),
-          eq(exchanges.status, "requested"),
-          sql`${exchanges.expiresAt} > ${now.toISOString()}::timestamptz`,
+          eq(calendarEntries.exchangeId, exchange.id),
+          eq(calendarEntries.status, "tentative"),
         ),
-      )
-      .returning();
-    if (!confirmed) {
-      const current = await loadExchange(tx, exchange.id);
-      if (current?.status === "requested") {
-        throw new DomainError("REQUEST_EXPIRED", "This request has expired.");
-      }
-      throw new DomainError(
-        "STATE_CHANGED",
-        `This request is already ${current?.status ?? "gone"}.`,
       );
-    }
+  } catch (error) {
+    rethrowOverlap(error);
+  }
 
-    if (offer.proposerId === input.memberId) {
-      throw new DomainError(
-        "FORBIDDEN",
-        "These are your dates, so the other member has to accept them.",
-      );
-    }
+  if (confirmed.kind === "points") {
+    await holdPoints(tx, {
+      userId: confirmed.requesterId,
+      exchangeId: confirmed.id,
+      amount: confirmed.pointsTotal,
+    });
+  }
 
-    // Layer 2: the exclusion constraint has the final word.
-    try {
-      await tx
-        .update(calendarEntries)
-        .set({ status: "confirmed" })
-        .where(
-          and(
-            eq(calendarEntries.exchangeId, exchange.id),
-            eq(calendarEntries.status, "tentative"),
-          ),
-        );
-    } catch (error) {
-      rethrowOverlap(error);
-    }
-
-    if (confirmed.kind === "points") {
-      await holdPoints(tx, {
-        userId: confirmed.requesterId,
-        exchangeId: confirmed.id,
-        amount: confirmed.pointsTotal,
-      });
-    }
-
-    // Other open requests for these dates can't happen now: close them, in
-    // id order so two acceptances never wait on each other in a circle.
-    const { rows: overlapping } = await tx.execute<{ id: string }>(sql`
+  // Other open requests for these dates can't happen now: close them, in
+  // id order so two acceptances never wait on each other in a circle.
+  const { rows: overlapping } = await tx.execute<{ id: string }>(sql`
       select distinct e.id
       from exchanges e
       join calendar_entries theirs on theirs.exchange_id = e.id and theirs.status = 'tentative'
@@ -530,22 +599,74 @@ export async function acceptExchange(
       where e.status = 'requested' and e.id <> ${exchange.id}
       order by e.id
     `);
-    const declinedOverlapping: string[] = [];
-    for (const { id } of overlapping) {
-      if (await closeRequest(tx, id, "declined", null, "dates_taken")) {
-        declinedOverlapping.push(id);
-      }
+  const declinedOverlapping: string[] = [];
+  for (const { id } of overlapping) {
+    if (await closeRequest(tx, id, "declined", null, "dates_taken")) {
+      declinedOverlapping.push(id);
     }
+  }
 
-    await afterTransition(
-      tx,
-      confirmed,
-      "requested",
-      "confirmed",
-      input.memberId,
-      null,
+  await afterTransition(
+    tx,
+    confirmed,
+    "requested",
+    "confirmed",
+    input.memberId,
+    null,
+  );
+  return { declinedOverlapping, awaitingPayment: false };
+}
+
+/** The host says yes to a guest who has to buy points first. */
+async function waitForPayment(
+  tx: Tx,
+  exchange: Exchange,
+  offer: { number: number; checkIn: string; checkOut: string },
+  now: Date,
+) {
+  if (exchange.hostAcceptedOffer === offer.number) {
+    throw new DomainError(
+      "STATE_CHANGED",
+      "You already accepted. The guest has to buy the missing points now.",
     );
-    return { declinedOverlapping };
+  }
+  if (
+    !(await isAvailable(
+      tx,
+      exchange.hostListingId,
+      offer.checkIn,
+      offer.checkOut,
+    ))
+  ) {
+    throw new DomainError("DATES_UNAVAILABLE", "Those dates are taken.");
+  }
+  await tx
+    .update(exchanges)
+    .set({
+      hostAcceptedOffer: offer.number,
+      expiresAt: new Date(
+        Math.min(
+          now.getTime() + PAY_WITHIN_MS,
+          parseDate(offer.checkIn, "checkIn"),
+        ),
+      ),
+    })
+    .where(eq(exchanges.id, exchange.id));
+  const conversationId = await conversationIdFor(tx, exchange.id);
+  if (conversationId) {
+    await postSystemMessage(
+      tx,
+      conversationId,
+      "The host said yes. The stay is confirmed once the guest buys the missing points, within 24 hours.",
+      exchange.hostId,
+    );
+  }
+  await enqueue(tx, "exchange.awaiting_payment", {
+    exchangeId: exchange.id,
+    requesterId: exchange.requesterId,
+    hostId: exchange.hostId,
+    actorId: exchange.hostId,
+    offerNumber: offer.number,
   });
 }
 
@@ -611,6 +732,8 @@ export type DatesInput = {
   hostCheckOut?: string;
   /** A few words with it, shown in the conversation. */
   note?: string;
+  /** Points are for sale, so the guest may suggest more than they have. */
+  mayBuyPoints?: boolean;
   now?: Date;
 };
 
@@ -737,13 +860,13 @@ export async function proposeDates(
     const pointsFee = current.pointsFee > 0 ? price.fee : 0;
     const pointsTotal = price.hostEarns + pointsFee;
     if (pointsTotal > 0 && input.memberId === exchange.requesterId) {
-      const balance = await getBalance(tx, input.memberId);
-      if (balance.available < pointsTotal) {
-        throw new DomainError(
-          "INSUFFICIENT_POINTS",
-          `This stay costs ${pointsTotal} points and you have ${balance.available}.`,
-        );
-      }
+      await checkPoints(
+        tx,
+        input.memberId,
+        pointsTotal,
+        nights,
+        input.mayBuyPoints,
+      );
     }
 
     const number = current.number + 1;
@@ -774,7 +897,9 @@ export async function proposeDates(
     // A new 72 hours only when it becomes the other member's turn, so that
     // changing your own dates again and again can't keep a request open.
     const due = answerDue(now, input.checkIn);
-    const turnChanges = current.proposerId !== input.memberId;
+    const turnChanges =
+      current.proposerId !== input.memberId ||
+      exchange.hostAcceptedOffer === current.number;
     await tx
       .update(exchanges)
       .set({
@@ -824,7 +949,8 @@ export async function proposeDates(
 
 /**
  * Either member cancels a confirmed swap before anyone has checked in.
- * The dates open up again and held points go back to the guest.
+ * The dates open up again and held points go back to the guest; the part
+ * they bought for this stay goes back as money.
  */
 export async function cancelExchange(
   db: Database,
@@ -834,7 +960,7 @@ export async function cancelExchange(
     reason: string;
     today?: string;
   },
-): Promise<{ pointsReleased: number }> {
+): Promise<{ pointsReleased: number; pointsRefunded: number }> {
   const today = input.today ?? toDateString(new Date());
   parseDate(today, "today");
 
@@ -884,7 +1010,9 @@ export async function cancelExchange(
       .update(calendarEntries)
       .set({ status: "cancelled" })
       .where(eq(calendarEntries.exchangeId, exchange.id));
-    const pointsReleased = await releaseHold(tx, exchange.id);
+    const released = await releaseHold(tx, exchange.id);
+    const pointsRefunded = await returnBoughtPoints(tx, exchange.id);
+    const pointsReleased = released - pointsRefunded;
     await afterTransition(
       tx,
       cancelled,
@@ -893,7 +1021,7 @@ export async function cancelExchange(
       input.actorId,
       input.reason,
     );
-    return { pointsReleased };
+    return { pointsReleased, pointsRefunded };
   });
 }
 
@@ -907,16 +1035,18 @@ export async function expireRequests(
 ): Promise<number> {
   return inTransaction(db, async (tx) => {
     // SKIP LOCKED: a request a host is accepting right now is left alone.
-    const { rows } = await tx.execute<{ id: string }>(sql`
-      select id from exchanges
+    const { rows } = await tx.execute<{ id: string; reason: string }>(sql`
+      select id, case when host_accepted_offer = offer_number
+                      then 'not_paid' else 'no_answer' end as reason
+      from exchanges
       where status = 'requested' and expires_at <= ${now.toISOString()}::timestamptz
       order by id
       limit ${batch}
       for update skip locked
     `);
     let expired = 0;
-    for (const { id } of rows) {
-      if (await closeRequest(tx, id, "expired", null, "no_answer")) expired++;
+    for (const { id, reason } of rows) {
+      if (await closeRequest(tx, id, "expired", null, reason)) expired++;
     }
     return expired;
   });

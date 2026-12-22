@@ -257,6 +257,9 @@ export const exchanges = pgTable(
     /** Which of exchange_offers is on the table; pointsTotal and the
      *  calendar entries always carry that offer's points and dates. */
     offerNumber: smallint("offer_number").notNull().default(1),
+    /** Points stays: the offer the host accepted while the guest still has
+     *  to buy points. Other dates get a higher number, so they undo it. */
+    hostAcceptedOffer: smallint("host_accepted_offer"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     decidedAt: timestamp("decided_at", { withTimezone: true }),
     cancelledBy: uuid("cancelled_by").references(() => users.id, {

@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import {
   acceptExchange,
+  grantPoints,
   auditPoints,
   blockDates,
   blockMember,
@@ -367,6 +368,83 @@ describe("answering", () => {
       { checkIn: day(30), checkOut: day(44) },
       { checkIn: day(44), checkOut: day(60) },
     ]);
+  });
+});
+
+describe("a guest short of points", () => {
+  const ask = async (points: number, mayBuyPoints = true) => {
+    const host = await createUser("Host");
+    const guest = await createUser("Guest", points);
+    const home = await createListing(host.id);
+    const { exchangeId } = await requestExchange(db, {
+      kind: "points",
+      requesterId: guest.id,
+      hostListingId: home.id,
+      checkIn: day(30),
+      checkOut: day(40),
+      message: NOTE,
+      mayBuyPoints,
+      now: NOW,
+    });
+    return { host, guest, home, exchangeId };
+  };
+  const accept = (exchangeId: string, memberId: string) =>
+    acceptExchange(db, {
+      exchangeId,
+      memberId,
+      offerNumber: 1,
+      mayBuyPoints: true,
+      now: NOW,
+    });
+
+  it("can ask only while points are for sale", async () => {
+    await expect(ask(100, false)).rejects.toMatchObject({
+      code: "INSUFFICIENT_POINTS",
+    });
+    await ask(100);
+  });
+
+  it("gets a day after the host's yes, and nothing is confirmed or held", async () => {
+    const { host, guest, exchangeId } = await ask(100);
+    expect(await accept(exchangeId, host.id)).toEqual({
+      declinedOverlapping: [],
+      awaitingPayment: true,
+    });
+    const [row] = await db
+      .select()
+      .from(exchanges)
+      .where(eq(exchanges.id, exchangeId));
+    expect(row).toMatchObject({
+      status: "requested",
+      hostAcceptedOffer: 1,
+      expiresAt: new Date(NOW.getTime() + 86_400_000),
+    });
+    expect(await getBalance(db, guest.id)).toEqual({ available: 100, held: 0 });
+    await expect(accept(exchangeId, host.id)).rejects.toThrow(
+      "already accepted",
+    );
+    // Still short, so their own click can't confirm it.
+    await expect(accept(exchangeId, guest.id)).rejects.toMatchObject({
+      code: "INSUFFICIENT_POINTS",
+    });
+  });
+
+  it("confirms with points earned meanwhile, but never before the host's yes", async () => {
+    const { host, guest, exchangeId } = await ask(100);
+    await grantPoints(db, {
+      userId: guest.id,
+      kind: "welcome_bonus",
+      amount: 450,
+      description: "Bonus",
+      idempotencyKey: `more:${guest.id}`,
+    });
+    await expect(accept(exchangeId, guest.id)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect(await accept(exchangeId, host.id)).toMatchObject({
+      awaitingPayment: false,
+    });
+    expect(await getBalance(db, guest.id)).toEqual({ available: 0, held: 550 });
   });
 });
 

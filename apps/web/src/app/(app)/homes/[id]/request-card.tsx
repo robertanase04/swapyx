@@ -4,10 +4,15 @@ import { ArrowLeftRight, Check, Coins, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
-import { SERVICE_FEE_PERCENT, stayPoints } from "@swapyx/validation";
+import {
+  missingPointsPrice,
+  SERVICE_FEE_PERCENT,
+  stayPoints,
+} from "@swapyx/validation";
 import { actionClass } from "@/components/account/ui";
 import { SwapPair } from "@/components/app/swap-pair";
 import type { MemberHome } from "@/modules/account";
+import { formatPrice, POINTS_CURRENCY } from "@/modules/billing";
 import type { CoverScene, Listing, SwapType } from "@/modules/listings";
 import { requestSwap } from "@/modules/swaps";
 
@@ -20,8 +25,11 @@ const fieldClass =
 export function RequestCard({
   listing,
   member,
+  canBuyPoints,
 }: {
   listing: Listing;
+  /** Points missing for a stay are for sale. */
+  canBuyPoints: boolean;
   /** Null when signed out. */
   member: {
     points: number;
@@ -275,6 +283,20 @@ export function RequestCard({
             </dl>
           )}
 
+          {type === "points" && !enough && canBuyPoints && (
+            <p className="mt-3 rounded-xl bg-accent-soft px-4 py-3 text-sm">
+              You pay nothing now. If {listing.host.name} says yes, you have 24
+              hours to buy the missing points for{" "}
+              <strong className="whitespace-nowrap">
+                {formatPrice(
+                  missingPointsPrice(cost, cost - points),
+                  POINTS_CURRENCY,
+                )}
+              </strong>{" "}
+              and confirm the stay.
+            </p>
+          )}
+
           <label
             htmlFor={`${ids}-message`}
             className="mt-4 block text-xs font-semibold"
@@ -298,7 +320,9 @@ export function RequestCard({
           )}
           <button
             type="submit"
-            disabled={sending || (type === "points" && !enough)}
+            disabled={
+              sending || (type === "points" && !enough && !canBuyPoints)
+            }
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
             {sending ? "Sending…" : "Send request"}

@@ -7,6 +7,8 @@ import {
   integer,
   jsonb,
   pgEnum,
+  smallint,
+  real,
   pgTable,
   primaryKey,
   text,
@@ -356,13 +358,24 @@ export const billingCheckouts = pgTable(
     userId: uuid("user_id").references(() => users.id, {
       onDelete: "set null",
     }),
-    /** A key of the catalog in packages/billing, such as "points_500". */
+    /** "booking" for the points missing for a stay, or a key of the catalog
+     *  in packages/billing. Older rows may name a points pack. */
     item: text().notNull(),
     status: checkoutStatus().notNull().default("pending"),
     /** Points this purchase credits; 0 for a subscription. */
     points: integer().notNull().default(0),
     /** Points taken back so far after a refund or a dispute. */
     pointsReversed: integer("points_reversed").notNull().default(0),
+    /** For a booking: the stay, its dates' number, and how many of its
+     *  nights these points pay for (the yearly limit counts them). */
+    exchangeId: uuid("exchange_id").references(() => exchanges.id, {
+      onDelete: "set null",
+    }),
+    offerNumber: smallint("offer_number"),
+    boughtNights: real("bought_nights").notNull().default(0),
+    /** The stay won't happen: the money goes back, then refundedAt is set. */
+    refundDueAt: timestamp("refund_due_at", { withTimezone: true }),
+    refundedAt: timestamp("refunded_at", { withTimezone: true }),
     /** The final price shown, VAT included, in cents. */
     amount: integer().notNull(),
     currency: text().notNull(),
@@ -378,6 +391,10 @@ export const billingCheckouts = pgTable(
   },
   (t) => [
     index("billing_checkouts_user_time_idx").on(t.userId, t.createdAt.desc()),
+    index("billing_checkouts_exchange_idx").on(t.exchangeId),
+    index("billing_checkouts_refund_due_idx")
+      .on(t.refundDueAt)
+      .where(sql`${t.refundDueAt} is not null and ${t.refundedAt} is null`),
     check(
       "billing_checkouts_reversed_in_range",
       sql`${t.pointsReversed} between 0 and ${t.points}`,

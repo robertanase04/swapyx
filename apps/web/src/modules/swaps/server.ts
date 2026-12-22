@@ -8,6 +8,8 @@ import {
 } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import { sql, type SQL } from "drizzle-orm";
+import { missingPointsPrice } from "@swapyx/validation";
+import { getBilling } from "@/modules/billing/server";
 import { initialsOf, toneFor } from "@/modules/search";
 
 export type SwapStatus =
@@ -44,6 +46,13 @@ export type Swap = {
   offerNumber: number;
   /** An open request that waits for the viewer's answer. */
   myTurn: boolean;
+  /** The host said yes; the guest still has to buy the missing points. */
+  awaitingPayment: boolean;
+  /**
+   * What the viewer lacks to confirm a stay the host agreed to. The price,
+   * in cents, is null while payments are off.
+   */
+  toPay: { points: number; amount: number | null } | null;
   /** True when the viewer sent the request. */
   sent: boolean;
   other: { id: string; name: string; initials: string; tone: string };
@@ -77,6 +86,8 @@ type Row = {
   conversation_id: string;
   offer_number: number;
   my_turn: boolean;
+  awaiting_payment: boolean;
+  available: number;
   other_id: string;
   other_name: string | null;
   host_listing_id: string;
@@ -148,7 +159,13 @@ async function loadSwaps(
                 then 'expired' else e.status::text end as status,
            e.requester_id = ${userId}::uuid as sent,
            conv.id as conversation_id, e.offer_number,
-           e.status = 'requested' and o.proposer_id <> ${userId}::uuid as my_turn,
+           e.status = 'requested' and case
+             when e.host_accepted_offer = e.offer_number then e.requester_id = ${userId}::uuid
+             else o.proposer_id <> ${userId}::uuid end as my_turn,
+           coalesce(e.status = 'requested' and e.host_accepted_offer = e.offer_number, false)
+             as awaiting_payment,
+           coalesce((select available from points_accounts where user_id = ${userId}::uuid), 0)::int
+             as available,
            hl.min_nights as host_min, hl.max_nights as host_max,
            ol.min_nights as own_min, ol.max_nights as own_max,
            before.check_in as host_before_in, before.check_out as host_before_out,
@@ -222,6 +239,11 @@ async function loadSwaps(
       row.own_before_in,
       row.own_before_out,
     );
+    const open = row.status === "requested";
+    const missing =
+      open && row.my_turn && row.sent && row.kind === "points"
+        ? Math.max(0, row.points_total - row.available)
+        : 0;
     const name = row.other_name ?? "Swapyx member";
     return {
       id: row.id,
@@ -229,7 +251,17 @@ async function loadSwaps(
       status: row.status,
       conversationId: row.conversation_id,
       offerNumber: row.offer_number,
-      myTurn: row.my_turn && row.status === "requested",
+      myTurn: row.my_turn && open,
+      awaitingPayment: row.awaiting_payment && open,
+      toPay:
+        missing > 0
+          ? {
+              points: missing,
+              amount: getBilling()
+                ? missingPointsPrice(row.points_total, missing)
+                : null,
+            }
+          : null,
       sent: row.sent,
       other: {
         id: row.other_id,

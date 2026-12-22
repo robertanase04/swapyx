@@ -15,6 +15,7 @@ import {
   withdrawExchange,
 } from "@swapyx/core";
 import {
+  billingCheckouts,
   emailDeliveries,
   emailSuppressions,
   exchanges,
@@ -190,6 +191,57 @@ describe("swap e-mails", () => {
     );
     // The host acted, so the host gets neither.
     expect(subjects(host.email)).toEqual(["Mira wants to stay at your home"]);
+  });
+
+  it("asks a guest short of points to buy them, and tells both if they don't", async () => {
+    const { host, guest, hostHome } = await pair(100);
+    const { exchangeId } = await request(guest.id, hostHome.id, "points", {
+      mayBuyPoints: true,
+    });
+    await deliver();
+    transport.sent.length = 0;
+    await acceptExchange(db, {
+      exchangeId,
+      memberId: host.id,
+      mayBuyPoints: true,
+      now: NOW,
+    });
+    await deliver();
+    expect(subjects(guest.email)).toEqual([
+      "Ana said yes. Buy the missing points to confirm",
+    ]);
+    expect(subjects(host.email)).toEqual([]);
+    await expireRequests(db, new Date(NOW.getTime() + 25 * 3_600_000));
+    await deliver();
+    expect(subjects(guest.email)[1]).toBe("Your request for Lisbon expired");
+    expect(subjects(host.email)).toEqual(["Mira's stay wasn't confirmed"]);
+  });
+
+  it("tells the guest how much money comes back with a cancelled stay", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { exchangeId } = await request(guest.id, hostHome.id);
+    await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
+    await db.insert(billingCheckouts).values({
+      userId: guest.id,
+      item: "booking",
+      points: 200,
+      amount: 1130,
+      currency: "eur",
+      status: "paid",
+      exchangeId,
+      immediateAccessAt: NOW,
+    });
+    await cancelExchange(db, {
+      exchangeId,
+      actorId: host.id,
+      reason: "Plans changed",
+      today: day(0),
+    });
+    await deliver();
+    const mail = to(guest.email).at(-1)!;
+    // 14 nights at 50 points, plus the fee: 770, of which 200 were bought.
+    expect(mail.text).toContain("570 points are back in your wallet");
+    expect(mail.text).toContain("€11.30");
   });
 
   it("covers declined, withdrawn and expired requests", async () => {

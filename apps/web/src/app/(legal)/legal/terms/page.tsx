@@ -427,8 +427,8 @@ const sections: LegalSection[] = [
           To {operator.legalName},{" "}
           {operator.professionalOffice && `${operator.professionalOffice}, `}
           {operator.supportEmail}: I withdraw from my contract for the following
-          service: [Swapyx Pro or the points pack]. Ordered on: [date]. My name,
-          address and account e-mail: [details]. Date: [date].
+          service: [Swapyx Pro or the Points for my Stay]. Ordered on: [date].
+          My name, address and account e-mail: [details]. Date: [date].
         </blockquote>
         <p>
           We confirm by e-mail that we received it, and refund you within 14
@@ -441,10 +441,11 @@ const sections: LegalSection[] = [
             part of the price for the days you already used.
           </li>
           <li>
-            If you bought Points and asked to use them straight away, you keep
-            the right to withdraw for the Points you have not used, and we
-            refund their share of the price; Points already spent on a Stay
-            cannot be returned.
+            Points are sold only for a Stay the Host has agreed to, and buying
+            them confirms it. If you withdraw before check-in, or the Stay is
+            cancelled before check-in by either Member, we refund the full price
+            of the Points bought for it. At check-in the Points pass to the
+            Host: they are then used, and can no longer be returned.
           </li>
         </ul>
         <p>

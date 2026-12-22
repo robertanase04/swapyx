@@ -4,7 +4,10 @@ import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import {
   buy,
+  formatPrice,
   manageBilling,
+  payForStay,
+  POINTS_CURRENCY,
   type BillingPage,
   type CatalogItem,
   type GoToStripe,
@@ -61,6 +64,78 @@ function Problem({ children }: { children: string | null }) {
   );
 }
 
+function Agreement({
+  agreed,
+  onChange,
+  className,
+  children,
+}: {
+  agreed: boolean;
+  onChange: (agreed: boolean) => void;
+  className?: string;
+  children: string;
+}) {
+  const boxId = useId();
+  return (
+    <label
+      htmlFor={boxId}
+      className={cn(
+        "flex cursor-pointer items-start gap-3 text-sm text-muted-foreground",
+        className,
+      )}
+    >
+      <input
+        id={boxId}
+        type="checkbox"
+        checked={agreed}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 size-4 shrink-0 accent-primary"
+      />
+      <span>{children}</span>
+    </label>
+  );
+}
+
+/** Buys the points missing for one stay, which confirms it. */
+export function PayForStay({
+  exchangeId,
+  amount,
+}: {
+  exchangeId: string;
+  /** Cents. */
+  amount: number;
+}) {
+  const { pending, error, setError, go } = useStripe();
+  const [agreed, setAgreed] = useState(false);
+  return (
+    <div className="mt-2">
+      <Agreement
+        agreed={agreed}
+        onChange={(value) => {
+          setAgreed(value);
+          setError(null);
+        }}
+      >
+        Add the points right away and confirm the stay. If it is cancelled
+        before check-in I get this money back; after check-in I can&apos;t.
+      </Agreement>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          agreed
+            ? go(() => payForStay(exchangeId, amount, agreed))
+            : setError("Tick the box above to continue.")
+        }
+        className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
+      >
+        Pay {formatPrice(amount, POINTS_CURRENCY)} and confirm
+      </button>
+      <Problem>{error}</Problem>
+    </div>
+  );
+}
+
 type Option = {
   item: CatalogItem;
   /** Shown above the button. */
@@ -82,31 +157,19 @@ export function PurchaseOptions({
 }) {
   const { pending, error, setError, go } = useStripe();
   const [agreed, setAgreed] = useState(false);
-  const boxId = useId();
   return (
     <div>
-      <label
-        htmlFor={boxId}
-        className="mb-4 flex cursor-pointer items-start gap-3 text-sm text-muted-foreground"
+      <Agreement
+        agreed={agreed}
+        onChange={(value) => {
+          setAgreed(value);
+          setError(null);
+        }}
+        className="mb-4"
       >
-        <input
-          id={boxId}
-          type="checkbox"
-          checked={agreed}
-          onChange={(event) => {
-            setAgreed(event.target.checked);
-            setError(null);
-          }}
-          className="mt-0.5 size-4 shrink-0 accent-primary"
-        />
-        <span>{agreement}</span>
-      </label>
-      <ul
-        className={cn(
-          "grid gap-3",
-          options.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2",
-        )}
-      >
+        {agreement}
+      </Agreement>
+      <ul className={cn("grid gap-3", "sm:grid-cols-2")}>
         {options.map((option) => (
           <li
             key={option.item}

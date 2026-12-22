@@ -1,9 +1,13 @@
 import {
   BONUS_POINTS,
+  acceptExchangeIn,
   bonusExpiry,
+  enqueue,
   getBalance,
   inTransaction,
+  isDomainError,
   postEntry,
+  returnBoughtPoints,
   type Tx,
 } from "@swapyx/core";
 import {
@@ -229,6 +233,43 @@ async function reverseMembershipBonuses(
   }
 }
 
+/**
+ * The points for a stay are paid: confirm it. If it can't happen any more
+ * (the dates went to someone else, or the time ran out), the points leave
+ * the wallet again and the money goes back.
+ */
+async function confirmBooking(
+  tx: Tx,
+  booking: {
+    checkoutId: string;
+    exchangeId: string;
+    guestId: string;
+    offerNumber: number;
+  },
+): Promise<void> {
+  try {
+    // A savepoint: a refusal undoes the confirmation, not the payment.
+    await tx.transaction((inner) =>
+      acceptExchangeIn(inner, {
+        exchangeId: booking.exchangeId,
+        memberId: booking.guestId,
+        offerNumber: booking.offerNumber,
+      }),
+    );
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+    log("booking_not_confirmed", {
+      exchangeId: booking.exchangeId,
+      reason: error.code,
+    });
+    await returnBoughtPoints(tx, booking.exchangeId, booking.checkoutId);
+    await enqueue(tx, "exchange.payment_returned", {
+      exchangeId: booking.exchangeId,
+      checkoutId: booking.checkoutId,
+    });
+  }
+}
+
 async function syncCheckout(
   tx: Tx,
   stripe: Stripe,
@@ -289,8 +330,18 @@ async function syncCheckout(
   await save({
     status: "paid",
     paidAt: new Date(),
+    // Nobody is left to stay: the money goes back.
+    refundDueAt: row.exchangeId && !row.userId ? new Date() : null,
     stripePaymentIntentId: idOf(session.payment_intent),
   });
+  if (row.exchangeId && row.userId) {
+    await confirmBooking(tx, {
+      checkoutId: row.id,
+      exchangeId: row.exchangeId,
+      guestId: row.userId,
+      offerNumber: row.offerNumber!,
+    });
+  }
 
   const customerId = idOf(session.customer);
   const subscriptionId = idOf(session.subscription);
@@ -497,7 +548,12 @@ export async function confirmCheckout(
   { db, stripe }: Billing,
   userId: string,
   checkoutId: string,
-): Promise<{ status: string; item: string } | null> {
+): Promise<{
+  status: string;
+  item: string;
+  /** Set when the stay couldn't be confirmed and the money goes back. */
+  refundDueAt: Date | null;
+} | null> {
   if (!isUuid(checkoutId)) return null;
   const read = async () => {
     const [row] = await db

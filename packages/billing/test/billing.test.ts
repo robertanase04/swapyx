@@ -51,17 +51,15 @@ async function planOf(userId: string) {
 }
 
 describe("starting a purchase", () => {
-  it("asks Stripe for tax and an invoice, and grants nothing yet", async () => {
+  it("asks Stripe for tax, and grants nothing yet", async () => {
     const member = await createMember();
-    await stripe.open(member, "points_500");
+    await stripe.open(member, "pro_monthly");
     expect(stripe.created[0]).toMatchObject({
-      mode: "payment",
+      mode: "subscription",
       automatic_tax: { enabled: true },
-      invoice_creation: { enabled: true },
-      line_items: [{ price: "price_points_500", quantity: 1 }],
+      line_items: [{ price: "price_pro_monthly", quantity: 1 }],
     });
     expect(stripe.created[0]).not.toHaveProperty("payment_method_types");
-    expect(await available(member.id)).toBe(0);
     expect(await checkoutOf(member.id)).toMatchObject({
       status: "pending",
       amount: 1900,
@@ -74,7 +72,7 @@ describe("starting a purchase", () => {
     await expect(
       startCheckout(stripe.billing, {
         member,
-        item: "points_500",
+        item: "pro_monthly",
         price: { priceId: "p", amount: 1900, currency: "eur" },
         immediateAccess: false,
         successUrl: () => "",
@@ -86,11 +84,12 @@ describe("starting a purchase", () => {
 
   it("keeps one customer per member, also for two clicks at once", async () => {
     const member = await createMember();
-    await Promise.all([
-      stripe.open(member, "points_500"),
-      stripe.open(member, "points_1200"),
+    await Promise.allSettled([
+      stripe.open(member, "pro_monthly"),
+      stripe.open(member, "pro_yearly"),
     ]);
-    await stripe.open(member, "points_500");
+    await stripe.open(member, "pro_monthly");
+    expect(stripe.created.length).toBeGreaterThan(1);
     expect(new Set(stripe.created.map((p) => p.customer)).size).toBe(1);
   });
 
@@ -102,10 +101,10 @@ describe("starting a purchase", () => {
   });
 });
 
-describe("points", () => {
+describe("points packs bought before they were dropped", () => {
   it("credits once, however often and through whichever door", async () => {
     const member = await createMember();
-    const session = await stripe.open(member, "points_500");
+    const session = await stripe.openPack(member);
     stripe.pay(session);
     const { id } = await checkoutOf(member.id);
     const results = await Promise.all([
@@ -119,23 +118,9 @@ describe("points", () => {
     expect(await checkoutOf(member.id)).toMatchObject({ status: "paid" });
   });
 
-  it("works when the webhook arrives before the session is saved", async () => {
-    const member = await createMember();
-    stripe.onSessionCreated = async (session) => {
-      stripe.pay(session);
-      await stripe.send("checkout.session.completed", session);
-    };
-    const session = await stripe.open(member, "points_500");
-    expect(await available(member.id)).toBe(500);
-    expect(await checkoutOf(member.id)).toMatchObject({
-      status: "paid",
-      stripeSessionId: session.id,
-    });
-  });
-
   it("waits for a slow bank, and credits when the money arrives", async () => {
     const member = await createMember();
-    const session = await stripe.open(member, "points_500");
+    const session = await stripe.openPack(member);
     session.status = "complete";
     await stripe.send("checkout.session.completed", session);
     expect(await checkoutOf(member.id)).toMatchObject({ status: "processing" });
@@ -147,11 +132,11 @@ describe("points", () => {
 
   it("records a failed bank payment and an abandoned page", async () => {
     const member = await createMember();
-    const failed = await stripe.open(member, "points_500");
+    const failed = await stripe.openPack(member);
     failed.status = "complete";
     await stripe.send("checkout.session.async_payment_failed", failed);
     expect(await checkoutOf(member.id)).toMatchObject({ status: "failed" });
-    const left = await stripe.open(member, "points_500");
+    const left = await stripe.openPack(member);
     left.status = "expired";
     await stripe.send("checkout.session.expired", left);
     expect(await checkoutOf(member.id)).toMatchObject({ status: "expired" });
@@ -160,7 +145,7 @@ describe("points", () => {
 
   it("refuses another amount, and leaves the event for the next delivery", async () => {
     const member = await createMember();
-    const session = await stripe.open(member, "points_500");
+    const session = await stripe.openPack(member);
     stripe.pay(session);
     session.amount_total = 100;
     await expect(
@@ -186,7 +171,7 @@ describe("points", () => {
   it("shows a checkout only to the member who started it", async () => {
     const member = await createMember();
     const stranger = await createMember();
-    const session = await stripe.open(member, "points_500");
+    const session = await stripe.openPack(member);
     stripe.pay(session);
     const { id } = await checkoutOf(member.id);
     expect(await confirmCheckout(stripe.billing, stranger.id, id)).toBeNull();
@@ -198,7 +183,7 @@ describe("points", () => {
 describe("refunds and disputes", () => {
   async function bought(welcome = 0) {
     const member = await createMember(welcome);
-    const session = await stripe.open(member, "points_500");
+    const session = await stripe.openPack(member);
     const charge = stripe.pay(session);
     await stripe.send("checkout.session.completed", session);
     return { member, charge, session };
@@ -248,7 +233,7 @@ describe("refunds and disputes", () => {
 
   it("asks for the refund again when the purchase isn't recorded yet", async () => {
     const member = await createMember();
-    const session = await stripe.open(member, "points_500");
+    const session = await stripe.openPack(member);
     const charge = stripe.pay(session);
     charge.amount_refunded = 1900;
     await expect(
@@ -478,7 +463,7 @@ describe("membership bonuses", () => {
 
 it("keeps the payment record of a deleted account", async () => {
   const member = await createMember();
-  const session = await stripe.open(member, "points_500");
+  const session = await stripe.openPack(member);
   const { id } = await checkoutOf(member.id);
   await db.delete(users).where(eq(users.id, member.id));
   stripe.pay(session);

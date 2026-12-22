@@ -2,7 +2,7 @@ import type { ActionResult } from "@/lib/action-result";
 
 export * from "./actions";
 export {
-  catalog,
+  POINTS_CURRENCY,
   PRO_TRIAL_DAYS,
   type CatalogItem,
 } from "@swapyx/billing/catalog";

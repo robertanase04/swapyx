@@ -29,7 +29,7 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
       },
       {
         q: "Does Swapyx cost anything?",
-        a: "Joining, listing your home and swapping are free. Swapyx Pro and points packs are optional extras; you always see the final price before you pay.",
+        a: "Joining, listing your home and swapping are free. Swapyx Pro and points for a stay are optional extras; you always see the final price before you pay.",
       },
       {
         q: "How do I cancel Swapyx Pro?",
@@ -40,8 +40,9 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
         a: (
           <>
             Yes, within 14 days of buying, without giving a reason. For Pro we
-            keep only the price of the days you used; for points, only the price
-            of those you already spent. See{" "}
+            keep only the price of the days you used; points bought for a stay
+            are refunded in full if it is cancelled before check-in, whenever
+            you bought them. See{" "}
             <Link href="/legal/terms#fees">section 10 of the Terms</Link>.
           </>
         ),
@@ -103,6 +104,10 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
         a: "Nothing is taken when you ask. When the host accepts, the points are held; at check-in they move to the host, except the 10% service fee, which nobody receives. If the swap is cancelled before check-in, they come back in full.",
       },
       {
+        q: "What if I don't have enough points?",
+        a: "Ask for the stay anyway; you pay nothing yet. If the host says yes, you have 24 hours to buy just the points you're missing, and that confirms the stay. If you don't, the request closes. You can buy points for up to 30 nights in 12 months.",
+      },
+      {
         q: "Do points expire?",
         a: (
           <>
@@ -125,7 +130,7 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
       },
       {
         q: "Someone asked me to pay a deposit. Is that normal?",
-        a: "No money changes hands for a stay on Swapyx. Anyone asking you to pay, use a booking link or move to WhatsApp before confirming is very likely a scammer. Report them.",
+        a: "Members never pay each other. The only payment for a stay is for points you're missing: you make it to Swapyx, from your swaps page, after the host says yes. Anyone asking you to pay, use a booking link or move to WhatsApp before confirming is very likely a scammer. Report them.",
       },
       {
         q: "What if something is damaged?",

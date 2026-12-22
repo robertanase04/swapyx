@@ -5,6 +5,8 @@ import { inTransaction, type Executor } from "./tx";
 export type OutboxTopic =
   | "exchange.requested"
   | "exchange.dates_proposed"
+  | "exchange.awaiting_payment"
+  | "exchange.payment_returned"
   | "exchange.confirmed"
   | "exchange.declined"
   | "exchange.withdrawn"

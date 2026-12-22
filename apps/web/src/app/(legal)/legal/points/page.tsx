@@ -4,7 +4,7 @@ import {
   LegalDocument,
   type LegalSection,
 } from "@/components/legal/legal-document";
-import { SERVICE_FEE_PERCENT } from "@swapyx/validation";
+import { MAX_BOUGHT_NIGHTS, SERVICE_FEE_PERCENT } from "@swapyx/validation";
 import { operator } from "@/modules/legal";
 
 export const metadata: Metadata = {
@@ -56,10 +56,12 @@ const sections: LegalSection[] = [
           offered.
         </li>
         <li>
-          <strong>Buying</strong>: where offered, you can buy points packs. The
-          final price is shown before you pay, and the points are added once the
-          payment is confirmed. Consumers have 14 days to withdraw from the
-          purchase for points not yet used (see section 10 of the Terms).
+          <strong>Buying</strong>: where offered, you can buy the points you are
+          missing for a stay, after the host has agreed to it. Points are not
+          sold for any other purpose. You can buy points for at most{" "}
+          {MAX_BOUGHT_NIGHTS} nights in 12 months. The final price is shown
+          before you pay, and the payment confirms the stay. For your right to
+          withdraw, see section 10 of the Terms.
         </li>
       </ul>
     ),
@@ -82,13 +84,20 @@ const sections: LegalSection[] = [
           yours.
         </li>
         <li>
+          If you have too few points when the host accepts, you have 24 hours,
+          or until check-in if that is sooner, to buy the missing ones. The stay
+          is confirmed, and the dates are yours, only once you do. If the dates
+          are taken before your payment arrives, we refund it in full.
+        </li>
+        <li>
           At check-in, the held points move to the host, without the service
           fee. That is final, except as described in the{" "}
           <Link href="/legal/cancellations">Cancellation Policy</Link>.
         </li>
         <li>
           If the swap is cancelled before check-in, the held points are released
-          back to you in full, straight away.
+          back to you in full, straight away. The part you bought for that stay
+          goes back as money instead, to the card or account you paid with.
         </li>
       </ul>
     ),
@@ -118,7 +127,10 @@ const sections: LegalSection[] = [
           </tr>
           <tr>
             <td>Points you bought</td>
-            <td>Never, while your account is open</td>
+            <td>
+              Never. They are used for their stay, or returned as money if it
+              doesn&apos;t happen
+            </td>
           </tr>
           <tr>
             <td>Held points</td>
@@ -207,7 +219,8 @@ export default function PointsPage() {
           </li>
           <li>
             They are held when a host accepts, move to the host at check-in, and
-            come back in full if the swap is cancelled before then.
+            come back in full if the swap is cancelled before then. What you
+            paid for missing points comes back as money.
           </li>
           <li>
             Bonus points expire after 12 months; earned points only after 24

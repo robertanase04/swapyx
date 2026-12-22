@@ -1,7 +1,9 @@
 import { ArrowLeftRight, CalendarRange, Coins } from "lucide-react";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
+import { PayForStay } from "@/components/account/purchase";
 import { ActionButton } from "@/components/app/action-button";
+import { CancelSwap } from "@/components/app/cancel-swap";
 import { SuggestDates } from "@/components/app/suggest-dates";
 import { formatStay } from "@/lib/format";
 import { acceptSwap, declineSwap, withdrawSwap } from "@/modules/swaps";
@@ -28,6 +30,12 @@ export function chipOf(swap: Swap): { label: string; className: string } {
     return {
       label: closed[swap.status] ?? swap.status,
       className: "bg-secondary text-muted-foreground",
+    };
+  }
+  if (swap.awaitingPayment && !swap.myTurn) {
+    return {
+      label: `${swap.other.name} is buying points`,
+      className: "bg-warning-soft text-warning",
     };
   }
   return swap.myTurn
@@ -105,19 +113,52 @@ export function SwapFacts({ swap }: { swap: Swap }) {
   );
 }
 
-/** Everything the viewer can do with an open request. */
+/** What is missing before a stay the host agreed to is confirmed. */
+function ToPay({ swap }: { swap: Swap }) {
+  if (!swap.toPay) return null;
+  const { points, amount } = swap.toPay;
+  return (
+    <div className="w-full rounded-xl bg-accent-soft p-4 text-sm">
+      <p className="font-semibold text-ink">
+        {swap.awaitingPayment
+          ? `${swap.other.name} said yes. `
+          : `${swap.other.name} is happy with these dates. `}
+        You need {points.toLocaleString("en")} more points to confirm.
+      </p>
+      {amount === null ? (
+        <p className="mt-1 text-muted-foreground">
+          Points aren&apos;t for sale right now. You can earn them by hosting.
+        </p>
+      ) : (
+        <PayForStay exchangeId={swap.id} amount={amount} />
+      )}
+    </div>
+  );
+}
+
+/** Everything the viewer can do with an open or upcoming swap. */
 export function SwapActions({ swap }: { swap: Swap }) {
+  if (swap.status === "confirmed" && !swap.started) {
+    return (
+      <CancelSwap
+        exchangeId={swap.id}
+        otherName={swap.other.name}
+        forPoints={swap.kind === "points"}
+      />
+    );
+  }
   if (swap.status !== "requested") return null;
   const guestStay = swap.sent ? swap.myStay : swap.theirStay;
   const hostStay = swap.sent ? swap.theirStay : swap.myStay;
   return (
     <div className="flex flex-wrap gap-2">
-      {swap.myTurn && (
+      <ToPay swap={swap} />
+      {swap.myTurn && !swap.toPay && (
         <ActionButton
           action={acceptSwap.bind(null, swap.id, swap.offerNumber)}
           className={actionClass("primary", "py-2.5")}
         >
-          Accept these dates
+          {swap.awaitingPayment ? "Confirm the stay" : "Accept these dates"}
         </ActionButton>
       )}
       {guestStay && (

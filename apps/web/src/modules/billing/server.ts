@@ -4,10 +4,12 @@ import {
   confirmCheckout,
   handleStripeEvent,
   loadPrices,
+  sendDueRefunds,
   type Billing,
   type Prices,
 } from "@swapyx/billing";
 import { getDb } from "@swapyx/db";
+import { after } from "next/server";
 import Stripe from "stripe";
 
 let client: Stripe | null = null;
@@ -47,10 +49,27 @@ export async function getPurchase(userId: string, checkoutId: string) {
   const billing = getBilling();
   if (!billing) return null;
   try {
-    return await confirmCheckout(billing, userId, checkoutId);
+    const purchase = await confirmCheckout(billing, userId, checkoutId);
+    if (purchase?.refundDueAt) after(settleRefunds);
+    return purchase;
   } catch (error) {
     console.error("Could not confirm a purchase", error);
     return null;
+  }
+}
+
+/**
+ * Sends back the money of stays that won't happen. Never throws: what fails
+ * now is sent by the next call or by the scheduled jobs.
+ */
+export async function settleRefunds(): Promise<number> {
+  const billing = getBilling();
+  if (!billing) return 0;
+  try {
+    return await sendDueRefunds(billing);
+  } catch (error) {
+    console.error("Could not send refunds", error);
+    return 0;
   }
 }
 
@@ -73,5 +92,8 @@ export async function receiveWebhook(
   } catch {
     return "bad_signature";
   }
-  return (await handleStripeEvent(billing, event)) ? "applied" : "duplicate";
+  const applied = await handleStripeEvent(billing, event);
+  // A payment may have come too late for its stay.
+  if (event.type.startsWith("checkout.")) after(settleRefunds);
+  return applied ? "applied" : "duplicate";
 }
