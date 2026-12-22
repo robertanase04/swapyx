@@ -158,12 +158,8 @@ export function PayFirst({
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const result = await payFirst(amount).catch(() => null);
-            setError(
-              result?.ok
-                ? null
-                : (result?.error ?? "Check your connection and try again."),
-            );
+            const result = await payFirst(amount).catch(actionFailed);
+            setError(result.ok ? null : result.error);
           })
         }
         className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
