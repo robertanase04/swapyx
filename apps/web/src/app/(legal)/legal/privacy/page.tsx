@@ -310,6 +310,19 @@ const sections: LegalSection[] = [
               <td>Frankfurt, Germany; company in the USA</td>
             </tr>
             <tr>
+              <td>Cloudflare, Inc.</td>
+              <td>
+                Storing and delivering the photos of homes; checking that a
+                person, not a bot, is creating an account (Turnstile), from the
+                IP address and technical details of the browser; passing on
+                e-mails you send to our addresses
+              </td>
+              <td>
+                Photos stored in the EU and delivered from servers near you;
+                company in the USA (see section 6)
+              </td>
+            </tr>
+            <tr>
               <td>E-mail delivery provider</td>
               <td>Sending account and service e-mails</td>
               <td>Named here before we start using it</td>
@@ -344,6 +357,14 @@ const sections: LegalSection[] = [
             itself, such as preventing fraud and meeting its own legal duties.
             See section 7 and{" "}
             <a href="https://stripe.com/privacy">stripe.com/privacy</a>.
+          </li>
+          <li>
+            Cloudflare, for the technical details from the sign-up check that it
+            uses to get better at telling bots from people. See{" "}
+            <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
+              its Turnstile privacy notice
+            </a>
+            .
           </li>
           <li>
             Google, Apple and LinkedIn, if you sign in with them. They tell us

@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { useId, useState, useTransition } from "react";
 import { actionClass } from "@/components/account/ui";
 import { cancelSwap } from "@/modules/swaps";
@@ -39,9 +40,11 @@ export function CancelSwap({
         if (!reason.trim()) return setError(`Tell ${otherName} why.`);
         setError(null);
         start(async () => {
-          const result = await cancelSwap(exchangeId, reason).catch(() => null);
-          if (!result?.ok) {
-            setError(result?.error ?? "Check your connection and try again.");
+          const result = await cancelSwap(exchangeId, reason).catch(
+            actionFailed,
+          );
+          if (!result.ok) {
+            setError(result.error);
           }
         });
       }}

@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -34,11 +35,11 @@ export function StepForm({
         start(async () => {
           const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
           const result = await saveIntroduction(changes, zone).catch(
-            () => null,
+            actionFailed,
           );
-          if (result?.ok) router.push(to);
+          if (result.ok) router.push(to);
           else {
-            setError(result?.error ?? "Check your connection and try again.");
+            setError(result.error);
           }
         });
       }}

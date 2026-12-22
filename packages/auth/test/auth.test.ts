@@ -4,7 +4,15 @@ import { createOTP } from "@better-auth/utils/otp";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { inject } from "vitest";
 import { createAuth, type Mail } from "../src";
 
@@ -34,7 +42,11 @@ beforeEach(() => {
 });
 
 /** A browser: keeps cookies between requests. */
-function browser(app = auth, ip = "203.0.113.7") {
+function browser(
+  app = auth,
+  ip = "203.0.113.7",
+  extra: Record<string, string> = {},
+) {
   const jar = new Map<string, string>();
   return async function call(
     path: string,
@@ -48,6 +60,7 @@ function browser(app = auth, ip = "203.0.113.7") {
           "content-type": "application/json",
           "x-forwarded-for": ip,
           "user-agent": "vitest",
+          ...extra,
           cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; "),
         },
         body: body ? JSON.stringify(body) : undefined,
@@ -344,6 +357,78 @@ describe("signing up", () => {
     }
     expect(await userWith(address)).toHaveLength(0);
     expect(await userWith(pending)).toHaveLength(1);
+  });
+});
+
+describe("the check for bots", () => {
+  // Stands in for Cloudflare: it knows one token, and that one works once.
+  let good = "";
+  const seen: Record<string, unknown>[] = [];
+  const real = globalThis.fetch;
+  beforeEach(() => {
+    good = "a-passed-check";
+    seen.length = 0;
+    vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+      if (!String(args[0]).startsWith("https://challenges.cloudflare.com/")) {
+        return real(...args);
+      }
+      const sent = JSON.parse(String(args[1]?.body));
+      seen.push(sent);
+      const success = sent.response === good;
+      if (success) good = "";
+      return Response.json({ success });
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const guarded = createAuth({
+    ...baseConfig,
+    rateLimit: false,
+    turnstileSecret: "turnstile-secret",
+  });
+  const join = (address: string, token?: string) =>
+    browser(
+      guarded,
+      undefined,
+      token ? { "x-captcha-response": token } : {},
+    )("/sign-up/email", {
+      email: address,
+      password: PASSWORD,
+      name: "Ana Pop",
+    });
+  const exists = async (address: string) =>
+    (
+      await db
+        .select()
+        .from(users)
+        .where(eq(users.email, address.toLowerCase()))
+    ).length > 0;
+
+  it("opens an account only with a token that passed, once", async () => {
+    const [none, wrong, right, reused] = [email(), email(), email(), email()];
+    expect((await join(none)).status).toBe(400);
+    expect((await join(wrong, "made-up")).status).toBe(403);
+    expect((await join(right, "a-passed-check")).status).toBe(200);
+    expect((await join(reused, "a-passed-check")).status).toBe(403);
+    expect(await Promise.all([none, wrong, right, reused].map(exists))).toEqual(
+      [false, false, true, false],
+    );
+    expect(seen[0]).toMatchObject({ secret: "turnstile-secret" });
+  });
+
+  it("covers sign-in codes, which open accounts too, but not passwords", async () => {
+    const { address } = await verifiedMember();
+    const b = browser(guarded);
+    outbox.length = 0;
+    const code = { email: email(), type: "sign-in" };
+    expect((await b("/email-otp/send-verification-otp", code)).status).toBe(
+      400,
+    );
+    expect(outbox).toHaveLength(0);
+    expect(
+      (await b("/sign-in/email", { email: address, password: PASSWORD }))
+        .status,
+    ).toBe(200);
   });
 });
 

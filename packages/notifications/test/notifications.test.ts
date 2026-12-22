@@ -30,7 +30,8 @@ import {
   memoryTransport,
   readUnsubscribeToken,
   renderTemplate,
-  runScheduledJobs,
+  runSteps,
+  scheduledJobs,
   sendExpiryReminders,
   sendReviewReminders,
   sendTemplate,
@@ -586,7 +587,8 @@ describe("scheduled e-mails", () => {
   });
 
   it("runs every job in one call", async () => {
-    const report = await runScheduledJobs(ctx, new Date());
+    const { report, broken } = await runSteps(scheduledJobs(ctx, new Date()));
+    expect(broken).toEqual([]);
     expect(Object.keys(report)).toEqual([
       "expired",
       "completed",
@@ -603,5 +605,16 @@ describe("scheduled e-mails", () => {
       sql`select count(*)::int as n from outbox_events where processed_at is null and attempts < 8`,
     );
     expect(pending.rows[0]!.n).toBe(0);
+  });
+
+  it("goes on with the other jobs when one breaks", async () => {
+    const result = await runSteps({
+      first: async () => 1,
+      bad: async () => {
+        throw new Error("Broken on purpose");
+      },
+      last: async () => 2,
+    });
+    expect(result).toEqual({ report: { first: 1, last: 2 }, broken: ["bad"] });
   });
 });

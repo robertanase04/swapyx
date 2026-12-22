@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { homeSectionSchemas, type HomeSection } from "@swapyx/validation";
 import { Check, Minus, Plus, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -84,9 +85,9 @@ export function useSection<S extends HomeSection>(
         version: home.version,
         section,
         values,
-      }).catch(() => null);
-      if (!result?.ok) {
-        setFailure(result?.error ?? OFFLINE);
+      }).catch(actionFailed);
+      if (!result.ok) {
+        setFailure(result.error);
         return;
       }
       setStatus("saved");

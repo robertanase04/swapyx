@@ -10,7 +10,7 @@ import {
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { emailOTP, twoFactor } from "better-auth/plugins";
+import { captcha, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 
@@ -55,6 +55,11 @@ export type AuthConfig = {
   plugins?: BetterAuthPlugin[];
   /** False refuses new e-mail and password accounts. Defaults to true. */
   signUp?: boolean;
+  /**
+   * Cloudflare Turnstile's secret key. With it, creating an account needs
+   * the token of a passed check, in the x-captcha-response header.
+   */
+  turnstileSecret?: string;
   /** Tests turn this off; production keeps it on. */
   rateLimit?: boolean;
 };
@@ -213,6 +218,17 @@ export function createAuth(config: AuthConfig) {
     },
 
     plugins: [
+      ...(config.turnstileSecret
+        ? [
+            captcha({
+              provider: "cloudflare-turnstile",
+              secretKey: config.turnstileSecret,
+              // A sign-in code also opens an account for a new address, so
+              // asking for one needs the check too.
+              endpoints: ["/sign-up/email", "/email-otp/send-verification-otp"],
+            }),
+          ]
+        : []),
       emailOTP({
         otpLength: 6,
         expiresIn: 10 * 60,
