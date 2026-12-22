@@ -378,6 +378,13 @@ const sections: LegalSection[] = [
           later.
         </p>
         <p>
+          Where the Platform says so, publishing a Home and requesting a Stay
+          need a subscription, whose trial is enough, and confirming an Exchange
+          needs one that has been paid for. We may give free months, for example
+          to the first Homes published; they end by themselves and nothing is
+          charged after them.
+        </p>
+        <p>
           You pay on a page run by Stripe, our payment provider, under its own
           terms and security; we never see or store your full card number. The
           contract for the purchase is with us, not with Stripe. You get what

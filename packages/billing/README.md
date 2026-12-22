@@ -56,11 +56,25 @@ of them again.
 5. **Key**: a secret key, in `STRIPE_SECRET_KEY`. Full access (`sk_test_`) is
    fine in a sandbox. For live, choose custom permissions, which gives an
    `rk_live_` key. Write: Customers, Checkout Sessions, Customer portal,
-   Refunds.
-   Read: Prices, Products, Subscriptions, Invoices, Charges, PaymentIntents,
+   Refunds, Subscriptions.
+   Read: Prices, Products, Invoices, Charges, PaymentIntents,
    PaymentMethods, Disputes. A full-access key can't be narrowed later.
 6. **E-mails** (Settings > Billing): reminders before a trial ends and before
    a yearly renewal (the Terms promise these), failed payments, and invoices.
+
+## When membership is required
+
+`MEMBERSHIP_REQUIRED=true` turns these rules on (`packages/core/src/membership.ts`):
+
+- Publishing a home and asking for a stay need a membership; the trial is enough.
+- Confirming needs one that is paid. If the guest's isn't when the host
+  accepts, they get up to 24 hours, with the dates kept, as for missing points.
+  A member in their trial can pay at once: the trial then ends.
+- The first 100 members to publish a home without a membership get 6 months
+  free, with no card.
+
+A home stays public when its owner's membership ends, but they can't confirm
+anything until they pay again.
 
 ## Membership bonuses
 

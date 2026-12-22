@@ -16,6 +16,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
+import StripeLib from "stripe";
 import { afterAll, inject } from "vitest";
 import {
   PRO_PRODUCT,
@@ -45,6 +46,7 @@ export class FakeStripe {
   /** Payment intents whose money went back, by idempotency key. */
   refunds = new Map<string, string>();
   refundsFail = false;
+  cardDeclined = false;
   /** Runs before a session is returned, such as to deliver a webhook early. */
   onSessionCreated: ((session: Fake) => Promise<void>) | null = null;
 
@@ -98,6 +100,15 @@ export class FakeStripe {
     },
     subscriptions: {
       retrieve: async (id: string) => this.get(this.subscriptions, id),
+      update: async (id: string) => {
+        if (this.cardDeclined) {
+          throw new StripeLib.errors.StripeCardError({
+            type: "card_error",
+            message: "Declined",
+          } as never);
+        }
+        this.subscriptions.get(id)!.status = "active";
+      },
     },
     invoices: { retrieve: async (id: string) => this.get(this.invoices, id) },
     invoicePayments: {
@@ -253,7 +264,7 @@ export class FakeStripe {
       items: {
         data: [
           {
-            price: { product: PRO_PRODUCT },
+            price: { product: PRO_PRODUCT, unit_amount: 900, currency: "eur" },
             current_period_end: 1_802_592_000,
           },
         ],

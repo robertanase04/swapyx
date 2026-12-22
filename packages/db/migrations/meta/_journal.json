@@ -92,6 +92,13 @@
       "when": 1797945490559,
       "tag": "0012_booking_purchases",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797946069049,
+      "tag": "0013_founding_membership",
+      "breakpoints": true
     }
   ]
 }

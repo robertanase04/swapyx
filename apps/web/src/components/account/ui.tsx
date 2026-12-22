@@ -150,11 +150,17 @@ export function Pill({
 export function PlanPill({
   plan,
 }: {
-  plan: { pro: boolean; trial?: boolean };
+  plan: { pro: boolean; trial?: boolean; freeUntil: Date | null };
 }) {
   return (
-    <Pill tone={plan.pro ? "brand" : "neutral"}>
-      {plan.pro ? (plan.trial ? "Pro trial" : "Pro") : "Free"}
+    <Pill tone={plan.pro || plan.freeUntil ? "brand" : "neutral"}>
+      {plan.pro
+        ? plan.trial
+          ? "Pro trial"
+          : "Pro"
+        : plan.freeUntil
+          ? "Pro, free months"
+          : "Free"}
     </Pill>
   );
 }

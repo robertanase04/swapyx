@@ -19,6 +19,7 @@ import {
 import { and, asc, eq, ne, sql, type SQL } from "drizzle-orm";
 import { lockListings, rethrowOverlap } from "./calendar";
 import { redactContactInfo } from "./contact-filter";
+import { membershipForPublishing } from "./membership";
 import { nightsBetween, toDateString } from "./dates";
 import { DomainError } from "./errors";
 import { inTransaction, type Executor, type Tx } from "./tx";
@@ -334,6 +335,7 @@ export async function publishHome(
     listingId: string;
     /** False while the site has nowhere to store photos. */
     photosRequired: boolean;
+    membershipRequired?: boolean;
     now?: Date;
   },
 ): Promise<void> {
@@ -357,6 +359,9 @@ export async function publishHome(
       photosRequired: input.photosRequired && home.publishedAt === null,
     });
     if (blocker) throw new DomainError("INVALID", blocker.message);
+    if (input.membershipRequired) {
+      await membershipForPublishing(tx, input.ownerId, input.now);
+    }
     await tx
       .update(listings)
       .set({

@@ -7,4 +7,10 @@ export {
   type Billing,
 } from "./checkout";
 export { sendDueRefunds } from "./refunds";
-export { confirmCheckout, handleStripeEvent, webhookEvents } from "./sync";
+export {
+  endTrial,
+  firstPayment,
+  confirmCheckout,
+  handleStripeEvent,
+  webhookEvents,
+} from "./sync";

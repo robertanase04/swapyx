@@ -112,7 +112,10 @@ export async function handleEvent(
   event: OutboxEvent,
 ): Promise<void> {
   const topic = event.topic as OutboxTopic;
-  const payload = event.payload as Record<string, string | number | null>;
+  const payload = event.payload as Record<
+    string,
+    string | number | boolean | null
+  >;
   const key = (template: string, userId: string) =>
     `outbox:${event.id}:${template}:${userId}`;
 
@@ -193,7 +196,11 @@ export async function handleEvent(
         await sendToUser(ctx, requester, {
           dedupeKey: key("exchange_awaiting_payment", requester),
           template: "exchange_awaiting_payment",
-          data: (user) => ({ ...swapData(exchange, user), hoursToPay: hours }),
+          data: (user) => ({
+            ...swapData(exchange, user),
+            hoursToPay: hours,
+            needsMembership: Boolean(payload.needsMembership),
+          }),
         });
         return;
       }

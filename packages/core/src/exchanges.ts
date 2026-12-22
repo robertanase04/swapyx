@@ -19,6 +19,7 @@ import {
 import { redactContactInfo } from "./contact-filter";
 import { formatRange, nightsBetween, parseDate, toDateString } from "./dates";
 import { DomainError } from "./errors";
+import { membershipLevel, requireMembership } from "./membership";
 import {
   appendMessage,
   contactDetailsAllowed,
@@ -136,7 +137,7 @@ async function afterTransition(
     reason === "dates_taken"
       ? "These dates were confirmed for another swap, so this request was closed."
       : reason === "not_paid"
-        ? "The missing points weren't bought in time, so this request was closed."
+        ? "The guest didn't pay in time, so this request was closed."
         : SYSTEM_TEXT[to];
   if (conversationId && text) {
     await postSystemMessage(tx, conversationId, text, actorId);
@@ -193,6 +194,7 @@ export type RequestInput = {
   message: string;
   /** Points are for sale, so the guest may ask with too few. */
   mayBuyPoints?: boolean;
+  membershipRequired?: boolean;
   now?: Date;
 };
 
@@ -241,6 +243,9 @@ export async function requestExchange(
   }
 
   return inTransaction(db, async (tx) => {
+    if (input.membershipRequired) {
+      await requireMembership(tx, input.requesterId, "trial", now);
+    }
     const [listing] = await tx
       .select()
       .from(listings)
@@ -473,6 +478,8 @@ export type AcceptInput = {
   offerNumber?: number;
   /** Points are for sale, so a guest without enough gets time to buy. */
   mayBuyPoints?: boolean;
+  /** Both need a paid membership; the guest gets time to pay for theirs. */
+  membershipRequired?: boolean;
   now?: Date;
 };
 export type Accepted = {
@@ -512,17 +519,25 @@ export async function acceptExchangeIn(
     throw new DomainError("STATE_CHANGED", DATES_CHANGED);
   }
 
+  const open = exchange.status === "requested" && exchange.expiresAt > now;
+  if (input.membershipRequired && open) {
+    await requireMembership(tx, input.memberId, "full", now);
+  }
   if (
-    input.mayBuyPoints &&
-    exchange.kind === "points" &&
-    exchange.status === "requested" &&
-    exchange.expiresAt > now &&
+    open &&
     input.memberId === exchange.hostId &&
     offer.proposerId === exchange.requesterId
   ) {
-    const { available } = await getBalance(tx, exchange.requesterId);
-    if (available < offer.pointsTotal) {
-      await waitForPayment(tx, exchange, offer, now);
+    const needsPoints =
+      Boolean(input.mayBuyPoints) &&
+      exchange.kind === "points" &&
+      (await getBalance(tx, exchange.requesterId)).available <
+        offer.pointsTotal;
+    const needsMembership =
+      Boolean(input.membershipRequired) &&
+      (await membershipLevel(tx, exchange.requesterId, now)) !== "full";
+    if (needsPoints || needsMembership) {
+      await waitForPayment(tx, exchange, offer, now, needsMembership);
       return { declinedOverlapping: [], awaitingPayment: true };
     }
   }
@@ -612,17 +627,18 @@ export async function acceptExchangeIn(
   return { declinedOverlapping, awaitingPayment: false };
 }
 
-/** The host says yes to a guest who has to buy points first. */
+/** The host says yes to a guest who has to pay for something first. */
 async function waitForPayment(
   tx: Tx,
   exchange: Exchange,
   offer: { number: number; checkIn: string; checkOut: string },
   now: Date,
+  needsMembership: boolean,
 ) {
   if (exchange.hostAcceptedOffer === offer.number) {
     throw new DomainError(
       "STATE_CHANGED",
-      "You already accepted. The guest has to buy the missing points now.",
+      "You already accepted. The guest has to pay now.",
     );
   }
   if (
@@ -661,7 +677,7 @@ async function waitForPayment(
     await postSystemMessage(
       tx,
       conversationId,
-      "The host said yes. The dates are kept for up to 24 hours, and the stay is confirmed once the guest buys the missing points.",
+      "The host said yes. The dates are kept for up to 24 hours, and the stay is confirmed once the guest has paid what is missing.",
       exchange.hostId,
     );
   }
@@ -671,6 +687,7 @@ async function waitForPayment(
     hostId: exchange.hostId,
     actorId: exchange.hostId,
     offerNumber: offer.number,
+    needsMembership,
   });
 }
 
@@ -738,6 +755,7 @@ export type DatesInput = {
   note?: string;
   /** Points are for sale, so the guest may suggest more than they have. */
   mayBuyPoints?: boolean;
+  membershipRequired?: boolean;
   now?: Date;
 };
 
@@ -788,6 +806,10 @@ export async function proposeDates(
         "INVALID",
         "You've both suggested many dates here. Accept these or close the request.",
       );
+    }
+    // Suggesting dates is the host's yes to them.
+    if (input.membershipRequired && input.memberId === exchange.hostId) {
+      await requireMembership(tx, input.memberId, "full", now);
     }
     if (await isBlocked(tx, exchange.requesterId, exchange.hostId)) {
       throw new DomainError(

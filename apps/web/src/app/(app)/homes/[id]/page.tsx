@@ -27,7 +27,7 @@ import { PhotoGallery } from "@/components/app/photo-gallery";
 import { SaveButton } from "@/components/app/save-button";
 import { HomeCover } from "@/components/brand/home-cover";
 import { getMember } from "@/modules/auth/server";
-import { getBilling } from "@/modules/billing/server";
+import { getBilling, missingMembership } from "@/modules/billing/server";
 import { editorPath } from "@/modules/hosting";
 import { coverFor } from "@/modules/search";
 import { getHomeDetail } from "@/modules/search/server";
@@ -522,6 +522,10 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
             <RequestCard
               listing={listing}
               canBuyPoints={getBilling() !== null}
+              needsMembership={
+                member !== null &&
+                (await missingMembership(member.id, "trial")) !== null
+              }
               member={
                 member && {
                   points: member.points.available,

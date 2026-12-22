@@ -6,6 +6,7 @@ export { stayPoints, type StayPoints } from "@swapyx/validation";
 export * from "./points";
 export * from "./bonuses";
 export * from "./bookings";
+export * from "./membership";
 export * from "./calendar";
 export * from "./exchanges";
 export {

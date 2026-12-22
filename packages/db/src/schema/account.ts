@@ -367,6 +367,9 @@ export const subscriptions = pgTable("subscriptions", {
   cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
   /** Set by the first trial. A member gets one, so a second has no trial. */
   trialUsedAt: timestamp("trial_used_at", { withTimezone: true }),
+  /** The free months for one of the first homes: when given, until when. */
+  foundingAt: timestamp("founding_at", { withTimezone: true }),
+  freeUntil: timestamp("free_until", { withTimezone: true }),
   updatedAt: updatedAt(),
 });
 

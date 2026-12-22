@@ -172,24 +172,37 @@ export const templates = {
     }),
   }),
 
-  exchange_awaiting_payment: define<SwapData & { hoursToPay: number }>({
+  exchange_awaiting_payment: define<
+    SwapData & {
+      hoursToPay: number;
+      /** Their membership still needs its first payment. */
+      needsMembership: boolean;
+    }
+  >({
     category: "swap_requests",
     sample: {
       ...sampleSwap,
       kind: "points",
       pointsTotal: 847,
       hoursToPay: 24,
+      needsMembership: false,
     },
     render: (d, url) => ({
-      subject: `${d.otherName} said yes. Buy the missing points to confirm`,
+      subject: d.needsMembership
+        ? `${d.otherName} said yes. Pay for your membership to confirm`
+        : `${d.otherName} said yes. Buy the missing points to confirm`,
       content: {
         preheader: `You have ${d.hoursToPay} hours. Until then the stay isn't confirmed.`,
         heading: `${d.otherName} said yes!`,
         paragraphs: [
-          `Hi ${d.recipientName}, you can stay in ${d.homeCity} on these dates. You don't have enough points yet, so buy the missing ones to confirm the stay.`,
+          `Hi ${d.recipientName}, you can stay in ${d.homeCity} on these dates. ${
+            d.needsMembership
+              ? "Your membership still needs its first payment. Your swaps page shows what is left to do before the stay is confirmed."
+              : "You don't have enough points yet, so buy the missing ones to confirm the stay."
+          }`,
         ],
         details: swapDetails(d),
-        cta: { label: "See the price", url: swapUrl(d, url) },
+        cta: { label: "See what's left", url: swapUrl(d, url) },
         footnote: `If you don't within ${d.hoursToPay} hours, the request closes and you pay nothing. The dates are kept for you until then.`,
       },
     }),
@@ -231,12 +244,12 @@ export const templates = {
         ? `${d.otherName}'s stay wasn't confirmed`
         : `Your request for ${d.homeCity} expired`,
       content: {
-        preheader: "The missing points weren't bought in time.",
+        preheader: "What was left to pay wasn't paid in time.",
         heading: "The stay wasn't confirmed",
         paragraphs: [
           d.youWereHost
-            ? `You said yes, but ${d.otherName} didn't buy the missing points in time, so the request closed. Your dates are free again.`
-            : `${d.otherName} said yes, but the missing points weren't bought in time, so the request closed. You haven't paid anything, and you can ask again.`,
+            ? `You said yes, but ${d.otherName} didn't pay in time, so the request closed. Your dates are free again.`
+            : `${d.otherName} said yes, but what was left to pay wasn't paid in time, so the request closed. You can ask again.`,
         ],
         details: swapDetails(d),
         cta: { label: "Open your swaps", url: swapUrl(d, url) },
@@ -258,14 +271,14 @@ export const templates = {
         ? `Confirmed: ${d.otherName}, ${formatDate(d.checkIn)}`
         : `Confirmed: ${d.homeCity}, ${formatDate(d.checkIn)}`,
       content: {
-        preheader: `${d.guestPaid ? "The points are there" : `${d.otherName} accepted`}. Addresses and contact details are now visible.`,
+        preheader: `${d.guestPaid ? "It's settled" : `${d.otherName} accepted`}. Addresses and contact details are now visible.`,
         heading: d.youWereHost
           ? `${d.otherName} is coming to ${d.homeCity}!`
           : `You're going to ${d.homeCity}!`,
         paragraphs: [
           `${
             d.guestPaid
-              ? `${d.otherName} now has the points for the stay you agreed to.`
+              ? `${d.otherName} has done the last step for the stay you agreed to.`
               : `${d.otherName} accepted your ${d.youWereHost ? "dates" : "request"}.`
           } The dates are fixed, and you can now see each other's contact details.`,
         ],

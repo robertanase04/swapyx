@@ -9,7 +9,7 @@ import {
 import { getDb } from "@swapyx/db";
 import { sql, type SQL } from "drizzle-orm";
 import { missingPointsPrice } from "@swapyx/validation";
-import { getBilling } from "@/modules/billing/server";
+import { getBilling, missingMembership } from "@/modules/billing/server";
 import { initialsOf, toneFor } from "@/modules/search";
 
 export type SwapStatus =
@@ -53,6 +53,8 @@ export type Swap = {
    * in cents, is null while payments are off.
    */
   toPay: { points: number; amount: number | null } | null;
+  /** The viewer's turn, but first their membership has to be paid for. */
+  needsMembership: "start" | "pay" | null;
   /** True when the viewer sent the request. */
   sent: boolean;
   other: { id: string; name: string; initials: string; tone: string };
@@ -211,6 +213,9 @@ async function loadSwaps(
     limit ${limit}
   `);
 
+  const membership = rows.some((row) => row.my_turn)
+    ? await missingMembership(userId, "full")
+    : null;
   const today = toDateString(new Date());
   return rows.map((row) => {
     // The requester stays at the host's home; in a swap of homes the host
@@ -252,6 +257,7 @@ async function loadSwaps(
       conversationId: row.conversation_id,
       offerNumber: row.offer_number,
       myTurn: row.my_turn && open,
+      needsMembership: row.my_turn && open ? membership : null,
       awaitingPayment: row.awaiting_payment && open,
       toPay:
         missing > 0

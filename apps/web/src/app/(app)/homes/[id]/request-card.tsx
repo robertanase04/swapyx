@@ -27,10 +27,13 @@ export function RequestCard({
   listing,
   member,
   canBuyPoints,
+  needsMembership,
 }: {
   listing: Listing;
   /** Points missing for a stay are for sale. */
   canBuyPoints: boolean;
+  /** Asking takes a membership and they have none. */
+  needsMembership: boolean;
   /** Null when signed out. */
   member: {
     points: number;
@@ -165,6 +168,19 @@ export function RequestCard({
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
             Sign in to ask
+          </Link>
+        </>
+      ) : needsMembership ? (
+        <>
+          <p className="mt-4 text-muted-foreground">
+            Members ask each other for stays. Start your membership first: the
+            trial is free, and enough to ask.
+          </p>
+          <Link
+            href="/account/membership"
+            className={actionClass("primary", "mt-4 h-12 w-full text-base")}
+          >
+            See membership
           </Link>
         </>
       ) : noHome ? (

@@ -300,6 +300,11 @@ export async function getLedger(
   });
 }
 
+/** The end of a founding member's free months, while they last. */
+function freeMonths({ freeUntil }: { freeUntil: Date | null }): Date | null {
+  return freeUntil && freeUntil > new Date() ? freeUntil : null;
+}
+
 export async function getWallet(userId: string) {
   const db = getDb();
   const [ledger, points, holds, expiring, [subscription]] = await Promise.all([
@@ -340,8 +345,13 @@ export async function getWallet(userId: string) {
             until: subscription.currentPeriodEnd,
             ends: subscription.cancelAtPeriodEnd,
             pastDue: subscription.status === "past_due",
+            freeUntil: freeMonths(subscription),
           }
-        : { pro: false as const, pastDue: false },
+        : {
+            pro: false as const,
+            pastDue: false,
+            freeUntil: subscription ? freeMonths(subscription) : null,
+          },
     trialUsed: Boolean(subscription?.trialUsedAt),
     /** They have a customer record at Stripe, so its portal opens. */
     hasPaid: Boolean(subscription?.stripeCustomerId),

@@ -26,6 +26,7 @@ import {
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { asMember } from "@/modules/auth/server";
+import { membershipIsRequired } from "@/modules/billing/server";
 import { requireIdentity } from "@/modules/identity/server";
 import { timeZoneAt, timeZoneOf } from "./cities";
 import { photoStorage, removeFiles } from "./storage";
@@ -139,6 +140,7 @@ export async function publish(listingId: string): Promise<ActionResult> {
       ownerId: member.id,
       listingId: parse(id, listingId),
       photosRequired: photoStorage() !== null,
+      membershipRequired: membershipIsRequired(),
     });
   });
 }
