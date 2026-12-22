@@ -29,7 +29,32 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
       },
       {
         q: "Does Swapyx cost anything?",
-        a: "Joining, listing your home and swapping are free. If we add paid features, the price is always shown before you pay.",
+        a: "Joining, listing your home and swapping are free. Swapyx Pro and points packs are optional extras; you always see the final price before you pay.",
+      },
+      {
+        q: "How do I cancel Swapyx Pro?",
+        a: "Go to Account, then Membership. You keep Pro until the end of the trial or of the period you paid for, and you aren't charged again.",
+      },
+      {
+        q: "Can I get my money back?",
+        a: (
+          <>
+            Yes, within 14 days of buying, without giving a reason. For Pro we
+            keep only the price of the days you used; for points, only the price
+            of those you already spent. See{" "}
+            <Link href="/legal/terms#fees">section 10 of the Terms</Link>.
+          </>
+        ),
+      },
+      {
+        q: "Who runs Swapyx?",
+        a: (
+          <>
+            A small independent business in Romania. The{" "}
+            <Link href="/legal/notice">Legal Notice</Link> has its details and
+            every way to reach us.
+          </>
+        ),
       },
       {
         q: "Is Swapyx a party to my swap?",

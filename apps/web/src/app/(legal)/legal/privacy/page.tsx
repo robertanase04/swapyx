@@ -20,8 +20,9 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {operator.legalName}, {operator.registeredOffice}, trade register
-          number {operator.tradeRegisterNumber} (<strong>Swapyx</strong>,{" "}
+          {operator.legalName}, {operator.legalForm}, with its professional
+          office at {operator.professionalOffice}, trade register number{" "}
+          {operator.tradeRegisterNumber} (<strong>Swapyx</strong>,{" "}
           <strong>we</strong>), is the controller of the personal data described
           here, under the EU General Data Protection Regulation 2016/679 (
           <strong>GDPR</strong>) and Romanian Law 190/2018.
@@ -91,10 +92,11 @@ const sections: LegalSection[] = [
           <tr>
             <td>Points and payments</td>
             <td>
-              Points balance and history; for purchases, the amount, date and
-              payment reference (never your full card number)
+              Points balance and history; your plan; for purchases, what you
+              bought, the amount, date and payment reference, and the name and
+              billing address on the invoice (never your full card number)
             </td>
-            <td>The Platform; our payment provider</td>
+            <td>The Platform; you and Stripe, when you pay</td>
           </tr>
           <tr>
             <td>Verification</td>
@@ -299,9 +301,13 @@ const sections: LegalSection[] = [
               <td>Named here before we start using it</td>
             </tr>
             <tr>
-              <td>Stripe</td>
-              <td>Payments, when paid features launch</td>
-              <td>EU and USA</td>
+              <td>Stripe Payments Europe, Limited</td>
+              <td>
+                Payments, subscriptions, invoices and working out VAT. We send
+                it your e-mail and an account reference when you first buy
+                something; you give it your card and billing details directly
+              </td>
+              <td>Ireland; group companies in the USA (see section 6)</td>
             </tr>
             <tr>
               <td>Identity verification provider</td>
@@ -317,6 +323,11 @@ const sections: LegalSection[] = [
         <h3>Independent controllers</h3>
         <ul>
           <li>
+            Stripe, for the part of a payment it decides on itself, such as
+            preventing fraud and meeting its own legal duties. See{" "}
+            <a href="https://stripe.com/privacy">stripe.com/privacy</a>.
+          </li>
+          <li>
             Google, Apple and LinkedIn, if you sign in with them. They tell us
             your name, e-mail and, if available, photo; their own privacy
             policies apply.
@@ -331,8 +342,8 @@ const sections: LegalSection[] = [
             confidentiality.
           </li>
           <li>
-            A buyer of our business, if Swapyx is sold or merged, who must
-            respect this policy.
+            A business that takes over Swapyx, for example a company we set up
+            to run it, which must respect this policy. We tell you beforehand.
           </li>
         </ul>
         <p>
@@ -551,7 +562,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         We use only cookies that are strictly necessary to sign you in and keep
-        your account secure. See the{" "}
+        your account secure. Stripe&apos;s payment pages set their own. See the{" "}
         <Link href="/legal/cookies">Cookie Policy</Link>.
       </p>
     ),
