@@ -11,9 +11,9 @@ const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
 });
 
-const title = "Swapyx: home swapping for digital nomads";
+const title = "Swapyx: swap homes, live anywhere";
 const description =
-  "Swap homes with people who also work from anywhere. Stay for weeks or months, with a desk and Wi-Fi you can rely on. Join the waitlist.";
+  "Swap homes with people around the world. Stay for weeks or months, with a desk and Wi-Fi you can rely on. Join the waitlist.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

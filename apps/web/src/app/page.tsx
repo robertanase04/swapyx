@@ -39,9 +39,8 @@ export default function HomePage() {
               Your place for theirs. Work from both.
             </h1>
             <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">
-              Swapyx is home swapping for people who work from anywhere. Trade
-              homes for a few weeks or a few months, and arrive to a real desk
-              and Wi-Fi that has been tested.
+              Swap homes and live anywhere for a few weeks or a few months.
+              You’ll arrive to a real desk and Wi-Fi that has been tested.
             </p>
             <Button asChild className="mt-8 h-12 px-6 text-base">
               <a href="#waitlist">Join the waitlist</a>
@@ -91,9 +90,9 @@ export default function HomePage() {
               No home to offer? Join anyway
             </h2>
             <p className="mt-4 max-w-[52ch] leading-relaxed text-muted-foreground">
-              Plenty of nomads gave up their lease. We’re planning a points
-              system, so a stay won’t always need a direct swap. Tell us where
-              you want to go and you’ll help shape it.
+              Not everyone has a place to swap. We’re planning a points system,
+              so a stay won’t always need a direct swap. Tell us where you want
+              to go and you’ll help shape it.
             </p>
           </div>
         </section>
@@ -122,7 +121,7 @@ export default function HomePage() {
       </main>
 
       <footer className={`${container} py-8 text-sm text-muted-foreground`}>
-        Swapyx, home swapping for digital nomads
+        Swapyx: swap homes, live anywhere
       </footer>
     </>
   );
