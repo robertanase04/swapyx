@@ -37,9 +37,11 @@ of them again.
 4. **Webhook**: an endpoint at `https://<site>/api/v1/stripe/webhook` with the
    events in `webhookEvents` (`sync.ts`), on the API version of the `stripe`
    package. Its signing secret goes in `STRIPE_WEBHOOK_SECRET`.
-5. **Key**: a restricted key, in `STRIPE_SECRET_KEY`. Write: Customers,
-   Checkout Sessions, Customer portal. Read: Prices, Products, Subscriptions,
-   Invoices, Charges, PaymentIntents, Disputes.
+5. **Key**: a secret key, in `STRIPE_SECRET_KEY`. Full access (`sk_test_`) is
+   fine in a sandbox. For live, choose custom permissions, which gives an
+   `rk_live_` key. Write: Customers, Checkout Sessions, Customer portal.
+   Read: Prices, Products, Subscriptions, Invoices, Charges, PaymentIntents,
+   Disputes. A full-access key can't be narrowed later.
 6. **E-mails** (Settings > Billing): reminders before a trial ends and before
    a yearly renewal (the Terms promise these), failed payments, and invoices.
 
