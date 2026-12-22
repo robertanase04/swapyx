@@ -87,7 +87,7 @@ export default async function SignUpPage({
   return (
     <AuthShell scene={scene} aside={<WhatHappensNext />}>
       <AuthHeading title="Create your account">
-        Joining is free. You can add your home later.
+        Creating an account is free. You can add your home later.
       </AuthHeading>
       <SignUpForm next={next} />
       <p className="mt-4 text-sm text-muted-foreground">
