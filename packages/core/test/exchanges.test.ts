@@ -236,7 +236,7 @@ describe("answering", () => {
 
   it("accepting confirms the dates and holds the guest's points", async () => {
     const { host, guest, exchangeId } = await requested();
-    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
     expect(await statusOf(exchangeId)).toBe("confirmed");
     expect((await entriesOf(exchangeId))[0]!.status).toBe("confirmed");
     expect(await getBalance(db, guest.id)).toEqual({
@@ -250,13 +250,16 @@ describe("answering", () => {
     expect(events.map((e) => e.toStatus)).toEqual(["requested", "confirmed"]);
   });
 
-  it("only the host can accept, and others get not found", async () => {
+  it("only the host can accept a request, and strangers get not found", async () => {
     const { guest, exchangeId } = await requested();
     const stranger = await createUser();
-    for (const who of [guest.id, stranger.id]) {
+    for (const [who, code] of [
+      [guest.id, "FORBIDDEN"],
+      [stranger.id, "NOT_FOUND"],
+    ] as const) {
       await expect(
-        acceptExchange(db, { exchangeId, hostId: who, now: NOW }),
-      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+        acceptExchange(db, { exchangeId, memberId: who, now: NOW }),
+      ).rejects.toMatchObject({ code });
     }
   });
 
@@ -278,12 +281,12 @@ describe("answering", () => {
     });
     await acceptExchange(db, {
       exchangeId: second.exchangeId,
-      hostId: other.ownerId,
+      memberId: other.ownerId,
       now: NOW,
     });
 
     await expect(
-      acceptExchange(db, { exchangeId, hostId: host.id, now: NOW }),
+      acceptExchange(db, { exchangeId, memberId: host.id, now: NOW }),
     ).rejects.toMatchObject({ code: "INSUFFICIENT_POINTS" });
     // Nothing of the failed acceptance stuck.
     expect(await statusOf(exchangeId)).toBe("requested");
@@ -298,7 +301,7 @@ describe("answering", () => {
     await expect(
       acceptExchange(db, {
         exchangeId: a.exchangeId,
-        hostId: a.host.id,
+        memberId: a.host.id,
         now: NOW,
       }),
     ).rejects.toMatchObject({ code: "STATE_CHANGED" });
@@ -321,7 +324,7 @@ describe("answering", () => {
     const { host, exchangeId } = await requested();
     const later = new Date(NOW.getTime() + 73 * 3_600_000);
     await expect(
-      acceptExchange(db, { exchangeId, hostId: host.id, now: later }),
+      acceptExchange(db, { exchangeId, memberId: host.id, now: later }),
     ).rejects.toMatchObject({ code: "REQUEST_EXPIRED" });
     expect(await expireRequests(db, later)).toBeGreaterThanOrEqual(1);
     expect(await statusOf(exchangeId)).toBe("expired");
@@ -348,7 +351,7 @@ describe("answering", () => {
 
     const { declinedOverlapping } = await acceptExchange(db, {
       exchangeId: winner.exchangeId,
-      hostId: host.id,
+      memberId: host.id,
       now: NOW,
     });
     expect(declinedOverlapping).toEqual([overlapping.exchangeId]);
@@ -357,7 +360,7 @@ describe("answering", () => {
     // Back-to-back stays are fine: check-out day is free for the next guest.
     await acceptExchange(db, {
       exchangeId: separate.exchangeId,
-      hostId: host.id,
+      memberId: host.id,
       now: NOW,
     });
     expect(await busyRanges(db, listing.id, day(0), day(100))).toEqual([
@@ -388,7 +391,7 @@ describe("calendar blocks", () => {
     await expect(
       acceptExchange(db, {
         exchangeId: r.exchangeId,
-        hostId: host.id,
+        memberId: host.id,
         now: NOW,
       }),
     ).rejects.toMatchObject({ code: "DATES_UNAVAILABLE" });
@@ -400,7 +403,7 @@ describe("calendar blocks", () => {
     await unblockDates(db, { ownerId: host.id, entryId: blockId });
     await acceptExchange(db, {
       exchangeId: r.exchangeId,
-      hostId: host.id,
+      memberId: host.id,
       now: NOW,
     });
     await expect(
@@ -440,7 +443,7 @@ describe("after confirmation", () => {
     });
     await acceptExchange(db, {
       exchangeId: r.exchangeId,
-      hostId: s.host.id,
+      memberId: s.host.id,
       now: NOW,
     });
     return { ...s, ...r };
@@ -524,7 +527,7 @@ describe("after confirmation", () => {
 
     await acceptExchange(db, {
       exchangeId: r.exchangeId,
-      hostId: s.host.id,
+      memberId: s.host.id,
       now: NOW,
     });
     const details = await getContactDetails(db, {

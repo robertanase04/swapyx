@@ -6,7 +6,8 @@ import { getDb } from "@swapyx/db";
 export type RateLimitResult =
   { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
-/** How many requests each action allows per IP address, and per how long. */
+/** How many requests each action allows per IP address (or per member, where
+ *  the caller passes one), and per how long. */
 const limits = {
   waitlist: { max: 5, windowSeconds: 600 },
   report: { max: 5, windowSeconds: 3600 },
@@ -15,6 +16,8 @@ const limits = {
   search: { max: 120, windowSeconds: 60 },
   map: { max: 240, windowSeconds: 60 },
   places: { max: 240, windowSeconds: 60 },
+  // Per member. An open conversation asks for news every few seconds.
+  sendMessage: { max: 30, windowSeconds: 60 },
 } as const;
 
 export type RateLimitedAction = keyof typeof limits;
@@ -27,12 +30,13 @@ export type RateLimitedAction = keyof typeof limits;
 export async function checkRateLimit(
   request: Request,
   action: RateLimitedAction,
+  memberId?: string,
 ): Promise<RateLimitResult> {
   const { max, windowSeconds } = limits[action];
   try {
     return await hitRateLimit(
       getDb(),
-      rateLimitKey(request, action),
+      memberId ? `${action}:member:${memberId}` : rateLimitKey(request, action),
       max,
       windowSeconds,
     );

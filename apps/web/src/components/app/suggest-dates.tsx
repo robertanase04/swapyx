@@ -1,0 +1,373 @@
+"use client";
+
+import { ArrowRight, CalendarClock, X } from "lucide-react";
+import { useId, useRef, useState, useTransition } from "react";
+import { cn } from "cn";
+import { actionClass } from "@/components/account/ui";
+import { formatStay } from "@/lib/format";
+import { suggestDates } from "@/modules/swaps";
+
+/** One home in the swap and the dates now on the table for it. */
+export type EditableStay = {
+  listingId: string;
+  city: string;
+  checkIn: string;
+  checkOut: string;
+  minNights: number;
+  maxNights: number;
+};
+
+type Dates = { checkIn: string; checkOut: string };
+type Busy = { listingId: string; ranges: Dates[] }[];
+
+const fieldClass =
+  "w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+
+const nightsOf = ({ checkIn, checkOut }: Dates) =>
+  checkIn && checkOut
+    ? Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000)
+    : 0;
+
+const sameDates = (a: Dates, b: Dates) =>
+  a.checkIn === b.checkIn && a.checkOut === b.checkOut;
+
+/** Why these dates can't be sent, or null. The server checks again. */
+function problemWith(stay: EditableStay, dates: Dates, taken: Dates[]) {
+  const nights = nightsOf(dates);
+  if (!dates.checkIn || !dates.checkOut) return "Choose both dates.";
+  if (nights < 1) return "Leaving has to come after arriving.";
+  if (nights < stay.minNights || nights > stay.maxNights) {
+    return `The home in ${stay.city} takes stays of ${stay.minNights} to ${stay.maxNights} nights.`;
+  }
+  const clash = taken.find(
+    (range) => range.checkIn < dates.checkOut && dates.checkIn < range.checkOut,
+  );
+  return clash
+    ? `The home in ${stay.city} is taken ${formatStay(clash.checkIn, clash.checkOut)}.`
+    : null;
+}
+
+function DateFields({
+  legend,
+  who,
+  dates,
+  taken,
+  onChange,
+}: {
+  legend: string;
+  /** Cobalt marks what happens at your home, coral at theirs. */
+  who: "yours" | "theirs";
+  dates: Dates;
+  taken: Dates[];
+  onChange: (dates: Dates) => void;
+}) {
+  const today = new Date().toISOString().slice(0, 10);
+  const nights = nightsOf(dates);
+  return (
+    <fieldset>
+      <legend className="flex items-center gap-2 font-semibold">
+        <span
+          aria-hidden
+          className={cn(
+            "size-2.5 rounded-full",
+            who === "yours" ? "bg-primary" : "bg-accent",
+          )}
+        />
+        {legend}
+      </legend>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <label className="min-w-0 text-xs font-semibold">
+          Arrive
+          <input
+            type="date"
+            value={dates.checkIn}
+            min={today}
+            onChange={(event) => {
+              const checkIn = event.target.value;
+              // Moving the arrival keeps the length of the stay.
+              const checkOut =
+                checkIn && nights > 0
+                  ? new Date(Date.parse(checkIn) + nights * 86_400_000)
+                      .toISOString()
+                      .slice(0, 10)
+                  : dates.checkOut;
+              onChange({ checkIn, checkOut });
+            }}
+            className={cn(fieldClass, "mt-1 h-11 font-normal")}
+          />
+        </label>
+        <label className="min-w-0 text-xs font-semibold">
+          Leave
+          <input
+            type="date"
+            value={dates.checkOut}
+            min={dates.checkIn || today}
+            onChange={(event) =>
+              onChange({ ...dates, checkOut: event.target.value })
+            }
+            className={cn(fieldClass, "mt-1 h-11 font-normal")}
+          />
+        </label>
+      </div>
+      <p className="mt-1.5 text-xs text-muted-foreground" aria-live="polite">
+        {nights > 0 && `${nights} ${nights === 1 ? "night" : "nights"}. `}
+        {taken.length > 0 &&
+          `Already taken: ${taken
+            .slice(0, 3)
+            .map((range) => formatStay(range.checkIn, range.checkOut))
+            .join(", ")}${taken.length > 3 ? " and later dates" : ""}.`}
+      </p>
+    </fieldset>
+  );
+}
+
+export function SuggestDates({
+  exchangeId,
+  offerNumber,
+  otherName,
+  own,
+  guestStay,
+  hostStay,
+  viewerIsGuest,
+  pointsTotal,
+  className,
+}: {
+  exchangeId: string;
+  offerNumber: number;
+  otherName: string;
+  /** The dates on the table are the viewer's: this corrects them. */
+  own: boolean;
+  /** At the host's home. */
+  guestStay: EditableStay;
+  /** At the requester's home; null for a points stay. */
+  hostStay: EditableStay | null;
+  viewerIsGuest: boolean;
+  /** For the current dates; 0 in a swap of homes. */
+  pointsTotal: number;
+  className?: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const ids = useId();
+  const [guest, setGuest] = useState<Dates>(guestStay);
+  const [host, setHost] = useState<Dates>(hostStay ?? guestStay);
+  const [together, setTogether] = useState(true);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState<Busy>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, start] = useTransition();
+
+  const hostDates = together ? guest : host;
+  const takenFor = (stay: EditableStay) =>
+    busy.find((home) => home.listingId === stay.listingId)?.ranges ?? [];
+  const cost =
+    pointsTotal > 0
+      ? Math.max(0, nightsOf(guest)) * (pointsTotal / nightsOf(guestStay))
+      : 0;
+
+  function open() {
+    // Start from the dates on the table now, not from an earlier visit.
+    const current = {
+      checkIn: guestStay.checkIn,
+      checkOut: guestStay.checkOut,
+    };
+    const back = hostStay
+      ? { checkIn: hostStay.checkIn, checkOut: hostStay.checkOut }
+      : current;
+    setGuest(current);
+    setHost(back);
+    setTogether(sameDates(current, back));
+    setError(null);
+    dialog.current?.showModal();
+    // Only a help while choosing, so a failure here stays quiet.
+    fetch(`/api/v1/swaps/${exchangeId}/busy-dates`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { data: Busy } | null) => body && setBusy(body.data))
+      .catch(() => {});
+  }
+
+  function send() {
+    const problem =
+      problemWith(guestStay, guest, takenFor(guestStay)) ??
+      (hostStay && problemWith(hostStay, hostDates, takenFor(hostStay))) ??
+      (sameDates(guest, guestStay) &&
+      (!hostStay || sameDates(hostDates, hostStay))
+        ? "Those are the dates you have now."
+        : null);
+    if (problem) return setError(problem);
+    setError(null);
+    start(async () => {
+      const result = await suggestDates({
+        exchangeId,
+        offerNumber,
+        checkIn: guest.checkIn,
+        checkOut: guest.checkOut,
+        ...(hostStay
+          ? { hostCheckIn: hostDates.checkIn, hostCheckOut: hostDates.checkOut }
+          : {}),
+        note,
+      }).catch(() => null);
+      if (result?.ok) {
+        setNote("");
+        dialog.current?.close();
+      } else {
+        setError(result?.error ?? "Check your connection and try again.");
+      }
+    });
+  }
+
+  const legendFor = (stay: EditableStay, guestSide: boolean) =>
+    guestSide === viewerIsGuest
+      ? `You in ${stay.city}`
+      : `${otherName} in ${stay.city}`;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={open}
+        className={actionClass("outline", cn("py-2.5", className))}
+      >
+        <CalendarClock className="size-4" aria-hidden />
+        {own ? "Change your dates" : "Suggest other dates"}
+      </button>
+
+      <dialog
+        ref={dialog}
+        aria-labelledby={`${ids}-title`}
+        onClick={(event) => {
+          if (event.target === dialog.current) dialog.current.close();
+        }}
+        className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-2xl bg-card p-0 text-left text-foreground shadow-lift backdrop:bg-ink/45 backdrop:backdrop-blur-[2px] sm:my-auto sm:max-w-md sm:rounded-2xl"
+      >
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            send();
+          }}
+          className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <h2
+              id={`${ids}-title`}
+              className="text-2xl font-bold tracking-tight"
+            >
+              {own ? "Change your dates" : "Suggest other dates"}
+            </h2>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => dialog.current?.close()}
+              className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            These replace the dates you have now. Once {otherName} accepts them,
+            the swap is confirmed.
+          </p>
+
+          <div className="mt-5 space-y-5">
+            <DateFields
+              legend={
+                hostStay && together
+                  ? "Both of you"
+                  : legendFor(guestStay, true)
+              }
+              who={viewerIsGuest ? "theirs" : "yours"}
+              dates={guest}
+              taken={
+                hostStay && together
+                  ? [...takenFor(guestStay), ...takenFor(hostStay)].sort(
+                      (a, b) => a.checkIn.localeCompare(b.checkIn),
+                    )
+                  : takenFor(guestStay)
+              }
+              onChange={setGuest}
+            />
+            {hostStay && (
+              <>
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    checked={together}
+                    onChange={(event) => {
+                      setTogether(event.target.checked);
+                      if (!event.target.checked) setHost(guest);
+                    }}
+                    className="size-4.5 accent-primary"
+                  />
+                  Same dates in both homes
+                </label>
+                {!together && (
+                  <DateFields
+                    legend={legendFor(hostStay, false)}
+                    who={viewerIsGuest ? "yours" : "theirs"}
+                    dates={host}
+                    taken={takenFor(hostStay)}
+                    onChange={setHost}
+                  />
+                )}
+              </>
+            )}
+          </div>
+
+          {pointsTotal > 0 && (
+            <p className="mt-4 flex items-center justify-between rounded-xl bg-secondary/60 px-4 py-3 text-sm">
+              <span className="text-muted-foreground">
+                {viewerIsGuest ? "You pay" : "You earn"}
+              </span>
+              <span className="inline-flex items-center gap-2 font-semibold tabular-nums">
+                {cost !== pointsTotal && (
+                  <>
+                    <s className="font-normal text-muted-foreground">
+                      {pointsTotal.toLocaleString("en")}
+                    </s>
+                    <ArrowRight
+                      className="size-3.5 text-muted-foreground"
+                      aria-label="now"
+                    />
+                  </>
+                )}
+                {cost.toLocaleString("en")} points
+              </span>
+            </p>
+          )}
+
+          <label
+            htmlFor={`${ids}-note`}
+            className="mt-5 block text-xs font-semibold"
+          >
+            Message to {otherName}{" "}
+            <span className="font-normal text-muted-foreground">
+              (optional)
+            </span>
+          </label>
+          <textarea
+            id={`${ids}-note`}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={2}
+            maxLength={4000}
+            placeholder="Why these dates suit you better"
+            className={cn(fieldClass, "mt-1 py-2.5")}
+          />
+
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={sending}
+            className={actionClass("primary", "mt-4 h-12 w-full text-base")}
+          >
+            {sending ? "Sending…" : `Send dates to ${otherName}`}
+          </button>
+        </form>
+      </dialog>
+    </>
+  );
+}
