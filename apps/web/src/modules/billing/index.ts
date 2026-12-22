@@ -1,0 +1,21 @@
+import type { ActionResult } from "@/lib/action-result";
+
+export * from "./actions";
+export {
+  catalog,
+  PRO_TRIAL_DAYS,
+  type CatalogItem,
+} from "@swapyx/billing/catalog";
+
+/** On success, the page at Stripe to go to. */
+export type GoToStripe =
+  { ok: true; url: string } | Extract<ActionResult, { ok: false }>;
+
+/** "€19" or "€19.50", for an amount in cents. */
+export function formatPrice(amount: number, currency: string): string {
+  return new Intl.NumberFormat("en-IE", {
+    style: "currency",
+    currency,
+    trailingZeroDisplay: "stripIfInteger",
+  }).format(amount / 100);
+}

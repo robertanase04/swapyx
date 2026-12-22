@@ -9,20 +9,38 @@ import {
 import { formatDate } from "@/lib/format";
 import { getWallet } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
+import {
+  PRO_TRIAL_DAYS,
+  catalog,
+  formatPrice,
+  type CatalogItem,
+} from "@/modules/billing";
+import { getPrices, getPurchase } from "@/modules/billing/server";
 import { Ledger } from "./ledger";
+import { ManageBilling, PurchaseOptions } from "./purchase";
 
 export const metadata: Metadata = { title: "Wallet · Swapyx" };
 
-const packs = [
-  { points: 500, price: "€19" },
-  { points: 1200, price: "€39" },
-  { points: 3000, price: "€89" },
-];
+const packs: CatalogItem[] = ["points_500", "points_1200", "points_3000"];
 
-export default async function WalletPage() {
-  const member = await requireMember("/account/wallet");
-  const wallet = await getWallet(member.id);
-  const { available, held } = member.points;
+/** What the member sees when Stripe sends them back here. */
+const purchaseNews: Record<string, string> = {
+  paid: "Payment received. Thank you! Your invoice is under Cards and invoices.",
+  processing:
+    "Your bank is still confirming the payment. We'll update this page when it does.",
+  failed: "The payment didn't go through. You haven't been charged.",
+};
+
+export default async function WalletPage({
+  searchParams,
+}: PageProps<"/account/wallet">) {
+  const { id } = await requireMember("/account/wallet");
+  const { checkout } = await searchParams;
+  // First, so that points just bought are in the balance below.
+  const purchase =
+    typeof checkout === "string" ? await getPurchase(id, checkout) : null;
+  const [wallet, prices] = await Promise.all([getWallet(id), getPrices()]);
+  const { available, held } = wallet.points;
   const total = available + held;
 
   return (
@@ -31,6 +49,16 @@ export default async function WalletPage() {
         title="Wallet"
         description="Points you earn by hosting, your plan, and payments."
       />
+
+      {typeof checkout === "string" && (
+        <p
+          role="status"
+          className="mb-6 rounded-xl bg-primary-soft p-4 text-sm font-medium"
+        >
+          {purchaseNews[purchase?.status ?? ""] ??
+            "We're waiting for the payment to be confirmed. Reload in a minute."}
+        </p>
+      )}
 
       <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-card">
         <div className="p-6 sm:p-8">
@@ -87,21 +115,20 @@ export default async function WalletPage() {
       <Panel
         className="mt-6"
         title="Get more points"
-        description="Hosting is the main way to earn. Soon you can also top up before a trip; prices aren't final."
-        action={<ComingSoon />}
+        description="Hosting is the main way to earn. Short of a few points before a trip? Top up."
+        action={prices ? undefined : <ComingSoon />}
       >
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {packs.map((pack) => (
-            <li key={pack.points} className="rounded-xl border p-4 text-center">
-              <p className="font-display text-2xl font-bold tabular-nums">
-                {pack.points.toLocaleString("en")}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                points for {pack.price}
-              </p>
-            </li>
-          ))}
-        </ul>
+        {prices && (
+          <PurchaseOptions
+            agreement="Add the points right away. I can still withdraw within 14 days and get money back for points I haven't used, but not for points spent on a stay."
+            options={packs.map((item) => ({
+              item,
+              title: catalog[item].points.toLocaleString("en"),
+              note: "points",
+              button: `Buy for ${formatPrice(prices[item].amount, prices[item].currency)}`,
+            }))}
+          />
+        )}
       </Panel>
 
       <Panel
@@ -137,16 +164,64 @@ export default async function WalletPage() {
             <li>Priority in search and a Pro badge</li>
           </ul>
         </div>
+        {wallet.plan.pastDue && (
+          <p role="alert" className="mt-4 text-sm text-destructive">
+            The last payment didn&apos;t go through. Update your card to keep
+            Pro.
+          </p>
+        )}
+        {prices && !wallet.plan.pro && (
+          <div className="mt-5">
+            {!wallet.trialUsed && (
+              <p className="mb-4 font-medium">
+                The first {PRO_TRIAL_DAYS} days are free. Then it renews at the
+                price below until you cancel, which you can do here at any time.
+              </p>
+            )}
+            <PurchaseOptions
+              agreement="Start Pro right away. I can still withdraw within 14 days of paying, and then pay only for the days I used."
+              options={[
+                {
+                  item: "pro_monthly",
+                  title: formatPrice(
+                    prices.pro_monthly.amount,
+                    prices.pro_monthly.currency,
+                  ),
+                  note: "per month",
+                  button: wallet.trialUsed ? "Subscribe" : "Try it free",
+                },
+                {
+                  item: "pro_yearly",
+                  title: formatPrice(
+                    prices.pro_yearly.amount,
+                    prices.pro_yearly.currency,
+                  ),
+                  note: "per year",
+                  button: wallet.trialUsed ? "Subscribe" : "Try it free",
+                },
+              ]}
+            />
+          </div>
+        )}
       </Panel>
 
       <Panel
         className="mt-6"
-        title="Payment methods and invoices"
-        action={<ComingSoon />}
+        title="Cards and invoices"
+        action={prices ? undefined : <ComingSoon />}
       >
         <p className="text-sm text-muted-foreground">
-          Cards will be stored by Stripe, never on Swapyx servers.
+          Cards are stored by Stripe, never on Swapyx servers.
         </p>
+        {prices && wallet.hasPaid && (
+          <div className="mt-4">
+            <ManageBilling>
+              {wallet.plan.pro
+                ? "Manage plan, cards and invoices"
+                : "Manage cards and invoices"}
+            </ManageBilling>
+          </div>
+        )}
       </Panel>
     </>
   );

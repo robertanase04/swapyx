@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getBalance } from "@swapyx/core";
 import {
   accounts,
   getDb,
@@ -300,8 +301,9 @@ export async function getLedger(
 
 export async function getWallet(userId: string) {
   const db = getDb();
-  const [ledger, holds, expiring, [subscription]] = await Promise.all([
+  const [ledger, points, holds, expiring, [subscription]] = await Promise.all([
     getLedger(userId, 100),
+    getBalance(db, userId),
     db.execute<{
       id: string;
       amount: number;
@@ -326,6 +328,7 @@ export async function getWallet(userId: string) {
   ]);
   return {
     ledger,
+    points,
     holds: holds.rows.map((hold) => ({
       id: hold.id,
       amount: hold.amount,
@@ -339,8 +342,12 @@ export async function getWallet(userId: string) {
             trial: subscription.status === "trialing",
             until: subscription.currentPeriodEnd,
             ends: subscription.cancelAtPeriodEnd,
+            pastDue: subscription.status === "past_due",
           }
-        : { pro: false as const },
+        : { pro: false as const, pastDue: false },
+    trialUsed: Boolean(subscription?.trialUsedAt),
+    /** They have a customer record at Stripe, so its portal opens. */
+    hasPaid: Boolean(subscription?.stripeCustomerId),
   };
 }
 
