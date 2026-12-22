@@ -280,7 +280,9 @@ describe("who gets e-mail", () => {
       category: "swap_requests",
     });
     expect(readUnsubscribeToken("other-secret", token)).toBeNull();
-    expect(readUnsubscribeToken(SECRET, token.replace(/.$/, "x"))).toBeNull();
+    // Always a different last character: one token in 64 ends in "x" already.
+    const forged = token.slice(0, -1) + (token.endsWith("x") ? "y" : "x");
+    expect(readUnsubscribeToken(SECRET, forged)).toBeNull();
 
     await setEmailEnabled(db, host.id, "swap_requests", false);
     expect(await emailEnabled(db, host.id, "swap_requests")).toBe(false);
