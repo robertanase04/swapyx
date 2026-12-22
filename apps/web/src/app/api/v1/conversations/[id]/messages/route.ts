@@ -55,6 +55,9 @@ export async function POST(
   if (!member) {
     return apiError(401, "unauthorized", "Sign in again to send this.");
   }
+  if (!member.acceptedTerms) {
+    return apiError(403, "forbidden", "Accept our terms first.");
+  }
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) return apiError(404, "not_found", "Conversation not found.");
   const limit = await checkRateLimit(request, "sendMessage", member.id);
