@@ -124,7 +124,7 @@ export default async function WalletPage({
         title="Your plan"
         description={
           wallet.plan.pro
-            ? "See when it renews, or change it."
+            ? "See when it renews, or cancel it."
             : "See what Swapyx Pro adds."
         }
         action={<PlanPill plan={wallet.plan} />}

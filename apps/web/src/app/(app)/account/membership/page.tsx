@@ -69,7 +69,7 @@ export default async function MembershipPage({
         {prices && hasPaid && (
           <div className="mt-4">
             <ManageBilling from="membership">
-              {plan.pro ? "Change or cancel plan" : "Manage cards and invoices"}
+              {plan.pro ? "Manage or cancel plan" : "Manage cards and invoices"}
             </ManageBilling>
           </div>
         )}
