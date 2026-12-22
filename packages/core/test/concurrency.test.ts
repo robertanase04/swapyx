@@ -71,7 +71,7 @@ describe("races", () => {
         requests.map((r) =>
           acceptExchange(db, {
             exchangeId: r.exchangeId,
-            hostId: host.id,
+            memberId: host.id,
             now: NOW,
           }),
         ),
@@ -111,7 +111,7 @@ describe("races", () => {
 
       const result = await settle(
         Array.from({ length: 8 }, () =>
-          acceptExchange(db, { exchangeId, hostId: host.id, now: NOW }),
+          acceptExchange(db, { exchangeId, memberId: host.id, now: NOW }),
         ),
       );
       expect(result.ok).toHaveLength(1);
@@ -137,7 +137,7 @@ describe("races", () => {
         asks.map(({ host, request }) =>
           acceptExchange(db, {
             exchangeId: request.exchangeId,
-            hostId: host.id,
+            memberId: host.id,
             now: NOW,
           }),
         ),
@@ -161,7 +161,7 @@ describe("races", () => {
       const { exchangeId } = await ask(guest.id, listing.id, 30, 44);
 
       const [accept, withdraw] = await Promise.allSettled([
-        acceptExchange(db, { exchangeId, hostId: host.id, now: NOW }),
+        acceptExchange(db, { exchangeId, memberId: host.id, now: NOW }),
         withdrawExchange(db, { exchangeId, requesterId: guest.id }),
       ]);
       expect([accept.status, withdraw.status].sort()).toEqual([
@@ -200,7 +200,7 @@ describe("races", () => {
       const { exchangeId } = await ask(guest.id, listing.id, 30, 44);
 
       const result = await settle<unknown>([
-        acceptExchange(db, { exchangeId, hostId: host.id, now: NOW }),
+        acceptExchange(db, { exchangeId, memberId: host.id, now: NOW }),
         blockDates(db, {
           ownerId: host.id,
           listingId: listing.id,
@@ -220,7 +220,7 @@ describe("races", () => {
       const guest = await createUser("Guest", 1000);
       const listing = await createListing(host.id);
       const { exchangeId } = await ask(guest.id, listing.id, 30, 44);
-      await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+      await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
 
       const result = await settle([
         cancelExchange(db, {
@@ -399,7 +399,7 @@ describe("stress", () => {
           ops.push(
             acceptExchange(db, {
               exchangeId: pick.exchangeId,
-              hostId: pick.hostId,
+              memberId: pick.hostId,
               now: NOW,
             }),
           );

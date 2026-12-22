@@ -31,3 +31,16 @@ export function nightsBetween(checkIn: string, checkOut: string): number {
 export function toDateString(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+const DAY_MONTH_YEAR = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "5 Feb 2027 – 5 Mar 2027", for text written by the system. */
+export function formatRange(checkIn: string, checkOut: string): string {
+  const format = (date: string) => DAY_MONTH_YEAR.format(new Date(date));
+  return `${format(checkIn)} – ${format(checkOut)}`;
+}

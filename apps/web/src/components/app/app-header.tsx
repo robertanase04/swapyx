@@ -13,7 +13,7 @@ export function AppHeader({ member }: { member: Member | null }) {
           <Link href="/explore" aria-label="Swapyx, explore homes">
             <Wordmark />
           </Link>
-          <DesktopNav />
+          <DesktopNav swaps={member?.waiting} messages={member?.unread} />
         </div>
         {member ? (
           <div className="flex items-center gap-2 sm:gap-3">

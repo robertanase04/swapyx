@@ -22,6 +22,7 @@ import {
   expireRequests,
   grantPoints,
   markRead,
+  proposeDates,
   publishDueReviews,
   requestExchange,
   respondToReview,
@@ -408,7 +409,7 @@ async function confirm(made: Made, after = 1) {
   );
   await acceptExchange(db, {
     exchangeId: made.id,
-    hostId: m(made.plan.host).id,
+    memberId: m(made.plan.host).id,
     now: decidedAt,
   });
   backdates.push({ made, decidedAt });
@@ -1418,6 +1419,26 @@ async function story() {
     note: "Hi Thandi! Your garden studio looks magical. I'd love to come in winter and pay in points.",
   });
 
+  // Ana asked Mira for another stay; Mira suggested later dates, so now it
+  // waits for Ana.
+  const mira = await request({
+    guest: "ana",
+    host: "mira",
+    home: "mira",
+    checkIn: 140,
+    nights: 14,
+    leadDays: 0,
+    note: "Hi Mira! I'd love to come back to Kreuzberg for two weeks, the podcast corner spoiled me.",
+  });
+  await proposeDates(db, {
+    exchangeId: mira.id,
+    memberId: m("mira").id,
+    offerNumber: 1,
+    checkIn: d(147),
+    checkOut: d(163),
+    note: "You're always welcome! I'm recording at home that first week. Would one week later work, and stay two days longer?",
+  });
+
   // Closed requests: declined by Carla, withdrawn by Ana, expired from
   // Noah, and a confirmed swap Lucía had to cancel.
   const declined = await request({
@@ -1764,6 +1785,13 @@ function stayLength(homeKey: string): number {
 async function finish() {
   // Past stays end now: points move to the hosts, swaps complete.
   await completeFinishedExchanges(db, TODAY);
+  // Their conversations were read long ago; only current ones have news.
+  await db.execute(sql`
+    update conversation_participants p set last_read_seq = c.last_message_seq
+    from conversations c join exchanges e on e.id = c.exchange_id
+    where c.id = p.conversation_id
+      and e.status not in ('requested', 'confirmed')
+  `);
 
   // Give each past stay its real completion date, then the reviews.
   for (const { made, reviews } of pastStays) {
@@ -1883,14 +1911,12 @@ async function finish() {
       createdAt: at(-90, 17),
     },
   ]);
-  await db
-    .insert(dataRequests)
-    .values({
-      userId: m("leaving").id,
-      kind: "deletion",
-      status: "requested",
-      createdAt: at(-5),
-    });
+  await db.insert(dataRequests).values({
+    userId: m("leaving").id,
+    kind: "deletion",
+    status: "requested",
+    createdAt: at(-5),
+  });
 
   // Seeding queued e-mails for everything above; mark them done so the
   // first jobs run doesn't send hundreds. --with-emails keeps them.

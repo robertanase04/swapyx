@@ -67,7 +67,7 @@ async function confirmedSwap(kind: "points" | "reciprocal" = "points") {
     message: NOTE,
     now: NOW,
   });
-  await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+  await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
   return { host, guest, hostHome, guestHome, exchangeId };
 }
 

@@ -4,6 +4,7 @@ import {
   acceptExchange,
   declineExchange,
   DomainError,
+  proposeDates,
   requestExchange,
   submitReview,
   withdrawExchange,
@@ -24,11 +25,37 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 
 const id = z.uuid();
 
-export async function acceptSwap(exchangeId: string): Promise<ActionResult> {
+/** offerNumber: the dates on screen, so that only those can be accepted. */
+export async function acceptSwap(
+  exchangeId: string,
+  offerNumber: number,
+): Promise<ActionResult> {
   return asMember((member) =>
     acceptExchange(getDb(), {
       exchangeId: parse(id, exchangeId),
-      hostId: member.id,
+      memberId: member.id,
+      offerNumber: parse(z.int(), offerNumber),
+    }),
+  );
+}
+
+const datesSchema = z.object({
+  exchangeId: id,
+  offerNumber: z.int(),
+  checkIn: z.iso.date(),
+  checkOut: z.iso.date(),
+  hostCheckIn: z.iso.date().optional(),
+  hostCheckOut: z.iso.date().optional(),
+  note: z.string().max(4000),
+});
+
+export async function suggestDates(
+  input: z.input<typeof datesSchema>,
+): Promise<ActionResult> {
+  return asMember((member) =>
+    proposeDates(getDb(), {
+      ...parse(datesSchema, input),
+      memberId: member.id,
     }),
   );
 }
