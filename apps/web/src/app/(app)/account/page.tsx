@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Coins,
+  Crown,
   Phone,
   ShieldAlert,
   Sparkles,
@@ -9,7 +10,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountList } from "@/components/account/account-nav";
-import { Pill } from "@/components/account/ui";
+import { Pill, PlanPill } from "@/components/account/ui";
 import { Avatar } from "@/components/app/avatar";
 import { formatDate, formatMonth } from "@/lib/format";
 import {
@@ -17,6 +18,7 @@ import {
   getProfile,
   getSecurity,
   getVerification,
+  getWallet,
 } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 
@@ -53,12 +55,13 @@ function Ring({ value }: { value: number }) {
 
 export default async function AccountOverview() {
   const member = await requireMember("/account");
-  const [{ profile, personal }, verification, security, homes] =
+  const [{ profile, personal }, verification, security, homes, { plan }] =
     await Promise.all([
       getProfile(member.id),
       getVerification(member.id),
       getSecurity(member.id, null),
       getOwnHomes(member.id),
+      getWallet(member.id),
     ]);
 
   const checks = [
@@ -211,6 +214,31 @@ export default async function AccountOverview() {
           </p>
         </Link>
       </div>
+
+      <Link
+        href="/account/membership"
+        className="group mt-4 flex items-center gap-4 rounded-2xl bg-card p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink">
+          <Crown className="size-5 text-accent" aria-hidden />
+        </span>
+        <span className="flex-1">
+          <span className="flex flex-wrap items-center gap-2 font-semibold">
+            Membership <PlanPill plan={plan} />
+          </span>
+          <span className="block text-sm text-muted-foreground">
+            {plan.pastDue
+              ? "Your last payment didn't go through."
+              : plan.pro
+                ? "See your plan and when it renews."
+                : "See what Swapyx Pro adds and how to start."}
+          </span>
+        </span>
+        <ArrowRight
+          className="size-5 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground"
+          aria-hidden
+        />
+      </Link>
 
       {todo.length > 0 && (
         <section className="mt-8" aria-labelledby="todo-title">

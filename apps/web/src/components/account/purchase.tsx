@@ -5,9 +5,35 @@ import { cn } from "cn";
 import {
   buy,
   manageBilling,
+  type BillingPage,
   type CatalogItem,
   type GoToStripe,
 } from "@/modules/billing";
+
+/** What the member sees when Stripe sends them back after a checkout. */
+export function PurchaseNews({
+  status,
+  paid,
+}: {
+  status: string | undefined;
+  paid: string;
+}) {
+  const news: Record<string, string> = {
+    paid,
+    processing:
+      "Your bank is still confirming the payment. We'll update this page when it does.",
+    failed: "The payment didn't go through. You haven't been charged.",
+  };
+  return (
+    <p
+      role="status"
+      className="mb-6 rounded-xl bg-primary-soft p-4 text-sm font-medium"
+    >
+      {news[status ?? ""] ??
+        "We're waiting for the payment to be confirmed. Reload in a minute."}
+    </p>
+  );
+}
 
 /** Runs an action that answers with a page at Stripe, and goes there. */
 function useStripe() {
@@ -110,14 +136,21 @@ export function PurchaseOptions({
   );
 }
 
-export function ManageBilling({ children }: { children: string }) {
+export function ManageBilling({
+  from,
+  children,
+}: {
+  /** Where Stripe sends the member back. */
+  from: BillingPage;
+  children: string;
+}) {
   const { pending, error, go } = useStripe();
   return (
     <div>
       <button
         type="button"
         disabled={pending}
-        onClick={() => go(manageBilling)}
+        onClick={() => go(() => manageBilling(from))}
         className="rounded-xl border bg-card px-4 py-2 text-sm font-semibold transition hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
       >
         {children}

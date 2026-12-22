@@ -11,6 +11,9 @@ export {
 export type GoToStripe =
   { ok: true; url: string } | Extract<ActionResult, { ok: false }>;
 
+/** The account pages that send members to Stripe and get them back. */
+export type BillingPage = "wallet" | "membership";
+
 /** "€19" or "€19.50", for an amount in cents. */
 export function formatPrice(amount: number, currency: string): string {
   return new Intl.NumberFormat("en-IE", {

@@ -1,35 +1,26 @@
-import { Crown } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   AccountHeading,
   Panel,
   ComingSoon,
-  Pill,
+  PlanPill,
+  actionClass,
 } from "@/components/account/ui";
-import { formatDate } from "@/lib/format";
+import {
+  ManageBilling,
+  PurchaseNews,
+  PurchaseOptions,
+} from "@/components/account/purchase";
 import { getWallet } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
-import {
-  PRO_TRIAL_DAYS,
-  catalog,
-  formatPrice,
-  type CatalogItem,
-} from "@/modules/billing";
+import { catalog, formatPrice, type CatalogItem } from "@/modules/billing";
 import { getPrices, getPurchase } from "@/modules/billing/server";
 import { Ledger } from "./ledger";
-import { ManageBilling, PurchaseOptions } from "./purchase";
 
 export const metadata: Metadata = { title: "Wallet · Swapyx" };
 
 const packs: CatalogItem[] = ["points_500", "points_1200", "points_3000"];
-
-/** What the member sees when Stripe sends them back here. */
-const purchaseNews: Record<string, string> = {
-  paid: "Payment received. Thank you! Your invoice is under Cards and invoices.",
-  processing:
-    "Your bank is still confirming the payment. We'll update this page when it does.",
-  failed: "The payment didn't go through. You haven't been charged.",
-};
 
 export default async function WalletPage({
   searchParams,
@@ -47,17 +38,14 @@ export default async function WalletPage({
     <>
       <AccountHeading
         title="Wallet"
-        description="Points you earn by hosting, your plan, and payments."
+        description="Points you earn by hosting, and your payments."
       />
 
       {typeof checkout === "string" && (
-        <p
-          role="status"
-          className="mb-6 rounded-xl bg-primary-soft p-4 text-sm font-medium"
-        >
-          {purchaseNews[purchase?.status ?? ""] ??
-            "We're waiting for the payment to be confirmed. Reload in a minute."}
-        </p>
+        <PurchaseNews
+          status={purchase?.status}
+          paid="Payment received. Thank you! Your invoice is under Cards and invoices."
+        />
       )}
 
       <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-card">
@@ -134,75 +122,16 @@ export default async function WalletPage({
       <Panel
         className="mt-6"
         title="Your plan"
-        action={
-          <Pill tone={wallet.plan.pro ? "brand" : "neutral"}>
-            {wallet.plan.pro
-              ? wallet.plan.trial
-                ? "Pro trial"
-                : "Pro"
-              : "Free"}
-          </Pill>
+        description={
+          wallet.plan.pro
+            ? "See when it renews, or change it."
+            : "See what Swapyx Pro adds."
         }
+        action={<PlanPill plan={wallet.plan} />}
       >
-        {wallet.plan.pro && wallet.plan.until && (
-          <p className="mb-4 text-sm text-muted-foreground">
-            {wallet.plan.trial
-              ? "Your trial ends"
-              : wallet.plan.ends
-                ? "Ends"
-                : "Renews"}{" "}
-            on {formatDate(wallet.plan.until)}.
-          </p>
-        )}
-        <div className="rounded-xl bg-gradient-to-br from-ink to-[#24306b] p-5 text-white">
-          <p className="inline-flex items-center gap-2 font-display text-xl font-semibold">
-            <Crown className="size-5 text-accent" aria-hidden /> Swapyx Pro
-          </p>
-          <ul className="mt-2 space-y-1 text-sm text-white/80">
-            <li>Stays with points, not only direct swaps</li>
-            <li>Flexible-date search and city alerts</li>
-            <li>Priority in search and a Pro badge</li>
-          </ul>
-        </div>
-        {wallet.plan.pastDue && (
-          <p role="alert" className="mt-4 text-sm text-destructive">
-            The last payment didn&apos;t go through. Update your card to keep
-            Pro.
-          </p>
-        )}
-        {prices && !wallet.plan.pro && (
-          <div className="mt-5">
-            {!wallet.trialUsed && (
-              <p className="mb-4 font-medium">
-                The first {PRO_TRIAL_DAYS} days are free. Then it renews at the
-                price below until you cancel, which you can do here at any time.
-              </p>
-            )}
-            <PurchaseOptions
-              agreement="Start Pro right away. I can still withdraw within 14 days of paying, and then pay only for the days I used."
-              options={[
-                {
-                  item: "pro_monthly",
-                  title: formatPrice(
-                    prices.pro_monthly.amount,
-                    prices.pro_monthly.currency,
-                  ),
-                  note: "per month",
-                  button: wallet.trialUsed ? "Subscribe" : "Try it free",
-                },
-                {
-                  item: "pro_yearly",
-                  title: formatPrice(
-                    prices.pro_yearly.amount,
-                    prices.pro_yearly.currency,
-                  ),
-                  note: "per year",
-                  button: wallet.trialUsed ? "Subscribe" : "Try it free",
-                },
-              ]}
-            />
-          </div>
-        )}
+        <Link href="/account/membership" className={actionClass()}>
+          Open membership
+        </Link>
       </Panel>
 
       <Panel
@@ -215,7 +144,7 @@ export default async function WalletPage({
         </p>
         {prices && wallet.hasPaid && (
           <div className="mt-4">
-            <ManageBilling>
+            <ManageBilling from="wallet">
               {wallet.plan.pro
                 ? "Manage plan, cards and invoices"
                 : "Manage cards and invoices"}

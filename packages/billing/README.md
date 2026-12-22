@@ -7,9 +7,9 @@ is kept here.
 - `catalog.ts`: what is for sale. Prices live in Stripe, found by lookup key.
 - `checkout.ts`: starts a purchase. It grants nothing.
 - `sync.ts`: applies what Stripe reports, through the webhook at
-  `/api/v1/stripe/webhook` or when the member returns to the wallet.
+  `/api/v1/stripe/webhook` or when the member returns to the wallet or the membership page.
 
-Without `STRIPE_SECRET_KEY` the wallet shows "Coming soon" and sells nothing.
+Without `STRIPE_SECRET_KEY` both pages show "Coming soon" and sell nothing.
 
 ## Setting up a Stripe account
 
