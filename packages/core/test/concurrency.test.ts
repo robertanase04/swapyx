@@ -438,8 +438,13 @@ describe("stress", () => {
     expect(await auditPoints(db)).toEqual([]);
     const { rows } = await db.execute<{ n: number }>(sql`
       select count(*)::int as n from exchanges e
-      where (e.status in ('confirmed', 'completed')) <> exists (
-        select 1 from calendar_entries c where c.exchange_id = e.id and c.status = 'confirmed')
+      cross join lateral (select exists (
+        select 1 from calendar_entries c where c.exchange_id = e.id and c.status = 'confirmed'
+      ) as taken) dates
+      -- Other files share this database: a request there may be keeping its
+      -- dates while the guest buys points.
+      where taken <> (e.status in ('confirmed', 'completed'))
+        and not (e.status = 'requested' and e.host_accepted_offer = e.offer_number)
     `);
     expect(rows[0]!.n).toBe(0);
   });
