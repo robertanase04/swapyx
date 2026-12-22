@@ -243,7 +243,7 @@ export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
             status={purchase?.status}
             paid={
               purchase?.refundDueAt
-                ? "Your payment arrived, but the stay could no longer be confirmed. We're sending all the money back; banks usually take 5 to 10 days."
+                ? "This stay isn't going ahead, so we're sending back all the money you paid for it. Banks usually take 5 to 10 days."
                 : "Payment received, and your stay is confirmed. Your invoice is in your wallet, under Cards and invoices."
             }
           />
