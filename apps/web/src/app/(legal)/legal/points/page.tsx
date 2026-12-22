@@ -53,9 +53,9 @@ const sections: LegalSection[] = [
         </li>
         <li>
           <strong>Buying</strong>: where offered, you can buy points packs. The
-          price, including VAT, is shown before you pay. Consumers have 14 days
-          to withdraw from the purchase for points not yet used (see section 10
-          of the Terms).
+          final price is shown before you pay, and the points are added once the
+          payment is confirmed. Consumers have 14 days to withdraw from the
+          purchase for points not yet used (see section 10 of the Terms).
         </li>
       </ul>
     ),
@@ -146,7 +146,10 @@ const sections: LegalSection[] = [
             obtained through a fake or staged stay, several accounts, a referral
             to yourself, or any other abuse;
           </li>
-          <li>linked to a payment that was reversed or charged back.</li>
+          <li>
+            linked to a payment that was refunded, reversed or charged back, in
+            proportion to the money returned.
+          </li>
         </ul>
         <p>
           While we look into suspected abuse, we may hold the points involved.

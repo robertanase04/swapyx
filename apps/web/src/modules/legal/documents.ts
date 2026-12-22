@@ -28,7 +28,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
     title: "Terms of Service",
     summary: "The agreement between you and Swapyx, and between members.",
     href: "/legal/terms",
-    version: "2026-12-21",
+    version: "2026-12-22",
     requiresAcceptance: true,
   },
   privacy: {
@@ -36,7 +36,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
     title: "Privacy Policy",
     summary: "What we collect, why, who we share it with and your rights.",
     href: "/legal/privacy",
-    version: "2026-12-21",
+    version: "2026-12-22",
     requiresAcceptance: false,
   },
   cookies: {
@@ -44,7 +44,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
     title: "Cookie Policy",
     summary: "The cookies we use and how to control them.",
     href: "/legal/cookies",
-    version: "2026-12-21",
+    version: "2026-12-22",
     requiresAcceptance: false,
   },
   community: {
@@ -68,15 +68,15 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
     title: "Points Terms",
     summary: "How points are earned, spent, held and when they expire.",
     href: "/legal/points",
-    version: "2026-12-21",
+    version: "2026-12-22",
     requiresAcceptance: false,
   },
   notice: {
     id: "notice",
     title: "Legal Notice",
-    summary: "Company details and how to contact us, including authorities.",
+    summary: "Who runs Swapyx and how to contact us, including authorities.",
     href: "/legal/notice",
-    version: "2026-12-21",
+    version: "2026-12-22",
     requiresAcceptance: false,
   },
 };

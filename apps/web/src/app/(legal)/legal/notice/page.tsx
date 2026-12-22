@@ -8,15 +8,15 @@ import { operator } from "@/modules/legal";
 
 export const metadata: Metadata = {
   title: "Legal Notice · Swapyx",
-  description: "Company details and how to contact Swapyx.",
+  description: "Who runs Swapyx and how to contact us.",
 };
 
 const mail = (address: string) => <a href={`mailto:${address}`}>{address}</a>;
 
 const sections: LegalSection[] = [
   {
-    id: "company",
-    title: "Company",
+    id: "operator",
+    title: "Who runs Swapyx",
     body: (
       <table>
         <tbody>
@@ -25,8 +25,12 @@ const sections: LegalSection[] = [
             <td>{operator.legalName}</td>
           </tr>
           <tr>
-            <th>Registered office</th>
-            <td>{operator.registeredOffice}</td>
+            <th>Legal form</th>
+            <td>Sole trader (persoană fizică autorizată, PFA), Romania</td>
+          </tr>
+          <tr>
+            <th>Professional office</th>
+            <td>{operator.professionalOffice ?? "Added here before launch"}</td>
           </tr>
           <tr>
             <th>Trade register number</th>
@@ -35,6 +39,14 @@ const sections: LegalSection[] = [
           <tr>
             <th>Tax identification number</th>
             <td>{operator.taxId}</td>
+          </tr>
+          <tr>
+            <th>VAT</th>
+            <td>
+              {operator.vatRegistered
+                ? "Registered for VAT in Romania"
+                : "Not registered for VAT"}
+            </td>
           </tr>
           <tr>
             <th>E-mail</th>

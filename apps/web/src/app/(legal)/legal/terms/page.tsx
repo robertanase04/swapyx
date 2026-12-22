@@ -21,13 +21,14 @@ const sections: LegalSection[] = [
       <>
         <p>
           These Terms of Service (the <strong>Terms</strong>) are a contract
-          between you and {operator.legalName}, a company registered in Romania
-          with its registered office at {operator.registeredOffice}, trade
-          register number {operator.tradeRegisterNumber}, tax identification
-          number {operator.taxId} (<strong>Swapyx</strong>, <strong>we</strong>,{" "}
-          <strong>us</strong>). They apply to the website swapyx.com, our apps
-          and every service we offer under the Swapyx name (together, the{" "}
-          <strong>Platform</strong>).
+          between you and {operator.legalName}, {operator.legalForm},
+          {operator.professionalOffice &&
+            ` with its professional office at ${operator.professionalOffice},`}{" "}
+          trade register number {operator.tradeRegisterNumber}, tax
+          identification number {operator.taxId} (<strong>Swapyx</strong>,{" "}
+          <strong>we</strong>, <strong>us</strong>). They apply to the website
+          swapyx.com, our apps and every service we offer under the Swapyx name
+          (together, the <strong>Platform</strong>).
         </p>
         <p>
           You accept these Terms when you create an account, by ticking the box
@@ -369,16 +370,36 @@ const sections: LegalSection[] = [
         <p>
           Creating an account, listing a Home and agreeing Exchanges is free
           unless the Platform clearly shows a price before you commit. Paid
-          features (such as a Pro membership or buying Points) show the full
-          price, including VAT, before you pay. Payments are processed by our
-          payment provider; we do not store your card details.
+          features (such as Swapyx Pro or buying Points) show the final price
+          before you pay, with VAT included where it is due. Nothing is added
+          later.
+        </p>
+        <p>
+          You pay on a page run by Stripe, our payment provider, under its own
+          terms and security; we never see or store your full card number. The
+          contract for the purchase is with us, not with Stripe. You get what
+          you bought once Stripe confirms the payment, and you find your
+          invoices in your account.
         </p>
         <h3>Subscriptions</h3>
         <p>
-          A subscription renews automatically for the same period until you
-          cancel it. We remind you by e-mail before a yearly renewal. You can
-          cancel at any time in your account settings; cancellation takes effect
-          at the end of the period already paid, and you keep access until then.
+          Swapyx Pro is a subscription, paid monthly or yearly. It may start
+          with a free trial, offered once per Member; its length is shown before
+          you subscribe. We ask for a payment method at the start, and if you
+          cancel before the trial ends you pay nothing.
+        </p>
+        <p>
+          After the trial, or from the start if there is none, a subscription
+          renews automatically for the same period until you cancel it. We
+          remind you by e-mail before a trial ends and before a yearly renewal.
+          You can cancel at any time under Account › Membership; cancellation
+          takes effect at the end of the trial or of the period already paid,
+          and you keep access until then. If a renewal payment fails, we tell
+          you and try again; if it still fails, the subscription ends and you go
+          back to the free plan. When your account is closed, the subscription
+          ends too.
+        </p>
+        <p>
           We may change subscription prices for the next period with at least 30
           days&apos; notice; if you do not agree, you can cancel before the
           change applies.
@@ -387,12 +408,29 @@ const sections: LegalSection[] = [
         <p>
           If you are a consumer, you may withdraw from a purchase within 14 days
           of the day you made it, without giving a reason, under Government
-          Emergency Ordinance 34/2014 and EU consumer law. To do so, write to{" "}
+          Emergency Ordinance 34/2014 and EU consumer law. If a subscription
+          starts with a free trial, we also accept a withdrawal within 14 days
+          of your first payment.
+        </p>
+        <p>
+          To withdraw, tell us so clearly before the 14 days end, for example by
+          e-mail to{" "}
           <a href={`mailto:${operator.supportEmail}`}>
             {operator.supportEmail}
-          </a>{" "}
-          or use the withdrawal form in your account. We refund you within 14
-          days, using the same payment method.
+          </a>
+          . You can use this text, but you do not have to:
+        </p>
+        <blockquote>
+          To {operator.legalName},{" "}
+          {operator.professionalOffice && `${operator.professionalOffice}, `}
+          {operator.supportEmail}: I withdraw from my contract for the following
+          service: [Swapyx Pro or the points pack]. Ordered on: [date]. My name,
+          address and account e-mail: [details]. Date: [date].
+        </blockquote>
+        <p>
+          We confirm by e-mail that we received it, and refund you within 14
+          days of receiving it, using the same payment method, at no cost to
+          you.
         </p>
         <ul>
           <li>
@@ -401,13 +439,21 @@ const sections: LegalSection[] = [
           </li>
           <li>
             If you bought Points and asked to use them straight away, you keep
-            the right to withdraw for the Points you have not used; Points
-            already spent on a Stay cannot be returned.
+            the right to withdraw for the Points you have not used, and we
+            refund their share of the price; Points already spent on a Stay
+            cannot be returned.
           </li>
         </ul>
         <p>
           When you buy, we ask you to confirm that you request immediate access
           and understand these consequences.
+        </p>
+        <h3>Refunds and disputed payments</h3>
+        <p>
+          When a purchase of Points is refunded, or your bank takes the payment
+          back, we remove the matching Points from your balance. If you think a
+          payment is wrong, write to us first: it is usually the fastest way to
+          put it right. Your rights towards your bank stay the same.
         </p>
       </>
     ),
@@ -822,9 +868,11 @@ const sections: LegalSection[] = [
           If we do not enforce a right straight away, we do not give it up.
         </li>
         <li>
-          We may transfer this contract to a company that takes over the
-          Platform, provided your rights are not reduced; we will tell you
-          beforehand. You may not transfer your rights or obligations.
+          We may transfer this contract to a business that takes over the
+          Platform, for example a company we set up to run it, provided your
+          rights are not reduced. We tell you at least 30 days beforehand, and
+          you can close your account if you do not agree. You may not transfer
+          your rights or obligations.
         </li>
         <li>
           We contact you by e-mail or in the app, and you can contact us at the
@@ -869,9 +917,10 @@ const sections: LegalSection[] = [
     title: "Contact",
     body: (
       <p>
-        {operator.legalName}, {operator.registeredOffice}. E-mail:{" "}
-        <a href={`mailto:${operator.email}`}>{operator.email}</a>. Questions
-        about these Terms:{" "}
+        {operator.legalName}
+        {operator.professionalOffice && `, ${operator.professionalOffice}`}.
+        E-mail: <a href={`mailto:${operator.email}`}>{operator.email}</a>.
+        Questions about these Terms:{" "}
         <a href={`mailto:${operator.legalEmail}`}>{operator.legalEmail}</a>.
       </p>
     ),

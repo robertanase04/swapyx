@@ -31,11 +31,14 @@ export function LegalDocument({
   const meta = legalDocuments[id];
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
-      {!operator.isComplete && (
+      {!(operator.isComplete && operator.isReviewed) && (
         <p className="mb-8 flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning print:hidden">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Draft. Company details in square brackets are filled in once Swapyx is
-          registered, and a lawyer reviews this text before launch.
+          <span>
+            Draft. A lawyer reviews this text before launch.
+            {!operator.isComplete &&
+              " The office address is added before then."}
+          </span>
         </p>
       )}
 

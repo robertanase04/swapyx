@@ -59,7 +59,13 @@ const sections: LegalSection[] = [
         <p>
           We use no advertising or tracking cookies, and no third-party
           analytics. If you sign in with Google, Apple or LinkedIn, their pages
-          set their own cookies under their policies.
+          set their own cookies under their policies. The same goes for Stripe
+          when you pay or manage your plan: that happens on Stripe&apos;s site,
+          not ours (see{" "}
+          <a href="https://stripe.com/legal/cookies-policy">
+            Stripe&apos;s cookie policy
+          </a>
+          ).
         </p>
       </>
     ),

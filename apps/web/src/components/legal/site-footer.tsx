@@ -76,9 +76,11 @@ export function SiteFooter({
           width,
         )}
       >
-        © {new Date().getFullYear()} {operator.legalName.replace(/\.$/, "")}.
-        Swapyx is a platform where members arrange stays with each other; it is
-        not a party to those stays.
+        © {new Date().getFullYear()} Swapyx, a platform where members arrange
+        stays with each other; it is not a party to those stays.{" "}
+        <Link href="/legal/notice" className="underline hover:text-foreground">
+          Who runs Swapyx
+        </Link>
       </p>
     </footer>
   );

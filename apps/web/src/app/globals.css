@@ -204,6 +204,9 @@
 .legal-prose a {
   @apply font-medium text-primary underline-offset-2 hover:underline;
 }
+.legal-prose blockquote {
+  @apply mt-3 rounded-xl bg-secondary px-4 py-3 text-sm;
+}
 .legal-prose strong {
   @apply font-semibold text-foreground;
 }
