@@ -1,3 +1,4 @@
+import { locales } from "@swapyx/i18n";
 import type { Database } from "@swapyx/db";
 import type { ListingSearch, MapSearch } from "@swapyx/validation";
 import { sql, type SQL } from "drizzle-orm";
@@ -96,12 +97,12 @@ export function prefixQuery(value: string): string | null {
 
 let countryNames: Map<string, string> | undefined;
 
-/** Country names in English and Romanian, folded, to their ISO code. */
+/** Country names in every language of the site, folded, to their ISO code. */
 function countryIndex(): Map<string, string> {
   if (countryNames) return countryNames;
   countryNames = new Map();
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const names = ["en", "ro"].map(
+  const names = locales.map(
     (locale) => new Intl.DisplayNames([locale], { type: "region" }),
   );
   for (const a of letters) {
@@ -110,7 +111,10 @@ function countryIndex(): Map<string, string> {
       for (const display of names) {
         const name = display.of(code);
         // Unknown codes come back unchanged.
-        if (name && name !== code) countryNames.set(foldText(name), code);
+        if (!name || name === code) continue;
+        // The first language to use a name keeps it.
+        const folded = foldText(name);
+        if (!countryNames.has(folded)) countryNames.set(folded, code);
       }
     }
   }

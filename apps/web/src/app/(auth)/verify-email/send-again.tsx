@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { actionClass } from "@/components/account/ui";
@@ -19,13 +20,14 @@ function useAddress() {
 }
 
 export function ConfirmationAddress() {
+  const t = useTranslations("verifyEmail");
   const address = useAddress();
   return address ? (
     <strong className="font-semibold break-words text-foreground">
       {address}
     </strong>
   ) : (
-    "your email address"
+    t("yourAddress")
   );
 }
 
@@ -38,6 +40,7 @@ export function SendAgain({
   failed: boolean;
   simulated: boolean;
 }) {
+  const t = useTranslations();
   const router = useRouter();
   const known = useAddress();
   const [wait, setWait] = useState(0);
@@ -76,12 +79,12 @@ export function SendAgain({
       } else {
         setError(
           result.error.status === 429
-            ? "Too many attempts. Wait a minute, then try again."
-            : "We couldn't send it. Check the address and try again.",
+            ? t("errors.tooMany")
+            : t("verifyEmail.sendFailed"),
         );
       }
     } catch {
-      setError("Check your connection and try again.");
+      setError(t("errors.connection"));
     }
     setSending(false);
   }
@@ -100,7 +103,7 @@ export function SendAgain({
         <TextField
           id="email"
           name="email"
-          label="Email you signed up with"
+          label={t("verifyEmail.emailLabel")}
           type="email"
           autoComplete="username"
           required
@@ -116,19 +119,19 @@ export function SendAgain({
         )}
       >
         {sending
-          ? "Sending…"
+          ? t("verifyEmail.sending")
           : wait > 0
-            ? `Send again in ${wait} s`
+            ? t("verifyEmail.againIn", { seconds: wait })
             : failed
-              ? "Send a new link"
-              : "Send it again"}
+              ? t("verifyEmail.sendNew")
+              : t("verifyEmail.sendAgain")}
       </button>
       <p role="status" className="text-sm text-muted-foreground empty:hidden">
         {!sent
           ? ""
           : simulated
-            ? "A new link is ready above."
-            : "Sent. If you don't see it in a minute, look in your spam folder."}
+            ? t("verifyEmail.sentHere")
+            : t("verifyEmail.sent")}
       </p>
     </form>
   );

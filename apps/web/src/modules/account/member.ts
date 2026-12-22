@@ -26,6 +26,8 @@ export type Member = {
   name: string;
   initials: string;
   tone: string;
+  /** The language saved in their account; null until something is saved. */
+  locale: string | null;
   points: { available: number; held: number };
   /** Published homes, the ones they can offer in a swap. */
   homes: MemberHome[];
@@ -48,6 +50,7 @@ export async function loadMember(
     created_at: string;
     accepted_terms: boolean;
     display_name: string | null;
+    locale: string | null;
     available: number | null;
     held: number | null;
     homes: MemberHome[];
@@ -55,7 +58,7 @@ export async function loadMember(
     unread: number;
   }>(sql`
     select u.id, u.email, u.status, u.delete_after, u.created_at,
-           p.display_name, a.available, a.held,
+           p.display_name, pref.locale, a.available, a.held,
            exists (select 1 from legal_acceptances t
              where t.user_id = u.id and t.document = 'terms'
                and t.version = ${currentTermsVersion}) as accepted_terms,
@@ -80,6 +83,7 @@ export async function loadMember(
              where cp.user_id = u.id) as unread
     from users u
     left join user_profiles p on p.user_id = u.id
+    left join user_preferences pref on pref.user_id = u.id
     left join points_accounts a on a.user_id = u.id
     where u.id = ${userId}::uuid
   `);
@@ -96,6 +100,7 @@ export async function loadMember(
     name,
     initials: initialsOf(name),
     tone: toneFor(row.id),
+    locale: row.locale,
     points: { available: row.available ?? 0, held: row.held ?? 0 },
     homes: row.homes,
     waiting: row.waiting,

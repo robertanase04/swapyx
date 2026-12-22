@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { actionClass } from "@/components/account/ui";
@@ -15,30 +17,22 @@ import { getMember } from "@/modules/auth/server";
 import { listings } from "@/modules/listings";
 import { SignUpForm } from "./sign-up-form";
 
-export const metadata: Metadata = {
-  title: "Create your account · Swapyx",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("signUp");
+  return { title: `${t("metaTitle")} · Swapyx`, robots: { index: false } };
+}
 
 const steps = [
-  {
-    title: "Confirm your email",
-    body: "One click, so we know we can reach you.",
-  },
-  {
-    title: "Introduce yourself",
-    body: "A few lines about you and where you'd like to go.",
-  },
-  {
-    title: "Add your home",
-    body: "Swap it directly, or host and earn points.",
-  },
-];
+  { title: "nextConfirmTitle", body: "nextConfirmBody" },
+  { title: "nextAboutTitle", body: "nextAboutBody" },
+  { title: "nextHomeTitle", body: "nextHomeBody" },
+] as const;
 
 function WhatHappensNext() {
+  const t = useTranslations("signUp");
   return (
     <>
-      <h2 className="text-lg font-semibold">What happens next</h2>
+      <h2 className="text-lg font-semibold">{t("nextTitle")}</h2>
       <ol className="mt-4 space-y-4">
         {steps.map((step, index) => (
           <li key={step.title} className="flex gap-3.5">
@@ -49,9 +43,9 @@ function WhatHappensNext() {
               {index + 1}
             </span>
             <span>
-              <span className="block font-semibold">{step.title}</span>
+              <span className="block font-semibold">{t(step.title)}</span>
               <span className="block text-sm text-muted-foreground">
-                {step.body}
+                {t(step.body)}
               </span>
             </span>
           </li>
@@ -66,20 +60,18 @@ export default async function SignUpPage({
 }: PageProps<"/sign-up">) {
   const next = safeNext((await searchParams).next, "") || null;
   if (await getMember()) redirect(next ?? "/explore");
+  const t = await getTranslations("signUp");
   const scene = listings[4]!.cover;
 
   if (!signUpIsOpen()) {
     return (
       <AuthShell scene={scene}>
-        <AuthHeading title="Opening soon">
-          New accounts aren&apos;t open yet. Join the waitlist and we&apos;ll
-          write to you when they are.
-        </AuthHeading>
+        <AuthHeading title={t("closedTitle")}>{t("closedBody")}</AuthHeading>
         <Link
           href="/#waitlist"
           className={actionClass("primary", "mt-8 h-12 text-base")}
         >
-          Join the waitlist
+          {t("joinWaitlist")}
         </Link>
       </AuthShell>
     );
@@ -87,24 +79,24 @@ export default async function SignUpPage({
 
   return (
     <AuthShell scene={scene} aside={<WhatHappensNext />}>
-      <AuthHeading title="Create your account">
-        Creating an account is free. You can add your home later.
-      </AuthHeading>
+      <AuthHeading title={t("title")}>{t("intro")}</AuthHeading>
       <SignUpForm
         next={next}
         turnstileSiteKey={turnstileKeys()?.siteKey ?? null}
       />
       <p className="mt-4 text-sm text-muted-foreground">
-        Our{" "}
-        <Link href="/legal/privacy" target="_blank" className="underline">
-          Privacy Policy
-        </Link>{" "}
-        explains how we use this information.
+        {t.rich("privacy", {
+          link: (text) => (
+            <Link href="/legal/privacy" target="_blank" className="underline">
+              {text}
+            </Link>
+          ),
+        })}
       </p>
       <p className="mt-8 text-sm text-muted-foreground">
-        Already a member?{" "}
+        {t("alreadyMember")}{" "}
         <Link href={withNext("/sign-in", next)} className={authLinkClass}>
-          Sign in
+          {t("signIn")}
         </Link>
       </p>
     </AuthShell>

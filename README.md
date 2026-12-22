@@ -74,6 +74,7 @@ apps/
 packages/
   db/                  Drizzle schema, migrations, database client
   validation/          zod schemas shared by web and mobile
+  i18n/                The texts in seven languages (see its README)
 ```
 
 ### Domain modules

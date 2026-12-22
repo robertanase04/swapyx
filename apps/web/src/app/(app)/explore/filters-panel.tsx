@@ -2,10 +2,10 @@
 
 import { AMENITIES, HOME_TYPES, type Amenity } from "@swapyx/validation";
 import { Minus, Plus, X } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { cn } from "cn";
-import { AMENITY_LABELS, HOME_TYPE_LABELS } from "@/modules/search";
 
 export type Query = Record<string, string>;
 
@@ -24,9 +24,12 @@ export const PANEL_KEYS = [
   "verified",
 ] as const;
 
-const AMENITY_GROUPS: { title: string; items: Amenity[] }[] = [
+const AMENITY_GROUPS: {
+  title: "groupWork" | "groupEveryday" | "groupOutside" | "groupWelcome";
+  items: Amenity[];
+}[] = [
   {
-    title: "For work",
+    title: "groupWork",
     items: [
       "monitor",
       "ergonomic_chair",
@@ -36,7 +39,7 @@ const AMENITY_GROUPS: { title: string; items: Amenity[] }[] = [
     ],
   },
   {
-    title: "Everyday",
+    title: "groupEveryday",
     items: [
       "washing_machine",
       "dryer",
@@ -50,7 +53,7 @@ const AMENITY_GROUPS: { title: string; items: Amenity[] }[] = [
     ],
   },
   {
-    title: "Outside and extras",
+    title: "groupOutside",
     items: [
       "balcony",
       "terrace",
@@ -64,7 +67,7 @@ const AMENITY_GROUPS: { title: string; items: Amenity[] }[] = [
     ],
   },
   {
-    title: "Who's welcome",
+    title: "groupWelcome",
     items: ["pets_allowed", "kid_friendly", "step_free_access"],
   },
 ];
@@ -73,25 +76,10 @@ const grouped = new Set(AMENITY_GROUPS.flatMap((g) => g.items));
 const ungrouped = AMENITIES.filter((a) => !grouped.has(a));
 if (ungrouped.length) AMENITY_GROUPS[1]!.items.push(...ungrouped);
 
-const STAYS = [
-  { value: "", label: "Any" },
-  { value: "14", label: "2 weeks" },
-  { value: "30", label: "1 month" },
-  { value: "60", label: "2 months" },
-  { value: "90", label: "3 months+" },
-];
-const WIFI = [
-  { value: "", label: "Any" },
-  { value: "50", label: "50+" },
-  { value: "100", label: "100+" },
-  { value: "300", label: "300+" },
-];
-const RATINGS = [
-  { value: "", label: "Any" },
-  { value: "4", label: "4+" },
-  { value: "4.5", label: "4.5+" },
-  { value: "4.8", label: "4.8+" },
-];
+/** An empty value stands for "Any". */
+const STAYS = ["14", "30", "60", "90"] as const;
+const WIFI = ["50", "100", "300"];
+const RATINGS = ["4", "4.5", "4.8"];
 
 const list = (value: string | undefined) =>
   value ? value.split(",").filter(Boolean) : [];
@@ -164,31 +152,37 @@ function Stepper({
   value,
   onChange,
   max,
+  fewer,
+  more,
 }: {
   label: string;
+  /** What the two buttons do, for screen readers. */
+  fewer: string;
+  more: string;
   value: number;
   onChange: (value: number) => void;
   max: number;
 }) {
+  const t = useTranslations("explore");
   return (
     <div className="flex items-center justify-between gap-4 py-2">
       <span className="font-medium">{label}</span>
       <span className="flex items-center gap-3">
         <button
           type="button"
-          aria-label={`Fewer ${label.toLowerCase()}`}
+          aria-label={fewer}
           disabled={value <= 0}
           onClick={() => onChange(value - 1)}
           className="grid size-8 place-items-center rounded-full border disabled:opacity-30"
         >
           <Minus className="size-4" aria-hidden />
         </button>
-        <span className="w-10 text-center tabular-nums">
-          {value === 0 ? "Any" : `${value}+`}
+        <span className="min-w-10 text-center whitespace-nowrap tabular-nums">
+          {value === 0 ? t("any") : `${value}+`}
         </span>
         <button
           type="button"
-          aria-label={`More ${label.toLowerCase()}`}
+          aria-label={more}
           disabled={value >= max}
           onClick={() => onChange(value + 1)}
           className="grid size-8 place-items-center rounded-full border disabled:opacity-30"
@@ -212,6 +206,13 @@ export function FiltersPanel({
   query: Query;
   onApply: (patch: Query) => void;
 }) {
+  const t = useTranslations();
+  const format = useFormatter();
+  const any = { value: "", label: t("explore.any") };
+  const atLeast = (value: string) => ({
+    value,
+    label: `${format.number(Number(value))}+`,
+  });
   const [draft, setDraft] = useState<Query>(query);
   const set = (key: string, value: string) =>
     setDraft((current) => ({ ...current, [key]: value }));
@@ -234,29 +235,38 @@ export function FiltersPanel({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px]" />
         <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col rounded-t-3xl bg-background shadow-lift outline-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[86dvh] sm:w-[640px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl">
           <div className="flex items-center justify-between border-b px-6 py-4">
-            <Dialog.Title className="text-xl font-bold">Filters</Dialog.Title>
+            <Dialog.Title className="text-xl font-bold">
+              {t("filters.title")}
+            </Dialog.Title>
             <Dialog.Close
-              aria-label="Close"
+              aria-label={t("filters.close")}
               className="rounded-full p-2 hover:bg-secondary"
             >
               <X className="size-5" aria-hidden />
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">
-            Narrow the homes by stay, home, work setup, amenities and host.
+            {t("filters.description")}
           </Dialog.Description>
 
           <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6">
             <section>
-              <h3 className="text-lg font-semibold">How long you stay</h3>
+              <h3 className="text-lg font-semibold">
+                {t("filters.stayTitle")}
+              </h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Homes that take a stay this long. With dates chosen, the dates
-                decide.
+                {t("filters.stayBody")}
               </p>
               <div className="mt-3">
                 <Segmented
-                  label="Length of stay"
-                  options={STAYS}
+                  label={t("filters.stayLabel")}
+                  options={[
+                    any,
+                    ...STAYS.map((value) => ({
+                      value,
+                      label: t(`filters.stay${value}`),
+                    })),
+                  ]}
                   value={draft.nights ?? ""}
                   onChange={(value) => set("nights", value)}
                 />
@@ -264,14 +274,14 @@ export function FiltersPanel({
             </section>
 
             <section>
-              <h3 className="text-lg font-semibold">How you pay</h3>
+              <h3 className="text-lg font-semibold">{t("filters.payTitle")}</h3>
               <div className="mt-3">
                 <Segmented
-                  label="Swap or points"
+                  label={t("filters.payLabel")}
                   options={[
-                    { value: "", label: "Either" },
-                    { value: "swap", label: "Two-way swap" },
-                    { value: "points", label: "Points" },
+                    { value: "", label: t("filters.either") },
+                    { value: "swap", label: t("explore.twoWaySwap") },
+                    { value: "points", label: t("explore.points") },
                   ]}
                   value={draft.swap ?? ""}
                   onChange={(value) => set("swap", value)}
@@ -279,22 +289,24 @@ export function FiltersPanel({
               </div>
               <label className="mt-4 block">
                 <span className="text-sm font-medium">
-                  Most points per night
+                  {t("filters.maxPoints")}
                 </span>
                 <input
                   type="number"
                   inputMode="numeric"
                   min={1}
-                  placeholder="No limit"
+                  placeholder={t("filters.noLimit")}
                   value={draft.maxPoints ?? ""}
                   onChange={(event) => set("maxPoints", event.target.value)}
-                  className="mt-1 w-40 rounded-xl border bg-card px-3 py-2"
+                  className="mt-1 block w-40 rounded-xl border bg-card px-3 py-2"
                 />
               </label>
             </section>
 
             <section>
-              <h3 className="text-lg font-semibold">The home</h3>
+              <h3 className="text-lg font-semibold">
+                {t("filters.homeTitle")}
+              </h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {HOME_TYPES.map((type) => {
                   const on = list(draft.types).includes(type);
@@ -311,14 +323,16 @@ export function FiltersPanel({
                           : "bg-card hover:border-ink/40",
                       )}
                     >
-                      {HOME_TYPE_LABELS[type]}
+                      {t(`homeTypes.${type}`)}
                     </button>
                   );
                 })}
               </div>
               <div className="mt-3 divide-y">
                 <Stepper
-                  label="Bedrooms"
+                  label={t("filters.bedrooms")}
+                  fewer={t("filters.fewerBedrooms")}
+                  more={t("filters.moreBedrooms")}
                   max={6}
                   value={Number(draft.bedrooms ?? 0)}
                   onChange={(value) =>
@@ -329,25 +343,29 @@ export function FiltersPanel({
             </section>
 
             <section>
-              <h3 className="text-lg font-semibold">Work setup</h3>
-              <p className="mt-3 text-sm font-medium">Wi-Fi, measured (Mbps)</p>
+              <h3 className="text-lg font-semibold">
+                {t("filters.workTitle")}
+              </h3>
+              <p className="mt-3 text-sm font-medium">
+                {t("filters.wifiMeasured")}
+              </p>
               <div className="mt-2">
                 <Segmented
-                  label="Wi-Fi speed"
-                  options={WIFI}
+                  label={t("filters.wifiSpeed")}
+                  options={[any, ...WIFI.map(atLeast)]}
                   value={draft.wifi ?? ""}
                   onChange={(value) => set("wifi", value)}
                 />
               </div>
               <div className="mt-3 divide-y">
                 <Toggle
-                  label="A dedicated workspace"
+                  label={t("filters.workspace")}
                   checked={draft.workspace === "1"}
                   onChange={(on) => set("workspace", on ? "1" : "")}
                 />
                 <Toggle
-                  label="A room with a door"
-                  detail="For calls without the kitchen in the background."
+                  label={t("filters.office")}
+                  detail={t("filters.officeHint")}
                   checked={draft.office === "1"}
                   onChange={(on) => set("office", on ? "1" : "")}
                 />
@@ -355,11 +373,13 @@ export function FiltersPanel({
             </section>
 
             <section>
-              <h3 className="text-lg font-semibold">Amenities</h3>
+              <h3 className="text-lg font-semibold">
+                {t("filters.amenities")}
+              </h3>
               {AMENITY_GROUPS.map((group) => (
                 <div key={group.title} className="mt-4">
                   <p className="text-sm font-medium text-muted-foreground">
-                    {group.title}
+                    {t(`filters.${group.title}`)}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {group.items.map((item) => {
@@ -377,7 +397,7 @@ export function FiltersPanel({
                               : "bg-card hover:border-ink/40",
                           )}
                         >
-                          {AMENITY_LABELS[item]}
+                          {t(`amenities.${item}`)}
                         </button>
                       );
                     })}
@@ -387,19 +407,21 @@ export function FiltersPanel({
             </section>
 
             <section>
-              <h3 className="text-lg font-semibold">Host and reviews</h3>
-              <p className="mt-3 text-sm font-medium">Rating</p>
+              <h3 className="text-lg font-semibold">
+                {t("filters.hostTitle")}
+              </h3>
+              <p className="mt-3 text-sm font-medium">{t("filters.rating")}</p>
               <div className="mt-2">
                 <Segmented
-                  label="Rating"
-                  options={RATINGS}
+                  label={t("filters.rating")}
+                  options={[any, ...RATINGS.map(atLeast)]}
                   value={draft.rating ?? ""}
                   onChange={(value) => set("rating", value)}
                 />
               </div>
               <div className="mt-3">
                 <Toggle
-                  label="Hosts with a verified ID"
+                  label={t("filters.verified")}
                   checked={draft.verified === "1"}
                   onChange={(on) => set("verified", on ? "1" : "")}
                 />
@@ -419,7 +441,7 @@ export function FiltersPanel({
               }
               className="text-sm font-semibold underline underline-offset-4"
             >
-              Clear all
+              {t("explore.clearAll")}
             </button>
             <button
               type="button"
@@ -431,7 +453,7 @@ export function FiltersPanel({
               }}
               className="rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90"
             >
-              Show homes
+              {t("filters.show")}
             </button>
           </div>
         </Dialog.Content>

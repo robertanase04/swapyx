@@ -2,8 +2,9 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import type { MapResult } from "@/modules/search";
+import { RATING, type MapResult } from "@/modules/search";
 
 /**
  * The map beside the results: MapLibre (open source) with OpenFreeMap
@@ -12,6 +13,9 @@ import type { MapResult } from "@/modules/search";
  */
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
+
+/** 1,234 homes as "1.2K", or as the language writes it. */
+const COMPACT = { notation: "compact", maximumFractionDigits: 1 } as const;
 
 export type Bounds = [west: number, south: number, east: number, north: number];
 
@@ -45,6 +49,8 @@ export function SearchMap({
   fit: { key: string; bounds: Bounds | null };
   className?: string;
 }) {
+  const t = useTranslations();
+  const format = useFormatter();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markers = useRef(
@@ -156,11 +162,18 @@ export function SearchMap({
         el.type = "button";
         el.className = "swapyx-pin";
         el.textContent = pin.acceptsPoints
-          ? `${pin.pointsPerNight} pts`
-          : "Swap";
+          ? t("listing.pointsShort", { points: pin.pointsPerNight })
+          : t("listing.swap");
         el.setAttribute("aria-label", `${pin.title}, ${pin.city}`);
         el.addEventListener("mouseenter", () => onHoverRef.current(pin.id));
         el.addEventListener("mouseleave", () => onHoverRef.current(null));
+        const facts = [
+          pin.ratingAvg && `★ ${format.number(pin.ratingAvg, RATING)}`,
+          pin.acceptsPoints
+            ? t("listing.pointsPerNight", { points: pin.pointsPerNight })
+            : t("listing.swapOnly"),
+          pin.acceptsSwaps && pin.acceptsPoints && t("listing.swapToo"),
+        ].filter(Boolean);
         const popup = new maplibre.Popup({
           offset: 18,
           closeButton: false,
@@ -169,11 +182,7 @@ export function SearchMap({
           `<a href="/homes/${pin.id}" class="swapyx-popup">
              <strong>${escape(pin.city)}</strong>
              <span>${escape(pin.title)}</span>
-             <em>${pin.ratingAvg ? `★ ${pin.ratingAvg.toFixed(2)} · ` : ""}${
-               pin.acceptsPoints
-                 ? `${pin.pointsPerNight} pts/night`
-                 : "Swap only"
-             }${pin.acceptsSwaps && pin.acceptsPoints ? " · swap" : ""}</em>
+             <em>${escape(facts.join(" · "))}</em>
            </a>`,
         );
         const marker = new maplibre.Marker({ element: el })
@@ -197,9 +206,12 @@ export function SearchMap({
         el.style.height = `${size}px`;
         el.textContent =
           cluster.count >= 1000
-            ? `${Math.round(cluster.count / 100) / 10}k`
+            ? format.number(cluster.count, COMPACT)
             : String(cluster.count);
-        el.setAttribute("aria-label", `${cluster.count} homes, zoom in`);
+        el.setAttribute(
+          "aria-label",
+          t("explore.zoomIn", { count: cluster.count }),
+        );
         el.addEventListener("click", () => {
           const [w, s, e, n] = cluster.bounds;
           userMove.current = true;
@@ -231,7 +243,7 @@ export function SearchMap({
     return () => {
       cancelled = true;
     };
-  }, [result, ready]);
+  }, [result, ready, t, format]);
 
   // Highlight the hovered home's pin.
   useEffect(() => {
@@ -245,7 +257,7 @@ export function SearchMap({
       <div ref={container} className="size-full" />
       {failed && (
         <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted-foreground">
-          The map couldn&rsquo;t load. The list still works.
+          {t("explore.mapFailed")}
         </p>
       )}
     </div>

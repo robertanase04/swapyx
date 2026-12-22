@@ -1,5 +1,7 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { cn } from "cn";
+import { LanguageSelect } from "@/components/app/language-select";
 import { HomeCover } from "@/components/brand/home-cover";
 import { Wordmark } from "@/components/landing/wordmark";
 import type { CoverScene } from "@/modules/listings";
@@ -20,16 +22,16 @@ export function AuthShell({
   wide?: boolean;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("nav");
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="flex flex-col px-5 py-5 sm:px-8 lg:px-14">
-        <Link
-          href="/explore"
-          aria-label="Swapyx, explore homes"
-          className="self-start"
-        >
-          <Wordmark />
-        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/explore" aria-label={t("home")}>
+            <Wordmark />
+          </Link>
+          <LanguageSelect compact />
+        </div>
         <main
           className={cn(
             "mx-auto flex w-full flex-1 flex-col justify-center py-12",

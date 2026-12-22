@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TermsConsent } from "@/components/legal/terms-consent";
 import { AuthHeading, AuthShell } from "@/components/auth/auth-shell";
@@ -14,10 +15,10 @@ import { HomeStep } from "./home-step";
 import { PlacesStep } from "./places-step";
 import { StepProgress } from "./step-progress";
 
-export const metadata: Metadata = {
-  title: "Welcome · Swapyx",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("welcome");
+  return { title: `${t("metaTitle")} · Swapyx`, robots: { index: false } };
+}
 
 const steps = ["terms", "about", "places", "home"] as const;
 type Step = (typeof steps)[number];
@@ -46,6 +47,7 @@ export default async function WelcomePage({
     redirect(withNext("/sign-in", withNext("/welcome", next)));
   }
 
+  const t = await getTranslations("welcome");
   const asked = steps.find((step) => step === query.step) ?? "about";
   const step: Step = !member.acceptedTerms
     ? "terms"
@@ -60,11 +62,11 @@ export default async function WelcomePage({
       <StepProgress current={steps.indexOf(step) + 1} total={steps.length} />
       {step === "terms" && (
         <>
-          <AuthHeading title={`Welcome, ${member.name}`}>
-            Your email is confirmed. Before you start, please read and accept
-            the terms that keep swaps fair for everyone.
+          <AuthHeading title={t("termsTitle", { name: member.name })}>
+            {t("termsBody")}{" "}
+            {(await getLocale()) !== "en" && t("termsLanguage")}
           </AuthHeading>
-          <div className="mt-8">
+          <div lang="en" className="mt-8">
             <TermsConsent
               version={currentTermsVersion}
               next={stepUrl("about")}
@@ -89,11 +91,10 @@ export default async function WelcomePage({
 
 async function About({ userId, to }: { userId: string; to: string }) {
   const { profile } = await getProfile(userId);
+  const t = await getTranslations("welcome");
   return (
     <>
-      <AuthHeading title="Tell members about you">
-        People open their homes more easily when they know who&apos;s asking.
-      </AuthHeading>
+      <AuthHeading title={t("aboutTitle")}>{t("aboutBody")}</AuthHeading>
       <AboutStep
         to={to}
         profile={{
@@ -116,15 +117,14 @@ async function Places({
   back: string;
   to: string;
 }) {
-  const [{ profile }, popular] = await Promise.all([
+  const [{ profile }, popular, t] = await Promise.all([
     getProfile(userId),
     findPopularCities(),
+    getTranslations("welcome"),
   ]);
   return (
     <>
-      <AuthHeading title="Where would you like to live for a while?">
-        When someone there wants to come to your city, we show you as a match.
-      </AuthHeading>
+      <AuthHeading title={t("placesTitle")}>{t("placesBody")}</AuthHeading>
       <PlacesStep
         back={back}
         to={to}

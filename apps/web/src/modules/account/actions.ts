@@ -11,6 +11,7 @@ import {
   userProfiles,
 } from "@swapyx/db";
 import { and, eq } from "drizzle-orm";
+import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
@@ -113,7 +114,11 @@ export async function saveIntroduction(
     if (zone.success) {
       await getDb()
         .insert(userPreferences)
-        .values({ userId: member.id, timeZone: zone.data })
+        .values({
+          userId: member.id,
+          timeZone: zone.data,
+          locale: await getLocale(),
+        })
         .onConflictDoNothing();
     }
   });
@@ -155,7 +160,8 @@ async function savePreference(
 ) {
   await getDb()
     .insert(userPreferences)
-    .values({ ...change, userId })
+    // A first row keeps the language they are reading, not the default.
+    .values({ locale: await getLocale(), ...change, userId })
     .onConflictDoUpdate({ target: userPreferences.userId, set: change });
 }
 

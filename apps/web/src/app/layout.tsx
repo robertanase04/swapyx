@@ -1,4 +1,7 @@
+import { htmlLang } from "@swapyx/i18n";
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -23,12 +26,17 @@ export const metadata: Metadata = {
   openGraph: { title, description, siteName: "Swapyx", type: "website" },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${hanken.variable}`}>
-      <body>{children}</body>
+    <html
+      lang={htmlLang(await getLocale())}
+      className={`${bricolage.variable} ${hanken.variable}`}
+    >
+      <body>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

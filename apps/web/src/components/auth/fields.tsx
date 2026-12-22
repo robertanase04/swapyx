@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "cn";
 
@@ -39,11 +40,12 @@ export function PasswordField({
   children,
   ...input
 }: React.ComponentProps<"input">) {
+  const t = useTranslations("auth");
   const [shown, setShown] = useState(false);
   return (
     <div>
       <label htmlFor={input.id} className="text-sm font-semibold">
-        Password
+        {t("password")}
       </label>
       <div className="relative mt-1.5">
         <input
@@ -54,7 +56,7 @@ export function PasswordField({
         <button
           type="button"
           onClick={() => setShown((value) => !value)}
-          aria-label={shown ? "Hide password" : "Show password"}
+          aria-label={t(shown ? "hidePassword" : "showPassword")}
           className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {shown ? (

@@ -6,6 +6,7 @@ import {
   MessageCircle,
   UserRound,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
@@ -13,31 +14,32 @@ import { cn } from "cn";
 const items = [
   {
     href: "/explore",
-    label: "Explore",
+    label: "explore",
     icon: Compass,
     match: ["/explore", "/homes"],
   },
-  { href: "/swaps", label: "Swaps", icon: ArrowLeftRight, match: ["/swaps"] },
+  { href: "/swaps", label: "swaps", icon: ArrowLeftRight, match: ["/swaps"] },
   {
     href: "/messages",
-    label: "Messages",
+    label: "messages",
     icon: MessageCircle,
     match: ["/messages"],
   },
   {
     href: "/account",
-    label: "Account",
+    label: "account",
     icon: UserRound,
     match: ["/account", "/profile"],
   },
-];
+] as const;
 
 function useActive() {
   const pathname = usePathname();
   // A member's own home under edit belongs to their account, not to search.
   const editing = /^\/homes\/(new|[^/]+\/edit)(\/|$)/.test(pathname);
   const path = editing ? "/account/homes" : pathname;
-  return (match: string[]) => match.some((start) => path.startsWith(start));
+  return (match: readonly string[]) =>
+    match.some((start) => path.startsWith(start));
 }
 
 /** What waits for the member behind a tab. */
@@ -55,6 +57,7 @@ function CountBadge({
   count: number;
   className: string;
 }) {
+  const t = useTranslations("nav");
   if (count === 0) return null;
   return (
     <span
@@ -64,7 +67,7 @@ function CountBadge({
       )}
     >
       {count > 99 ? "99+" : count}
-      <span className="sr-only"> new</span>
+      <span className="sr-only"> {t("new")}</span>
     </span>
   );
 }
@@ -76,9 +79,10 @@ export function HideInMessages({ children }: { children: React.ReactNode }) {
 
 /** Text links in the desktop header. */
 export function DesktopNav(counts: Counts) {
+  const t = useTranslations("nav");
   const isActive = useActive();
   return (
-    <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+    <nav aria-label={t("main")} className="hidden items-center gap-1 md:flex">
       {items.map((item) => {
         const active = isActive(item.match);
         return (
@@ -93,7 +97,7 @@ export function DesktopNav(counts: Counts) {
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground",
             )}
           >
-            {item.label}
+            {t(item.label)}
             <CountBadge count={countFor(item.href, counts)} className="" />
           </Link>
         );
@@ -104,12 +108,13 @@ export function DesktopNav(counts: Counts) {
 
 /** Tab bar fixed to the bottom of small screens, like a native app. */
 export function MobileTabBar(counts: Counts) {
+  const t = useTranslations("nav");
   const isActive = useActive();
   // An open conversation needs the bottom of the screen for writing.
   if (usePathname().startsWith("/messages/")) return null;
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("main")}
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <ul className="grid grid-cols-4">
@@ -137,7 +142,7 @@ export function MobileTabBar(counts: Counts) {
                     className="absolute -top-1 left-3.5"
                   />
                 </span>
-                {item.label}
+                {t(item.label)}
               </Link>
             </li>
           );

@@ -60,8 +60,9 @@
   --color-ring: var(--ring);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-hanken), var(--font-chinese, system-ui), sans-serif;
+  --font-display:
+    var(--font-bricolage), var(--font-chinese, system-ui), sans-serif;
 }
 
 /* Elevation: cards rest on the page, lifted things float above it. */
@@ -89,6 +90,12 @@
   h3 {
     @apply font-display text-balance;
   }
+}
+
+/* Our two typefaces have no Chinese: name good ones for each system. */
+:root:lang(zh) {
+  --font-chinese:
+    "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC";
 }
 
 /* The hero homes start in each other's place and trade once on load. */

@@ -7,13 +7,14 @@ import {
   DoorClosed,
   Star,
 } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { cn } from "cn";
 import { HomeCover } from "@/components/brand/home-cover";
 import {
   countryName,
   coverFor,
-  formatWeeks,
+  RATING,
   type ListingSummary,
 } from "@/modules/search";
 import { SaveButton } from "./save-button";
@@ -29,9 +30,21 @@ export function ListingCard({
   active?: boolean;
   onHover?: (id: string | null) => void;
 }) {
+  const t = useTranslations("listing");
+  const tExplore = useTranslations("explore");
+  const format = useFormatter();
+  const locale = useLocale();
+  const km = (distance: number) =>
+    format.number(distance, {
+      style: "unit",
+      unit: "kilometer",
+      maximumFractionDigits: 0,
+    });
+  const weeks = (nights: number) => Math.max(1, Math.round(nights / 7));
+  const min = weeks(listing.minNights);
   const place = listing.neighborhood
     ? listing.neighborhood
-    : countryName(listing.countryCode);
+    : countryName(listing.countryCode, locale);
 
   return (
     <article
@@ -52,18 +65,18 @@ export function ListingCard({
         {listing.wantsViewerCity && (
           <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-ink shadow-card">
             <ArrowLeftRight className="size-3.5" aria-hidden />
-            Wants your city
+            {tExplore("wantsYourCity")}
           </span>
         )}
         <SaveButton
-          label={`${listing.city} home`}
+          label={t("homeIn", { city: listing.city })}
           className="absolute top-3 right-3 z-10"
         />
         {listing.distanceKm !== null && (
           <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink shadow-card">
             {listing.distanceKm < 1
-              ? "Under 1 km away"
-              : `${Math.round(listing.distanceKm)} km away`}
+              ? t("distanceUnder", { distance: km(1) })
+              : t("distance", { distance: km(listing.distanceKm) })}
           </span>
         )}
       </div>
@@ -84,14 +97,14 @@ export function ListingCard({
           {listing.reviewCount > 0 && listing.ratingAvg !== null ? (
             <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums">
               <Star className="size-3.5 fill-ink" aria-hidden />
-              {listing.ratingAvg.toFixed(2)}
+              {format.number(listing.ratingAvg, RATING)}
               <span className="font-normal text-muted-foreground">
                 ({listing.reviewCount})
               </span>
             </span>
           ) : (
             <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold">
-              New
+              {t("new")}
             </span>
           )}
         </div>
@@ -99,11 +112,11 @@ export function ListingCard({
           {listing.title}
         </p>
         <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
-          Hosted by {listing.host.displayName}
+          {t("hostedBy", { name: listing.host.displayName })}
           {listing.host.verified && (
             <BadgeCheck
               className="size-4 text-primary"
-              aria-label="ID verified"
+              aria-label={t("idVerified")}
             />
           )}
         </p>
@@ -112,22 +125,24 @@ export function ListingCard({
           {listing.hasOfficeWithDoor && (
             <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 font-medium">
               <DoorClosed className="size-3.5" aria-hidden />
-              Office
+              {t("office")}
             </span>
           )}
           <span className="rounded-full bg-secondary px-2 py-0.5 font-medium">
-            {formatWeeks(listing.minNights, listing.maxNights)}
+            {listing.maxNights >= 180
+              ? t("weeksFrom", { min })
+              : t("weeksRange", { min, max: weeks(listing.maxNights) })}
           </span>
           {listing.acceptsPoints && (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 font-semibold text-primary">
               <Coins className="size-3.5" aria-hidden />
-              {listing.pointsPerNight} pts/night
+              {t("pointsPerNight", { points: listing.pointsPerNight })}
             </span>
           )}
           {listing.acceptsSwaps && (
             <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 font-semibold">
               <ArrowLeftRight className="size-3.5" aria-hidden />
-              Swap
+              {t("swap")}
             </span>
           )}
         </div>

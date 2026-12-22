@@ -59,6 +59,14 @@ export const cookieInventory: CookieEntry[] = [
     setBy: "Swapyx",
   },
   {
+    name: "swapyx.locale",
+    purpose: "Remembers the language you picked for the site.",
+    duration: "1 year",
+    kind: "cookie",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+  {
     name: "swapyx.confirm_email",
     purpose:
       "Remembers the address you signed up with while you confirm it, so we can show it and send the link again.",

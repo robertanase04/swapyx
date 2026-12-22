@@ -1,6 +1,6 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import type { ActionResult } from "@/lib/action-result";
@@ -24,6 +24,7 @@ export function Toggle({
   const [on, setOn] = useState(defaultOn);
   const [error, setError] = useState<string | null>(null);
   const [saving, start] = useTransition();
+  const actionFailed = useActionFailed();
 
   function flip() {
     if (!action) return;
@@ -93,6 +94,7 @@ export function ChoiceRow({
   const [current, setCurrent] = useState(value);
   const [error, setError] = useState<string | null>(null);
   const [saving, start] = useTransition();
+  const actionFailed = useActionFailed();
   return (
     <label className="block border-t py-4 first:border-t-0 first:pt-0 last:pb-0">
       <span className="flex flex-wrap items-center justify-between gap-3">
@@ -160,6 +162,7 @@ export function EditableRow({
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, start] = useTransition();
+  const actionFailed = useActionFailed();
   const inputId = useId();
   const field = {
     id: inputId,

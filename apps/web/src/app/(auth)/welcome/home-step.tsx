@@ -1,4 +1,5 @@
 import { ArrowRight, Compass, House } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { AuthHeading, authLinkClass } from "@/components/auth/auth-shell";
 
@@ -12,11 +13,11 @@ export function HomeStep({
   back: string;
   next: string | null;
 }) {
+  const t = useTranslations("welcome");
   return (
     <>
-      <AuthHeading title={`You're in, ${name}. Add your home?`}>
-        It&apos;s what you offer in a swap, and hosting earns you points for
-        stays anywhere.
+      <AuthHeading title={t("homeTitle", { name })}>
+        {t("homeBody")}
       </AuthHeading>
       <div className="mt-8 space-y-3">
         <Link
@@ -27,9 +28,9 @@ export function HomeStep({
             <House className="size-6" aria-hidden />
           </span>
           <span className="flex-1">
-            <span className="block text-lg font-semibold">Add my home</span>
+            <span className="block text-lg font-semibold">{t("addHome")}</span>
             <span className="block text-sm text-white/80">
-              Start with the basics. You choose when others can see it.
+              {t("addHomeHint")}
             </span>
           </span>
           <ArrowRight
@@ -46,10 +47,10 @@ export function HomeStep({
           </span>
           <span className="flex-1">
             <span className="block text-lg font-semibold">
-              {next ? "Go back to where I was" : "Look around first"}
+              {next ? t("goBack") : t("lookAround")}
             </span>
             <span className="block text-sm text-muted-foreground">
-              You can add your home any time from your profile.
+              {t("laterHint")}
             </span>
           </span>
           <ArrowRight
@@ -59,7 +60,7 @@ export function HomeStep({
         </Link>
       </div>
       <Link href={back} className={`mt-8 self-start text-sm ${authLinkClass}`}>
-        Back
+        {t("back")}
       </Link>
     </>
   );

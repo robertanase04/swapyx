@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ChipPicker } from "./chip-picker";
 import { StepForm } from "./step-form";
@@ -28,6 +29,7 @@ export function PlacesStep({
   chosen: string[];
   popular: string[];
 }) {
+  const t = useTranslations("welcome");
   const [places, setPlaces] = useState(chosen);
   return (
     <StepForm
@@ -36,12 +38,12 @@ export function PlacesStep({
       read={() => ({ wantsToVisit: places.join(",") })}
     >
       <ChipPicker
-        label="Cities you'd like to go to"
-        placeholder="Type a city"
+        label={t("places")}
+        placeholder={t("typeCity")}
         chosen={places}
         onChange={setPlaces}
         suggestions={popular}
-        suggestionsTitle="Members have homes in"
+        suggestionsTitle={t("popular")}
         search={citiesLike}
       />
     </StepForm>

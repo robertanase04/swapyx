@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "cn";
 
@@ -12,12 +13,13 @@ export function SaveButton({
   label: string;
   className?: string;
 }) {
+  const t = useTranslations("listing");
   const [saved, setSaved] = useState(false);
   return (
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? `Remove ${label} from saved` : `Save ${label}`}
+      aria-label={t(saved ? "unsave" : "save", { home: label })}
       onClick={(event) => {
         event.preventDefault();
         setSaved((value) => !value);

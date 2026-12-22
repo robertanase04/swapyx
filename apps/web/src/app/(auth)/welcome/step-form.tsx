@@ -1,11 +1,12 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { actionClass } from "@/components/account/ui";
 import { FormError } from "@/components/auth/fields";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { saveIntroduction, type ProfileField } from "@/modules/account";
 
 /** Saves one step and moves on, or lets the member skip it. */
@@ -21,6 +22,8 @@ export function StepForm({
   read: (form: FormData) => Partial<Record<ProfileField, string>>;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("welcome");
+  const actionFailed = useActionFailed();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [saving, start] = useTransition();
@@ -56,7 +59,7 @@ export function StepForm({
             href={back}
             className={actionClass("outline", "h-12 px-5 text-base")}
           >
-            Back
+            {t("back")}
           </Link>
         )}
         <button
@@ -64,7 +67,7 @@ export function StepForm({
           disabled={saving}
           className={actionClass("primary", "h-12 px-7 text-base")}
         >
-          {saving ? "Saving…" : "Continue"}
+          {saving ? t("saving") : t("continue")}
         </button>
         <Link
           href={to}
@@ -73,7 +76,7 @@ export function StepForm({
             "ml-auto h-12 text-base text-muted-foreground",
           )}
         >
-          Skip
+          {t("skip")}
         </Link>
       </div>
     </form>
