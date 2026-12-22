@@ -23,7 +23,10 @@ const items = [
 
 function useActive() {
   const pathname = usePathname();
-  return (match: string[]) => match.some((path) => pathname.startsWith(path));
+  // A member's own home under edit belongs to their account, not to search.
+  const editing = /^\/homes\/(new|[^/]+\/edit)(\/|$)/.test(pathname);
+  const path = editing ? "/account/homes" : pathname;
+  return (match: string[]) => match.some((start) => path.startsWith(start));
 }
 
 /** Text links in the desktop header. */

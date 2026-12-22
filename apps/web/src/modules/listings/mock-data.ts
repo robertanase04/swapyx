@@ -21,7 +21,7 @@ const dusk = (scene: CoverScene): CoverScene => ({
 });
 
 function withGallery(cover: CoverScene) {
-  return { cover, gallery: [cover, dusk(cover), night(cover)] };
+  return { cover, gallery: [cover, dusk(cover), night(cover)], photos: [] };
 }
 
 export const listings: Listing[] = [

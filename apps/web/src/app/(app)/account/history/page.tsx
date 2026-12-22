@@ -48,7 +48,7 @@ export default async function HistoryPage() {
               : swap.pointsTotal
             : null,
         year: Number(main.checkOut.slice(0, 4)),
-        cover: coverFor(main.listingId),
+        cover: coverFor(main.listingId, main.photoUrl),
         otherName: other.name,
         received: review?.received ?? null,
         canReview: !review?.mine && now < closesAt,

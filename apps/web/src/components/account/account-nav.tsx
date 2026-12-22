@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Crown,
   History,
+  House,
   LayoutGrid,
   Lock,
   ShieldCheck,
@@ -24,6 +25,12 @@ export const accountSections = [
     label: "Overview",
     icon: LayoutGrid,
     hint: "Your account at a glance",
+  },
+  {
+    href: "/account/homes",
+    label: "Your homes",
+    icon: House,
+    hint: "Details, photos, calendar",
   },
   {
     href: "/account/profile",

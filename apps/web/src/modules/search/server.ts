@@ -7,11 +7,17 @@ import {
   suggestPlaces,
   type SearchViewer,
 } from "@swapyx/core";
-import { getDb } from "@swapyx/db";
-import type { Amenity, ListingSearch, MapSearch } from "@swapyx/validation";
-import { sql } from "drizzle-orm";
+import { getDb, listingPhotos } from "@swapyx/db";
+import type {
+  Amenity,
+  ListingSearch,
+  MapSearch,
+  PhotoRoom,
+} from "@swapyx/validation";
+import { eq, sql } from "drizzle-orm";
 import { ago } from "@/lib/format";
 import { getMember } from "@/modules/auth/server";
+import { PHOTO_ROOM_LABELS } from "@/modules/hosting";
 import type { Listing } from "@/modules/listings";
 import {
   AMENITY_LABELS,
@@ -92,17 +98,21 @@ const monthYear = new Intl.DateTimeFormat("en", {
 });
 
 /**
- * A published home from the database in the shape the home page was
- * designed with (the sample data's Listing). Null if there's no such
- * published home. Fields the database doesn't have yet (coworking nearby)
+ * A home from the database in the shape the home page was designed with
+ * (the sample data's Listing). Null if there's no such home, or if it isn't
+ * public and the viewer isn't its owner. Fields the database doesn't have yet (coworking nearby)
  * come back empty and the page leaves them out.
  */
-export async function getHomeDetail(id: string): Promise<Listing | null> {
+export async function getHomeDetail(
+  id: string,
+  viewerId: string | null,
+): Promise<(Listing & { isPublic: boolean }) | null> {
   if (!databaseConfigured() || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = getDb();
   const { rows } = await db.execute<{
     id: string;
     owner_id: string;
+    status: string;
     title: string;
     description: string;
     home_type: keyof typeof HOME_TYPE_LABELS;
@@ -143,9 +153,11 @@ export async function getHomeDetail(id: string): Promise<Listing | null> {
            (select count(*)::int from exchanges e where e.status = 'completed'
               and (e.host_id = l.owner_id or e.requester_id = l.owner_id)) as swaps
     from listings l
-    join users u on u.id = l.owner_id and u.status = 'active'
+    join users u on u.id = l.owner_id
     join user_profiles p on p.user_id = l.owner_id
-    where l.id = ${id}::uuid and l.status = 'published'
+    where l.id = ${id}::uuid
+      and ((l.status = 'published' and u.status = 'active')
+           or (l.owner_id = ${viewerId}::uuid and l.status <> 'archived'))
   `);
   const row = rows[0];
   if (!row) return null;
@@ -170,7 +182,14 @@ export async function getHomeDetail(id: string): Promise<Listing | null> {
     .filter((month) => month.nights < 14)
     .map((month) => MONTHS[Number(month.month.slice(5)) - 1]!);
 
-  const { reviews } = await listListingReviews(db, { listingId: id, limit: 6 });
+  const [{ reviews }, photos] = await Promise.all([
+    listListingReviews(db, { listingId: id, limit: 6 }),
+    db
+      .select()
+      .from(listingPhotos)
+      .where(eq(listingPhotos.listingId, id))
+      .orderBy(listingPhotos.position, listingPhotos.id),
+  ]);
   const amenityWords = row.amenities.filter(
     (a): a is Amenity => a in AMENITY_LABELS,
   );
@@ -178,6 +197,7 @@ export async function getHomeDetail(id: string): Promise<Listing | null> {
 
   return {
     id: row.id,
+    ownerId: row.owner_id,
     city: row.city,
     country: countryName(row.country_code),
     neighborhood: row.neighborhood ?? "",
@@ -187,8 +207,8 @@ export async function getHomeDetail(id: string): Promise<Listing | null> {
     beds: row.beds ?? Math.max(1, row.bedrooms),
     guests: row.sleeps,
     sizeM2: row.size_m2 ?? 0,
-    wifiMbps: row.wifi_mbps ?? 0,
-    wifiTested: row.wifi_tested_at ? ago(row.wifi_tested_at) : "not yet",
+    wifiMbps: row.wifi_mbps,
+    wifiTested: row.wifi_tested_at && ago(row.wifi_tested_at),
     workspace:
       row.workspace_note ??
       (row.has_office_with_door
@@ -238,7 +258,15 @@ export async function getHomeDetail(id: string): Promise<Listing | null> {
       stay: "",
       body: review.body,
     })),
-    cover: coverFor(row.id),
+    cover: coverFor(row.id, photos[0]?.cardUrl),
     gallery: galleryFor(row.id),
+    photos: photos.map((photo) => ({
+      url: photo.largeUrl,
+      thumbnail: photo.cardUrl,
+      width: photo.width,
+      height: photo.height,
+      label: PHOTO_ROOM_LABELS[photo.room as PhotoRoom] ?? null,
+    })),
+    isPublic: row.status === "published",
   };
 }

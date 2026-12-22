@@ -19,11 +19,15 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { cn } from "cn";
+import { actionClass } from "@/components/account/ui";
 import { Avatar } from "@/components/app/avatar";
+import { PhotoGallery } from "@/components/app/photo-gallery";
 import { SaveButton } from "@/components/app/save-button";
 import { HomeCover } from "@/components/brand/home-cover";
 import { getMember } from "@/modules/auth/server";
+import { editorPath } from "@/modules/hosting";
 import { coverFor } from "@/modules/search";
 import { getHomeDetail } from "@/modules/search/server";
 import { RequestCard } from "./request-card";
@@ -43,17 +47,25 @@ const MONTHS = [
   "Dec",
 ];
 
+/** Once per request, for the page and its title. */
+const loadHome = cache(async (id: string) =>
+  getHomeDetail(id, (await getMember())?.id ?? null),
+);
+
 export async function generateMetadata({
   params,
 }: PageProps<"/homes/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const listing = await getHomeDetail(id);
+  const listing = await loadHome(id);
   return {
     title: listing
-      ? `${listing.title} · ${listing.city} · Swapyx`
+      ? `${listing.title || "Your home"} · ${listing.city} · Swapyx`
       : "Home · Swapyx",
   };
 }
+
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 function Section({
   title,
@@ -74,26 +86,45 @@ function Section({
 
 export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
   const { id } = await params;
-  const [listing, member] = await Promise.all([getHomeDetail(id), getMember()]);
+  const [listing, member] = await Promise.all([loadHome(id), getMember()]);
   if (!listing) notFound();
 
-  const isOwn = member?.homes.some((home) => home.id === listing.id) ?? false;
+  const isOwn = listing.ownerId === member?.id;
   const myCities = new Set(isOwn ? [] : member?.homes.map((h) => h.city));
   const wantsYou = listing.wantsToVisit.find((city) => myCities.has(city));
-  const speedShare = Math.min(listing.wifiMbps / 500, 1);
+  const speedShare = Math.min((listing.wifiMbps ?? 0) / 500, 1);
 
   const facts = [
     { icon: Building2, label: listing.kind },
     {
       icon: BedDouble,
-      label: `${listing.bedrooms} bedroom${listing.bedrooms > 1 ? "s" : ""}, ${listing.beds} bed${listing.beds > 1 ? "s" : ""}`,
+      label: [
+        listing.bedrooms > 0 && plural(listing.bedrooms, "bedroom"),
+        plural(listing.beds, "bed"),
+      ]
+        .filter(Boolean)
+        .join(", "),
     },
-    { icon: Users, label: `Up to ${listing.guests} guests` },
+    { icon: Users, label: `Up to ${plural(listing.guests, "guest")}` },
     ...(listing.sizeM2 ? [{ icon: Ruler, label: `${listing.sizeM2} m²` }] : []),
   ];
 
   return (
     <main className="mx-auto w-full max-w-7xl px-5 pt-6 pb-36 sm:px-8 md:pb-20">
+      {!listing.isPublic && (
+        <p className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink px-5 py-3.5 text-white">
+          <span>
+            <span className="font-semibold">Only you can see this.</span> It
+            looks like this once it&apos;s public.
+          </span>
+          <Link
+            href={editorPath(listing.id)}
+            className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:bg-white/90"
+          >
+            Back to editing
+          </Link>
+        </p>
+      )}
       <Link
         href="/explore"
         className="inline-flex items-center gap-1.5 rounded-full py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
@@ -104,7 +135,7 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 flex-1">
           <h1 className="max-w-3xl text-3xl leading-[1.08] font-bold tracking-[-0.025em] sm:text-4xl lg:text-[2.75rem]">
-            {listing.title}
+            {listing.title || `Your home in ${listing.city}`}
           </h1>
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span className="inline-flex items-center gap-1 font-medium">
@@ -145,22 +176,25 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
         </div>
       </div>
 
-      {/* Gallery */}
-      <div className="mt-6 grid gap-2 overflow-hidden rounded-2xl sm:h-[440px] sm:grid-cols-4 sm:grid-rows-2 sm:gap-3 lg:h-[520px]">
-        <HomeCover
-          scene={listing.gallery[0]!}
-          title={`View from the desk in ${listing.city}`}
-          className="aspect-[4/3] w-full sm:col-span-3 sm:row-span-2 sm:aspect-auto sm:h-full"
-        />
-        <HomeCover
-          scene={listing.gallery[1]!}
-          className="hidden h-full w-full sm:block"
-        />
-        <HomeCover
-          scene={listing.gallery[2]!}
-          className="hidden h-full w-full sm:block"
-        />
-      </div>
+      {listing.photos.length > 0 ? (
+        <PhotoGallery photos={listing.photos} city={listing.city} />
+      ) : (
+        <div className="mt-6 grid gap-2 overflow-hidden rounded-2xl sm:h-[440px] sm:grid-cols-4 sm:grid-rows-2 sm:gap-3 lg:h-[520px]">
+          <HomeCover
+            scene={listing.gallery[0]!}
+            title={`View from the desk in ${listing.city}`}
+            className="aspect-[4/3] w-full sm:col-span-3 sm:row-span-2 sm:aspect-auto sm:h-full"
+          />
+          <HomeCover
+            scene={listing.gallery[1]!}
+            className="hidden h-full w-full sm:block"
+          />
+          <HomeCover
+            scene={listing.gallery[2]!}
+            className="hidden h-full w-full sm:block"
+          />
+        </div>
+      )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-16">
         <div>
@@ -185,19 +219,25 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
               <h2 id="work-title" className="text-2xl font-bold tracking-tight">
                 Ready for Monday morning
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
-                <BadgeCheck className="size-4 text-accent" aria-hidden />{" "}
-                Work-ready, checked by Swapyx
-              </span>
+              {listing.wifiTested && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+                  <BadgeCheck className="size-4 text-accent" aria-hidden />{" "}
+                  Wi-Fi measured with Swapyx
+                </span>
+              )}
             </div>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl bg-white/[0.06] p-4 sm:row-span-2">
                 <p className="inline-flex items-center gap-2 text-sm text-white/70">
-                  <Wifi className="size-4" aria-hidden /> Wi-Fi, measured on
-                  site
+                  <Wifi className="size-4" aria-hidden />{" "}
+                  {listing.wifiTested
+                    ? "Wi-Fi, measured on site"
+                    : listing.wifiMbps
+                      ? "Wi-Fi, as the host says"
+                      : "Wi-Fi"}
                 </p>
                 <p className="mt-3 font-display text-5xl font-bold tabular-nums">
-                  {listing.wifiMbps}
+                  {listing.wifiMbps ?? "–"}
                   <span className="ml-1.5 text-xl font-semibold text-white/70">
                     Mbps
                   </span>
@@ -213,7 +253,11 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                 </div>
                 <p className="mt-2 flex justify-between text-xs text-white/60">
                   <span>Video calls need ~10</span>
-                  <span>Tested {listing.wifiTested}</span>
+                  <span>
+                    {listing.wifiTested
+                      ? `Tested ${listing.wifiTested}`
+                      : "Not tested yet"}
+                  </span>
                 </p>
               </div>
               <div className="rounded-xl bg-white/[0.06] p-4">
@@ -268,8 +312,8 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
 
           <div className="mt-10">
             <Section title="About the home">
-              <p className="max-w-[62ch] text-lg leading-relaxed text-muted-foreground">
-                {listing.description}
+              <p className="max-w-[62ch] text-lg leading-relaxed break-words whitespace-pre-line text-muted-foreground">
+                {listing.description || "No description yet."}
               </p>
             </Section>
 
@@ -454,8 +498,24 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                 This is your home
               </h2>
               <p className="mt-1 text-muted-foreground">
-                Other members see this page and can ask you for a stay here.
+                {listing.isPublic
+                  ? "Other members see this page and can ask you for a stay here."
+                  : "Members will ask you for a stay from here."}
               </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  href={editorPath(listing.id)}
+                  className={actionClass("primary")}
+                >
+                  Edit
+                </Link>
+                <Link
+                  href={editorPath(listing.id, "calendar")}
+                  className={actionClass()}
+                >
+                  Calendar
+                </Link>
+              </div>
             </div>
           ) : (
             <RequestCard
@@ -465,7 +525,7 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                   points: member.points.available,
                   homes: member.homes.map((home) => ({
                     ...home,
-                    cover: coverFor(home.id),
+                    cover: coverFor(home.id, home.photoUrl),
                   })),
                 }
               }
@@ -475,32 +535,34 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
       </div>
 
       {/* Small screens: a bar above the tab bar that jumps to the request card */}
-      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t bg-card/95 px-5 py-3 backdrop-blur md:hidden">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm">
-            {listing.swapTypes.includes("swap") ? (
-              <span className="inline-flex items-center gap-1 font-semibold">
-                <ArrowLeftRight className="size-4" aria-hidden /> Swap
-              </span>
-            ) : null}
-            {listing.swapTypes.length > 1 && (
-              <span className="text-muted-foreground"> or </span>
-            )}
-            {listing.swapTypes.includes("points") ? (
-              <span className="inline-flex items-center gap-1 font-semibold">
-                <Coins className="size-4" aria-hidden />{" "}
-                {listing.pointsPerNight} pts/night
-              </span>
-            ) : null}
-          </p>
-          <a
-            href="#request"
-            className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
-          >
-            Request
-          </a>
+      {!isOwn && (
+        <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t bg-card/95 px-5 py-3 backdrop-blur md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm">
+              {listing.swapTypes.includes("swap") ? (
+                <span className="inline-flex items-center gap-1 font-semibold">
+                  <ArrowLeftRight className="size-4" aria-hidden /> Swap
+                </span>
+              ) : null}
+              {listing.swapTypes.length > 1 && (
+                <span className="text-muted-foreground"> or </span>
+              )}
+              {listing.swapTypes.includes("points") ? (
+                <span className="inline-flex items-center gap-1 font-semibold">
+                  <Coins className="size-4" aria-hidden />{" "}
+                  {listing.pointsPerNight} pts/night
+                </span>
+              ) : null}
+            </p>
+            <a
+              href="#request"
+              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+            >
+              Request
+            </a>
+          </div>
         </div>
-      </div>
+      )}
     </main>
   );
 }

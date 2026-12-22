@@ -40,7 +40,7 @@ export default async function ReviewPage({
 
       <header className="mb-8 flex items-center gap-4">
         <HomeCover
-          scene={coverFor(main.listingId)}
+          scene={coverFor(main.listingId, main.photoUrl)}
           className="aspect-[4/3] w-24 shrink-0 rounded-xl sm:w-32"
         />
         <div className="min-w-0">
