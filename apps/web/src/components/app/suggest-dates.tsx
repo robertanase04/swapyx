@@ -3,6 +3,7 @@
 import { ArrowRight, CalendarClock, X } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { cn } from "cn";
+import { stayPoints } from "@swapyx/validation";
 import { actionClass } from "@/components/account/ui";
 import { formatStay } from "@/lib/format";
 import { suggestDates } from "@/modules/swaps";
@@ -130,6 +131,7 @@ export function SuggestDates({
   hostStay,
   viewerIsGuest,
   pointsTotal,
+  pointsFee,
   className,
 }: {
   exchangeId: string;
@@ -143,7 +145,10 @@ export function SuggestDates({
   hostStay: EditableStay | null;
   viewerIsGuest: boolean;
   /** For the current dates; 0 in a swap of homes. */
+  /** What the viewer pays or earns for the dates on the table. */
   pointsTotal: number;
+  /** The service fee inside it; 0 when they pay none. */
+  pointsFee: number;
   className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -159,10 +164,11 @@ export function SuggestDates({
   const hostDates = together ? guest : host;
   const takenFor = (stay: EditableStay) =>
     busy.find((home) => home.listingId === stay.listingId)?.ranges ?? [];
-  const cost =
-    pointsTotal > 0
-      ? Math.max(0, nightsOf(guest)) * (pointsTotal / nightsOf(guestStay))
-      : 0;
+  const price = stayPoints(
+    (pointsTotal - pointsFee) / nightsOf(guestStay),
+    Math.max(0, nightsOf(guest)),
+  );
+  const cost = pointsFee > 0 ? price.total : price.hostEarns;
 
   function open() {
     // Start from the dates on the table now, not from an earlier visit.

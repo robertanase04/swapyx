@@ -1,6 +1,6 @@
 import "server-only";
 
-import { coverPhotoSql, getBalance } from "@swapyx/core";
+import { coverPhotoSql, getBalance, pointsExpiringBy } from "@swapyx/core";
 import {
   accounts,
   getDb,
@@ -319,11 +319,7 @@ export async function getWallet(userId: string) {
       where h.user_id = ${userId}::uuid and h.status = 'held'
       order by c.check_in
     `),
-    db.execute<{ total: number }>(sql`
-      select coalesce(sum(amount), 0)::int as total from points_ledger
-      where user_id = ${userId}::uuid and amount > 0
-        and expires_at between now() and now() + interval '90 days'
-    `),
+    pointsExpiringBy(db, userId, new Date(Date.now() + 90 * 86_400_000)),
     db.select().from(subscriptions).where(eq(subscriptions.userId, userId)),
   ]);
   return {
@@ -334,7 +330,7 @@ export async function getWallet(userId: string) {
       amount: hold.amount,
       label: `${hold.city}, ${formatStay(hold.check_in, hold.check_out)}`,
     })),
-    expiringSoon: expiring.rows[0]?.total ?? 0,
+    expiringSoon: expiring,
     plan:
       subscription?.plan === "pro" && subscription.status !== "canceled"
         ? {

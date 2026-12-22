@@ -130,6 +130,7 @@ export function SwapActions({ swap }: { swap: Swap }) {
           hostStay={hostStay}
           viewerIsGuest={swap.sent}
           pointsTotal={swap.pointsTotal}
+          pointsFee={swap.pointsFee}
         />
       )}
       <ActionButton

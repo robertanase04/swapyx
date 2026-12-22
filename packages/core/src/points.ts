@@ -57,6 +57,8 @@ export async function postEntry(
     description: string;
     idempotencyKey: string;
     exchangeId?: string;
+    /** Bonuses only: when what is left of it is taken back. */
+    expiresAt?: Date;
   },
 ): Promise<boolean> {
   if (!Number.isInteger(entry.amount) || entry.amount === 0) {
@@ -162,12 +164,19 @@ export async function releaseHold(tx: Tx, exchangeId: string): Promise<number> {
 }
 
 /**
- * Pays the host from the guest's hold, at check-in. Safe to call twice:
- * only a hold still "held" is captured, and the ledger keys are fixed.
+ * Pays the host from the guest's hold, at check-in, less the service fee,
+ * which nobody receives. Safe to call twice: only a hold still "held" is
+ * captured, and the ledger keys are fixed.
  */
 export async function captureHold(
   tx: Tx,
-  capture: { exchangeId: string; hostId: string; description: string },
+  capture: {
+    exchangeId: string;
+    hostId: string;
+    /** The part of the hold that is the service fee. */
+    fee: number;
+    description: string;
+  },
 ): Promise<number> {
   const [hold] = await tx
     .update(pointsHolds)
@@ -194,10 +203,11 @@ export async function captureHold(
     description: capture.description,
     idempotencyKey: `capture:${capture.exchangeId}:guest`,
   });
+  const earned = hold.amount - capture.fee;
   await postEntry(tx, {
     userId: capture.hostId,
     kind: "hosting_earned",
-    amount: hold.amount,
+    amount: earned,
     exchangeId: capture.exchangeId,
     description: capture.description,
     idempotencyKey: `capture:${capture.exchangeId}:host`,
@@ -206,7 +216,7 @@ export async function captureHold(
     exchangeId: capture.exchangeId,
     hostId: capture.hostId,
     guestId: hold.userId,
-    amount: hold.amount,
+    amount: earned,
   });
   return hold.amount;
 }

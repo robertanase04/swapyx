@@ -3,4 +3,5 @@ export * from "./waitlist";
 export * from "./amenities";
 export * from "./search";
 export * from "./legal";
+export * from "./points";
 export * from "./hosting";

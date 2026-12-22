@@ -41,13 +41,20 @@ of them again.
    fine in a sandbox. For live, choose custom permissions, which gives an
    `rk_live_` key. Write: Customers, Checkout Sessions, Customer portal.
    Read: Prices, Products, Subscriptions, Invoices, Charges, PaymentIntents,
-   Disputes. A full-access key can't be narrowed later.
+   PaymentMethods, Disputes. A full-access key can't be narrowed later.
 6. **E-mails** (Settings > Billing): reminders before a trial ends and before
    a yearly renewal (the Terms promise these), failed payments, and invoices.
+
+## Membership bonuses
+
+The first real payment (not a trial's empty invoice) gives 500 points, and
+the first yearly payment 500 more. Each is given once per member and once per
+card, kept in `membership_bonuses` by Stripe's card fingerprint. A full refund
+or a lost dispute takes them back, up to what the member still has.
 
 ## Refunds
 
 Refund in the Stripe dashboard. Points go back in proportion, up to what the
 member still has. A refund does not end Pro: cancel the subscription as well.
 The server log has a `billing.*` line for what needs a person: a dispute,
-refunded points that were already spent, or two subscriptions at once.
+refunded points or bonuses that were already spent, or two subscriptions at once.

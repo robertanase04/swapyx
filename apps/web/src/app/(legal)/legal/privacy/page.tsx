@@ -95,7 +95,9 @@ const sections: LegalSection[] = [
             <td>
               Points balance and history; your plan; for purchases, what you
               bought, the amount, date and payment reference, and the name and
-              billing address on the invoice (never your full card number)
+              billing address on the invoice (never your full card number); a
+              code from Stripe that stands for your card, so that a bonus is
+              given once per card
             </td>
             <td>The Platform; you and Stripe, when you pay</td>
           </tr>
@@ -410,6 +412,10 @@ const sections: LegalSection[] = [
               <td>
                 As Romanian accounting law requires, currently up to 10 years
               </td>
+            </tr>
+            <tr>
+              <td>Card code for membership bonuses</td>
+              <td>3 years after the bonus, also if you delete your account</td>
             </tr>
             <tr>
               <td>Tax reporting data (DAC7)</td>

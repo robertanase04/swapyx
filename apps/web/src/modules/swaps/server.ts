@@ -53,7 +53,10 @@ export type Swap = {
   theirStay: Stay | null;
   /** True from the first check-in on. */
   started: boolean;
+  /** What the viewer pays or earns. */
   pointsTotal: number;
+  /** The service fee inside pointsTotal; 0 for the host, who earns net. */
+  pointsFee: number;
   expiresAt: string;
   updatedAt: string;
   completedAt: string | null;
@@ -67,6 +70,7 @@ type Row = {
   status: SwapStatus;
   sent: boolean;
   points_total: number;
+  points_fee: number;
   expires_at: string;
   updated_at: string;
   completed_at: string | null;
@@ -149,7 +153,7 @@ async function loadSwaps(
            ol.min_nights as own_min, ol.max_nights as own_max,
            before.check_in as host_before_in, before.check_out as host_before_out,
            before.host_check_in as own_before_in, before.host_check_out as own_before_out,
-           e.points_total, e.expires_at, e.updated_at, e.completed_at,
+           e.points_total, e.points_fee, e.expires_at, e.updated_at, e.completed_at,
            other.id as other_id, p.display_name as other_name,
            hl.id as host_listing_id, hl.title as host_title, hl.city as host_city,
            ${coverPhotoSql("hl")} as host_photo,
@@ -236,7 +240,10 @@ async function loadSwaps(
       myStay: row.sent ? atHost : atRequester,
       theirStay: row.sent ? atRequester : atHost,
       started: [atHost, atRequester].some((s) => s && s.checkIn <= today),
-      pointsTotal: row.points_total,
+      pointsTotal: row.sent
+        ? row.points_total
+        : row.points_total - row.points_fee,
+      pointsFee: row.sent ? row.points_fee : 0,
       expiresAt: row.expires_at,
       updatedAt: row.updated_at,
       completedAt: row.completed_at,

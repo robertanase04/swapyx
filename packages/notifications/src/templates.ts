@@ -472,6 +472,26 @@ export const templates = {
     }),
   }),
 
+  points_expiring: define<{
+    recipientName: string;
+    amount: number;
+    expiresOn: string;
+  }>({
+    category: "points",
+    sample: { recipientName: "João", amount: 500, expiresOn: "2027-03-01" },
+    render: (d, url) => ({
+      subject: `${d.amount.toLocaleString("en")} points expire on ${formatDate(d.expiresOn)}`,
+      content: {
+        preheader: "Use them for a stay before then.",
+        heading: `${d.amount.toLocaleString("en")} points expire soon`,
+        paragraphs: [
+          `Hi ${d.recipientName}, ${d.amount.toLocaleString("en")} of your bonus points expire on ${formatDate(d.expiresOn)}. Points set aside for a confirmed stay are safe.`,
+        ],
+        cta: { label: "Find a home", url: url("/explore") },
+      },
+    }),
+  }),
+
   // ── Reviews ────────────────────────────────────────────────────────
   review_received: define<{
     recipientName: string;

@@ -1,5 +1,6 @@
 import {
   REVIEW_WINDOW_DAYS,
+  bonusesLeft,
   type OutboxEvent,
   type OutboxTopic,
 } from "@swapyx/core";
@@ -26,6 +27,7 @@ type ExchangeRow = {
   requester_id: string;
   host_id: string;
   points_total: number;
+  points_fee: number;
   offer_number: number;
   /** Who put the dates on the table; the other member is to answer. */
   proposer_id: string;
@@ -46,7 +48,7 @@ type ExchangeRow = {
 
 async function loadExchange(ctx: MailContext, exchangeId: string) {
   const { rows } = await ctx.db.execute<ExchangeRow>(sql`
-    select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total,
+    select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total, e.points_fee,
            e.offer_number, coalesce(o.proposer_id, e.requester_id) as proposer_id,
            e.close_reason, e.expires_at, e.created_at, e.completed_at,
            hl.title as host_title, hl.city as host_city, rl.city as requester_city,
@@ -90,7 +92,9 @@ function swapData(e: ExchangeRow, recipient: Recipient): SwapData {
     otherHomeCity: e.requester_city,
     otherCheckIn: e.host_check_in,
     otherCheckOut: e.host_check_out,
-    pointsTotal: e.points_total,
+    pointsTotal: recipientIsHost
+      ? e.points_total - e.points_fee
+      : e.points_total,
   };
 }
 
@@ -557,6 +561,42 @@ export async function sendReviewReminders(
         exchangeId: row.exchange_id,
         daysLeft,
         homeCity: row.home_city,
+      }),
+    });
+    if (result.status === "sent") sent++;
+  }
+  return sent;
+}
+
+/** One e-mail, 30 days before, for each bonus with points left to lose. */
+export async function sendExpiryReminders(
+  ctx: MailContext,
+  now: Date = new Date(),
+): Promise<number> {
+  const { rows } = await ctx.db.execute<{ id: string; user_id: string }>(sql`
+    select l.id, l.user_id from points_ledger l
+    join points_accounts a on a.user_id = l.user_id and a.available > 0
+    where l.expires_at > ${now.toISOString()}::timestamptz
+      and l.expires_at <= ${now.toISOString()}::timestamptz + interval '31 days'
+      and l.amount > 0
+      and not exists (
+        select 1 from email_deliveries d
+        where d.dedupe_key = 'points-expiring:' || l.id
+      )
+  `);
+  let sent = 0;
+  for (const row of rows) {
+    const bonus = (await bonusesLeft(ctx.db, row.user_id)).find(
+      ({ ledgerId }) => ledgerId === row.id,
+    );
+    if (!bonus) continue;
+    const result = await sendToUser(ctx, row.user_id, {
+      dedupeKey: `points-expiring:${row.id}`,
+      template: "points_expiring",
+      data: (user) => ({
+        recipientName: user.name,
+        amount: bonus.left,
+        expiresOn: bonus.expiresAt.toISOString().slice(0, 10),
       }),
     });
     if (result.status === "sent") sent++;

@@ -1,4 +1,5 @@
 import {
+  grantPoints,
   acceptExchange,
   cancelExchange,
   completeFinishedExchanges,
@@ -29,6 +30,7 @@ import {
   readUnsubscribeToken,
   renderTemplate,
   runScheduledJobs,
+  sendExpiryReminders,
   sendReviewReminders,
   sendTemplate,
   sendTripReminders,
@@ -184,7 +186,7 @@ describe("swap e-mails", () => {
       "Ana cancelled the swap",
     ]);
     expect(to(guest.email)[1]!.text).toContain(
-      "700 points are back in your wallet",
+      "770 points are back in your wallet",
     );
     // The host acted, so the host gets neither.
     expect(subjects(host.email)).toEqual(["Mira wants to stay at your home"]);
@@ -512,16 +514,37 @@ describe("scheduled e-mails", () => {
     expect(to(host.email)).toEqual([]);
   });
 
+  it("warns once, 30 days before bonus points expire", async () => {
+    const member = await createUser("Ana");
+    await grantPoints(db, {
+      userId: member.id,
+      kind: "membership_bonus",
+      amount: 500,
+      description: "Bonus",
+      idempotencyKey: `bonus:${member.id}`,
+      expiresAt: new Date("2029-06-30T10:00:00Z"),
+    });
+    await sendExpiryReminders(ctx, new Date("2029-05-20T10:00:00Z"));
+    expect(to(member.email)).toEqual([]);
+    await sendExpiryReminders(ctx, new Date("2029-05-31T10:00:00Z"));
+    await sendExpiryReminders(ctx, new Date("2029-06-10T10:00:00Z"));
+    expect(subjects(member.email)).toEqual([
+      "500 points expire on Sat, 30 Jun 2029",
+    ]);
+  });
+
   it("runs every job in one call", async () => {
     const report = await runScheduledJobs(ctx, new Date());
     expect(Object.keys(report)).toEqual([
       "expired",
       "completed",
+      "pointsExpired",
       "reviewsPublished",
       "outboxDelivered",
       "outboxFailed",
       "tripReminders",
       "reviewReminders",
+      "expiryReminders",
       "pruned",
     ]);
     const pending = await db.execute<{ n: number }>(

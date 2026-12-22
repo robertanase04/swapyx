@@ -248,6 +248,7 @@ export const pointsEntryKind = pgEnum("points_entry_kind", [
   "stay_spent",
   "welcome_bonus",
   "referral_bonus",
+  "membership_bonus",
   "purchase",
   "refund",
   "expiry",
@@ -277,6 +278,9 @@ export const pointsLedger = pgTable(
   },
   (t) => [
     index("points_ledger_user_time_idx").on(t.userId, t.createdAt.desc()),
+    index("points_ledger_expires_idx")
+      .on(t.expiresAt)
+      .where(sql`${t.expiresAt} is not null`),
     check("points_ledger_amount_not_zero", sql`${t.amount} <> 0`),
   ],
 );
@@ -378,6 +382,42 @@ export const billingCheckouts = pgTable(
       "billing_checkouts_reversed_in_range",
       sql`${t.pointsReversed} between 0 and ${t.points}`,
     ),
+  ],
+);
+
+export const membershipBonusKind = pgEnum("membership_bonus_kind", [
+  /** The first real payment for a membership, monthly or yearly. */
+  "first_payment",
+  /** The first payment for a yearly one. */
+  "yearly",
+]);
+
+/**
+ * Points given for paying for a membership: each kind once per member and
+ * once per card, so that new accounts on the same card earn nothing. Rows
+ * outlive a deleted account, without the link to the member.
+ */
+export const membershipBonuses = pgTable(
+  "membership_bonuses",
+  {
+    id: id(),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    kind: membershipBonusKind().notNull(),
+    /** Stripe's fingerprint of the card or account, never its number. Null
+     *  when the way of paying has none. */
+    card: text(),
+    invoiceId: text("invoice_id").notNull(),
+    points: integer().notNull(),
+    /** Set when the payment went back and the points with it. */
+    reversedAt: timestamp("reversed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("membership_bonuses_user_kind_idx").on(t.userId, t.kind),
+    uniqueIndex("membership_bonuses_card_kind_idx").on(t.card, t.kind),
+    index("membership_bonuses_invoice_idx").on(t.invoiceId),
   ],
 );
 
