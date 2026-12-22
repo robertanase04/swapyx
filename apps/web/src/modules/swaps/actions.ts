@@ -2,6 +2,7 @@
 
 import {
   acceptExchange,
+  cancelExchange,
   declineExchange,
   DomainError,
   proposeDates,
@@ -10,9 +11,11 @@ import {
   withdrawExchange,
 } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
+import { after } from "next/server";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { asMember } from "@/modules/auth/server";
+import { getBilling, settleRefunds } from "@/modules/billing/server";
 import { requireIdentity } from "@/modules/identity/server";
 
 /** Anyone can call an action with anything, so every input is checked. */
@@ -26,6 +29,9 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 
 const id = z.uuid();
 
+/** While payments are on, a guest may ask with too few points. */
+const mayBuyPoints = () => getBilling() !== null;
+
 /** offerNumber: the dates on screen, so that only those can be accepted. */
 export async function acceptSwap(
   exchangeId: string,
@@ -36,6 +42,7 @@ export async function acceptSwap(
       exchangeId: parse(id, exchangeId),
       memberId: member.id,
       offerNumber: parse(z.int(), offerNumber),
+      mayBuyPoints: mayBuyPoints(),
     }),
   );
 }
@@ -57,6 +64,7 @@ export async function suggestDates(
     proposeDates(getDb(), {
       ...parse(datesSchema, input),
       memberId: member.id,
+      mayBuyPoints: mayBuyPoints(),
     }),
   );
 }
@@ -79,6 +87,21 @@ export async function withdrawSwap(exchangeId: string): Promise<ActionResult> {
   );
 }
 
+/** Cancels a confirmed swap; money paid for its points starts back at once. */
+export async function cancelSwap(
+  exchangeId: string,
+  reason: string,
+): Promise<ActionResult> {
+  return asMember(async (member) => {
+    await cancelExchange(getDb(), {
+      exchangeId: parse(id, exchangeId),
+      actorId: member.id,
+      reason: parse(z.string().max(1000), reason),
+    });
+    after(settleRefunds);
+  });
+}
+
 const requestSchema = z.object({
   hostListingId: id,
   kind: z.enum(["reciprocal", "points"]),
@@ -96,6 +119,7 @@ export async function requestSwap(
     await requestExchange(getDb(), {
       ...parse(requestSchema, input),
       requesterId: member.id,
+      mayBuyPoints: mayBuyPoints(),
     });
   });
 }

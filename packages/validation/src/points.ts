@@ -18,3 +18,18 @@ export function stayPoints(perNight: number, nights: number): StayPoints {
   const fee = Math.round((hostEarns * SERVICE_FEE_PERCENT) / 100);
   return { hostEarns, fee, total: hostEarns + fee };
 }
+
+/** The most nights a member can pay for with bought points in 12 months. */
+export const MAX_BOUGHT_NIGHTS = 30;
+/** Stripe takes no smaller payment in euros. */
+const MIN_CENTS = 50;
+
+/**
+ * What the points missing for a stay cost, in euro cents, VAT included: 5
+ * cents each up to a fifth of the stay, 8 cents after that. Points are only
+ * sold for a stay, never to keep.
+ */
+export function missingPointsPrice(total: number, missing: number): number {
+  const cheap = Math.min(missing, Math.round(total / 5));
+  return Math.max(MIN_CENTS, cheap * 5 + (missing - cheap) * 8);
+}

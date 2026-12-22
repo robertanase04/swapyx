@@ -1,15 +1,34 @@
 # Billing
 
-Swapyx Pro and points packs, paid through Stripe Checkout. Cards, invoices
+Swapyx Pro and the points missing for a stay, paid through Stripe Checkout. Cards, invoices
 and cancelling are on Stripe's customer portal, so no card data or invoice
 is kept here.
 
-- `catalog.ts`: what is for sale. Prices live in Stripe, found by lookup key.
+- `catalog.ts`: the plans for sale. Their prices live in Stripe, found by
+  lookup key.
 - `checkout.ts`: starts a purchase. It grants nothing.
 - `sync.ts`: applies what Stripe reports, through the webhook at
-  `/api/v1/stripe/webhook` or when the member returns to the wallet or the membership page.
+  `/api/v1/stripe/webhook` or when the member returns to their swaps or the membership page.
+- `refunds.ts`: sends back the money of stays that didn't happen.
 
-Without `STRIPE_SECRET_KEY` both pages show "Coming soon" and sell nothing.
+Without `STRIPE_SECRET_KEY` nothing is for sale, and a guest needs all the
+points before they can ask for a stay.
+
+## Points for a stay
+
+Points are sold only for a stay, never to keep. A guest who is short asks as
+usual and pays nothing. When the host accepts, the request waits up to 24
+hours with the dates kept; the guest pays for the missing points, and that payment credits them
+and confirms the stay in one transaction. If the host suggested the dates, the
+guest can pay at once.
+
+The price is worked out in `missingPointsPrice` (`@swapyx/validation`), so
+these points have no product in Stripe. If the stay can't be confirmed any
+more when the payment arrives, or is cancelled later, the bought points leave
+the wallet and the full price is refunded.
+
+The card is not held at the request: Stripe's holds end after about 7 days
+and can't be combined with the invoices Checkout makes.
 
 ## Setting up a Stripe account
 
@@ -22,12 +41,9 @@ of them again.
    Until then Stripe collects no VAT.
 2. **Products and prices**, all with inclusive tax:
 
-   | Product ID           | Tax code        | Lookup keys                 |
-   | -------------------- | --------------- | --------------------------- |
-   | `swapyx_pro`         | `txcd_10103000` | `pro_monthly`, `pro_yearly` |
-   | `swapyx_points_500`  | `txcd_10000000` | `points_500`                |
-   | `swapyx_points_1200` | `txcd_10000000` | `points_1200`               |
-   | `swapyx_points_3000` | `txcd_10000000` | `points_3000`               |
+   | Product ID   | Tax code        | Lookup keys                 |
+   | ------------ | --------------- | --------------------------- |
+   | `swapyx_pro` | `txcd_10103000` | `pro_monthly`, `pro_yearly` |
 
    To change a price, create a new one and move the lookup key to it.
    Members who already subscribed keep the old price.
@@ -39,7 +55,8 @@ of them again.
    package. Its signing secret goes in `STRIPE_WEBHOOK_SECRET`.
 5. **Key**: a secret key, in `STRIPE_SECRET_KEY`. Full access (`sk_test_`) is
    fine in a sandbox. For live, choose custom permissions, which gives an
-   `rk_live_` key. Write: Customers, Checkout Sessions, Customer portal.
+   `rk_live_` key. Write: Customers, Checkout Sessions, Customer portal,
+   Refunds.
    Read: Prices, Products, Subscriptions, Invoices, Charges, PaymentIntents,
    PaymentMethods, Disputes. A full-access key can't be narrowed later.
 6. **E-mails** (Settings > Billing): reminders before a trial ends and before
@@ -54,7 +71,10 @@ or a lost dispute takes them back, up to what the member still has.
 
 ## Refunds
 
-Refund in the Stripe dashboard. Points go back in proportion, up to what the
+A stay that doesn't happen is refunded by itself: right after the
+cancellation, and again from `/api/v1/cron/tick` if Stripe couldn't be
+reached. For anything else, refund in the Stripe dashboard. Points go back in proportion, up to what the
 member still has. A refund does not end Pro: cancel the subscription as well.
 The server log has a `billing.*` line for what needs a person: a dispute,
-refunded points or bonuses that were already spent, or two subscriptions at once.
+refunded points or bonuses that were already spent, two
+subscriptions at once, or a refund that failed.

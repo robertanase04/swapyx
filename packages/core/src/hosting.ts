@@ -575,7 +575,8 @@ export async function homeCalendar(
     check_out: string;
     guest_name: string | null;
   }>(sql`
-    select c.kind, c.status,
+    select c.kind,
+           case when e.status = 'requested' then 'tentative' else c.status::text end as status,
            to_char(c.check_in, 'YYYY-MM-DD') as check_in,
            to_char(c.check_out, 'YYYY-MM-DD') as check_out,
            p.display_name as guest_name
@@ -584,9 +585,10 @@ export async function homeCalendar(
     left join user_profiles p on p.user_id = c.guest_id
     where c.listing_id = ${input.listingId}::uuid
       and c.period && daterange(${input.from}::date, ${input.to}::date, '[)')
-      and (c.status = 'confirmed'
-           or (c.status = 'tentative' and e.status = 'requested'
-               and e.expires_at > ${now}::timestamptz))
+      and c.status in ('confirmed', 'tentative')
+      -- Dates of a request count only while it is open.
+      and (e.id is null or e.status <> 'requested'
+           or e.expires_at > ${now}::timestamptz)
     order by c.check_in, c.id
   `);
   return rows.map((row) => ({

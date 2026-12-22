@@ -31,6 +31,11 @@ const sections: LegalSection[] = [
           that is sooner. When a host accepts one request, other requests for
           overlapping dates at that home close automatically.
         </li>
+        <li>
+          If the host accepts and the guest still has to buy points, the swap is
+          confirmed only when they do. If they don&apos;t within 24 hours, the
+          request closes, with no consequence for either.
+        </li>
         <li>No points are held until a request is accepted.</li>
       </ul>
     ),
@@ -49,6 +54,10 @@ const sections: LegalSection[] = [
           <li>
             points held for a points stay go back to the guest in full, straight
             away;
+          </li>
+          <li>
+            money the guest paid for points missing for that stay is refunded in
+            full, the way they paid; banks usually take 5 to 10 days;
           </li>
           <li>the other member is told at once, by e-mail and in the app.</li>
         </ul>

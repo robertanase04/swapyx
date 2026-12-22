@@ -1,6 +1,7 @@
 import type { Database } from "@swapyx/db";
 import type { ListingSearch, MapSearch } from "@swapyx/validation";
 import { sql, type SQL } from "drizzle-orm";
+import { takenSql } from "./calendar";
 import { DomainError } from "./errors";
 import { coverPhotoSql } from "./hosting";
 
@@ -186,7 +187,7 @@ function conditions(filters: Filters, viewer: SearchViewer): SQL[] {
     );
     where.push(sql`not exists (
       select 1 from calendar_entries c
-      where c.listing_id = l.id and c.status = 'confirmed'
+      where c.listing_id = l.id and ${takenSql("c")}
         and c.period && daterange(${filters.checkIn}::date, ${filters.checkOut}::date, '[)')
     )`);
   } else if (filters.nights) {

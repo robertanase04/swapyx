@@ -1,10 +1,10 @@
-import { DomainError } from "@swapyx/core";
+import { DomainError, quoteBooking } from "@swapyx/core";
 import { billingCheckouts, subscriptions, type Database } from "@swapyx/db";
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, type SQL } from "drizzle-orm";
 import type Stripe from "stripe";
 import {
+  POINTS_CURRENCY,
   PRO_TRIAL_DAYS,
-  catalog,
   catalogItems,
   type CatalogItem,
   type ItemPrice,
@@ -16,7 +16,7 @@ export type Billing = { db: Database; stripe: Stripe };
 /** Reads every price from Stripe; throws if one is missing there. */
 export async function loadPrices(stripe: Stripe): Promise<Prices> {
   const { data } = await stripe.prices.list({
-    lookup_keys: catalogItems,
+    lookup_keys: [...catalogItems],
     active: true,
     limit: catalogItems.length,
   });
@@ -75,10 +75,11 @@ async function ensureCustomer(
   return (await read()) ?? customer.id;
 }
 
-/** Closes subscription pages left open, so nobody subscribes twice. */
-async function closeOpenSubscriptionPages(
+/** Closes pages left open for the same thing, so nobody pays twice. */
+async function closeOpenPages(
   { db, stripe }: Billing,
   userId: string,
+  same: SQL,
 ) {
   const open = await db
     .select({
@@ -90,7 +91,7 @@ async function closeOpenSubscriptionPages(
       and(
         eq(billingCheckouts.userId, userId),
         eq(billingCheckouts.status, "pending"),
-        eq(billingCheckouts.points, 0),
+        same,
         isNotNull(billingCheckouts.stripeSessionId),
       ),
     );
@@ -99,7 +100,7 @@ async function closeOpenSubscriptionPages(
     if (session.status === "complete") {
       throw new DomainError(
         "STATE_CHANGED",
-        "Your subscription is being set up. Reload in a minute.",
+        "Your payment is being confirmed. Reload in a minute.",
       );
     }
     if (session.status === "open") {
@@ -117,52 +118,40 @@ async function closeOpenSubscriptionPages(
   }
 }
 
-/**
- * Starts a purchase and returns the Stripe page to send the member to.
- * Nothing is granted here: that happens once Stripe confirms the payment.
- */
-export async function startCheckout(
-  billing: Billing,
-  input: {
-    member: { id: string; email: string };
-    item: CatalogItem;
-    price: ItemPrice;
-    /** Their request for access before the 14 days to withdraw end. */
-    immediateAccess: boolean;
-    /** Where Stripe sends them after paying, given the checkout's id. */
-    successUrl: (checkoutId: string) => string;
-    cancelUrl: string;
-  },
-): Promise<string> {
-  const { db, stripe } = billing;
-  const { member, item, price } = input;
-  const { kind, points } = catalog[item];
-  if (!input.immediateAccess) {
+type Start = {
+  member: { id: string; email: string };
+  /** Their request for access before the 14 days to withdraw end. */
+  immediateAccess: boolean;
+  /** Where Stripe sends them after paying, given the checkout's id. */
+  successUrl: (checkoutId: string) => string;
+  cancelUrl: string;
+};
+
+function needAgreement({ immediateAccess }: Start) {
+  if (!immediateAccess) {
     throw new DomainError("INVALID", "Tick the box above to continue.");
   }
+}
 
-  const customer = await ensureCustomer(billing, member);
-  let trial = false;
-  if (kind === "subscription") {
-    const [current] = await db
-      .select()
-      .from(subscriptions)
-      .where(eq(subscriptions.userId, member.id));
-    if (current?.plan === "pro" && current.status !== "canceled") {
-      throw new DomainError("STATE_CHANGED", "You already have Pro.");
-    }
-    await closeOpenSubscriptionPages(billing, member.id);
-    trial = !current?.trialUsedAt;
-  }
-
+/**
+ * Records a purchase and returns the Stripe page to send the member to.
+ * Nothing is granted here: that happens once Stripe confirms the payment.
+ */
+async function openPage(
+  { db, stripe }: Billing,
+  input: Start,
+  customer: string,
+  purchase: Omit<
+    typeof billingCheckouts.$inferInsert,
+    "userId" | "immediateAccessAt"
+  >,
+  params: (id: string) => Stripe.Checkout.SessionCreateParams,
+): Promise<string> {
   const [checkout] = await db
     .insert(billingCheckouts)
     .values({
-      userId: member.id,
-      item,
-      points,
-      amount: price.amount,
-      currency: price.currency,
+      ...purchase,
+      userId: input.member.id,
       immediateAccessAt: new Date(),
     })
     .returning({ id: billingCheckouts.id });
@@ -172,7 +161,6 @@ export async function startCheckout(
     {
       customer,
       client_reference_id: id,
-      line_items: [{ price: price.priceId, quantity: 1 }],
       // VAT is worked out from the billing address. Until a registration is
       // added in Stripe it is zero; after that it comes out of the price.
       automatic_tax: { enabled: true },
@@ -183,20 +171,7 @@ export async function startCheckout(
       integration_identifier: "hosted_web_0001",
       success_url: input.successUrl(id),
       cancel_url: input.cancelUrl,
-      ...(kind === "subscription"
-        ? {
-            mode: "subscription",
-            subscription_data: trial
-              ? { trial_period_days: PRO_TRIAL_DAYS }
-              : undefined,
-          }
-        : {
-            mode: "payment",
-            // Subscriptions always get an invoice; one-off payments only
-            // when asked.
-            invoice_creation: { enabled: true },
-            payment_intent_data: { metadata: { checkoutId: id } },
-          }),
+      ...params(id),
     },
     { idempotencyKey: `checkout:${id}` },
   );
@@ -206,6 +181,108 @@ export async function startCheckout(
     .where(eq(billingCheckouts.id, id));
   if (!session.url) throw new Error(`Session ${session.id} has no page.`);
   return session.url;
+}
+
+/** Starts a subscription. */
+export async function startCheckout(
+  billing: Billing,
+  input: Start & { item: CatalogItem; price: ItemPrice },
+): Promise<string> {
+  needAgreement(input);
+  const { member, item, price } = input;
+  const customer = await ensureCustomer(billing, member);
+  const [current] = await billing.db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.userId, member.id));
+  if (current?.plan === "pro" && current.status !== "canceled") {
+    throw new DomainError("STATE_CHANGED", "You already have Pro.");
+  }
+  await closeOpenPages(billing, member.id, eq(billingCheckouts.points, 0));
+  return openPage(
+    billing,
+    input,
+    customer,
+    { item, amount: price.amount, currency: price.currency },
+    () => ({
+      mode: "subscription",
+      line_items: [{ price: price.priceId, quantity: 1 }],
+      subscription_data: current?.trialUsedAt
+        ? undefined
+        : { trial_period_days: PRO_TRIAL_DAYS },
+    }),
+  );
+}
+
+/** Stripe's shortest life for a page is 30 minutes. */
+const BOOKING_PAGE_SECONDS = 31 * 60;
+
+/**
+ * Sells a guest the points missing for a stay the host agreed to. The
+ * payment confirms the stay (sync.ts).
+ */
+export async function startBookingCheckout(
+  billing: Billing,
+  input: Start & {
+    exchangeId: string;
+    /** The price on their screen, in cents: they pay that or are told. */
+    amountShown: number;
+  },
+): Promise<string> {
+  needAgreement(input);
+  const { member, exchangeId } = input;
+  const quote = await quoteBooking(billing.db, {
+    exchangeId,
+    guestId: member.id,
+  });
+  if (quote.amount !== input.amountShown) {
+    throw new DomainError(
+      "STATE_CHANGED",
+      "The price has changed, because your balance or the dates did. Look at the new one first.",
+    );
+  }
+  const customer = await ensureCustomer(billing, member);
+  await closeOpenPages(
+    billing,
+    member.id,
+    eq(billingCheckouts.exchangeId, exchangeId),
+  );
+  return openPage(
+    billing,
+    input,
+    customer,
+    {
+      item: "booking",
+      points: quote.points,
+      amount: quote.amount,
+      currency: POINTS_CURRENCY,
+      exchangeId,
+      offerNumber: quote.offerNumber,
+      boughtNights: quote.nights,
+    },
+    (id) => ({
+      mode: "payment",
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: POINTS_CURRENCY,
+            unit_amount: quote.amount,
+            tax_behavior: "inclusive",
+            product_data: {
+              name: `${quote.points.toLocaleString("en")} points for a stay`,
+              tax_code: "txcd_10000000",
+            },
+          },
+        },
+      ],
+      expires_at: Math.floor(Date.now() / 1000) + BOOKING_PAGE_SECONDS,
+      // Subscriptions always get an invoice; one-off payments only when
+      // asked.
+      invoice_creation: { enabled: true },
+      payment_intent_data: { metadata: { checkoutId: id } },
+    }),
+  );
 }
 
 /** Stripe's page for cards, invoices and cancelling. */

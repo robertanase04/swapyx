@@ -1,5 +1,17 @@
-import { grantPoints } from "@swapyx/core";
-import { schema, userProfiles, users } from "@swapyx/db";
+import {
+  acceptExchange,
+  grantPoints,
+  requestExchange,
+  toDateString,
+} from "@swapyx/core";
+import {
+  billingCheckouts,
+  listings,
+  schema,
+  userProfiles,
+  users,
+} from "@swapyx/db";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { randomUUID } from "node:crypto";
@@ -8,6 +20,7 @@ import { afterAll, inject } from "vitest";
 import {
   PRO_PRODUCT,
   handleStripeEvent,
+  startBookingCheckout,
   startCheckout,
   type Billing,
   type CatalogItem,
@@ -29,6 +42,9 @@ export class FakeStripe {
   invoices = new Map<string, Fake>();
   invoicePayments: { invoice: string; payment_intent: string }[] = [];
   created: Stripe.Checkout.SessionCreateParams[] = [];
+  /** Payment intents whose money went back, by idempotency key. */
+  refunds = new Map<string, string>();
+  refundsFail = false;
   /** Runs before a session is returned, such as to deliver a webhook early. */
   onSessionCreated: ((session: Fake) => Promise<void>) | null = null;
 
@@ -65,7 +81,8 @@ export class FakeStripe {
             client_reference_id: params.client_reference_id,
             customer: params.customer,
             currency: "eur",
-            amount_total: 1900,
+            amount_total:
+              params.line_items?.[0]?.price_data?.unit_amount ?? 1900,
             payment_intent: null,
             subscription: null,
           };
@@ -95,6 +112,15 @@ export class FakeStripe {
       list: async ({ charge }: { charge: string }) => ({
         data: [...this.disputes.values()].filter((d) => d.charge === charge),
       }),
+    },
+    refunds: {
+      create: async (
+        { payment_intent }: { payment_intent: string },
+        { idempotencyKey }: { idempotencyKey: string },
+      ) => {
+        if (this.refundsFail) throw new Error("Stripe is down");
+        this.refunds.set(idempotencyKey, payment_intent);
+      },
     },
     billingPortal: {
       sessions: {
@@ -130,11 +156,51 @@ export class FakeStripe {
     return [...this.sessions.values()].at(-1)!;
   }
 
+  /** A pack of 500 points for 19 euros, from when those were sold. */
+  async openPack(member: { id: string }) {
+    const [row] = await db
+      .insert(billingCheckouts)
+      .values({
+        userId: member.id,
+        item: "points_500",
+        points: 500,
+        amount: 1900,
+        currency: "eur",
+        immediateAccessAt: new Date(),
+      })
+      .returning();
+    const session = await this.client.checkout.sessions.create({
+      client_reference_id: row!.id,
+    });
+    await db
+      .update(billingCheckouts)
+      .set({ stripeSessionId: session.id })
+      .where(eq(billingCheckouts.id, row!.id));
+    return this.sessions.get(session.id)!;
+  }
+
+  /** The guest opens the page for the points missing for a stay. */
+  async openBooking(
+    member: { id: string; email: string },
+    exchangeId: string,
+    amountShown: number,
+  ) {
+    await startBookingCheckout(this.billing, {
+      member,
+      exchangeId,
+      amountShown,
+      immediateAccess: true,
+      successUrl: (id) => `https://swapyx.test/swaps?checkout=${id}`,
+      cancelUrl: "https://swapyx.test/swaps",
+    });
+    return [...this.sessions.values()].at(-1)!;
+  }
+
   /** The member pays on that page; the money arrives. */
   pay(session: Fake) {
     const charge = {
       id: `ch_${randomUUID()}`,
-      amount: 1900,
+      amount: session.amount_total as number,
       amount_refunded: 0,
       payment_intent: {
         id: `pi_${randomUUID()}`,
@@ -222,4 +288,51 @@ export async function createMember(points = 0) {
     });
   }
   return user!;
+}
+
+/** A date `days` from now, as YYYY-MM-DD. */
+export const day = (days: number) =>
+  toDateString(new Date(Date.now() + days * 86_400_000));
+
+export async function createHome(pointsPerNight = 500) {
+  const host = await createMember();
+  const [home] = await db
+    .insert(listings)
+    .values({
+      ownerId: host.id,
+      status: "published",
+      title: "Bright flat with a desk",
+      homeType: "apartment",
+      city: "Lisbon",
+      countryCode: "PT",
+      timeZone: "Europe/Lisbon",
+      bedrooms: 2,
+      sleeps: 3,
+      pointsPerNight,
+      minNights: 1,
+      maxNights: 180,
+    })
+    .returning();
+  return { host, home: home! };
+}
+
+/** A request for `nights` at 500 points each; the host has said yes. */
+export async function awaitingPayment(balance = 0, nights = 10, start = 30) {
+  const guest = await createMember(balance);
+  const { host, home } = await createHome();
+  const { exchangeId } = await requestExchange(db, {
+    kind: "points",
+    requesterId: guest.id,
+    hostListingId: home.id,
+    checkIn: day(start),
+    checkOut: day(start + nights),
+    message: "Hi! I would love to stay for a while.",
+    mayBuyPoints: true,
+  });
+  await acceptExchange(db, {
+    exchangeId,
+    memberId: host.id,
+    mayBuyPoints: true,
+  });
+  return { guest, host, home, exchangeId };
 }

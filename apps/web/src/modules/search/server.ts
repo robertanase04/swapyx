@@ -5,6 +5,7 @@ import {
   searchListings,
   searchMap,
   suggestPlaces,
+  takenSql,
   type SearchViewer,
 } from "@swapyx/core";
 import { getDb, listingPhotos } from "@swapyx/db";
@@ -185,7 +186,7 @@ export async function getHomeDetail(
     left join lateral (
       select c.period * daterange(m::date, (m + interval '1 month')::date) as r
       from calendar_entries c
-      where c.listing_id = ${id}::uuid and c.status = 'confirmed'
+      where c.listing_id = ${id}::uuid and ${takenSql("c")}
         and c.period && daterange(m::date, (m + interval '1 month')::date)
     ) taken on true
     group by m order by m

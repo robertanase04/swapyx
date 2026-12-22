@@ -29,6 +29,9 @@ type ExchangeRow = {
   points_total: number;
   points_fee: number;
   offer_number: number;
+  /** Bought for this stay and returned as money: points and cents. */
+  refunded_points: number;
+  refunded_amount: number;
   /** Who put the dates on the table; the other member is to answer. */
   proposer_id: string;
   close_reason: string | null;
@@ -50,6 +53,7 @@ async function loadExchange(ctx: MailContext, exchangeId: string) {
   const { rows } = await ctx.db.execute<ExchangeRow>(sql`
     select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total, e.points_fee,
            e.offer_number, coalesce(o.proposer_id, e.requester_id) as proposer_id,
+           r.points::int as refunded_points, r.amount::int as refunded_amount,
            e.close_reason, e.expires_at, e.created_at, e.completed_at,
            hl.title as host_title, hl.city as host_city, rl.city as requester_city,
            g.check_in::text as guest_check_in, g.check_out::text as guest_check_out,
@@ -71,6 +75,11 @@ async function loadExchange(ctx: MailContext, exchangeId: string) {
       where exchange_id = e.id and listing_id = e.requester_listing_id
       order by created_at limit 1
     ) h on true
+    cross join lateral (
+      select coalesce(sum(points), 0) as points, coalesce(sum(amount), 0) as amount
+      from billing_checkouts
+      where exchange_id = e.id and refund_due_at is not null
+    ) r
     left join user_profiles rp on rp.user_id = e.requester_id
     left join user_profiles hp on hp.user_id = e.host_id
     where e.id = ${exchangeId}::uuid
@@ -167,8 +176,45 @@ export async function handleEvent(
         });
         return;
       }
+      case "exchange.awaiting_payment": {
+        // Skip it if the dates changed or the guest was quicker.
+        if (
+          exchange.status !== "requested" ||
+          Number(payload.offerNumber) !== exchange.offer_number
+        ) {
+          return;
+        }
+        const hours = Math.max(
+          1,
+          Math.round(
+            (new Date(exchange.expires_at).getTime() - Date.now()) / 3_600_000,
+          ),
+        );
+        await sendToUser(ctx, requester, {
+          dedupeKey: key("exchange_awaiting_payment", requester),
+          template: "exchange_awaiting_payment",
+          data: (user) => ({ ...swapData(exchange, user), hoursToPay: hours }),
+        });
+        return;
+      }
+      case "exchange.payment_returned": {
+        const { rows } = await ctx.db.execute<{ amount: number }>(sql`
+          select amount from billing_checkouts
+          where id = ${String(payload.checkoutId)}::uuid
+        `);
+        if (!rows[0]) return;
+        await sendToUser(ctx, requester, {
+          dedupeKey: key("exchange_payment_returned", requester),
+          template: "exchange_payment_returned",
+          data: (user) => ({
+            ...swapData(exchange, user),
+            amount: rows[0]!.amount,
+          }),
+        });
+        return;
+      }
       case "exchange.confirmed": {
-        // News for the member whose dates were accepted.
+        // News for the member who didn't take the last step.
         const other = actor === requester ? host : requester;
         await sendToUser(ctx, other, {
           dedupeKey: key("exchange_confirmed", other),
@@ -176,6 +222,9 @@ export async function handleEvent(
           data: (user) => ({
             ...swapData(exchange, user),
             youWereHost: other === host,
+            // The guest's own dates, which they could confirm only after
+            // the host's yes: they have bought the missing points.
+            guestPaid: other === host && exchange.proposer_id === requester,
           }),
         });
         return;
@@ -195,6 +244,19 @@ export async function handleEvent(
         });
         return;
       case "exchange.expired": {
+        if (payload.reason === "not_paid") {
+          for (const userId of [requester, host]) {
+            await sendToUser(ctx, userId, {
+              dedupeKey: key("exchange_not_paid", userId),
+              template: "exchange_not_paid",
+              data: (user) => ({
+                ...swapData(exchange, user),
+                youWereHost: userId === host,
+              }),
+            });
+          }
+          return;
+        }
         const reason =
           payload.reason === "dates_taken" ? "dates_taken" : "no_answer";
         // The one who asked last hears that no answer came, the other that
@@ -228,6 +290,7 @@ export async function handleEvent(
       case "exchange.cancelled": {
         for (const userId of [requester, host]) {
           if (userId === actor) continue;
+          const payer = exchange.kind === "points" && userId === requester;
           await sendToUser(ctx, userId, {
             dedupeKey: key("exchange_cancelled", userId),
             template: "exchange_cancelled",
@@ -235,10 +298,10 @@ export async function handleEvent(
               ...swapData(exchange, user),
               reason:
                 (payload.reason as string | null) ?? exchange.close_reason,
-              pointsReturned:
-                exchange.kind === "points" && userId === requester
-                  ? exchange.points_total
-                  : 0,
+              pointsReturned: payer
+                ? Math.max(0, exchange.points_total - exchange.refunded_points)
+                : 0,
+              moneyReturned: payer ? exchange.refunded_amount : 0,
             }),
           });
         }

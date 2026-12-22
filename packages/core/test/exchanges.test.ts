@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import {
   acceptExchange,
+  grantPoints,
   auditPoints,
   blockDates,
   blockMember,
@@ -20,6 +21,8 @@ import {
   expireRequests,
   getBalance,
   getContactDetails,
+  isAvailable,
+  proposeDates,
   requestExchange,
   unblockDates,
   withdrawExchange,
@@ -367,6 +370,139 @@ describe("answering", () => {
       { checkIn: day(30), checkOut: day(44) },
       { checkIn: day(44), checkOut: day(60) },
     ]);
+  });
+});
+
+describe("a guest short of points", () => {
+  const ask = async (points: number, mayBuyPoints = true) => {
+    const host = await createUser("Host");
+    const guest = await createUser("Guest", points);
+    const home = await createListing(host.id);
+    const { exchangeId } = await requestExchange(db, {
+      kind: "points",
+      requesterId: guest.id,
+      hostListingId: home.id,
+      checkIn: day(30),
+      checkOut: day(40),
+      message: NOTE,
+      mayBuyPoints,
+      now: NOW,
+    });
+    return { host, guest, home, exchangeId };
+  };
+  const accept = (exchangeId: string, memberId: string) =>
+    acceptExchange(db, {
+      exchangeId,
+      memberId,
+      offerNumber: 1,
+      mayBuyPoints: true,
+      now: NOW,
+    });
+
+  it("can ask only while points are for sale", async () => {
+    await expect(ask(100, false)).rejects.toMatchObject({
+      code: "INSUFFICIENT_POINTS",
+    });
+    await ask(100);
+  });
+
+  it("gets a day after the host's yes, and nothing is confirmed or held", async () => {
+    const { host, guest, exchangeId } = await ask(100);
+    expect(await accept(exchangeId, host.id)).toEqual({
+      declinedOverlapping: [],
+      awaitingPayment: true,
+    });
+    const [row] = await db
+      .select()
+      .from(exchanges)
+      .where(eq(exchanges.id, exchangeId));
+    expect(row).toMatchObject({
+      status: "requested",
+      hostAcceptedOffer: 1,
+      expiresAt: new Date(NOW.getTime() + 86_400_000),
+    });
+    expect(await getBalance(db, guest.id)).toEqual({ available: 100, held: 0 });
+    await expect(accept(exchangeId, host.id)).rejects.toThrow(
+      "already accepted",
+    );
+    // Still short, so their own click can't confirm it.
+    await expect(accept(exchangeId, guest.id)).rejects.toMatchObject({
+      code: "INSUFFICIENT_POINTS",
+    });
+  });
+
+  it("keeps the dates while they pay, and frees them after", async () => {
+    const { host, guest, home, exchangeId } = await ask(100);
+    const rival = await createUser("Rival", 5000);
+    const other = await requestExchange(db, {
+      kind: "points",
+      requesterId: rival.id,
+      hostListingId: home.id,
+      checkIn: day(35),
+      checkOut: day(45),
+      message: NOTE,
+      now: NOW,
+    });
+    await accept(exchangeId, host.id);
+    expect(await isAvailable(db, home.id, day(30), day(40))).toBe(false);
+    await expect(accept(other.exchangeId, host.id)).rejects.toMatchObject({
+      code: "DATES_UNAVAILABLE",
+    });
+    // Moving by a day isn't blocked by their own dates, and frees them.
+    await proposeDates(db, {
+      exchangeId,
+      memberId: guest.id,
+      offerNumber: 1,
+      checkIn: day(31),
+      checkOut: day(41),
+      mayBuyPoints: true,
+      now: NOW,
+    });
+    expect(await isAvailable(db, home.id, day(30), day(41))).toBe(true);
+    await acceptExchange(db, {
+      exchangeId,
+      memberId: host.id,
+      mayBuyPoints: true,
+      now: NOW,
+    });
+    expect(await isAvailable(db, home.id, day(31), day(41))).toBe(false);
+    // Time is up, and the job that closes requests hasn't run.
+    await db
+      .update(exchanges)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(exchanges.id, exchangeId));
+    expect(await isAvailable(db, home.id, day(31), day(41))).toBe(true);
+    await acceptExchange(db, {
+      exchangeId: other.exchangeId,
+      memberId: host.id,
+      now: NOW,
+    });
+    expect(await isAvailable(db, home.id, day(35), day(45))).toBe(false);
+  });
+
+  it("frees the dates when the request closes", async () => {
+    const { host, home, exchangeId } = await ask(100);
+    await accept(exchangeId, host.id);
+    await declineExchange(db, { exchangeId, hostId: host.id });
+    expect(await isAvailable(db, home.id, day(30), day(40))).toBe(true);
+  });
+
+  it("confirms with points earned meanwhile, but never before the host's yes", async () => {
+    const { host, guest, exchangeId } = await ask(100);
+    await grantPoints(db, {
+      userId: guest.id,
+      kind: "welcome_bonus",
+      amount: 450,
+      description: "Bonus",
+      idempotencyKey: `more:${guest.id}`,
+    });
+    await expect(accept(exchangeId, guest.id)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect(await accept(exchangeId, host.id)).toMatchObject({
+      awaitingPayment: false,
+    });
+    expect(await getBalance(db, guest.id)).toEqual({ available: 0, held: 550 });
   });
 });
 

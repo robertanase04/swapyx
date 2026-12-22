@@ -65,6 +65,14 @@ export function nights(checkIn: string, checkOut: string): number {
   return Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000);
 }
 
+/** "€40.70", for an amount in euro cents. */
+function euros(cents: number): string {
+  return new Intl.NumberFormat("en-IE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(cents / 100);
+}
+
 function stay(checkIn: string, checkOut: string): string {
   const n = nights(checkIn, checkOut);
   return `${formatDate(checkIn)} → ${formatDate(checkOut)} (${n} night${n === 1 ? "" : "s"})`;
@@ -164,20 +172,102 @@ export const templates = {
     }),
   }),
 
-  exchange_confirmed: define<SwapData & { youWereHost: boolean }>({
+  exchange_awaiting_payment: define<SwapData & { hoursToPay: number }>({
     category: "swap_requests",
-    sample: { ...sampleSwap, youWereHost: false },
+    sample: {
+      ...sampleSwap,
+      kind: "points",
+      pointsTotal: 847,
+      hoursToPay: 24,
+    },
+    render: (d, url) => ({
+      subject: `${d.otherName} said yes. Buy the missing points to confirm`,
+      content: {
+        preheader: `You have ${d.hoursToPay} hours. Until then the stay isn't confirmed.`,
+        heading: `${d.otherName} said yes!`,
+        paragraphs: [
+          `Hi ${d.recipientName}, you can stay in ${d.homeCity} on these dates. You don't have enough points yet, so buy the missing ones to confirm the stay.`,
+        ],
+        details: swapDetails(d),
+        cta: { label: "See the price", url: swapUrl(d, url) },
+        footnote: `If you don't within ${d.hoursToPay} hours, the request closes and you pay nothing. The dates are kept for you until then.`,
+      },
+    }),
+  }),
+
+  exchange_payment_returned: define<SwapData & { amount: number }>({
+    category: "swap_requests",
+    sample: {
+      ...sampleSwap,
+      kind: "points",
+      pointsTotal: 847,
+      amount: 4070,
+    },
+    render: (d, url) => ({
+      subject: `Your ${euros(d.amount)} is on its way back`,
+      content: {
+        preheader: "The stay could no longer be confirmed.",
+        heading: "We're returning your payment",
+        paragraphs: [
+          `Your payment for ${d.homeCity} arrived, but the stay could no longer be confirmed: the dates or the request had changed in the meantime.`,
+          `We're sending all ${euros(d.amount)} back the way you paid. Banks usually take 5 to 10 days.`,
+        ],
+        details: swapDetails(d),
+        cta: { label: "Open your swaps", url: swapUrl(d, url) },
+      },
+    }),
+  }),
+
+  exchange_not_paid: define<SwapData & { youWereHost: boolean }>({
+    category: "swap_requests",
+    sample: {
+      ...sampleSwap,
+      kind: "points",
+      pointsTotal: 847,
+      youWereHost: false,
+    },
+    render: (d, url) => ({
+      subject: d.youWereHost
+        ? `${d.otherName}'s stay wasn't confirmed`
+        : `Your request for ${d.homeCity} expired`,
+      content: {
+        preheader: "The missing points weren't bought in time.",
+        heading: "The stay wasn't confirmed",
+        paragraphs: [
+          d.youWereHost
+            ? `You said yes, but ${d.otherName} didn't buy the missing points in time, so the request closed. Your dates are free again.`
+            : `${d.otherName} said yes, but the missing points weren't bought in time, so the request closed. You haven't paid anything, and you can ask again.`,
+        ],
+        details: swapDetails(d),
+        cta: { label: "Open your swaps", url: swapUrl(d, url) },
+      },
+    }),
+  }),
+
+  exchange_confirmed: define<
+    SwapData & {
+      youWereHost: boolean;
+      /** The host had said yes; the guest then bought the missing points. */
+      guestPaid: boolean;
+    }
+  >({
+    category: "swap_requests",
+    sample: { ...sampleSwap, youWereHost: false, guestPaid: false },
     render: (d, url) => ({
       subject: d.youWereHost
         ? `Confirmed: ${d.otherName}, ${formatDate(d.checkIn)}`
         : `Confirmed: ${d.homeCity}, ${formatDate(d.checkIn)}`,
       content: {
-        preheader: `${d.otherName} accepted. Addresses and contact details are now visible.`,
+        preheader: `${d.guestPaid ? "The points are there" : `${d.otherName} accepted`}. Addresses and contact details are now visible.`,
         heading: d.youWereHost
           ? `${d.otherName} is coming to ${d.homeCity}!`
           : `You're going to ${d.homeCity}!`,
         paragraphs: [
-          `${d.otherName} accepted your ${d.youWereHost ? "dates" : "request"}. The dates are fixed, and you can now see each other's contact details.`,
+          `${
+            d.guestPaid
+              ? `${d.otherName} now has the points for the stay you agreed to.`
+              : `${d.otherName} accepted your ${d.youWereHost ? "dates" : "request"}.`
+          } The dates are fixed, and you can now see each other's contact details.`,
         ],
         details: swapDetails(d),
         cta: { label: "Plan the handover", url: swapUrl(d, url) },
@@ -318,13 +408,19 @@ export const templates = {
   }),
 
   exchange_cancelled: define<
-    SwapData & { reason: string | null; pointsReturned: number }
+    SwapData & {
+      reason: string | null;
+      pointsReturned: number;
+      /** Euro cents, for the points bought for this stay. */
+      moneyReturned: number;
+    }
   >({
     category: "swap_requests",
     sample: {
       ...sampleSwap,
       reason: "A family emergency, I'm so sorry.",
       pointsReturned: 0,
+      moneyReturned: 0,
     },
     render: (d, url) => ({
       subject: `${d.otherName} cancelled the swap`,
@@ -336,6 +432,11 @@ export const templates = {
           ...(d.pointsReturned > 0
             ? [
                 `${d.pointsReturned.toLocaleString("en")} points are back in your wallet.`,
+              ]
+            : []),
+          ...(d.moneyReturned > 0
+            ? [
+                `We're also returning the ${euros(d.moneyReturned)} you paid for points for this stay. Banks usually take 5 to 10 days.`,
               ]
             : []),
         ],

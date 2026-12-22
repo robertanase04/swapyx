@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
+import { PurchaseNews } from "@/components/account/purchase";
 import { Avatar } from "@/components/app/avatar";
 import { SwapPair } from "@/components/app/swap-pair";
 import { SwapActions, SwapChip, SwapFacts } from "@/components/app/swap-parts";
 import { HomeCover } from "@/components/brand/home-cover";
 import { ago, formatDate, formatStay, timeLeft } from "@/lib/format";
 import { requireMember } from "@/modules/auth/server";
+import { getPurchase } from "@/modules/billing/server";
 import { coverFor } from "@/modules/search";
 import {
   listClosedSwaps,
@@ -188,8 +190,14 @@ const closedLabels: Partial<Record<Swap["status"], string>> = {
   cancelled: "Cancelled",
 };
 
-export default async function SwapsPage() {
+export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
   const member = await requireMember("/swaps");
+  const { checkout } = await searchParams;
+  // First, so that a stay just paid for shows as confirmed below.
+  const purchase =
+    typeof checkout === "string"
+      ? await getPurchase(member.id, checkout)
+      : null;
   const [current, closed] = await Promise.all([
     listCurrentSwaps(member.id),
     listClosedSwaps(member.id),
@@ -228,6 +236,19 @@ export default async function SwapsPage() {
         </Link>
         .
       </p>
+
+      {typeof checkout === "string" && (
+        <div className="mt-6">
+          <PurchaseNews
+            status={purchase?.status}
+            paid={
+              purchase?.refundDueAt
+                ? "Your payment arrived, but the stay could no longer be confirmed. We're sending all the money back; banks usually take 5 to 10 days."
+                : "Payment received, and your stay is confirmed. Your invoice is in your wallet, under Cards and invoices."
+            }
+          />
+        </div>
+      )}
 
       {groups.length === 0 && (
         <div className="mt-10 rounded-2xl border border-dashed bg-card px-5 py-12 text-center">

@@ -2,12 +2,13 @@
 
 import { DomainError, hitRateLimit } from "@swapyx/core";
 import {
-  catalog,
   catalogItems,
   openPortal,
+  startBookingCheckout,
   startCheckout,
 } from "@swapyx/billing";
 import { getDb } from "@swapyx/db";
+import { z } from "zod";
 import { siteUrl } from "@/lib/site-url";
 import type { Member } from "@/modules/account";
 import { asMember } from "@/modules/auth/server";
@@ -41,13 +42,40 @@ export async function buy(
     if (!billing || !prices || !catalogItems.includes(item)) {
       throw new DomainError("NOT_FOUND", "This isn't for sale right now.");
     }
-    const back = pageUrl(
-      catalog[item].kind === "subscription" ? "membership" : "wallet",
-    );
+    const back = pageUrl("membership");
     return startCheckout(billing, {
       member,
       item,
       price: prices[item],
+      immediateAccess: immediateAccess === true,
+      successUrl: (id) => `${back}?checkout=${id}`,
+      cancelUrl: back,
+    });
+  });
+}
+
+/**
+ * Buys the points missing for a stay the host agreed to. amountShown is the
+ * price on screen in cents: at any other price nothing is charged.
+ */
+export async function payForStay(
+  exchangeId: string,
+  amountShown: number,
+  immediateAccess: boolean,
+): Promise<GoToStripe> {
+  return goToStripe(async (member) => {
+    const billing = getBilling();
+    if (!billing) {
+      throw new DomainError("NOT_FOUND", "Payments are off right now.");
+    }
+    if (!z.uuid().safeParse(exchangeId).success) {
+      throw new DomainError("NOT_FOUND", "Request not found.");
+    }
+    const back = `${siteUrl()}/swaps`;
+    return startBookingCheckout(billing, {
+      member,
+      exchangeId,
+      amountShown,
       immediateAccess: immediateAccess === true,
       successUrl: (id) => `${back}?checkout=${id}`,
       cancelUrl: back,

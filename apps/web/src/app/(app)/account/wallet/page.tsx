@@ -7,30 +7,18 @@ import {
   PlanPill,
   actionClass,
 } from "@/components/account/ui";
-import {
-  ManageBilling,
-  PurchaseNews,
-  PurchaseOptions,
-} from "@/components/account/purchase";
+import { ManageBilling } from "@/components/account/purchase";
 import { getWallet } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
-import { catalog, formatPrice, type CatalogItem } from "@/modules/billing";
-import { getPrices, getPurchase } from "@/modules/billing/server";
+import { getBilling } from "@/modules/billing/server";
 import { Ledger } from "./ledger";
 
 export const metadata: Metadata = { title: "Wallet · Swapyx" };
 
-const packs: CatalogItem[] = ["points_500", "points_1200", "points_3000"];
-
-export default async function WalletPage({
-  searchParams,
-}: PageProps<"/account/wallet">) {
+export default async function WalletPage() {
   const { id } = await requireMember("/account/wallet");
-  const { checkout } = await searchParams;
-  // First, so that points just bought are in the balance below.
-  const purchase =
-    typeof checkout === "string" ? await getPurchase(id, checkout) : null;
-  const [wallet, prices] = await Promise.all([getWallet(id), getPrices()]);
+  const wallet = await getWallet(id);
+  const canPay = getBilling() !== null;
   const { available, held } = wallet.points;
   const total = available + held;
 
@@ -40,13 +28,6 @@ export default async function WalletPage({
         title="Wallet"
         description="Points you earn by hosting, and your payments."
       />
-
-      {typeof checkout === "string" && (
-        <PurchaseNews
-          status={purchase?.status}
-          paid="Payment received. Thank you! Your invoice is under Cards and invoices."
-        />
-      )}
 
       <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-card">
         <div className="p-6 sm:p-8">
@@ -103,20 +84,15 @@ export default async function WalletPage({
       <Panel
         className="mt-6"
         title="Get more points"
-        description="Hosting is the main way to earn. Short of a few points before a trip? Top up."
-        action={prices ? undefined : <ComingSoon />}
+        description={
+          canPay
+            ? "Hosting is the main way to earn. Short for a stay? Ask for it anyway: if the host says yes, you can buy just the points you're missing."
+            : "You earn points by hosting."
+        }
       >
-        {prices && (
-          <PurchaseOptions
-            agreement="Add the points right away. I can still withdraw within 14 days and get money back for points I haven't used, but not for points spent on a stay."
-            options={packs.map((item) => ({
-              item,
-              title: catalog[item].points.toLocaleString("en"),
-              note: "points",
-              button: `Buy for ${formatPrice(prices[item].amount, prices[item].currency)}`,
-            }))}
-          />
-        )}
+        <Link href="/explore" className={actionClass()}>
+          Explore homes
+        </Link>
       </Panel>
 
       <Panel
@@ -137,12 +113,12 @@ export default async function WalletPage({
       <Panel
         className="mt-6"
         title="Cards and invoices"
-        action={prices ? undefined : <ComingSoon />}
+        action={canPay ? undefined : <ComingSoon />}
       >
         <p className="text-sm text-muted-foreground">
           Cards are stored by Stripe, never on Swapyx servers.
         </p>
-        {prices && wallet.hasPaid && (
+        {canPay && wallet.hasPaid && (
           <div className="mt-4">
             <ManageBilling from="wallet">
               {wallet.plan.pro

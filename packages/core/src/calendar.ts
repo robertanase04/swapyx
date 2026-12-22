@@ -1,5 +1,5 @@
 import { calendarEntries, listings, type Database } from "@swapyx/db";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, sql, type SQL } from "drizzle-orm";
 import { nightsBetween, parseDate } from "./dates";
 import { DomainError } from "./errors";
 import { inTransaction, PG, pgCode, type Executor, type Tx } from "./tx";
@@ -13,7 +13,36 @@ import { inTransaction, PG, pgCode, type Executor, type Tx } from "./tx";
  *  2. The exclusion constraint calendar_entries_no_overlap refuses any
  *     confirmed entry that overlaps another, even if some code path forgot
  *     step 1. It is the guarantee; step 1 keeps it from being hit often.
+ *
+ * Dates are also confirmed here, for up to 24 hours, while a guest the host
+ * said yes to buys points: the exchange itself is still "requested". If they
+ * don't, the dates count as free the moment the time is up (takenSql), even
+ * before the job that closes the request has run.
  */
+
+/** Whether a calendar entry takes its dates. alias: calendar_entries'. */
+export function takenSql(alias: string): SQL {
+  const entry = sql.raw(alias);
+  return sql`(${entry}.status = 'confirmed' and not exists (
+    select 1 from exchanges lapsed
+    where lapsed.id = ${entry}.exchange_id
+      and lapsed.status = 'requested' and lapsed.expires_at <= now()
+  ))`;
+}
+
+/** Gives back dates whose guest didn't pay in time. Lock the listings first. */
+async function releaseLapsed(tx: Tx, listingIds: string[]) {
+  await tx.execute(sql`
+    update calendar_entries c set status = 'tentative'
+    from exchanges e
+    where e.id = c.exchange_id and c.status = 'confirmed'
+      and e.status = 'requested' and e.expires_at <= now()
+      and c.listing_id in (${sql.join(
+        listingIds.map((id) => sql`${id}::uuid`),
+        sql`, `,
+      )})
+  `);
+}
 
 export async function lockListings(tx: Tx, listingIds: string[]) {
   const ids = [...new Set(listingIds)].sort();
@@ -30,6 +59,7 @@ export async function lockListings(tx: Tx, listingIds: string[]) {
     order by id
     for update
   `);
+  await releaseLapsed(tx, ids);
   return rows;
 }
 
@@ -53,10 +83,10 @@ export async function isAvailable(
 ): Promise<boolean> {
   const { rows } = await db.execute<{ taken: boolean }>(sql`
     select exists (
-      select 1 from calendar_entries
-      where listing_id = ${listingId}
-        and status = 'confirmed'
-        and period && daterange(${checkIn}::date, ${checkOut}::date, '[)')
+      select 1 from calendar_entries c
+      where c.listing_id = ${listingId}
+        and ${takenSql("c")}
+        and c.period && daterange(${checkIn}::date, ${checkOut}::date, '[)')
     ) as taken
   `);
   return !rows[0]?.taken;
@@ -130,9 +160,9 @@ export async function busyRanges(
     sql`
       select to_char(check_in, 'YYYY-MM-DD') as check_in,
              to_char(check_out, 'YYYY-MM-DD') as check_out
-      from calendar_entries
+      from calendar_entries c
       where listing_id = ${listingId}
-        and status = 'confirmed'
+        and ${takenSql("c")}
         and period && daterange(${from}::date, ${to}::date, '[)')
       order by check_in
     `,
