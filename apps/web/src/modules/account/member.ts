@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Database } from "@swapyx/db";
 import { sql } from "drizzle-orm";
+import { currentTermsVersion } from "@/modules/legal";
 import { initialsOf, toneFor } from "@/modules/search";
 
 export type MemberHome = {
@@ -18,6 +19,8 @@ export type Member = {
   status: "active" | "suspended" | "pending_deletion";
   deleteAfter: string | null;
   joinedAt: string;
+  /** Has accepted the Terms now in force. */
+  acceptedTerms: boolean;
   name: string;
   initials: string;
   tone: string;
@@ -39,6 +42,7 @@ export async function loadMember(
     status: Member["status"];
     delete_after: string | null;
     created_at: string;
+    accepted_terms: boolean;
     display_name: string | null;
     available: number | null;
     held: number | null;
@@ -47,6 +51,9 @@ export async function loadMember(
   }>(sql`
     select u.id, u.email, u.status, u.delete_after, u.created_at,
            p.display_name, a.available, a.held,
+           exists (select 1 from legal_acceptances t
+             where t.user_id = u.id and t.document = 'terms'
+               and t.version = ${currentTermsVersion}) as accepted_terms,
            (select coalesce(json_agg(json_build_object(
                      'id', l.id, 'title', l.title, 'city', l.city,
                      'minNights', l.min_nights, 'maxNights', l.max_nights)
@@ -70,6 +77,7 @@ export async function loadMember(
     status: row.status,
     deleteAfter: row.delete_after,
     joinedAt: row.created_at,
+    acceptedTerms: row.accepted_terms,
     name,
     initials: initialsOf(name),
     tone: toneFor(row.id),

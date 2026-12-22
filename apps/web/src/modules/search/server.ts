@@ -48,6 +48,18 @@ export function findPlaces(query: string) {
   return suggestPlaces(getDb(), query);
 }
 
+/** The cities with the most homes, to suggest before anything is typed. */
+export async function findPopularCities(limit = 10): Promise<string[]> {
+  const { rows } = await getDb().execute<{ city: string }>(sql`
+    select l.city from listings l join users u on u.id = l.owner_id
+    where l.status = 'published' and u.status = 'active'
+    group by l.city
+    order by count(*) desc, sum(l.review_count) desc, l.city
+    limit ${limit}
+  `);
+  return rows.map((row) => row.city);
+}
+
 // ── One home ────────────────────────────────────────────────────────────
 
 const MONTHS = [

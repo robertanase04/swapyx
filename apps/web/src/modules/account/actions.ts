@@ -93,6 +93,32 @@ export async function saveProfileField(
   });
 }
 
+/**
+ * Several profile fields at once, for the first steps after joining. The
+ * browser's time zone replaces our default, never a choice already made.
+ */
+export async function saveIntroduction(
+  changes: Partial<Record<ProfileField, string>>,
+  browserTimeZone?: string,
+): Promise<ActionResult> {
+  return asMember(async (member) => {
+    const fields = check(z.object(profileFields).partial(), changes);
+    if (Object.keys(fields).length > 0) {
+      await getDb()
+        .update(userProfiles)
+        .set(fields)
+        .where(eq(userProfiles.userId, member.id));
+    }
+    const zone = timeZone.safeParse(browserTimeZone);
+    if (zone.success) {
+      await getDb()
+        .insert(userPreferences)
+        .values({ userId: member.id, timeZone: zone.data })
+        .onConflictDoNothing();
+    }
+  });
+}
+
 export async function savePersonalField(
   field: PersonalField,
   value: string,

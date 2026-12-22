@@ -62,6 +62,12 @@ export const contentReportSchema = z.object({
 
 export type ContentReport = z.infer<typeof contentReportSchema>;
 
+/**
+ * The Terms of Service in force. Members must accept this version to use
+ * the app; a new date asks everyone again.
+ */
+export const TERMS_VERSION = "2026-12-22";
+
 /** Body of POST /api/v1/me/legal-acceptances. */
 export const termsAcceptanceSchema = z.object({
   version: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

@@ -226,6 +226,127 @@ describe("e-mail and password", () => {
   });
 });
 
+describe("signing up", () => {
+  const signUp = (address: string, extra: Record<string, unknown> = {}) => ({
+    email: address,
+    password: PASSWORD,
+    name: "Ana Pop",
+    ...extra,
+  });
+  const userWith = (address: string) =>
+    db.select().from(users).where(eq(users.email, address.toLowerCase()));
+
+  it("signs the member in where they asked to go once they confirm", async () => {
+    const address = email();
+    const b = browser();
+    await b(
+      "/sign-up/email",
+      signUp(address, { callbackURL: "/welcome?next=%2Fhomes%2F1" }),
+    );
+    expect(lastMail().kind).toBe("confirm_email");
+    const url = new URL(linkIn(lastMail()));
+    expect(url.searchParams.get("callbackURL")).toBe(
+      "/welcome?next=%2Fhomes%2F1",
+    );
+    expect((await b("/get-session")).json).toBeNull();
+    const opened = await b(`/verify-email${url.search}`);
+    expect(opened.status).toBe(302);
+    expect((await b("/get-session")).json).not.toBeNull();
+  });
+
+  it("answers the same for a taken address, and tells only its owner", async () => {
+    const { address } = await verifiedMember();
+    const before = await userWith(address);
+    const taken = await browser()(
+      "/sign-up/email",
+      signUp(address, { password: "someone else's password" }),
+    );
+    expect(lastMail()).toMatchObject({ kind: "account_exists", to: address });
+    expect(lastMail().text).toContain(`${ORIGIN}/sign-in`);
+
+    const fresh = await browser()("/sign-up/email", signUp(email()));
+    expect(taken.status).toBe(fresh.status);
+    expect(Object.keys(taken.json!)).toEqual(Object.keys(fresh.json!));
+    expect(await userWith(address)).toEqual(before);
+    expect(
+      (
+        await browser()("/sign-in/email", {
+          email: address,
+          password: PASSWORD,
+        })
+      ).status,
+    ).toBe(200);
+  });
+
+  it("starts over when an unconfirmed address signs up again", async () => {
+    const address = email();
+    await browser()("/sign-up/email", signUp(address));
+    const [first] = await userWith(address);
+    const oldLink = new URL(linkIn(lastMail()));
+
+    await browser()(
+      "/sign-up/email",
+      signUp(address, { password: "the second passphrase", name: "Ana P" }),
+    );
+    const again = await userWith(address);
+    expect(again).toHaveLength(1);
+    expect(again[0]!.id).not.toBe(first!.id);
+    expect(lastMail().kind).toBe("confirm_email");
+    const newLink = new URL(linkIn(lastMail()));
+
+    // The first e-mail can't confirm an account with a newer password.
+    await browser()(`/verify-email?token=${oldLink.searchParams.get("token")}`);
+    expect((await userWith(address))[0]!.emailVerified).toBe(false);
+    await browser()(`/verify-email?token=${newLink.searchParams.get("token")}`);
+    expect((await userWith(address))[0]!.emailVerified).toBe(true);
+    expect(
+      (
+        await browser()("/sign-in/email", {
+          email: address,
+          password: "the second passphrase",
+        })
+      ).status,
+    ).toBe(200);
+  });
+
+  it("keeps the first sign-up when the second one is refused", async () => {
+    const address = email();
+    await browser()("/sign-up/email", signUp(address));
+    const before = await userWith(address);
+    await browser()("/sign-up/email", signUp(address, { password: "short" }));
+    expect(await userWith(address)).toEqual(before);
+  });
+
+  it("sends the link again on request", async () => {
+    const address = email();
+    await browser()("/sign-up/email", signUp(address));
+    outbox.length = 0;
+    await browser()("/send-verification-email", { email: address });
+    expect(lastMail()).toMatchObject({
+      kind: "confirm_email",
+      to: address.toLowerCase(),
+    });
+  });
+
+  it("creates nobody while sign-up is closed", async () => {
+    const address = email();
+    const pending = email();
+    await browser()("/sign-up/email", signUp(pending));
+    const closed = createAuth({
+      ...baseConfig,
+      rateLimit: false,
+      signUp: false,
+    });
+    for (const who of [address, pending]) {
+      expect(
+        (await browser(closed)("/sign-up/email", signUp(who))).status,
+      ).toBe(400);
+    }
+    expect(await userWith(address)).toHaveLength(0);
+    expect(await userWith(pending)).toHaveLength(1);
+  });
+});
+
 describe("e-mail code", () => {
   it("signs in with a 6-digit code, once, and refuses a wrong one", async () => {
     const { address } = await verifiedMember();

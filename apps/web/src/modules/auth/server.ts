@@ -9,6 +9,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { ActionResult } from "@/lib/action-result";
+import { signUpIsOpen } from "@/lib/email-mode";
 import { siteUrl } from "@/lib/site-url";
 import type { Member } from "@/modules/account";
 import { loadMember } from "@/modules/account/server";
@@ -36,6 +37,7 @@ export function getAuth(): Auth {
     secret,
     baseURL: siteUrl(),
     sendMail: sendAccountMail,
+    signUp: signUpIsOpen(),
     social: {
       google: pair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
       apple: pair(env.APPLE_CLIENT_ID, env.APPLE_CLIENT_SECRET),
@@ -67,10 +69,16 @@ export const getMember = cache(async (): Promise<Member | null> => {
   return member && member.status !== "suspended" ? member : null;
 });
 
-/** For pages that need a member: sends everyone else to sign in first. */
+/**
+ * For pages that need a member: sends everyone else to sign in first, and
+ * a member who hasn't accepted the Terms in force to those.
+ */
 export async function requireMember(path: string): Promise<Member> {
   const member = await getMember();
   if (!member) redirect(`/sign-in?next=${encodeURIComponent(path)}`);
+  if (!member.acceptedTerms) {
+    redirect(`/legal/accept?next=${encodeURIComponent(path)}`);
+  }
   return member;
 }
 
@@ -84,6 +92,12 @@ export async function asMember(
 ): Promise<ActionResult> {
   const member = await getMember();
   if (!member) return { ok: false, error: "Sign in again to do this." };
+  if (!member.acceptedTerms) {
+    return {
+      ok: false,
+      error: "Accept our terms first: open your account to read them.",
+    };
+  }
   try {
     await change(member);
   } catch (error) {

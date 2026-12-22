@@ -23,6 +23,7 @@ import {
   grantPoints,
   markRead,
   publishDueReviews,
+  recordAcceptance,
   requestExchange,
   respondToReview,
   sendMessage,
@@ -45,6 +46,7 @@ import {
   userProfiles,
   users,
 } from "@swapyx/db";
+import { TERMS_VERSION } from "@swapyx/validation";
 import { hashPassword } from "better-auth/crypto";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -182,6 +184,14 @@ async function createMember(spec: MemberSpec): Promise<Member> {
     userId: id,
     locale: spec.locale ?? "en",
   });
+  if (spec.emailVerified ?? true) {
+    await recordAcceptance(db, {
+      userId: id,
+      document: "terms",
+      version: TERMS_VERSION,
+      expressClauses: true,
+    });
+  }
   if (spec.phone || spec.legalName) {
     await db.insert(userPrivate).values({
       userId: id,
@@ -1883,14 +1893,12 @@ async function finish() {
       createdAt: at(-90, 17),
     },
   ]);
-  await db
-    .insert(dataRequests)
-    .values({
-      userId: m("leaving").id,
-      kind: "deletion",
-      status: "requested",
-      createdAt: at(-5),
-    });
+  await db.insert(dataRequests).values({
+    userId: m("leaving").id,
+    kind: "deletion",
+    status: "requested",
+    createdAt: at(-5),
+  });
 
   // Seeding queued e-mails for everything above; mark them done so the
   // first jobs run doesn't send hundreds. --with-emails keeps them.
