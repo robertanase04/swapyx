@@ -93,6 +93,29 @@ async function verifiedMember() {
 }
 
 describe("e-mail and password", () => {
+  it("keeps suspended members out, and says so only with the right password", async () => {
+    const { address } = await verifiedMember();
+    await db
+      .update(users)
+      .set({ status: "suspended" })
+      .where(eq(users.email, address.toLowerCase()));
+
+    const b = browser();
+    const right = await b("/sign-in/email", {
+      email: address,
+      password: PASSWORD,
+    });
+    expect(right.status).toBe(403);
+    expect(right.json?.code).toBe("ACCOUNT_SUSPENDED");
+    expect((await b("/get-session")).json).toBeNull();
+
+    const wrong = await b("/sign-in/email", {
+      email: address,
+      password: "not the password",
+    });
+    expect(wrong.status).toBe(401);
+  });
+
   it("signs up, needs the e-mail confirmed, then signs in", async () => {
     const address = email();
     const b = browser();

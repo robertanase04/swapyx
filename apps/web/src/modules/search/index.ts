@@ -15,11 +15,14 @@ export type {
  * picked from its id: the same home always has the same cover.
  */
 function hash(id: string): number {
-  let value = 0;
+  // FNV-1a, then a final mix: ids made at the same moment differ in only a
+  // few characters, and a plain sum gave most homes the same cover.
+  let value = 0x811c9dc5;
   for (let i = 0; i < id.length; i++) {
-    value = (value * 31 + id.charCodeAt(i)) >>> 0;
+    value = Math.imul(value ^ id.charCodeAt(i), 0x01000193);
   }
-  return value;
+  value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+  return (value ^ (value >>> 16)) >>> 0;
 }
 
 /** The cover and two more views (dusk, night) for a home's gallery. */

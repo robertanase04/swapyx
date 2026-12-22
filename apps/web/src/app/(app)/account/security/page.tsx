@@ -1,7 +1,5 @@
 import {
   AlertTriangle,
-  Fingerprint,
-  KeyRound,
   Laptop,
   LogOut,
   ShieldCheck,
@@ -9,24 +7,37 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { cn } from "cn";
-import { OneShotButton } from "@/components/account/controls";
 import {
   AccountHeading,
+  ComingSoon,
   Panel,
   Pill,
   Row,
   actionClass,
 } from "@/components/account/ui";
-import { security } from "@/modules/account";
+import { ActionButton } from "@/components/app/action-button";
+import { ago } from "@/lib/format";
+import { signOutDevice, signOutOtherDevices } from "@/modules/account";
+import { getSecurity } from "@/modules/account/server";
+import { getSession, requireMember } from "@/modules/auth/server";
 
 export const metadata: Metadata = { title: "Login and security · Swapyx" };
 
-export default function SecurityPage() {
+const providers = [
+  { id: "google", label: "Google" },
+  { id: "apple", label: "Apple" },
+  { id: "linkedin", label: "LinkedIn" },
+];
+
+export default async function SecurityPage() {
+  const member = await requireMember("/account/security");
+  const session = await getSession();
+  const security = await getSecurity(member.id, session?.session.token ?? null);
   const checks = [
-    { label: "Strong password", done: true },
+    { label: "Password", done: security.hasPassword },
     { label: "Two-step sign-in", done: security.twoFactor },
-    { label: "A passkey", done: security.passkeys.length > 0 },
-    { label: "Verified email", done: true },
+    { label: "A passkey", done: security.passkeys > 0 },
+    { label: "Verified email", done: security.emailVerified },
   ];
   const score = checks.filter((check) => check.done).length;
 
@@ -34,7 +45,7 @@ export default function SecurityPage() {
     <>
       <AccountHeading
         title="Login and security"
-        description="Changes here ask for your password again, and we email you about each one."
+        description="How you sign in, and where you're signed in now."
       />
 
       <Panel>
@@ -60,51 +71,30 @@ export default function SecurityPage() {
       <Panel className="mt-6" title="Signing in">
         <Row
           label="Password"
-          value={`Changed ${security.passwordChanged}`}
+          value={security.hasPassword ? "Set" : "Not set"}
           muted
-          action={
-            <button type="button" className={actionClass("outline")}>
-              Change
-            </button>
-          }
+          action={<ComingSoon />}
         />
         <Row
           label="Passkeys"
           value={
-            security.passkeys.length
-              ? `${security.passkeys.length} saved`
+            security.passkeys
+              ? `${security.passkeys} saved`
               : "Sign in with your fingerprint or face, no password needed"
           }
           muted
-          action={
-            <button type="button" className={actionClass("outline")}>
-              <Fingerprint className="size-4" aria-hidden /> Add passkey
-            </button>
-          }
+          action={<ComingSoon />}
         />
         <Row
           id="two-factor"
           label="Two-step sign-in"
           value={
-            security.twoFactor ? (
-              <Pill tone="good">On</Pill>
-            ) : (
-              <span className="text-muted-foreground">
-                Off. Add a code from an authenticator app.
-              </span>
-            )
+            security.twoFactor
+              ? "On"
+              : "Off. Add a code from an authenticator app."
           }
-          action={
-            <button
-              type="button"
-              className={actionClass(
-                security.twoFactor ? "outline" : "primary",
-              )}
-            >
-              <KeyRound className="size-4" aria-hidden />{" "}
-              {security.twoFactor ? "Manage" : "Turn on"}
-            </button>
-          }
+          muted
+          action={<ComingSoon />}
         />
       </Panel>
 
@@ -113,20 +103,17 @@ export default function SecurityPage() {
         title="Connected accounts"
         description="Sign in with these instead of a password."
       >
-        {security.connected.map((item) => (
+        {providers.map((provider) => (
           <Row
-            key={item.provider}
-            label={item.provider}
-            value={item.connected ? item.account : "Not connected"}
-            muted
-            action={
-              <button
-                type="button"
-                className={actionClass(item.connected ? "ghost" : "outline")}
-              >
-                {item.connected ? "Disconnect" : "Connect"}
-              </button>
+            key={provider.id}
+            label={provider.label}
+            value={
+              security.providers.has(provider.id)
+                ? "Connected"
+                : "Not connected"
             }
+            muted
+            action={<ComingSoon />}
           />
         ))}
       </Panel>
@@ -135,15 +122,19 @@ export default function SecurityPage() {
         className="mt-6"
         title="Where you're signed in"
         action={
-          <OneShotButton
-            idle="Sign out everywhere else"
-            done="Signed out of 2 devices"
-          />
+          security.sessions.length > 1 && (
+            <ActionButton
+              action={signOutOtherDevices}
+              className={actionClass("outline")}
+            >
+              Sign out everywhere else
+            </ActionButton>
+          )
         }
       >
         <ul>
           {security.sessions.map((session) => {
-            const Icon = session.kind === "phone" ? Smartphone : Laptop;
+            const Icon = session.device.phone ? Smartphone : Laptop;
             return (
               <li
                 key={session.id}
@@ -154,21 +145,23 @@ export default function SecurityPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-medium">
-                    {session.device}
+                    {session.device.name}
                     {session.current && <Pill tone="brand">This device</Pill>}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {session.place} · {session.lastActive}
+                    {session.current
+                      ? "Active now"
+                      : `Last used ${ago(session.lastActive)}`}
                   </p>
                 </div>
                 {!session.current && (
-                  <button
-                    type="button"
-                    aria-label={`Sign out ${session.device}`}
+                  <ActionButton
+                    action={signOutDevice.bind(null, session.id)}
+                    label={`Sign out ${session.device.name}`}
                     className={actionClass("ghost", "px-3")}
                   >
                     <LogOut className="size-4" aria-hidden />
-                  </button>
+                  </ActionButton>
                 )}
               </li>
             );
@@ -179,11 +172,14 @@ export default function SecurityPage() {
       <Panel
         className="mt-6"
         title="Recent activity"
-        description="Something you don't recognise? Change your password and sign out everywhere."
+        description="Something you don't recognise? Sign out everywhere else, then contact us."
       >
         <ol className="relative space-y-4 border-l pl-6">
+          {security.activity.length === 0 && (
+            <li className="text-sm text-muted-foreground">Nothing yet.</li>
+          )}
           {security.activity.map((item) => (
-            <li key={item.event + item.when} className="relative">
+            <li key={item.id} className="relative">
               <span
                 className={cn(
                   "absolute top-1 -left-[31px] flex size-4 items-center justify-center rounded-full ring-4 ring-card",
@@ -192,7 +188,7 @@ export default function SecurityPage() {
                 aria-hidden
               />
               <p className="flex items-center gap-2 font-medium">
-                {item.event}
+                {item.label}
                 {item.alert && (
                   <AlertTriangle
                     className="size-4 text-warning"
@@ -201,7 +197,7 @@ export default function SecurityPage() {
                 )}
               </p>
               <p className="text-sm text-muted-foreground">
-                {item.detail} · {item.when}
+                {item.detail} · {ago(item.when)}
               </p>
             </li>
           ))}

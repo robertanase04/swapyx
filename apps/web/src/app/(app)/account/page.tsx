@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Coins,
+  Phone,
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
@@ -10,12 +11,14 @@ import Link from "next/link";
 import { AccountList } from "@/components/account/account-nav";
 import { Pill } from "@/components/account/ui";
 import { Avatar } from "@/components/app/avatar";
+import { formatDate, formatMonth } from "@/lib/format";
 import {
-  account,
-  security,
-  verificationSteps,
-  wallet,
-} from "@/modules/account";
+  getOwnHomes,
+  getProfile,
+  getSecurity,
+  getVerification,
+} from "@/modules/account/server";
+import { requireMember } from "@/modules/auth/server";
 
 export const metadata: Metadata = { title: "Account · Swapyx" };
 
@@ -48,44 +51,59 @@ function Ring({ value }: { value: number }) {
   );
 }
 
-export default function AccountOverview() {
-  const held = wallet.held.reduce((sum, hold) => sum + hold.amount, 0);
-  const verified = verificationSteps.filter(
-    (step) => step.status === "verified",
-  ).length;
-  const required = verificationSteps.filter(
-    (step) => step.status !== "optional",
-  ).length;
+export default async function AccountOverview() {
+  const member = await requireMember("/account");
+  const [{ profile, personal }, verification, security, homes] =
+    await Promise.all([
+      getProfile(member.id),
+      getVerification(member.id),
+      getSecurity(member.id, null),
+      getOwnHomes(member.id),
+    ]);
+
+  const checks = [
+    verification.email.verified,
+    verification.phone.verified,
+    verification.identity.status === "verified",
+    verification.address.status === "verified",
+  ];
+  const verified = checks.filter(Boolean).length;
   const securityChecks = [
-    true,
+    security.hasPassword,
     security.twoFactor,
-    security.passkeys.length > 0,
-    true,
+    security.passkeys > 0,
+    security.emailVerified,
   ];
   const securityScore = securityChecks.filter(Boolean).length;
-  const completeness = 80;
+  const setUp = [
+    profile?.bio,
+    profile?.work,
+    profile?.languages.length,
+    profile?.wantsToVisit.length,
+    personal?.phone,
+    homes.some((home) => home.status === "published"),
+    verification.identity.status === "verified",
+  ];
+  const completeness = Math.round(
+    (setUp.filter(Boolean).length / setUp.length) * 100,
+  );
 
+  // Only things the member can do today.
   const todo = [
-    !security.twoFactor && {
-      icon: ShieldAlert,
-      title: "Turn on two-step sign-in",
-      body: "A code from your phone stops anyone who learns your password.",
-      href: "/account/security#two-factor",
-    },
-    {
-      icon: BadgeCheck,
-      title: "Verify your ID",
-      body: "Verified members get more answers and can join verified-only swaps.",
-      href: "/account/verification",
-    },
-    !account.private.emergencyContact && {
+    !(profile?.bio && profile.work) && {
       icon: Sparkles,
-      title: "Add an emergency contact",
-      body: "We only use it if something goes wrong during a stay.",
+      title: "Tell others about yourself",
+      body: "Hosts say yes more often when they know who's asking.",
+      href: "/account/profile",
+    },
+    !personal?.phone && {
+      icon: Phone,
+      title: "Add your phone number",
+      body: "Your swap partner sees it only once a swap is confirmed.",
       href: "/account/profile#private",
     },
   ].filter(Boolean) as {
-    icon: typeof ShieldAlert;
+    icon: typeof Phone;
     title: string;
     body: string;
     href: string;
@@ -93,18 +111,26 @@ export default function AccountOverview() {
 
   return (
     <>
+      {member.deleteAfter && (
+        <p className="mb-4 rounded-2xl bg-warning-soft px-5 py-4 text-warning">
+          Your account closes on {formatDate(member.deleteAfter)}. Contact us
+          before then if you want to keep it.
+        </p>
+      )}
       <section className="relative overflow-hidden rounded-2xl bg-ink p-6 text-white sm:p-8">
         <div className="flex items-center gap-4">
           <Avatar
-            initials={account.initials}
-            tone={account.tone}
+            initials={member.initials}
+            tone={member.tone}
             className="size-14 text-lg ring-white/20"
           />
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Hi, {account.displayName}
+              Hi, {member.name}
             </h1>
-            <p className="text-white/70">Member since {account.memberSince}</p>
+            <p className="text-white/70">
+              Member since {formatMonth(member.joinedAt)}
+            </p>
           </div>
           <div className="relative hidden sm:block">
             <Ring value={completeness} />
@@ -114,8 +140,9 @@ export default function AccountOverview() {
           </div>
         </div>
         <p className="mt-5 max-w-[52ch] text-white/80">
-          Your account is {completeness}% set up. Finish the steps below to get
-          more swap answers.
+          {completeness === 100
+            ? "Your account is all set up."
+            : `Your account is ${completeness}% set up. A complete account gets more swap answers.`}
         </p>
       </section>
 
@@ -128,10 +155,12 @@ export default function AccountOverview() {
             <Coins className="size-4" aria-hidden /> Points
           </p>
           <p className="mt-2 font-display text-3xl font-bold tabular-nums">
-            {wallet.total.toLocaleString("en")}
+            {member.points.available.toLocaleString("en")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {held.toLocaleString("en")} set aside for a stay
+            {member.points.held > 0
+              ? `Plus ${member.points.held.toLocaleString("en")} set aside for a stay`
+              : "Ready to use"}
           </p>
         </Link>
         <Link
@@ -143,9 +172,20 @@ export default function AccountOverview() {
           </p>
           <p className="mt-2 font-display text-3xl font-bold tabular-nums">
             {verified}
-            <span className="text-lg text-muted-foreground">/{required}</span>
+            <span className="text-lg text-muted-foreground">
+              /{checks.length}
+            </span>
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">ID check is next</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {
+              {
+                verified: "ID checked",
+                pending: "We're checking your ID",
+                rejected: "ID check didn't work",
+                none: "ID check is next",
+              }[verification.identity.status]
+            }
+          </p>
         </Link>
         <Link
           href="/account/security"

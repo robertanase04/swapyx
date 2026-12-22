@@ -1,19 +1,29 @@
-import { CreditCard, Crown, Lock, Plus, Receipt } from "lucide-react";
+import { Crown } from "lucide-react";
 import type { Metadata } from "next";
 import {
   AccountHeading,
   Panel,
+  ComingSoon,
   Pill,
-  actionClass,
 } from "@/components/account/ui";
-import { wallet } from "@/modules/account";
+import { formatDate } from "@/lib/format";
+import { getWallet } from "@/modules/account/server";
+import { requireMember } from "@/modules/auth/server";
 import { Ledger } from "./ledger";
 
 export const metadata: Metadata = { title: "Wallet · Swapyx" };
 
-export default function WalletPage() {
-  const held = wallet.held.reduce((sum, hold) => sum + hold.amount, 0);
-  const available = wallet.total - held;
+const packs = [
+  { points: 500, price: "€19" },
+  { points: 1200, price: "€39" },
+  { points: 3000, price: "€89" },
+];
+
+export default async function WalletPage() {
+  const member = await requireMember("/account/wallet");
+  const wallet = await getWallet(member.id);
+  const { available, held } = member.points;
+  const total = available + held;
 
   return (
     <>
@@ -26,7 +36,7 @@ export default function WalletPage() {
         <div className="p-6 sm:p-8">
           <p className="text-sm font-semibold text-white/80">Points balance</p>
           <p className="mt-1 font-display text-6xl font-bold tracking-tight tabular-nums">
-            {wallet.total.toLocaleString("en")}
+            {total.toLocaleString("en")}
           </p>
           <div
             className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/15"
@@ -34,7 +44,7 @@ export default function WalletPage() {
           >
             <div
               className="h-full rounded-full bg-accent"
-              style={{ width: `${(held / wallet.total) * 100}%` }}
+              style={{ width: `${total ? (held / total) * 100 : 0}%` }}
             />
           </div>
           <dl className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -53,7 +63,7 @@ export default function WalletPage() {
                 {held.toLocaleString("en")}
               </dd>
               <dd className="text-xs text-white/70">
-                {wallet.held.map((hold) => hold.label).join(", ")}
+                {wallet.holds.map((hold) => hold.label).join("; ")}
               </dd>
             </div>
             <div>
@@ -65,8 +75,8 @@ export default function WalletPage() {
           </dl>
         </div>
         <p className="bg-white/[0.08] px-6 py-3 text-sm text-white/85 sm:px-8">
-          You earn 50 points for every night you host. Points set aside for a
-          stay move to your host on check-in day.
+          You earn points for every night you host. Points set aside for a stay
+          move to your host on check-in day.
         </p>
       </section>
 
@@ -77,33 +87,18 @@ export default function WalletPage() {
       <Panel
         className="mt-6"
         title="Get more points"
-        description="Hosting is the main way to earn. Short of a few points before a trip? Top up."
-        action={<Pill tone="warn">Prices not final</Pill>}
+        description="Hosting is the main way to earn. Soon you can also top up before a trip; prices aren't final."
+        action={<ComingSoon />}
       >
         <ul className="grid gap-3 sm:grid-cols-3">
-          {wallet.packs.map((pack) => (
-            <li
-              key={pack.points}
-              className="relative rounded-xl border p-4 text-center has-[[data-note]]:border-primary"
-            >
-              {"note" in pack && pack.note && (
-                <span
-                  data-note
-                  className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-white"
-                >
-                  {pack.note}
-                </span>
-              )}
+          {packs.map((pack) => (
+            <li key={pack.points} className="rounded-xl border p-4 text-center">
               <p className="font-display text-2xl font-bold tabular-nums">
                 {pack.points.toLocaleString("en")}
               </p>
-              <p className="text-sm text-muted-foreground">points</p>
-              <button
-                type="button"
-                className={actionClass("outline", "mt-3 w-full")}
-              >
-                {pack.price}
-              </button>
+              <p className="text-sm text-muted-foreground">
+                points for {pack.price}
+              </p>
             </li>
           ))}
         </ul>
@@ -112,50 +107,47 @@ export default function WalletPage() {
       <Panel
         className="mt-6"
         title="Your plan"
-        action={<Pill tone="neutral">{wallet.plan.name}</Pill>}
+        action={
+          <Pill tone={wallet.plan.pro ? "brand" : "neutral"}>
+            {wallet.plan.pro
+              ? wallet.plan.trial
+                ? "Pro trial"
+                : "Pro"
+              : "Free"}
+          </Pill>
+        }
       >
-        <div className="grid gap-4 rounded-xl bg-gradient-to-br from-ink to-[#24306b] p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center">
-          <div>
-            <p className="inline-flex items-center gap-2 font-display text-xl font-semibold">
-              <Crown className="size-5 text-accent" aria-hidden /> Swapyx Pro
-            </p>
-            <ul className="mt-2 space-y-1 text-sm text-white/80">
-              <li>Stays with points, not only direct swaps</li>
-              <li>Flexible-date search and city alerts</li>
-              <li>Priority in search and a Pro badge</li>
-            </ul>
-          </div>
-          <button
-            type="button"
-            className="rounded-xl bg-accent px-5 py-3 font-semibold text-ink transition hover:bg-accent/90"
-          >
-            Try Pro free for 30 days
-          </button>
+        {wallet.plan.pro && wallet.plan.until && (
+          <p className="mb-4 text-sm text-muted-foreground">
+            {wallet.plan.trial
+              ? "Your trial ends"
+              : wallet.plan.ends
+                ? "Ends"
+                : "Renews"}{" "}
+            on {formatDate(wallet.plan.until)}.
+          </p>
+        )}
+        <div className="rounded-xl bg-gradient-to-br from-ink to-[#24306b] p-5 text-white">
+          <p className="inline-flex items-center gap-2 font-display text-xl font-semibold">
+            <Crown className="size-5 text-accent" aria-hidden /> Swapyx Pro
+          </p>
+          <ul className="mt-2 space-y-1 text-sm text-white/80">
+            <li>Stays with points, not only direct swaps</li>
+            <li>Flexible-date search and city alerts</li>
+            <li>Priority in search and a Pro badge</li>
+          </ul>
         </div>
       </Panel>
 
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
-        <Panel title="Payment methods">
-          {wallet.cards.length === 0 && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CreditCard className="size-4" aria-hidden /> No cards saved
-            </p>
-          )}
-          <button type="button" className={actionClass("outline", "mt-4")}>
-            <Plus className="size-4" aria-hidden /> Add a card
-          </button>
-          <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
-            <Lock className="mt-px size-3.5 shrink-0" aria-hidden />
-            Cards are stored by Stripe, never on Swapyx servers.
-          </p>
-        </Panel>
-        <Panel title="Invoices">
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Receipt className="size-4" aria-hidden /> Nothing to show yet.
-            Invoices for your plan and point top-ups land here.
-          </p>
-        </Panel>
-      </div>
+      <Panel
+        className="mt-6"
+        title="Payment methods and invoices"
+        action={<ComingSoon />}
+      >
+        <p className="text-sm text-muted-foreground">
+          Cards will be stored by Stripe, never on Swapyx servers.
+        </p>
+      </Panel>
     </>
   );
 }

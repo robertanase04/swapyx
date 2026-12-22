@@ -1,0 +1,80 @@
+import "server-only";
+
+import type { Database } from "@swapyx/db";
+import { sql } from "drizzle-orm";
+import { initialsOf, toneFor } from "@/modules/search";
+
+export type MemberHome = {
+  id: string;
+  title: string;
+  city: string;
+  minNights: number;
+  maxNights: number;
+};
+
+export type Member = {
+  id: string;
+  email: string;
+  status: "active" | "suspended" | "pending_deletion";
+  deleteAfter: string | null;
+  joinedAt: string;
+  name: string;
+  initials: string;
+  tone: string;
+  points: { available: number; held: number };
+  /** Published homes, the ones they can offer in a swap. */
+  homes: MemberHome[];
+  /** Requests waiting for this member's answer. */
+  waiting: number;
+};
+
+/** What the header and most pages need about the signed-in member. */
+export async function loadMember(
+  db: Database,
+  userId: string,
+): Promise<Member | null> {
+  const { rows } = await db.execute<{
+    id: string;
+    email: string;
+    status: Member["status"];
+    delete_after: string | null;
+    created_at: string;
+    display_name: string | null;
+    available: number | null;
+    held: number | null;
+    homes: MemberHome[];
+    waiting: number;
+  }>(sql`
+    select u.id, u.email, u.status, u.delete_after, u.created_at,
+           p.display_name, a.available, a.held,
+           (select coalesce(json_agg(json_build_object(
+                     'id', l.id, 'title', l.title, 'city', l.city,
+                     'minNights', l.min_nights, 'maxNights', l.max_nights)
+                     order by l.published_at, l.id), '[]'::json)
+              from listings l
+             where l.owner_id = u.id and l.status = 'published') as homes,
+           (select count(*)::int from exchanges e
+             where e.host_id = u.id and e.status = 'requested'
+               and e.expires_at > now()) as waiting
+    from users u
+    left join user_profiles p on p.user_id = u.id
+    left join points_accounts a on a.user_id = u.id
+    where u.id = ${userId}::uuid
+  `);
+  const row = rows[0];
+  if (!row) return null;
+  const name = row.display_name || row.email.split("@")[0]!;
+  return {
+    id: row.id,
+    email: row.email,
+    status: row.status,
+    deleteAfter: row.delete_after,
+    joinedAt: row.created_at,
+    name,
+    initials: initialsOf(name),
+    tone: toneFor(row.id),
+    points: { available: row.available ?? 0, held: row.held ?? 0 },
+    homes: row.homes,
+    waiting: row.waiting,
+  };
+}

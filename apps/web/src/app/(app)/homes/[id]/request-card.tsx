@@ -1,32 +1,100 @@
 "use client";
 
-import {
-  ArrowLeftRight,
-  CalendarRange,
-  Check,
-  Coins,
-  ShieldCheck,
-} from "lucide-react";
-import { useState } from "react";
+import { ArrowLeftRight, Check, Coins, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
+import { actionClass } from "@/components/account/ui";
 import { SwapPair } from "@/components/app/swap-pair";
-import type { Listing, SwapType } from "@/modules/listings";
+import type { MemberHome } from "@/modules/account";
+import type { CoverScene, Listing, SwapType } from "@/modules/listings";
+import { requestSwap } from "@/modules/swaps";
 
-const NIGHTS = 42;
+// Mirrors the limit in @swapyx/core (exchanges.ts).
+const MESSAGE_MIN = 20;
+
+const fieldClass =
+  "w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function RequestCard({
   listing,
-  myHome,
-  points,
+  member,
 }: {
   listing: Listing;
-  myHome: Listing;
-  points: number;
+  /** Null when signed out. */
+  member: {
+    points: number;
+    homes: (MemberHome & { cover: CoverScene })[];
+  } | null;
 }) {
-  const [type, setType] = useState<SwapType>(listing.swapTypes[0]!);
+  const [type, setType] = useState<SwapType>(
+    // Without a home to offer, only points can work.
+    member && member.homes.length === 0 && listing.swapTypes.includes("points")
+      ? "points"
+      : listing.swapTypes[0]!,
+  );
+  const [homeId, setHomeId] = useState(member?.homes[0]?.id);
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
-  const cost = NIGHTS * listing.pointsPerNight;
+  const [sending, start] = useTransition();
+  const ids = useId();
+
+  const nights =
+    checkIn && checkOut
+      ? Math.max(0, (Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000)
+      : 0;
+  const cost = nights * listing.pointsPerNight;
+  const points = member?.points ?? 0;
   const enough = points >= cost;
+  const myHome = member?.homes.find((home) => home.id === homeId);
+  const noHome = type === "swap" && member !== null && !myHome;
+
+  function send() {
+    if (nights === 0) return setError("Choose when you arrive and leave.");
+    if (message.trim().length < MESSAGE_MIN) {
+      return setError(
+        `Tell ${listing.host.name} a little about your trip (at least ${MESSAGE_MIN} characters).`,
+      );
+    }
+    setError(null);
+    start(async () => {
+      const result = await requestSwap({
+        hostListingId: listing.id,
+        kind: type === "swap" ? "reciprocal" : "points",
+        requesterListingId: type === "swap" ? homeId : undefined,
+        checkIn,
+        checkOut,
+        message,
+      }).catch(() => null);
+      if (result?.ok) setSent(true);
+      else setError(result?.error ?? "Check your connection and try again.");
+    });
+  }
+
+  if (sent) {
+    return (
+      <div
+        id="request"
+        className="scroll-mt-24 rounded-2xl bg-card p-6 text-center shadow-lift ring-1 ring-border/60"
+      >
+        <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-success-soft text-success">
+          <Check className="size-6" aria-hidden />
+        </span>
+        <h2 className="mt-3 font-display text-xl font-semibold" role="status">
+          Request sent
+        </h2>
+        <p className="mt-1 text-muted-foreground">
+          {listing.host.name} has 3 days to answer.
+        </p>
+        <Link href="/swaps" className={actionClass("primary", "mt-4 py-2.5")}>
+          See your swaps
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -49,7 +117,10 @@ export function RequestCard({
               type="button"
               role="radio"
               aria-checked={type === option}
-              onClick={() => setType(option)}
+              onClick={() => {
+                setType(option);
+                setError(null);
+              }}
               className={cn(
                 "inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold transition",
                 type === option
@@ -68,78 +139,149 @@ export function RequestCard({
         </div>
       )}
 
-      <div className="mt-4 flex items-center gap-3 rounded-xl border px-4 py-3">
-        <CalendarRange className="size-5 text-primary" aria-hidden />
-        <div className="flex-1">
-          <p className="text-xs font-semibold">Dates</p>
-          <p>2 Mar – 13 Apr 2027</p>
-        </div>
-        <span className="text-sm text-muted-foreground">{NIGHTS} nights</span>
-      </div>
-
-      {type === "swap" ? (
-        <div className="mt-4">
-          <SwapPair mine={myHome} theirs={listing} size="sm" />
-          <p className="mt-3 text-sm text-muted-foreground">
-            {listing.host.name} stays in your {myHome.city} home while you stay
-            in theirs. No points change hands.
+      {member === null ? (
+        <>
+          <p className="mt-4 text-muted-foreground">
+            {listing.swapTypes.includes("points")
+              ? `Offer your own home in return, or pay ${listing.pointsPerNight} points a night.`
+              : "Offer your own home in return."}
           </p>
-        </div>
+          <Link
+            href={`/sign-in?next=${encodeURIComponent(`/homes/${listing.id}`)}`}
+            className={actionClass("primary", "mt-4 h-12 w-full text-base")}
+          >
+            Sign in to ask
+          </Link>
+        </>
+      ) : noHome ? (
+        <p className="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
+          You need a published home to offer a swap.
+          {listing.swapTypes.includes("points") &&
+            " You can use points instead."}
+        </p>
       ) : (
-        <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">
-              {listing.pointsPerNight} pts × {NIGHTS} nights
-            </dt>
-            <dd className="font-semibold tabular-nums">
-              {cost.toLocaleString("en")} pts
-            </dd>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            send();
+          }}
+        >
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <label className="text-xs font-semibold">
+              Arrive
+              <input
+                type="date"
+                value={checkIn}
+                onChange={(event) => setCheckIn(event.target.value)}
+                className={cn(fieldClass, "mt-1 h-11 font-normal")}
+              />
+            </label>
+            <label className="text-xs font-semibold">
+              Leave
+              <input
+                type="date"
+                value={checkOut}
+                min={checkIn || undefined}
+                onChange={(event) => setCheckOut(event.target.value)}
+                className={cn(fieldClass, "mt-1 h-11 font-normal")}
+              />
+            </label>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Your balance</dt>
-            <dd className="tabular-nums">{points.toLocaleString("en")} pts</dd>
-          </div>
-          <div className="flex justify-between border-t pt-2">
-            <dt className="font-semibold">
-              {enough ? "Left after the stay" : "Still needed"}
-            </dt>
-            <dd
-              className={cn(
-                "font-semibold tabular-nums",
-                enough ? "text-success" : "text-warning",
+          <p
+            className="mt-1.5 text-xs text-muted-foreground"
+            aria-live="polite"
+          >
+            {nights > 0 ? `${nights} nights. ` : ""}Stays here are{" "}
+            {listing.stay.minWeeks} to {listing.stay.maxWeeks} weeks.
+          </p>
+
+          {type === "swap" && myHome ? (
+            <div className="mt-4">
+              {member.homes.length > 1 && (
+                <label className="mb-3 block text-xs font-semibold">
+                  Your home to offer
+                  <select
+                    value={homeId}
+                    onChange={(event) => setHomeId(event.target.value)}
+                    className={cn(fieldClass, "mt-1 h-11 font-normal")}
+                  >
+                    {member.homes.map((home) => (
+                      <option key={home.id} value={home.id}>
+                        {home.city}: {home.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
-            >
-              {Math.abs(points - cost).toLocaleString("en")} pts
-            </dd>
-          </div>
-          {!enough && (
-            <p className="rounded-lg bg-warning-soft px-3 py-2 text-warning">
-              Host a guest for {Math.ceil((cost - points) / 50)} nights to earn
-              the rest, or shorten the stay.
+              <SwapPair mine={myHome} theirs={listing} size="sm" />
+              <p className="mt-3 text-sm text-muted-foreground">
+                {listing.host.name} stays in your {myHome.city} home on the same
+                dates. No points change hands.
+              </p>
+            </div>
+          ) : (
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">
+                  {listing.pointsPerNight} pts × {nights} nights
+                </dt>
+                <dd className="font-semibold tabular-nums">
+                  {cost.toLocaleString("en")} pts
+                </dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">Your balance</dt>
+                <dd className="tabular-nums">
+                  {points.toLocaleString("en")} pts
+                </dd>
+              </div>
+              <div className="flex justify-between border-t pt-2">
+                <dt className="font-semibold">
+                  {enough ? "Left after the stay" : "Still needed"}
+                </dt>
+                <dd
+                  className={cn(
+                    "font-semibold tabular-nums",
+                    enough ? "text-success" : "text-warning",
+                  )}
+                >
+                  {Math.abs(points - cost).toLocaleString("en")} pts
+                </dd>
+              </div>
+            </dl>
+          )}
+
+          <label
+            htmlFor={`${ids}-message`}
+            className="mt-4 block text-xs font-semibold"
+          >
+            Message to {listing.host.name}
+          </label>
+          <textarea
+            id={`${ids}-message`}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            rows={3}
+            maxLength={4000}
+            placeholder="Who you are, who's coming, why these dates"
+            className={cn(fieldClass, "mt-1 py-2.5")}
+          />
+
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              {error}
             </p>
           )}
-        </dl>
+          <button
+            type="submit"
+            disabled={sending || (type === "points" && !enough)}
+            className={actionClass("primary", "mt-4 h-12 w-full text-base")}
+          >
+            {sending ? "Sending…" : "Send request"}
+          </button>
+        </form>
       )}
-
-      <button
-        type="button"
-        disabled={sent}
-        onClick={() => setSent(true)}
-        className={cn(
-          "mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-semibold transition",
-          sent
-            ? "bg-success-soft text-success"
-            : "bg-primary text-primary-foreground hover:bg-primary/90",
-        )}
-      >
-        {sent ? (
-          <>
-            <Check className="size-5" aria-hidden /> Request sent
-          </>
-        ) : (
-          "Send request"
-        )}
-      </button>
       <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <ShieldCheck
           className="mt-px size-4 shrink-0 text-success"

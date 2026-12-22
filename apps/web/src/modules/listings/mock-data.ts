@@ -1,8 +1,9 @@
-import type { CoverScene, Listing, Swap } from "./types";
+import type { CoverScene, Listing } from "./types";
 
 /**
- * Sample data for designing the app before the listings API exists.
- * Every person, home and review here is invented.
+ * Sample homes from the design stage, all invented. The app now shows homes
+ * from the database; these still supply the illustrated covers, because
+ * homes have no photos yet (see galleryFor in modules/search).
  */
 
 const night = (scene: CoverScene): CoverScene => ({
@@ -22,15 +23,6 @@ const dusk = (scene: CoverScene): CoverScene => ({
 function withGallery(cover: CoverScene) {
   return { cover, gallery: [cover, dusk(cover), night(cover)] };
 }
-
-export const currentUser = {
-  name: "Ana",
-  initials: "AM",
-  tone: "#2743dd",
-  city: "Cluj-Napoca",
-  points: 1240,
-  homeId: "cluj-old-town",
-};
 
 export const listings: Listing[] = [
   {
@@ -445,81 +437,3 @@ export const listings: Listing[] = [
     }),
   },
 ];
-
-export const myHome: Listing = {
-  ...listings[0]!,
-  id: "cluj-old-town",
-  city: "Cluj-Napoca",
-  country: "Romania",
-  neighborhood: "Centru",
-  title: "Old town flat with a view of the spire",
-  kind: "Apartment",
-  wifiMbps: 180,
-  wifiTested: "Today",
-  pointsPerNight: 50,
-  workspace: "Desk by the window",
-  timezone: "UTC+2",
-  coworking: { name: "Cowork Cluj", walkMinutes: 6, count: 8 },
-  wantsToVisit: ["Lisbon", "Tbilisi", "Cape Town"],
-  host: {
-    name: "Ana",
-    initials: "AM",
-    tone: "#2743dd",
-    work: "Freelance designer",
-    languages: ["Romanian", "English"],
-    swaps: 3,
-    verified: true,
-    memberSince: "2026",
-  },
-  ...withGallery({
-    window: "square",
-    skyline: "roofs",
-    sky: "#2743dd",
-    far: "#3a55e6",
-    near: "#182a94",
-    wall: "#c9d3f6",
-    accent: "#ff8660",
-    light: "moon",
-  }),
-};
-
-export const swaps: Swap[] = [
-  {
-    id: "swap-lisbon",
-    direction: "incoming",
-    status: "requested",
-    type: "swap",
-    listingId: "lisbon-alfama",
-    dates: "2 Mar – 13 Apr 2027",
-    nights: 42,
-    updated: "2 hours ago",
-    note: "Hi Ana! I'd love six weeks in Cluj while you take my place in Alfama. The office is all yours.",
-  },
-  {
-    id: "swap-tbilisi",
-    direction: "sent",
-    status: "agreed",
-    type: "swap",
-    listingId: "tbilisi-sololaki",
-    dates: "3 May – 14 Jun 2027",
-    nights: 42,
-    updated: "Yesterday",
-    note: "Dates agreed. Waiting for Nino to confirm.",
-  },
-  {
-    id: "swap-berlin",
-    direction: "sent",
-    status: "confirmed",
-    type: "points",
-    listingId: "berlin-kreuzberg",
-    dates: "6 – 27 Jul 2027",
-    nights: 21,
-    updated: "3 days ago",
-    note: "Confirmed. Mira will share the address and key details a week before.",
-  },
-];
-
-export function getListing(id: string): Listing | undefined {
-  if (id === myHome.id) return myHome;
-  return listings.find((listing) => listing.id === id);
-}

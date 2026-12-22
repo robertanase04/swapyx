@@ -3,7 +3,7 @@
 import { ArrowDownLeft, ArrowUpRight, Gift } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
-import type { LedgerEntry } from "@/modules/account";
+import type { LedgerEntry } from "@/modules/account/server";
 
 const filters = [
   { id: "all", label: "All" },
@@ -42,6 +42,9 @@ export function Ledger({ entries }: { entries: LedgerEntry[] }) {
           </button>
         ))}
       </div>
+      {shown.length === 0 && (
+        <p className="text-sm text-muted-foreground">Nothing here yet.</p>
+      )}
       <ul>
         {shown.map((entry) => {
           const Icon =
@@ -67,9 +70,7 @@ export function Ledger({ entries }: { entries: LedgerEntry[] }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{entry.label}</p>
-                <p className="text-sm text-muted-foreground">
-                  {entry.detail} · {entry.date}
-                </p>
+                <p className="text-sm text-muted-foreground">{entry.detail}</p>
               </div>
               <span
                 className={cn(

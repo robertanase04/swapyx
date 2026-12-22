@@ -1,35 +1,30 @@
-import { Download } from "lucide-react";
 import type { Metadata } from "next";
-import { OneShotButton, Toggle } from "@/components/account/controls";
-import { AccountHeading, Panel } from "@/components/account/ui";
-import { DeleteAccount } from "./delete-account";
+import { Toggle } from "@/components/account/controls";
+import { AccountHeading, ComingSoon, Panel } from "@/components/account/ui";
+import { formatDate } from "@/lib/format";
+import { saveSwitch } from "@/modules/account";
+import { getPreferences } from "@/modules/account/server";
+import { requireMember } from "@/modules/auth/server";
 
 export const metadata: Metadata = { title: "Privacy and data · Swapyx" };
 
 const switches = [
   {
+    name: "profileInSearchEngines",
     label: "Show my profile in search engines",
     hint: "Google and others can list your public profile and home",
-    on: true,
   },
   {
+    name: "readReceipts",
     label: "Read receipts",
     hint: "Others see when you've read their messages",
-    on: true,
   },
-  {
-    label: "Show my neighbourhood before a swap is confirmed",
-    hint: "Off shows only the city",
-    on: true,
-  },
-  {
-    label: "Help improve Swapyx with usage data",
-    hint: "Anonymous, never sold, never used for ads",
-    on: false,
-  },
-];
+] as const;
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const member = await requireMember("/account/privacy");
+  const preferences = await getPreferences(member.id);
+
   return (
     <>
       <AccountHeading
@@ -40,14 +35,19 @@ export default function PrivacyPage() {
       <Panel title="Visibility">
         {switches.map((item) => (
           <div
-            key={item.label}
+            key={item.name}
             className="flex items-center justify-between gap-4 border-t py-4 first:border-t-0 first:pt-0 last:pb-0"
           >
             <div>
               <p className="font-medium">{item.label}</p>
               <p className="text-sm text-muted-foreground">{item.hint}</p>
             </div>
-            <Toggle hideLabel label={item.label} defaultOn={item.on} />
+            <Toggle
+              hideLabel
+              label={item.label}
+              defaultOn={preferences[item.name]}
+              action={saveSwitch.bind(null, item.name)}
+            />
           </div>
         ))}
       </Panel>
@@ -55,22 +55,30 @@ export default function PrivacyPage() {
       <Panel
         className="mt-6"
         title="Download your data"
-        description="Your profile, homes, swaps, messages, reviews and points history, as a ZIP of JSON files. We email you a link within 48 hours; it works for 7 days."
+        action={<ComingSoon />}
       >
-        <OneShotButton
-          idle="Request a copy"
-          done="Requested. We'll email you"
-        />
-        <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Download className="size-3.5" aria-hidden /> Last copy: never
+        <p className="text-sm text-muted-foreground">
+          Your profile, homes, swaps, messages, reviews and points history, in
+          one file.
         </p>
       </Panel>
 
       <Panel
         className="mt-6 ring-1 ring-destructive/20"
         title="Close your account"
+        action={member.deleteAfter ? undefined : <ComingSoon />}
       >
-        <DeleteAccount />
+        {member.deleteAfter ? (
+          <p className="rounded-xl bg-warning-soft p-4 text-sm text-warning">
+            Your account closes on {formatDate(member.deleteAfter)}. Contact us
+            before then if you want to keep it.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Your profile and home are hidden at once, and you have 30 days to
+            change your mind. After that your personal data is deleted.
+          </p>
+        )}
       </Panel>
     </>
   );
