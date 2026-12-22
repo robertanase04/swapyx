@@ -18,7 +18,7 @@
     "@swapyx/identity": "workspace:*",
     "@swapyx/notifications": "workspace:*",
     "@swapyx/validation": "workspace:*",
-    "@vercel/blob": "2.9.0",
+    "aws4fetch": "1.0.20",
     "better-auth": "1.7.30",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

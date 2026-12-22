@@ -10,6 +10,7 @@ import {
 import { withNext } from "@/components/auth/confirmation";
 import { signUpIsOpen } from "@/lib/email-mode";
 import { safeNext } from "@/lib/safe-next";
+import { turnstileKeys } from "@/lib/turnstile";
 import { getMember } from "@/modules/auth/server";
 import { listings } from "@/modules/listings";
 import { SignUpForm } from "./sign-up-form";
@@ -89,7 +90,10 @@ export default async function SignUpPage({
       <AuthHeading title="Create your account">
         Creating an account is free. You can add your home later.
       </AuthHeading>
-      <SignUpForm next={next} />
+      <SignUpForm
+        next={next}
+        turnstileSiteKey={turnstileKeys()?.siteKey ?? null}
+      />
       <p className="mt-4 text-sm text-muted-foreground">
         Our{" "}
         <Link href="/legal/privacy" target="_blank" className="underline">

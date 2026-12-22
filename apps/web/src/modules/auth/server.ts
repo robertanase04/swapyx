@@ -11,6 +11,7 @@ import { cache } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import { signUpIsOpen } from "@/lib/email-mode";
 import { siteUrl } from "@/lib/site-url";
+import { turnstileKeys } from "@/lib/turnstile";
 import type { Member } from "@/modules/account";
 import { loadMember } from "@/modules/account/server";
 import { sendAccountMail } from "@/modules/notifications/server";
@@ -38,6 +39,7 @@ export function getAuth(): Auth {
     baseURL: siteUrl(),
     sendMail: sendAccountMail,
     signUp: signUpIsOpen(),
+    turnstileSecret: turnstileKeys()?.secretKey,
     social: {
       google: pair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
       apple: pair(env.APPLE_CLIENT_ID, env.APPLE_CLIENT_SECRET),
