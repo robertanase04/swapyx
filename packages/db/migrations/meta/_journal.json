@@ -78,6 +78,13 @@
       "when": 1797941754358,
       "tag": "0010_points_fee_and_bonuses",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797944816497,
+      "tag": "0011_identity_checks",
+      "breakpoints": true
     }
   ]
 }

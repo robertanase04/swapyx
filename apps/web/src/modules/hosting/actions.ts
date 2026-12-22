@@ -26,6 +26,7 @@ import {
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { asMember } from "@/modules/auth/server";
+import { requireIdentity } from "@/modules/identity/server";
 import { timeZoneAt, timeZoneOf } from "./cities";
 import { photoStorage, removeFiles } from "./storage";
 
@@ -132,13 +133,14 @@ export async function saveWifiTest(
 }
 
 export async function publish(listingId: string): Promise<ActionResult> {
-  return asMember((member) =>
-    publishHome(getDb(), {
+  return asMember(async (member) => {
+    await requireIdentity(member.id);
+    await publishHome(getDb(), {
       ownerId: member.id,
       listingId: parse(id, listingId),
       photosRequired: photoStorage() !== null,
-    }),
-  );
+    });
+  });
 }
 
 export async function pause(listingId: string): Promise<ActionResult> {

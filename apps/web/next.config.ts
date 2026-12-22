@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     "@swapyx/billing",
     "@swapyx/core",
     "@swapyx/db",
+    "@swapyx/identity",
     "@swapyx/notifications",
     "@swapyx/validation",
   ],
