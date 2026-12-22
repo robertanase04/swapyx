@@ -487,7 +487,7 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
           {wantsYou && (
             <p className="mb-3 flex items-center gap-2 rounded-xl bg-accent-soft px-4 py-3 text-sm font-medium">
               <ArrowLeftRight className="size-4 shrink-0" aria-hidden />
-              {listing.host.name} wants to visit {wantsYou}. A direct swap fits.
+              {listing.host.name} wants to visit {wantsYou}. A swap fits.
             </p>
           )}
           {isOwn ? (

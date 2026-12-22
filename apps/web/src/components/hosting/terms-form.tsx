@@ -1,15 +1,11 @@
 "use client";
 
-import type { PointsComparison } from "@swapyx/core";
-import {
-  POINTS_MAX,
-  POINTS_MIN,
-  type HomeSectionInput,
-} from "@swapyx/validation";
+import type { HomeSectionInput, NightPoints } from "@swapyx/validation";
 import { ArrowLeftRight, Coins } from "lucide-react";
 import { useId } from "react";
 import { cn } from "cn";
 import { Panel } from "@/components/account/ui";
+import { AMENITY_LABELS } from "@/modules/search";
 import {
   ChoiceCard,
   FieldError,
@@ -29,83 +25,50 @@ function stayLabel(nights: number): string {
   return nights === 1 ? "1 night" : `${nights} nights`;
 }
 
-/** Where a value sits on the slider, allowing for the width of its thumb. */
-const along = (points: number) => {
-  const share =
-    (Math.min(points, POINTS_MAX) - POINTS_MIN) / (POINTS_MAX - POINTS_MIN);
-  return `calc(${share * 100}% + ${(0.5 - share) * 24}px)`;
-};
+const EXTRA_LABELS = { ...AMENITY_LABELS, office: "Office with a door" };
 
-function PointsSlider({
-  value,
-  onChange,
-  others,
-  country,
-}: {
-  value: number;
-  onChange: (value: number) => void;
-  others: PointsComparison | null;
-  country: string;
-}) {
-  const id = useId();
+/** What the home is worth a night, and why. Nobody types it in. */
+function NightPrice({ price, city }: { price: NightPoints; city: string }) {
+  const signed = (points: number) =>
+    `${points < 0 ? "−" : "+"}${Math.abs(points).toLocaleString("en")}`;
+  const lines = [
+    { label: `A one-bedroom in ${city}`, value: String(price.placePoints) },
+    price.sizePoints !== 0 && {
+      label: "Size and type of your home",
+      value: signed(price.sizePoints),
+    },
+    price.extraPoints !== 0 && {
+      label: price.extras.map((word) => EXTRA_LABELS[word]).join(", "),
+      value: signed(price.extraPoints),
+    },
+  ].filter((line) => line !== false);
   return (
-    <div data-field="pointsPerNight">
+    <div>
       <div className="flex items-end justify-between gap-4">
-        <label htmlFor={id} className="font-medium">
-          Points per night
-        </label>
-        <output
-          htmlFor={id}
-          className="font-display text-4xl font-bold tabular-nums"
-        >
-          {value}
-        </output>
+        <h3 className="font-medium">Points per night</h3>
+        <p className="font-display text-4xl font-bold tabular-nums">
+          {price.perNight.toLocaleString("en")}
+        </p>
       </div>
-      <div className="relative mt-4 h-8">
-        <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-secondary" />
-        {others && (
-          <div
-            aria-hidden
-            className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-accent"
-            style={{
-              left: along(others.low),
-              right: `calc(100% - ${along(others.high)})`,
-              minWidth: 8,
-            }}
-          />
-        )}
-        <input
-          id={id}
-          type="range"
-          min={POINTS_MIN}
-          max={POINTS_MAX}
-          step={5}
-          value={value}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="swapyx-range absolute inset-0"
-        />
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {others ? (
-          <>
-            <span
-              aria-hidden
-              className="mr-1.5 inline-block h-2 w-4 rounded-full bg-accent align-middle"
-            />
-            Half of the {others.homes} homes of about this size{" "}
-            {others.inCountry ? `in ${country}` : "on Swapyx"} ask between{" "}
-            {others.low} and {others.high} points.
-          </>
-        ) : (
-          "There aren't enough homes like yours yet to compare with."
-        )}
+      <dl className="mt-3 space-y-1.5 text-sm">
+        {lines.map((line) => (
+          <div key={line.label} className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">{line.label}</dt>
+            <dd className="font-medium tabular-nums">{line.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Swapyx works this out the same way for every home, from its place, size
+        and features. It changes when you change those.
       </p>
       <p className="mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm">
         A guest who stays 30 nights brings you{" "}
         <strong className="font-semibold tabular-nums">
-          {(value * 30).toLocaleString("en")} points
+          {(price.perNight * 30).toLocaleString("en")} points
         </strong>
-        , to spend on any other home.
+        , to spend on any other home. In a swap, it decides the difference
+        between the two stays.
       </p>
     </div>
   );
@@ -114,13 +77,13 @@ function PointsSlider({
 export function TermsForm({
   home,
   initial,
-  others,
-  country,
+  price,
+  city,
 }: {
   home: EditedHome;
   initial: HomeSectionInput["terms"];
-  others: PointsComparison | null;
-  country: string;
+  price: NightPoints;
+  city: string;
 }) {
   const form = useSection(home, "terms", initial);
   const { values, change, errors } = form;
@@ -159,17 +122,9 @@ export function TermsForm({
           />
         </div>
         <FieldError>{errors.acceptsSwaps}</FieldError>
-        {values.acceptsPoints && (
-          <div className="mt-6 border-t pt-6">
-            <PointsSlider
-              value={values.pointsPerNight}
-              onChange={(pointsPerNight) => change({ pointsPerNight })}
-              others={others}
-              country={country}
-            />
-            <FieldError>{errors.pointsPerNight}</FieldError>
-          </div>
-        )}
+        <div className="mt-6 border-t pt-6">
+          <NightPrice price={price} city={city} />
+        </div>
       </Panel>
       <Panel
         title="How long can they stay?"

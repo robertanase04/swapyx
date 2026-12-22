@@ -38,7 +38,9 @@ export type SwapData = {
   otherHomeCity?: string | null;
   otherCheckIn?: string | null;
   otherCheckOut?: string | null;
+  /** What the recipient pays, or gets; in a swap the difference. */
   pointsTotal: number;
+  youPay: boolean;
 };
 
 type Template<D> = {
@@ -93,6 +95,12 @@ function swapDetails(data: SwapData): EmailContent["details"] {
       label: `In ${data.otherHomeCity}`,
       value: stay(data.otherCheckIn, data.otherCheckOut),
     });
+    if (data.pointsTotal > 0) {
+      rows.push({
+        label: "Difference",
+        value: `You ${data.youPay ? "pay" : "get"} ${data.pointsTotal.toLocaleString("en")} points`,
+      });
+    }
   }
   return rows;
 }
@@ -113,6 +121,7 @@ const sampleSwap: SwapData = {
   otherCheckIn: "2027-04-05",
   otherCheckOut: "2027-05-03",
   pointsTotal: 0,
+  youPay: false,
 };
 
 function define<D>(template: Template<D>): Template<D> {
@@ -157,16 +166,25 @@ export const templates = {
       note: "The first week of March is hard for me. Would these dates work for you?",
     },
     render: (d, url) => ({
-      subject: `${d.otherName} suggested other dates`,
+      // In a swap the points may have changed instead of the dates.
+      subject:
+        d.kind === "points"
+          ? `${d.otherName} suggested other dates`
+          : `${d.otherName} suggested a change to your swap`,
       content: {
-        preheader: `${stay(d.checkIn, d.checkOut)}. Accept them or suggest your own.`,
-        heading: `${d.otherName} suggested other dates`,
+        preheader: `${stay(d.checkIn, d.checkOut)}. Accept or suggest your own.`,
+        heading:
+          d.kind === "points"
+            ? `${d.otherName} suggested other dates`
+            : `${d.otherName} suggested a change`,
         paragraphs: [
-          `Hi ${d.recipientName}, ${d.otherName} would like these dates instead. If they suit you, accept them and the swap is confirmed.`,
+          d.kind === "points"
+            ? `Hi ${d.recipientName}, ${d.otherName} would like these dates instead. If they suit you, accept them and the swap is confirmed.`
+            : `Hi ${d.recipientName}, ${d.otherName} would like to swap like this instead. If it suits you, accept it and the swap is confirmed.`,
         ],
         details: swapDetails(d),
         quote: d.note ? { text: d.note, by: d.otherName } : undefined,
-        cta: { label: "See the dates", url: swapUrl(d, url) },
+        cta: { label: "See the offer", url: swapUrl(d, url) },
         footnote: "The request closes by itself if nobody answers in time.",
       },
     }),
@@ -285,11 +303,11 @@ export const templates = {
         details: swapDetails(d),
         cta: { label: "Plan the handover", url: swapUrl(d, url) },
         footnote:
-          d.kind !== "points"
+          d.pointsTotal === 0
             ? undefined
-            : d.youWereHost
-              ? "The points are set aside now and paid to you at check-in."
-              : "Your points are set aside now and paid to the host at check-in.",
+            : d.youPay
+              ? `Your points are set aside now and paid to ${d.otherName} at check-in.`
+              : "The points are set aside now and paid to you at check-in.",
       },
     }),
   }),
@@ -570,10 +588,10 @@ export const templates = {
     render: (d, url) => ({
       subject: `You earned ${d.amount.toLocaleString("en")} points`,
       content: {
-        preheader: `${d.guestName} checked in. Your balance is ${d.balance.toLocaleString("en")} points.`,
+        preheader: `The stay has begun. Your balance is ${d.balance.toLocaleString("en")} points.`,
         heading: `+${d.amount.toLocaleString("en")} points`,
         paragraphs: [
-          `${d.guestName} checked in, so the points for their stay are now yours. Spend them on a stay anywhere on Swapyx, no swap needed.`,
+          `Your stay or swap with ${d.guestName} has begun, so the points are now yours. Spend them on a stay anywhere on Swapyx, no swap needed.`,
         ],
         details: [
           {

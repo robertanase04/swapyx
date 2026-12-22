@@ -9,8 +9,10 @@ import {
   missingPointsPrice,
   SERVICE_FEE_PERCENT,
   stayPoints,
+  swapPoints,
 } from "@swapyx/validation";
 import { actionClass } from "@/components/account/ui";
+import { DifferenceChoice } from "@/components/app/difference-choice";
 import { SwapPair } from "@/components/app/swap-pair";
 import type { MemberHome } from "@/modules/account";
 import { formatPrice, POINTS_CURRENCY } from "@/modules/billing";
@@ -47,6 +49,7 @@ export function RequestCard({
       : listing.swapTypes[0]!,
   );
   const [homeId, setHomeId] = useState(member?.homes[0]?.id);
+  const [settle, setSettle] = useState(true);
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [message, setMessage] = useState("");
@@ -59,14 +62,21 @@ export function RequestCard({
     checkIn && checkOut
       ? Math.max(0, (Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000)
       : 0;
-  const {
-    hostEarns,
-    fee,
-    total: cost,
-  } = stayPoints(listing.pointsPerNight, nights);
+  const stay = stayPoints(listing.pointsPerNight, nights);
   const points = member?.points ?? 0;
-  const enough = points >= cost;
   const myHome = member?.homes.find((home) => home.id === homeId);
+  // In a swap whoever gets the better stay pays the difference.
+  const difference = swapPoints(
+    { perNight: listing.pointsPerNight, nights },
+    { perNight: myHome?.pointsPerNight ?? 0, nights },
+  );
+  const cost =
+    type === "points"
+      ? stay.total
+      : settle && !difference.fromHost
+        ? difference.total
+        : 0;
+  const enough = points >= cost;
   const noHome = type === "swap" && member !== null && !myHome;
 
   function send() {
@@ -82,6 +92,7 @@ export function RequestCard({
         hostListingId: listing.id,
         kind: type === "swap" ? "reciprocal" : "points",
         requesterListingId: type === "swap" ? homeId : undefined,
+        settleDifference: type === "swap" ? settle : undefined,
         checkIn,
         checkOut,
         message,
@@ -253,8 +264,24 @@ export function RequestCard({
               <SwapPair mine={myHome} theirs={listing} size="sm" />
               <p className="mt-3 text-sm text-muted-foreground">
                 {listing.host.name} stays in your {myHome.city} home on the same
-                dates. No points change hands.
+                dates.
               </p>
+              {nights > 0 && (
+                <DifferenceChoice
+                  className="mt-4"
+                  otherName={listing.host.name}
+                  difference={difference}
+                  viewerPays={!difference.fromHost}
+                  settle={settle}
+                  onChange={setSettle}
+                />
+              )}
+              {cost > 0 && !enough && (
+                <p className="mt-3 text-sm text-warning">
+                  You have {points.toLocaleString("en")} points, so{" "}
+                  {(cost - points).toLocaleString("en")} are missing.
+                </p>
+              )}
             </div>
           ) : (
             <dl className="mt-4 space-y-2 text-sm">
@@ -263,14 +290,16 @@ export function RequestCard({
                   {listing.pointsPerNight} pts × {nights} nights
                 </dt>
                 <dd className="font-semibold tabular-nums">
-                  {hostEarns.toLocaleString("en")} pts
+                  {stay.hostEarns.toLocaleString("en")} pts
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">
                   Service fee ({SERVICE_FEE_PERCENT}%)
                 </dt>
-                <dd className="tabular-nums">{fee.toLocaleString("en")} pts</dd>
+                <dd className="tabular-nums">
+                  {stay.fee.toLocaleString("en")} pts
+                </dd>
               </div>
               <div className="flex justify-between border-t pt-2">
                 <dt className="font-semibold">Total</dt>
@@ -300,7 +329,7 @@ export function RequestCard({
             </dl>
           )}
 
-          {type === "points" && !enough && canBuyPoints && (
+          {!enough && canBuyPoints && (
             <p className="mt-3 rounded-xl bg-accent-soft px-4 py-3 text-sm">
               You pay nothing now. If {listing.host.name} says yes, you have 24
               hours to buy the missing points for{" "}
@@ -337,9 +366,7 @@ export function RequestCard({
           )}
           <button
             type="submit"
-            disabled={
-              sending || (type === "points" && !enough && !canBuyPoints)
-            }
+            disabled={sending || (!enough && !canBuyPoints)}
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
             {sending ? "Sending…" : "Send request"}

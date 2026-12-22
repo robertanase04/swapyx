@@ -61,6 +61,7 @@ const datesSchema = z.object({
   checkOut: z.iso.date(),
   hostCheckIn: z.iso.date().optional(),
   hostCheckOut: z.iso.date().optional(),
+  settleDifference: z.boolean().optional(),
   note: z.string().max(4000),
 });
 
@@ -113,6 +114,7 @@ const requestSchema = z.object({
   hostListingId: id,
   kind: z.enum(["reciprocal", "points"]),
   requesterListingId: id.optional(),
+  settleDifference: z.boolean().optional(),
   checkIn: z.iso.date(),
   checkOut: z.iso.date(),
   message: z.string().max(4000),

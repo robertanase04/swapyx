@@ -805,6 +805,24 @@ export type DatesInput = {
   now?: Date;
 };
 
+/** What the thread says about a new offer. */
+function offerText(
+  name: string,
+  offer: {
+    newDates: boolean;
+    dates: string;
+    /** Whether the points now count; null when that didn't change. */
+    points: boolean | null;
+  },
+): string {
+  const parts = [
+    offer.newDates && `other dates: ${offer.dates}`,
+    offer.points === true && "settling the difference in points",
+    offer.points === false && "a straight swap, without points",
+  ].filter(Boolean);
+  return `${name} suggested ${parts.join(", and ")}.`;
+}
+
 /**
  * Puts other dates on the table while the request is open. Either member
  * can, also to correct their own. The other one then has 72 hours to
@@ -887,13 +905,12 @@ export async function proposeDates(
     const [guestStay, hostStay] = stays;
 
     const settle = input.settleDifference ?? current.pointsTotal > 0;
-    if (
-      (!hostStay || settle === current.pointsTotal > 0) &&
+    const sameDates =
       current.checkIn === input.checkIn &&
       current.checkOut === input.checkOut &&
       current.hostCheckIn === (hostStay?.checkIn ?? null) &&
-      current.hostCheckOut === (hostStay?.checkOut ?? null)
-    ) {
+      current.hostCheckOut === (hostStay?.checkOut ?? null);
+    if (sameDates && (!hostStay || settle === current.pointsTotal > 0)) {
       throw new DomainError(
         "INVALID",
         hostStay
@@ -1035,7 +1052,12 @@ export async function proposeDates(
       await postSystemMessage(
         tx,
         conversationId,
-        `${rows[0]?.name || "A member"} suggested other dates: ${formatRange(guestStay!.checkIn, guestStay!.checkOut)}.`,
+        offerText(rows[0]?.name || "A member", {
+          newDates: !sameDates,
+          dates: formatRange(guestStay!.checkIn, guestStay!.checkOut),
+          points:
+            hostStay && settle !== current.pointsTotal > 0 ? settle : null,
+        }),
         input.memberId,
       );
       if (note) {
