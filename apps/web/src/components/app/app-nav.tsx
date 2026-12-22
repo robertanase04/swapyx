@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowLeftRight, Compass, UserRound } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Compass,
+  MessageCircle,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
@@ -13,6 +18,12 @@ const items = [
     match: ["/explore", "/homes"],
   },
   { href: "/swaps", label: "Swaps", icon: ArrowLeftRight, match: ["/swaps"] },
+  {
+    href: "/messages",
+    label: "Messages",
+    icon: MessageCircle,
+    match: ["/messages"],
+  },
   {
     href: "/account",
     label: "Account",
@@ -29,8 +40,42 @@ function useActive() {
   return (match: string[]) => match.some((start) => path.startsWith(start));
 }
 
+/** What waits for the member behind a tab. */
+type Counts = { swaps?: number; messages?: number };
+
+const countFor = (href: string, counts: Counts) =>
+  (href === "/swaps" && counts.swaps) ||
+  (href === "/messages" && counts.messages) ||
+  0;
+
+function CountBadge({
+  count,
+  className,
+}: {
+  count: number;
+  className: string;
+}) {
+  if (count === 0) return null;
+  return (
+    <span
+      className={cn(
+        "flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-none font-bold text-ink tabular-nums",
+        className,
+      )}
+    >
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> new</span>
+    </span>
+  );
+}
+
+/** Messages fills the window like a chat app, so the footer steps aside. */
+export function HideInMessages({ children }: { children: React.ReactNode }) {
+  return usePathname().startsWith("/messages") ? null : children;
+}
+
 /** Text links in the desktop header. */
-export function DesktopNav() {
+export function DesktopNav(counts: Counts) {
   const isActive = useActive();
   return (
     <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -42,13 +87,14 @@ export function DesktopNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+              "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
               active
                 ? "bg-ink text-white"
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground",
             )}
           >
             {item.label}
+            <CountBadge count={countFor(item.href, counts)} className="" />
           </Link>
         );
       })}
@@ -57,14 +103,16 @@ export function DesktopNav() {
 }
 
 /** Tab bar fixed to the bottom of small screens, like a native app. */
-export function MobileTabBar({ badge }: { badge?: number }) {
+export function MobileTabBar(counts: Counts) {
   const isActive = useActive();
+  // An open conversation needs the bottom of the screen for writing.
+  if (usePathname().startsWith("/messages/")) return null;
   return (
     <nav
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-3">
+      <ul className="grid grid-cols-4">
         {items.map((item) => {
           const active = isActive(item.match);
           const Icon = item.icon;
@@ -84,11 +132,10 @@ export function MobileTabBar({ badge }: { badge?: number }) {
                     aria-hidden
                     strokeWidth={active ? 2.4 : 2}
                   />
-                  {item.href === "/swaps" && badge ? (
-                    <span className="absolute -top-1 -right-2 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-ink">
-                      {badge}
-                    </span>
-                  ) : null}
+                  <CountBadge
+                    count={countFor(item.href, counts)}
+                    className="absolute -top-1 left-3.5"
+                  />
                 </span>
                 {item.label}
               </Link>

@@ -5,7 +5,10 @@ export const API_ERROR_CODES = [
   "validation_failed",
   "rate_limited",
   "unauthorized",
+  "forbidden",
   "not_found",
+  /** Someone changed it first, or a rule of the moment refuses it. */
+  "conflict",
   "internal_error",
 ] as const;
 

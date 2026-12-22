@@ -2,14 +2,15 @@ import {
   calendarEntries,
   conversations,
   exchangeEvents,
+  exchangeOffers,
   exchanges,
   listings,
   type Database,
 } from "@swapyx/db";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { isAvailable, lockListings, rethrowOverlap } from "./calendar";
 import { redactContactInfo } from "./contact-filter";
-import { nightsBetween, parseDate, toDateString } from "./dates";
+import { formatRange, nightsBetween, parseDate, toDateString } from "./dates";
 import { DomainError } from "./errors";
 import {
   appendMessage,
@@ -26,9 +27,15 @@ import { inTransaction, PG, pgCode, pgConstraint, type Tx } from "./tx";
  *
  *   requested ──accept──▶ confirmed ──(last check-out)──▶ completed
  *       │                     │
+ *       ├─suggest other dates (either; stays requested)
  *       ├─decline  (host)     └─cancel (either, before the first check-in)
  *       ├─withdraw (requester)
  *       └─expire   (no answer in time, or the dates were taken)
+ *
+ * The dates on the table are the newest row of exchange_offers. Whoever did
+ * not put them there can accept them, and that confirms the swap: the other
+ * member agreed by offering them. The tentative calendar entries always hold
+ * those dates, so the rules about overlapping stays see what may happen.
  *
  * Every transition is one conditional UPDATE ... WHERE status = <from>.
  * If two people act at once (the host accepts while the guest withdraws),
@@ -61,12 +68,40 @@ async function loadExchange(tx: Tx | Database, exchangeId: string) {
   return exchange;
 }
 
+async function lockExchange(tx: Tx, exchangeId: string) {
+  await tx.execute(
+    sql`select 1 from exchanges where id = ${exchangeId} for update`,
+  );
+}
+
 async function conversationIdFor(tx: Tx, exchangeId: string) {
   const [row] = await tx
     .select({ id: conversations.id })
     .from(conversations)
     .where(eq(conversations.exchangeId, exchangeId));
   return row?.id;
+}
+
+/** Has either of them blocked the other? */
+async function isBlocked(tx: Tx, a: string, b: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ blocked: boolean }>(sql`
+    select exists (
+      select 1 from user_blocks
+      where (blocker_id = ${a} and blocked_id = ${b})
+         or (blocker_id = ${b} and blocked_id = ${a})
+    ) as blocked
+  `);
+  return Boolean(rows[0]?.blocked);
+}
+
+/** An answer is due 72 hours from now, or at check-in if that is sooner. */
+function answerDue(now: Date, ...checkIns: string[]): Date {
+  return new Date(
+    Math.min(
+      now.getTime() + REQUEST_TTL_MS,
+      ...checkIns.map((date) => parseDate(date, "checkIn")),
+    ),
+  );
 }
 
 /** Records the change, tells both members in the thread, queues e-mails. */
@@ -91,7 +126,7 @@ async function afterTransition(
       ? "These dates were confirmed for another swap, so this request was closed."
       : SYSTEM_TEXT[to];
   if (conversationId && text) {
-    await postSystemMessage(tx, conversationId, text);
+    await postSystemMessage(tx, conversationId, text, actorId);
   }
   await enqueue(tx, `exchange.${to}` as OutboxTopic, {
     exchangeId: exchange.id,
@@ -192,14 +227,7 @@ export async function requestExchange(
       );
     }
 
-    const { rows: blocked } = await tx.execute<{ blocked: boolean }>(sql`
-      select exists (
-        select 1 from user_blocks
-        where (blocker_id = ${input.requesterId} and blocked_id = ${listing.ownerId})
-           or (blocker_id = ${listing.ownerId} and blocked_id = ${input.requesterId})
-      ) as blocked
-    `);
-    if (blocked[0]?.blocked) {
+    if (await isBlocked(tx, input.requesterId, listing.ownerId)) {
       throw new DomainError("BLOCKED", "You can't send this member a request.");
     }
 
@@ -277,12 +305,7 @@ export async function requestExchange(
       );
     }
 
-    const expiresAt = new Date(
-      Math.min(
-        now.getTime() + REQUEST_TTL_MS,
-        parseDate(input.checkIn, "checkIn"),
-      ),
-    );
+    const expiresAt = answerDue(now, input.checkIn);
 
     let exchange: Exchange;
     try {
@@ -336,6 +359,17 @@ export async function requestExchange(
         : []),
     ]);
 
+    await tx.insert(exchangeOffers).values({
+      exchangeId: exchange.id,
+      number: 1,
+      proposerId: input.requesterId,
+      checkIn: input.checkIn,
+      checkOut: input.checkOut,
+      hostCheckIn: hostStay?.checkIn ?? null,
+      hostCheckOut: hostStay?.checkOut ?? null,
+      pointsTotal,
+    });
+
     await tx.insert(exchangeEvents).values({
       exchangeId: exchange.id,
       actorId: input.requesterId,
@@ -369,15 +403,44 @@ export async function requestExchange(
 
 // ── Answer ──────────────────────────────────────────────────────────────
 
+/** The dates on the table. Lock the exchange row first to act on them. */
+async function currentOffer(tx: Tx, exchangeId: string) {
+  const [offer] = await tx
+    .select()
+    .from(exchangeOffers)
+    .where(eq(exchangeOffers.exchangeId, exchangeId))
+    .orderBy(desc(exchangeOffers.number))
+    .limit(1);
+  if (!offer) throw new Error(`Exchange ${exchangeId} has no offer.`);
+  return offer;
+}
+
+const DATES_CHANGED = "The dates have changed. Look at the new ones first.";
+
+/**
+ * Agrees to the dates on the table and confirms the swap. The host accepts
+ * a request; either member accepts dates the other one suggested.
+ * offerNumber is the offer the member was looking at: if another has
+ * replaced it since, nothing is confirmed.
+ */
 export async function acceptExchange(
   db: Database,
-  input: { exchangeId: string; hostId: string; now?: Date },
+  input: {
+    exchangeId: string;
+    memberId: string;
+    offerNumber?: number;
+    now?: Date;
+  },
 ): Promise<{ declinedOverlapping: string[] }> {
   const now = input.now ?? new Date();
 
   return inTransaction(db, async (tx) => {
     const exchange = await loadExchange(tx, input.exchangeId);
-    if (!exchange || exchange.hostId !== input.hostId) {
+    if (
+      !exchange ||
+      (exchange.hostId !== input.memberId &&
+        exchange.requesterId !== input.memberId)
+    ) {
       throw new DomainError("NOT_FOUND", "Request not found.");
     }
 
@@ -388,6 +451,13 @@ export async function acceptExchange(
         (id): id is string => id !== null,
       ),
     );
+
+    // From here on nobody can suggest other dates or close the request.
+    await lockExchange(tx, exchange.id);
+    const offer = await currentOffer(tx, exchange.id);
+    if (input.offerNumber !== undefined && input.offerNumber !== offer.number) {
+      throw new DomainError("STATE_CHANGED", DATES_CHANGED);
+    }
 
     const [confirmed] = await tx
       .update(exchanges)
@@ -408,6 +478,13 @@ export async function acceptExchange(
       throw new DomainError(
         "STATE_CHANGED",
         `This request is already ${current?.status ?? "gone"}.`,
+      );
+    }
+
+    if (offer.proposerId === input.memberId) {
+      throw new DomainError(
+        "FORBIDDEN",
+        "These are your dates, so the other member has to accept them.",
       );
     }
 
@@ -458,7 +535,7 @@ export async function acceptExchange(
       confirmed,
       "requested",
       "confirmed",
-      input.hostId,
+      input.memberId,
       null,
     );
     return { declinedOverlapping };
@@ -506,6 +583,230 @@ export async function withdrawExchange(
     if (!closed) {
       throw new DomainError("STATE_CHANGED", "This request is no longer open.");
     }
+  });
+}
+
+// ── Other dates ─────────────────────────────────────────────────────────
+
+/** Enough to settle on dates, few enough to stop someone being pestered. */
+const MAX_OFFERS = 30;
+
+export type DatesInput = {
+  exchangeId: string;
+  memberId: string;
+  /** The offer the member was looking at when they wrote this one. */
+  offerNumber: number;
+  /** The requester's stay at the host's home. */
+  checkIn: string;
+  checkOut: string;
+  /** Reciprocal only: the host's stay at the requester's home. */
+  hostCheckIn?: string;
+  hostCheckOut?: string;
+  /** A few words with it, shown in the conversation. */
+  note?: string;
+  now?: Date;
+};
+
+/**
+ * Puts other dates on the table while the request is open. Either member
+ * can, also to correct their own. The other one then has 72 hours to
+ * accept, answer with other dates, or say no.
+ */
+export async function proposeDates(
+  db: Database,
+  input: DatesInput,
+): Promise<{ offerNumber: number; pointsTotal: number }> {
+  const now = input.now ?? new Date();
+  const nights = nightsBetween(input.checkIn, input.checkOut);
+  const note = input.note?.trim() ?? "";
+  if (note.length > 4000) {
+    throw new DomainError(
+      "INVALID",
+      "A message can be at most 4000 characters.",
+    );
+  }
+
+  return inTransaction(db, async (tx) => {
+    await lockExchange(tx, input.exchangeId);
+    const exchange = await loadExchange(tx, input.exchangeId);
+    if (
+      !exchange ||
+      (exchange.hostId !== input.memberId &&
+        exchange.requesterId !== input.memberId)
+    ) {
+      throw new DomainError("NOT_FOUND", "Request not found.");
+    }
+    if (exchange.status !== "requested") {
+      throw new DomainError(
+        "STATE_CHANGED",
+        `This request is already ${exchange.status}.`,
+      );
+    }
+    if (exchange.expiresAt <= now) {
+      throw new DomainError("REQUEST_EXPIRED", "This request has expired.");
+    }
+    const current = await currentOffer(tx, exchange.id);
+    if (current.number !== input.offerNumber) {
+      throw new DomainError("STATE_CHANGED", DATES_CHANGED);
+    }
+    if (current.number >= MAX_OFFERS) {
+      throw new DomainError(
+        "INVALID",
+        "You've both suggested many dates here. Accept these or close the request.",
+      );
+    }
+    if (await isBlocked(tx, exchange.requesterId, exchange.hostId)) {
+      throw new DomainError(
+        "BLOCKED",
+        "You can't suggest dates to this member any more.",
+      );
+    }
+
+    const stays = [
+      {
+        listingId: exchange.hostListingId,
+        checkIn: input.checkIn,
+        checkOut: input.checkOut,
+        nights,
+      },
+    ];
+    if (exchange.requesterListingId) {
+      const checkIn = input.hostCheckIn ?? input.checkIn;
+      const checkOut = input.hostCheckOut ?? input.checkOut;
+      stays.push({
+        listingId: exchange.requesterListingId,
+        checkIn,
+        checkOut,
+        nights: nightsBetween(checkIn, checkOut),
+      });
+    } else if (input.hostCheckIn || input.hostCheckOut) {
+      throw new DomainError("INVALID", "A points stay has no second home.");
+    }
+    const [guestStay, hostStay] = stays;
+
+    if (
+      current.checkIn === input.checkIn &&
+      current.checkOut === input.checkOut &&
+      current.hostCheckIn === (hostStay?.checkIn ?? null) &&
+      current.hostCheckOut === (hostStay?.checkOut ?? null)
+    ) {
+      throw new DomainError("INVALID", "Those are the dates you have now.");
+    }
+
+    for (const stay of stays) {
+      if (
+        parseDate(stay.checkIn, "checkIn") < parseDate(toDateString(now), "now")
+      ) {
+        throw new DomainError("INVALID", "Check-in can't be in the past.");
+      }
+      const [home] = await tx
+        .select()
+        .from(listings)
+        .where(eq(listings.id, stay.listingId));
+      if (!home) throw new Error("The home of an exchange is missing.");
+      if (stay.nights < home.minNights || stay.nights > home.maxNights) {
+        throw new DomainError(
+          "INVALID",
+          `The home in ${home.city} takes stays of ${home.minNights} to ${home.maxNights} nights.`,
+        );
+      }
+      // As with a request: the real guarantee comes at acceptance.
+      if (
+        !(await isAvailable(tx, stay.listingId, stay.checkIn, stay.checkOut))
+      ) {
+        throw new DomainError(
+          "DATES_UNAVAILABLE",
+          `The home in ${home.city} is taken on some of those dates.`,
+        );
+      }
+    }
+
+    // The price per night stays what it was when the request was made.
+    const pointsTotal =
+      exchange.kind === "points"
+        ? (current.pointsTotal /
+            nightsBetween(current.checkIn, current.checkOut)) *
+          nights
+        : 0;
+    if (pointsTotal > 0 && input.memberId === exchange.requesterId) {
+      const balance = await getBalance(tx, input.memberId);
+      if (balance.available < pointsTotal) {
+        throw new DomainError(
+          "INSUFFICIENT_POINTS",
+          `This stay costs ${pointsTotal} points and you have ${balance.available}.`,
+        );
+      }
+    }
+
+    const number = current.number + 1;
+    await tx.insert(exchangeOffers).values({
+      exchangeId: exchange.id,
+      number,
+      proposerId: input.memberId,
+      checkIn: input.checkIn,
+      checkOut: input.checkOut,
+      hostCheckIn: hostStay?.checkIn ?? null,
+      hostCheckOut: hostStay?.checkOut ?? null,
+      pointsTotal,
+    });
+    for (const stay of stays) {
+      await tx
+        .update(calendarEntries)
+        .set({ checkIn: stay.checkIn, checkOut: stay.checkOut })
+        .where(
+          and(
+            eq(calendarEntries.exchangeId, exchange.id),
+            eq(calendarEntries.listingId, stay.listingId),
+            eq(calendarEntries.status, "tentative"),
+          ),
+        );
+    }
+
+    // A new 72 hours only when it becomes the other member's turn, so that
+    // changing your own dates again and again can't keep a request open.
+    const due = answerDue(now, input.checkIn);
+    const turnChanges = current.proposerId !== input.memberId;
+    await tx
+      .update(exchanges)
+      .set({
+        offerNumber: number,
+        pointsTotal,
+        expiresAt:
+          turnChanges || due < exchange.expiresAt ? due : exchange.expiresAt,
+      })
+      .where(eq(exchanges.id, exchange.id));
+
+    const conversationId = await conversationIdFor(tx, exchange.id);
+    if (conversationId) {
+      const { rows } = await tx.execute<{ name: string | null }>(
+        sql`select display_name as name from user_profiles where user_id = ${input.memberId}`,
+      );
+      await postSystemMessage(
+        tx,
+        conversationId,
+        `${rows[0]?.name || "A member"} suggested other dates: ${formatRange(guestStay!.checkIn, guestStay!.checkOut)}.`,
+        input.memberId,
+      );
+      if (note) {
+        const filtered = redactContactInfo(note);
+        await appendMessage(tx, {
+          conversationId,
+          senderId: input.memberId,
+          kind: "text",
+          body: filtered.text,
+          redacted: filtered.redacted,
+          clientId: `offer:${exchange.id}:${number}`,
+        });
+      }
+    }
+    await enqueue(tx, "exchange.dates_proposed", {
+      exchangeId: exchange.id,
+      requesterId: exchange.requesterId,
+      hostId: exchange.hostId,
+      actorId: input.memberId,
+      offerNumber: number,
+    });
+    return { offerNumber: number, pointsTotal };
   });
 }
 

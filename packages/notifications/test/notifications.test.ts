@@ -5,6 +5,7 @@ import {
   declineExchange,
   expireRequests,
   markRead,
+  proposeDates,
   processOutbox,
   requestExchange,
   respondToReview,
@@ -170,7 +171,7 @@ describe("swap e-mails", () => {
     const { host, guest, hostHome } = await pair(5000);
     const { exchangeId } = await request(guest.id, hostHome.id);
     await deliver();
-    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
     await cancelExchange(db, {
       exchangeId,
       actorId: host.id,
@@ -219,6 +220,46 @@ describe("swap e-mails", () => {
       "Your request for Lisbon expired",
     ]);
     expect(subjects(c.host.email)).toContain("You missed a request from Mira");
+  });
+
+  it("tells the other member about suggested dates, then whose were accepted", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { exchangeId } = await request(guest.id, hostHome.id);
+    await deliver();
+    await proposeDates(db, {
+      exchangeId,
+      memberId: host.id,
+      offerNumber: 1,
+      checkIn: day(60),
+      checkOut: day(80),
+      note: "I'm back home until then, sorry!",
+      now: NOW,
+    });
+    await deliver();
+    // One e-mail with the note in it, not a second one for the message.
+    expect(subjects(guest.email)).toEqual(["Ana suggested other dates"]);
+    expect(to(guest.email)[0]!.text).toContain("I'm back home until then");
+    await acceptExchange(db, { exchangeId, memberId: guest.id, now: NOW });
+    await deliver();
+    expect(subjects(guest.email)).toHaveLength(1);
+    expect(subjects(host.email).at(-1)).toMatch(/^Confirmed: Mira/);
+  });
+
+  it("tells the right member that suggested dates went unanswered", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    const { exchangeId } = await request(guest.id, hostHome.id);
+    await proposeDates(db, {
+      exchangeId,
+      memberId: host.id,
+      offerNumber: 1,
+      checkIn: day(60),
+      checkOut: day(80),
+      now: NOW,
+    });
+    await expireRequests(db, new Date(NOW.getTime() + 80 * 3_600_000));
+    await deliver();
+    expect(subjects(host.email)).toEqual(["Mira didn't answer your dates"]);
+    expect(subjects(guest.email)).toEqual(["Your request for Lisbon expired"]);
   });
 
   it("doesn't mail the request if it was already answered before delivery", async () => {
@@ -373,7 +414,7 @@ describe("after the stay", () => {
   it("asks both for reviews, tells each about the other's, and pays the host", async () => {
     const { host, guest, hostHome } = await pair(5000);
     const { exchangeId } = await request(guest.id, hostHome.id);
-    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
     await deliver();
     transport.sent.length = 0;
 
@@ -423,7 +464,7 @@ describe("scheduled e-mails", () => {
   it("reminds guest and host 7 days and 1 day before check-in, once each", async () => {
     const { host, guest, hostHome } = await pair(5000);
     const { exchangeId } = await request(guest.id, hostHome.id);
-    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
     await deliver();
     transport.sent.length = 0;
 
@@ -442,7 +483,7 @@ describe("scheduled e-mails", () => {
   it("reminds whoever hasn't reviewed, in the last 3 days", async () => {
     const { host, guest, hostHome } = await pair(5000);
     const { exchangeId } = await request(guest.id, hostHome.id);
-    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
     const completedAt = new Date("2027-03-01T10:00:00Z");
     await db
       .update(exchanges)

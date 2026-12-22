@@ -1,5 +1,5 @@
 import { AppHeader } from "@/components/app/app-header";
-import { MobileTabBar } from "@/components/app/app-nav";
+import { HideInMessages, MobileTabBar } from "@/components/app/app-nav";
 import { SiteFooter } from "@/components/legal/site-footer";
 import { getMember } from "@/modules/auth/server";
 
@@ -11,8 +11,10 @@ export default async function AppLayout({
     <div className="min-h-dvh pb-20 md:pb-0">
       <AppHeader member={member} />
       {children}
-      <SiteFooter className="mt-16" />
-      <MobileTabBar badge={member?.waiting} />
+      <HideInMessages>
+        <SiteFooter className="mt-16" />
+      </HideInMessages>
+      <MobileTabBar swaps={member?.waiting} messages={member?.unread} />
     </div>
   );
 }

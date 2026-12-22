@@ -247,13 +247,16 @@ const sections: LegalSection[] = [
         <h3>How an Exchange is formed</h3>
         <p>
           A Guest sends a request for specific dates through the Platform. The
-          Host may accept or decline it; an unanswered request expires after 72
-          hours, or at check-in if that is sooner. When the Host accepts, the
-          Exchange is <strong>confirmed</strong> and becomes a binding agreement
-          between the Members (the <strong>Member Agreement</strong>). Its terms
-          are the request, the Listing as it was at confirmation, the House
-          Rules, anything both Members agreed in writing in their Swapyx
-          conversation, and this section 8.
+          Host may accept or decline it. While a request is open, either Member
+          may suggest other dates; these replace the earlier ones, and only the
+          other Member can accept them. A request or suggestion with no answer
+          expires after 72 hours, or at check-in if that is sooner. When a
+          Member accepts the dates the other one offered, the Exchange is{" "}
+          <strong>confirmed</strong> and becomes a binding agreement between the
+          Members (the <strong>Member Agreement</strong>). Its terms are the
+          request with the dates accepted, the Listing as it was at
+          confirmation, the House Rules, anything both Members agreed in writing
+          in their Swapyx conversation, and this section 8.
         </p>
         <h3>What the Host promises</h3>
         <ul>

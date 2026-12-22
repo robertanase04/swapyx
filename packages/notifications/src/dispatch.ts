@@ -26,6 +26,9 @@ type ExchangeRow = {
   requester_id: string;
   host_id: string;
   points_total: number;
+  offer_number: number;
+  /** Who put the dates on the table; the other member is to answer. */
+  proposer_id: string;
   close_reason: string | null;
   expires_at: Date;
   created_at: Date;
@@ -44,6 +47,7 @@ type ExchangeRow = {
 async function loadExchange(ctx: MailContext, exchangeId: string) {
   const { rows } = await ctx.db.execute<ExchangeRow>(sql`
     select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total,
+           e.offer_number, coalesce(o.proposer_id, e.requester_id) as proposer_id,
            e.close_reason, e.expires_at, e.created_at, e.completed_at,
            hl.title as host_title, hl.city as host_city, rl.city as requester_city,
            g.check_in::text as guest_check_in, g.check_out::text as guest_check_out,
@@ -53,6 +57,8 @@ async function loadExchange(ctx: MailContext, exchangeId: string) {
     from exchanges e
     join listings hl on hl.id = e.host_listing_id
     left join listings rl on rl.id = e.requester_listing_id
+    left join exchange_offers o
+      on o.exchange_id = e.id and o.number = e.offer_number
     left join lateral (
       select check_in, check_out from calendar_entries
       where exchange_id = e.id and listing_id = e.host_listing_id
@@ -133,13 +139,43 @@ export async function handleEvent(
         });
         return;
       }
-      case "exchange.confirmed":
-        await sendToUser(ctx, requester, {
-          dedupeKey: key("exchange_confirmed", requester),
-          template: "exchange_confirmed",
-          data: (user) => swapData(exchange, user),
+      case "exchange.dates_proposed": {
+        // Skip it if other dates or an answer came before this ran.
+        if (
+          exchange.status !== "requested" ||
+          Number(payload.offerNumber) !== exchange.offer_number
+        ) {
+          return;
+        }
+        const { rows } = await ctx.db.execute<{ body: string }>(sql`
+          select body from messages
+          where sender_id = ${actor}::uuid
+            and client_id = ${`offer:${exchange.id}:${exchange.offer_number}`}
+        `);
+        const other = actor === requester ? host : requester;
+        await sendToUser(ctx, other, {
+          dedupeKey: key("exchange_dates_proposed", other),
+          template: "exchange_dates_proposed",
+          data: (user) => ({
+            ...swapData(exchange, user),
+            note: rows[0]?.body ?? null,
+          }),
         });
         return;
+      }
+      case "exchange.confirmed": {
+        // News for the member whose dates were accepted.
+        const other = actor === requester ? host : requester;
+        await sendToUser(ctx, other, {
+          dedupeKey: key("exchange_confirmed", other),
+          template: "exchange_confirmed",
+          data: (user) => ({
+            ...swapData(exchange, user),
+            youWereHost: other === host,
+          }),
+        });
+        return;
+      }
       case "exchange.declined":
         await sendToUser(ctx, requester, {
           dedupeKey: key("exchange_declined", requester),
@@ -157,23 +193,29 @@ export async function handleEvent(
       case "exchange.expired": {
         const reason =
           payload.reason === "dates_taken" ? "dates_taken" : "no_answer";
-        await sendToUser(ctx, requester, {
-          dedupeKey: key("exchange_expired", requester),
+        // The one who asked last hears that no answer came, the other that
+        // they missed it.
+        const asker = exchange.proposer_id;
+        const silent = asker === requester ? host : requester;
+        await sendToUser(ctx, asker, {
+          dedupeKey: key("exchange_expired", asker),
           template: "exchange_expired",
           data: (user) => ({
             ...swapData(exchange, user),
             reason,
-            youWereHost: false,
+            missedByYou: false,
+            youWereHost: asker === host,
           }),
         });
         if (reason === "no_answer") {
-          await sendToUser(ctx, host, {
-            dedupeKey: key("exchange_expired", host),
+          await sendToUser(ctx, silent, {
+            dedupeKey: key("exchange_expired", silent),
             template: "exchange_expired",
             data: (user) => ({
               ...swapData(exchange, user),
               reason,
-              youWereHost: true,
+              missedByYou: true,
+              youWereHost: silent === host,
             }),
           });
         }
@@ -374,8 +416,8 @@ async function messageCreated(ctx: MailContext, messageId: string) {
   `);
   const message = rows[0];
   if (!message || !message.sender_id) return;
-  // The note sent with a request is already in the request e-mail.
-  if (message.client_id?.startsWith("request:")) return;
+  // The note sent with a request or with other dates is in that e-mail.
+  if (/^(request|offer):/.test(message.client_id ?? "")) return;
 
   const { rows: readers } = await ctx.db.execute<{ user_id: string }>(sql`
     select user_id from conversation_participants

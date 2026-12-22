@@ -1,5 +1,5 @@
 {
-  "id": "46f6c91e-903a-4384-a446-f1ca3b7e4586",
+  "id": "db8c96c1-f076-4434-8b39-4138787ccc7b",
   "prevId": "4ee6cc34-5c20-46cf-bd32-157fe862ae3e",
   "version": "7",
   "dialect": "postgresql",
@@ -1860,6 +1860,119 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.exchange_offers": {
+      "name": "exchange_offers",
+      "schema": "",
+      "columns": {
+        "exchange_id": {
+          "name": "exchange_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "proposer_id": {
+          "name": "proposer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "check_in": {
+          "name": "check_in",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "check_out": {
+          "name": "check_out",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "host_check_in": {
+          "name": "host_check_in",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "host_check_out": {
+          "name": "host_check_out",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "points_total": {
+          "name": "points_total",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "exchange_offers_exchange_id_exchanges_id_fk": {
+          "name": "exchange_offers_exchange_id_exchanges_id_fk",
+          "tableFrom": "exchange_offers",
+          "tableTo": "exchanges",
+          "columnsFrom": [
+            "exchange_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exchange_offers_proposer_id_users_id_fk": {
+          "name": "exchange_offers_proposer_id_users_id_fk",
+          "tableFrom": "exchange_offers",
+          "tableTo": "users",
+          "columnsFrom": [
+            "proposer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "exchange_offers_exchange_id_number_pk": {
+          "name": "exchange_offers_exchange_id_number_pk",
+          "columns": [
+            "exchange_id",
+            "number"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exchange_offers_dates": {
+          "name": "exchange_offers_dates",
+          "value": "\"exchange_offers\".\"check_out\" > \"exchange_offers\".\"check_in\" and \"exchange_offers\".\"host_check_out\" > \"exchange_offers\".\"host_check_in\""
+        },
+        "exchange_offers_host_dates": {
+          "name": "exchange_offers_host_dates",
+          "value": "(\"exchange_offers\".\"host_check_in\" is null) = (\"exchange_offers\".\"host_check_out\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.exchanges": {
       "name": "exchanges",
       "schema": "",
@@ -1915,6 +2028,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
+        },
+        "offer_number": {
+          "name": "offer_number",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         },
         "expires_at": {
           "name": "expires_at",
@@ -2129,119 +2249,6 @@
         "exchanges_points_match_kind": {
           "name": "exchanges_points_match_kind",
           "value": "(\"exchanges\".\"kind\" = 'points' and \"exchanges\".\"points_total\" > 0) or (\"exchanges\".\"kind\" = 'reciprocal' and \"exchanges\".\"points_total\" = 0)"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.listing_photos": {
-      "name": "listing_photos",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "listing_id": {
-          "name": "listing_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "position": {
-          "name": "position",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "room": {
-          "name": "room",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "large_url": {
-          "name": "large_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "card_url": {
-          "name": "card_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "width": {
-          "name": "width",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "height": {
-          "name": "height",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "listing_photos_listing_idx": {
-          "name": "listing_photos_listing_idx",
-          "columns": [
-            {
-              "expression": "listing_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "position",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "listing_photos_listing_id_listings_id_fk": {
-          "name": "listing_photos_listing_id_listings_id_fk",
-          "tableFrom": "listing_photos",
-          "tableTo": "listings",
-          "columnsFrom": [
-            "listing_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "listing_photos_position": {
-          "name": "listing_photos_position",
-          "value": "\"listing_photos\".\"position\" >= 0"
-        },
-        "listing_photos_size": {
-          "name": "listing_photos_size",
-          "value": "\"listing_photos\".\"width\" > 0 and \"listing_photos\".\"height\" > 0"
         }
       },
       "isRLSEnabled": false

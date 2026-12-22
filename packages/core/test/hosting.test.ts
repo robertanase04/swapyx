@@ -415,7 +415,7 @@ describe("closing dates", () => {
     ]);
     await acceptExchange(db, {
       exchangeId: exchange.exchangeId,
-      hostId: host.id,
+      memberId: host.id,
       now: NOW,
     });
     await set(own, 20, 30, true);

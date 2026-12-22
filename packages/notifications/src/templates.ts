@@ -142,23 +142,51 @@ export const templates = {
     }),
   }),
 
-  exchange_confirmed: define<SwapData>({
+  exchange_dates_proposed: define<SwapData & { note: string | null }>({
     category: "swap_requests",
-    sample: sampleSwap,
+    sample: {
+      ...sampleSwap,
+      note: "The first week of March is hard for me. Would these dates work for you?",
+    },
     render: (d, url) => ({
-      subject: `Confirmed: ${d.homeCity}, ${formatDate(d.checkIn)}`,
+      subject: `${d.otherName} suggested other dates`,
+      content: {
+        preheader: `${stay(d.checkIn, d.checkOut)}. Accept them or suggest your own.`,
+        heading: `${d.otherName} suggested other dates`,
+        paragraphs: [
+          `Hi ${d.recipientName}, ${d.otherName} would like these dates instead. If they suit you, accept them and the swap is confirmed.`,
+        ],
+        details: swapDetails(d),
+        quote: d.note ? { text: d.note, by: d.otherName } : undefined,
+        cta: { label: "See the dates", url: swapUrl(d, url) },
+        footnote: "The request closes by itself if nobody answers in time.",
+      },
+    }),
+  }),
+
+  exchange_confirmed: define<SwapData & { youWereHost: boolean }>({
+    category: "swap_requests",
+    sample: { ...sampleSwap, youWereHost: false },
+    render: (d, url) => ({
+      subject: d.youWereHost
+        ? `Confirmed: ${d.otherName}, ${formatDate(d.checkIn)}`
+        : `Confirmed: ${d.homeCity}, ${formatDate(d.checkIn)}`,
       content: {
         preheader: `${d.otherName} accepted. Addresses and contact details are now visible.`,
-        heading: `You're going to ${d.homeCity}!`,
+        heading: d.youWereHost
+          ? `${d.otherName} is coming to ${d.homeCity}!`
+          : `You're going to ${d.homeCity}!`,
         paragraphs: [
-          `${d.otherName} accepted your request. The dates are yours, and you can now see the address and each other's contact details.`,
+          `${d.otherName} accepted your ${d.youWereHost ? "dates" : "request"}. The dates are fixed, and you can now see each other's contact details.`,
         ],
         details: swapDetails(d),
         cta: { label: "Plan the handover", url: swapUrl(d, url) },
         footnote:
-          d.kind === "points"
-            ? "Your points are set aside now and paid to the host at check-in."
-            : undefined,
+          d.kind !== "points"
+            ? undefined
+            : d.youWereHost
+              ? "The points are set aside now and paid to you at check-in."
+              : "Your points are set aside now and paid to the host at check-in.",
       },
     }),
   }),
@@ -204,12 +232,50 @@ export const templates = {
   }),
 
   exchange_expired: define<
-    SwapData & { reason: "no_answer" | "dates_taken"; youWereHost: boolean }
+    SwapData & {
+      reason: "no_answer" | "dates_taken";
+      /** The recipient is the one who didn't answer. */
+      missedByYou: boolean;
+      youWereHost: boolean;
+    }
   >({
     category: "swap_requests",
-    sample: { ...sampleSwap, reason: "no_answer", youWereHost: false },
+    sample: {
+      ...sampleSwap,
+      reason: "no_answer",
+      missedByYou: false,
+      youWereHost: false,
+    },
     render: (d, url) => {
-      if (d.youWereHost) {
+      if (d.missedByYou && !d.youWereHost) {
+        return {
+          subject: `Your request for ${d.homeCity} expired`,
+          content: {
+            preheader: `${d.otherName}'s dates weren't answered in time.`,
+            heading: "The other dates weren't answered",
+            paragraphs: [
+              `${d.otherName} suggested other dates for ${d.homeCity} and didn't hear back in time, so the request closed. You can ask again.`,
+            ],
+            details: swapDetails(d),
+            cta: { label: "Open your swaps", url: swapUrl(d, url) },
+          },
+        };
+      }
+      if (!d.missedByYou && d.youWereHost) {
+        return {
+          subject: `${d.otherName} didn't answer your dates`,
+          content: {
+            preheader: "The request closed. Your calendar is free again.",
+            heading: "No answer in time",
+            paragraphs: [
+              `${d.otherName} didn't answer the dates you suggested, so the request closed. Nothing for you to do.`,
+            ],
+            details: swapDetails(d),
+            cta: { label: "Open your swaps", url: swapUrl(d, url) },
+          },
+        };
+      }
+      if (d.missedByYou) {
         return {
           subject: `You missed a request from ${d.otherName}`,
           content: {
@@ -365,7 +431,7 @@ export const templates = {
         quote: { text: d.preview, by: d.senderName },
         cta: {
           label: "Reply",
-          url: url(`/swaps?conversation=${d.conversationId}`),
+          url: url(`/messages/${d.conversationId}`),
         },
         footnote:
           "Reply on Swapyx: replying to this e-mail doesn't reach them.",
