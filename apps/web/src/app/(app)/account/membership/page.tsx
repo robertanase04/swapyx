@@ -1,3 +1,4 @@
+import { BONUS_MONTHS, BONUS_POINTS } from "@swapyx/core";
 import { Check, Crown } from "lucide-react";
 import type { Metadata } from "next";
 import {
@@ -106,6 +107,11 @@ export default async function MembershipPage({
                   {trialUsed
                     ? "Renews at the price below until you cancel, which you can do here at any time."
                     : `The first ${PRO_TRIAL_DAYS} days are free. Then it renews at the price below until you cancel, which you can do here at any time.`}
+                </p>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  Your first payment brings {BONUS_POINTS} points, and the
+                  yearly plan {BONUS_POINTS} more, once per member and per card.
+                  They last {BONUS_MONTHS} months.
                 </p>
                 <PurchaseOptions
                   agreement="Start Pro right away. I can still withdraw within 14 days of paying, and then pay only for the days I used."

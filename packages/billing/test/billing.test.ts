@@ -7,14 +7,22 @@ import {
 } from "@swapyx/core";
 import {
   billingCheckouts,
+  pointsLedger,
   stripeEvents,
   subscriptions,
   users,
 } from "@swapyx/db";
 import { eq } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
 import { beforeEach, describe, expect, it } from "vitest";
-import { confirmCheckout, loadPrices, openPortal, startCheckout } from "../src";
+import {
+  PRO_PRODUCT,
+  confirmCheckout,
+  loadPrices,
+  openPortal,
+  startCheckout,
+} from "../src";
 import { FakeStripe, createMember, db } from "./helpers";
 
 let stripe: FakeStripe;
@@ -377,6 +385,94 @@ describe("Pro", () => {
     await expect(
       openPortal(stripe.billing, stranger.id, "/"),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("membership bonuses", () => {
+  async function paying(card: string, interval = "month") {
+    const member = await createMember();
+    const session = await stripe.open(member, "pro_monthly");
+    const subscription = stripe.subscribe(session, {
+      status: "active",
+      default_payment_method: { card: { fingerprint: card } },
+      items: {
+        data: [
+          {
+            price: { product: PRO_PRODUCT, recurring: { interval } },
+            current_period_end: 1_802_592_000,
+          },
+        ],
+      },
+    });
+    return { member, subscription };
+  }
+  const newCard = () => `card_${randomUUID()}`;
+
+  it("gives nothing for a trial, then 500 once for real payments", async () => {
+    const { member, subscription } = await paying(newCard());
+    await stripe.payInvoice(subscription, 0);
+    expect(await available(member.id)).toBe(0);
+    const { invoice } = await stripe.payInvoice(subscription, 900);
+    await stripe.send("invoice.paid", invoice);
+    await stripe.payInvoice(subscription, 900);
+    expect(await available(member.id)).toBe(500);
+    const [entry] = await db
+      .select()
+      .from(pointsLedger)
+      .where(eq(pointsLedger.userId, member.id));
+    expect(entry!.expiresAt!.getTime()).toBeGreaterThan(
+      Date.now() + 360 * 86_400_000,
+    );
+  });
+
+  it("gives 500 more for the yearly plan, also after a monthly one", async () => {
+    const yearly = await paying(newCard(), "year");
+    await stripe.payInvoice(yearly.subscription, 7900);
+    await stripe.payInvoice(yearly.subscription, 7900);
+    expect(await available(yearly.member.id)).toBe(1000);
+
+    const changed = await paying(newCard());
+    await stripe.payInvoice(changed.subscription, 900);
+    const items = changed.subscription.items as unknown as {
+      data: { price: { recurring: { interval: string } } }[];
+    };
+    items.data[0]!.price.recurring.interval = "year";
+    await stripe.payInvoice(changed.subscription, 7900);
+    expect(await available(changed.member.id)).toBe(1000);
+  });
+
+  it("gives nothing to a second account on the same card, also at once or after the first is deleted", async () => {
+    const card = newCard();
+    const members = await Promise.all([paying(card), paying(card)]);
+    await Promise.all(
+      members.map(({ subscription }) => stripe.payInvoice(subscription, 900)),
+    );
+    const balances = await Promise.all(
+      members.map(({ member }) => available(member.id)),
+    );
+    expect(balances.sort()).toEqual([0, 500]);
+
+    for (const { member } of members) {
+      await db.delete(users).where(eq(users.id, member.id));
+    }
+    const third = await paying(card);
+    await stripe.payInvoice(third.subscription, 900);
+    expect(await available(third.member.id)).toBe(0);
+  });
+
+  it("takes the bonus back once when its payment is refunded, not a later one's", async () => {
+    const { member, subscription } = await paying(newCard());
+    const first = await stripe.payInvoice(subscription, 900);
+    const second = await stripe.payInvoice(subscription, 900);
+    Object.assign(second.charge, { amount_refunded: 900, refunded: true });
+    await stripe.send("charge.refunded", second.charge);
+    expect(await available(member.id)).toBe(500);
+    Object.assign(first.charge, { amount_refunded: 900, refunded: true });
+    await stripe.send("charge.refunded", first.charge);
+    await stripe.send("charge.refunded", first.charge);
+    expect(await available(member.id)).toBe(0);
+    await stripe.payInvoice(subscription, 900);
+    expect(await available(member.id)).toBe(0);
   });
 });
 

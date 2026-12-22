@@ -117,15 +117,15 @@ describe("races", () => {
       expect(result.ok).toHaveLength(1);
       expect(new Set(result.codes)).toEqual(new Set(["STATE_CHANGED"]));
       expect(await getBalance(db, guest.id)).toEqual({
-        available: 300,
-        held: 700,
+        available: 230,
+        held: 770,
       });
     }
   });
 
   it("a guest can't spend the same points twice at two homes at once", async () => {
     for (let round = 0; round < ROUNDS; round++) {
-      const guest = await createUser("Guest", 1000); // enough for one 700 stay
+      const guest = await createUser("Guest", 1000); // enough for one 770 stay
       const asks = [];
       for (let i = 0; i < 4; i++) {
         const host = await createUser(`Host ${i}`);
@@ -145,8 +145,8 @@ describe("races", () => {
       expect(result.ok).toHaveLength(1);
       expect(new Set(result.codes)).toEqual(new Set(["INSUFFICIENT_POINTS"]));
       expect(await getBalance(db, guest.id)).toEqual({
-        available: 300,
-        held: 700,
+        available: 230,
+        held: 770,
       });
     }
     expect(await auditPoints(db)).toEqual([]);
@@ -181,7 +181,7 @@ describe("races", () => {
       outcomes.add(row!.status);
       if (row!.status === "confirmed") {
         expect(entries[0]!.status).toBe("confirmed");
-        expect(balance).toEqual({ available: 300, held: 700 });
+        expect(balance).toEqual({ available: 230, held: 770 });
       } else {
         expect(row!.status).toBe("withdrawn");
         expect(entries[0]!.status).toBe("cancelled");

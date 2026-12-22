@@ -100,7 +100,7 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
       },
       {
         q: "When are my points taken?",
-        a: "Nothing is taken when you ask. When the host accepts, the points are held; at check-in they move to the host. If the swap is cancelled before check-in, they come back in full.",
+        a: "Nothing is taken when you ask. When the host accepts, the points are held; at check-in they move to the host, except the 10% service fee, which nobody receives. If the swap is cancelled before check-in, they come back in full.",
       },
       {
         q: "Do points expire?",

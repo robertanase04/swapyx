@@ -7,6 +7,7 @@ import {
   listings,
   type Database,
 } from "@swapyx/db";
+import { stayPoints } from "@swapyx/validation";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { isAvailable, lockListings, rethrowOverlap } from "./calendar";
 import { redactContactInfo } from "./contact-filter";
@@ -232,6 +233,7 @@ export async function requestExchange(
     }
 
     let pointsTotal = 0;
+    let pointsFee = 0;
     let hostStay: {
       listingId: string;
       checkIn: string;
@@ -245,7 +247,10 @@ export async function requestExchange(
       if (input.requesterListingId) {
         throw new DomainError("INVALID", "A points stay has no second home.");
       }
-      pointsTotal = nights * listing.pointsPerNight;
+      ({ total: pointsTotal, fee: pointsFee } = stayPoints(
+        listing.pointsPerNight,
+        nights,
+      ));
       const balance = await getBalance(tx, input.requesterId);
       if (balance.available < pointsTotal) {
         throw new DomainError(
@@ -318,6 +323,7 @@ export async function requestExchange(
           hostListingId: listing.id,
           requesterListingId: hostStay?.listingId ?? null,
           pointsTotal,
+          pointsFee,
           expiresAt,
         })
         .returning()) as [Exchange];
@@ -368,6 +374,7 @@ export async function requestExchange(
       hostCheckIn: hostStay?.checkIn ?? null,
       hostCheckOut: hostStay?.checkOut ?? null,
       pointsTotal,
+      pointsFee,
     });
 
     await tx.insert(exchangeEvents).values({
@@ -722,12 +729,13 @@ export async function proposeDates(
     }
 
     // The price per night stays what it was when the request was made.
-    const pointsTotal =
-      exchange.kind === "points"
-        ? (current.pointsTotal /
-            nightsBetween(current.checkIn, current.checkOut)) *
-          nights
-        : 0;
+    const perNight =
+      (current.pointsTotal - current.pointsFee) /
+      nightsBetween(current.checkIn, current.checkOut);
+    const price = stayPoints(perNight, nights);
+    // Requests made before there was a service fee stay without one.
+    const pointsFee = current.pointsFee > 0 ? price.fee : 0;
+    const pointsTotal = price.hostEarns + pointsFee;
     if (pointsTotal > 0 && input.memberId === exchange.requesterId) {
       const balance = await getBalance(tx, input.memberId);
       if (balance.available < pointsTotal) {
@@ -748,6 +756,7 @@ export async function proposeDates(
       hostCheckIn: hostStay?.checkIn ?? null,
       hostCheckOut: hostStay?.checkOut ?? null,
       pointsTotal,
+      pointsFee,
     });
     for (const stay of stays) {
       await tx
@@ -771,6 +780,7 @@ export async function proposeDates(
       .set({
         offerNumber: number,
         pointsTotal,
+        pointsFee,
         expiresAt:
           turnChanges || due < exchange.expiresAt ? due : exchange.expiresAt,
       })
@@ -918,8 +928,12 @@ export async function captureStartedStays(
   today: string = toDateString(new Date()),
 ): Promise<number> {
   parseDate(today, "today");
-  const { rows } = await db.execute<{ id: string; host_id: string }>(sql`
-    select e.id, e.host_id from exchanges e
+  const { rows } = await db.execute<{
+    id: string;
+    host_id: string;
+    points_fee: number;
+  }>(sql`
+    select e.id, e.host_id, e.points_fee from exchanges e
     join points_holds h on h.exchange_id = e.id and h.status = 'held'
     where e.status = 'confirmed' and e.kind = 'points'
       and exists (
@@ -933,6 +947,7 @@ export async function captureStartedStays(
       captureHold(tx, {
         exchangeId: row.id,
         hostId: row.host_id,
+        fee: row.points_fee,
         description: "Stay",
       }),
     );

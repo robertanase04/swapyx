@@ -1,11 +1,19 @@
-import { getBalance, inTransaction, postEntry, type Tx } from "@swapyx/core";
+import {
+  BONUS_POINTS,
+  bonusExpiry,
+  getBalance,
+  inTransaction,
+  postEntry,
+  type Tx,
+} from "@swapyx/core";
 import {
   billingCheckouts,
+  membershipBonuses,
   pointsAccounts,
   stripeEvents,
   subscriptions,
 } from "@swapyx/db";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type Stripe from "stripe";
 import { validate as isUuid } from "uuid";
 import { PRO_PRODUCT } from "./catalog";
@@ -99,6 +107,126 @@ async function syncSubscription(
       trialUsedAt: row.trialUsedAt ?? toDate(subscription.trial_start),
     })
     .where(eq(subscriptions.userId, row.userId));
+}
+
+/**
+ * Points for the first real payment, and for the first yearly one. A trial's
+ * invoice is for nothing, so it gives nothing.
+ */
+async function grantMembershipBonuses(
+  tx: Tx,
+  stripe: Stripe,
+  customerId: string,
+  subscriptionId: string,
+  invoiceId: string,
+): Promise<void> {
+  // The lock makes two invoices of one member wait for each other.
+  const [row] = await tx
+    .select({ userId: subscriptions.userId })
+    .from(subscriptions)
+    .where(eq(subscriptions.stripeCustomerId, customerId))
+    .for("update");
+  if (!row) return;
+  const [invoice, subscription] = await Promise.all([
+    stripe.invoices.retrieve(invoiceId),
+    stripe.subscriptions.retrieve(subscriptionId, {
+      expand: ["default_payment_method"],
+    }),
+  ]);
+  const item = subscription.items.data.find(
+    ({ price }) => idOf(price.product) === PRO_PRODUCT,
+  );
+  if (!item || invoice.status !== "paid" || invoice.amount_paid <= 0) return;
+
+  const method =
+    subscription.default_payment_method as Stripe.PaymentMethod | null;
+  const card =
+    method?.card?.fingerprint ?? method?.sepa_debit?.fingerprint ?? null;
+
+  const bonuses = [
+    { kind: "first_payment", description: "Bonus for your first payment" },
+    ...(item.price.recurring?.interval === "year"
+      ? [{ kind: "yearly", description: "Bonus for the yearly plan" } as const]
+      : []),
+  ] as const;
+  for (const { kind, description } of bonuses) {
+    const [bonus] = await tx
+      .insert(membershipBonuses)
+      .values({
+        userId: row.userId,
+        kind,
+        card,
+        invoiceId,
+        points: BONUS_POINTS,
+      })
+      .onConflictDoNothing()
+      .returning({ id: membershipBonuses.id });
+    if (!bonus) continue;
+    await postEntry(tx, {
+      userId: row.userId,
+      kind: "membership_bonus",
+      amount: BONUS_POINTS,
+      description,
+      idempotencyKey: `membership_bonus:${bonus.id}`,
+      expiresAt: bonusExpiry(new Date()),
+    });
+  }
+}
+
+/** Takes back the bonuses of a membership payment that was returned. */
+async function reverseMembershipBonuses(
+  tx: Tx,
+  stripe: Stripe,
+  charge: Stripe.Charge,
+): Promise<void> {
+  const paymentIntentId = idOf(charge.payment_intent);
+  if (!paymentIntentId) return;
+  if (!charge.refunded) {
+    const { data } = await stripe.disputes.list({
+      charge: charge.id,
+      limit: 10,
+    });
+    if (!data.some(({ status }) => moneyWithdrawn(status))) return;
+  }
+  const { data: payments } = await stripe.invoicePayments.list({
+    payment: { type: "payment_intent", payment_intent: paymentIntentId },
+  });
+  for (const payment of payments) {
+    const returned = await tx
+      .update(membershipBonuses)
+      .set({ reversedAt: new Date() })
+      .where(
+        and(
+          eq(membershipBonuses.invoiceId, idOf(payment.invoice)!),
+          isNull(membershipBonuses.reversedAt),
+        ),
+      )
+      .returning();
+    for (const { id, userId, points } of returned) {
+      if (!userId) continue;
+      await tx
+        .select({ userId: pointsAccounts.userId })
+        .from(pointsAccounts)
+        .where(eq(pointsAccounts.userId, userId))
+        .for("update");
+      const { available } = await getBalance(tx, userId);
+      const amount = Math.min(points, available);
+      if (amount < points) {
+        log("returned_bonus_already_spent", {
+          userId,
+          missing: points - amount,
+        });
+      }
+      if (amount === 0) continue;
+      await postEntry(tx, {
+        userId,
+        kind: "adjustment",
+        amount: -amount,
+        description: "Membership bonus returned with a refund",
+        idempotencyKey: `membership_bonus:${id}:returned`,
+      });
+    }
+  }
 }
 
 async function syncCheckout(
@@ -200,6 +328,7 @@ async function reversePoints(
     if (dispute) {
       log("dispute", { chargeId, dispute: dispute.id, status: dispute.status });
     }
+    await reverseMembershipBonuses(tx, stripe, first);
     return;
   }
   const [row] = await tx
@@ -326,11 +455,20 @@ export function handleStripeEvent(
       }
       case "invoice.paid":
       case "invoice.payment_failed": {
-        const { customer, parent } = event.data.object;
+        const { id, customer, parent } = event.data.object;
         const customerId = idOf(customer);
         const subscriptionId = idOf(parent?.subscription_details?.subscription);
         if (customerId && subscriptionId) {
           await syncSubscription(tx, stripe, customerId, subscriptionId);
+          if (event.type === "invoice.paid") {
+            await grantMembershipBonuses(
+              tx,
+              stripe,
+              customerId,
+              subscriptionId,
+              id,
+            );
+          }
         }
         break;
       }

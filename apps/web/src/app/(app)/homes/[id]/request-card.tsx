@@ -4,6 +4,7 @@ import { ArrowLeftRight, Check, Coins, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
+import { SERVICE_FEE_PERCENT, stayPoints } from "@swapyx/validation";
 import { actionClass } from "@/components/account/ui";
 import { SwapPair } from "@/components/app/swap-pair";
 import type { MemberHome } from "@/modules/account";
@@ -46,7 +47,11 @@ export function RequestCard({
     checkIn && checkOut
       ? Math.max(0, (Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000)
       : 0;
-  const cost = nights * listing.pointsPerNight;
+  const {
+    hostEarns,
+    fee,
+    total: cost,
+  } = stayPoints(listing.pointsPerNight, nights);
   const points = member?.points ?? 0;
   const enough = points >= cost;
   const myHome = member?.homes.find((home) => home.id === homeId);
@@ -226,6 +231,18 @@ export function RequestCard({
                 <dt className="text-muted-foreground">
                   {listing.pointsPerNight} pts × {nights} nights
                 </dt>
+                <dd className="font-semibold tabular-nums">
+                  {hostEarns.toLocaleString("en")} pts
+                </dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">
+                  Service fee ({SERVICE_FEE_PERCENT}%)
+                </dt>
+                <dd className="tabular-nums">{fee.toLocaleString("en")} pts</dd>
+              </div>
+              <div className="flex justify-between border-t pt-2">
+                <dt className="font-semibold">Total</dt>
                 <dd className="font-semibold tabular-nums">
                   {cost.toLocaleString("en")} pts
                 </dd>

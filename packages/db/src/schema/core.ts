@@ -219,8 +219,11 @@ export const exchanges = pgTable(
       () => listings.id,
       { onDelete: "restrict" },
     ),
-    /** Set by the server from the listing's price, never by the client. */
+    /** What the guest pays, service fee included. Set by the server from
+     *  the listing's price, never by the client. */
     pointsTotal: integer("points_total").notNull().default(0),
+    /** The part of pointsTotal the host doesn't receive. */
+    pointsFee: integer("points_fee").notNull().default(0),
     /** Which of exchange_offers is on the table; pointsTotal and the
      *  calendar entries always carry that offer's points and dates. */
     offerNumber: smallint("offer_number").notNull().default(1),
@@ -258,6 +261,10 @@ export const exchanges = pgTable(
       "exchanges_points_match_kind",
       sql`(${t.kind} = 'points' and ${t.pointsTotal} > 0) or (${t.kind} = 'reciprocal' and ${t.pointsTotal} = 0)`,
     ),
+    check(
+      "exchanges_points_fee_in_range",
+      sql`${t.pointsFee} = 0 or (${t.pointsFee} > 0 and ${t.pointsFee} < ${t.pointsTotal})`,
+    ),
   ],
 );
 
@@ -283,6 +290,7 @@ export const exchangeOffers = pgTable(
     hostCheckIn: date("host_check_in"),
     hostCheckOut: date("host_check_out"),
     pointsTotal: integer("points_total").notNull().default(0),
+    pointsFee: integer("points_fee").notNull().default(0),
     createdAt: createdAt(),
   },
   (t) => [

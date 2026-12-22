@@ -4,6 +4,7 @@ import {
   LegalDocument,
   type LegalSection,
 } from "@/components/legal/legal-document";
+import { SERVICE_FEE_PERCENT } from "@swapyx/validation";
 import { operator } from "@/modules/legal";
 
 export const metadata: Metadata = {
@@ -44,12 +45,15 @@ const sections: LegalSection[] = [
       <ul>
         <li>
           <strong>Hosting</strong>: when a guest checks in for a points stay at
-          your home, the points for that stay move to you.
+          your home, the points for that stay move to you, without the service
+          fee the guest paid.
         </li>
         <li>
-          <strong>Bonuses</strong>: for example when you join, complete your
-          profile, or a friend you invited completes a first stay. Each
-          bonus&apos;s conditions are shown where it is offered.
+          <strong>Bonuses</strong>: for example with your first membership
+          payment, or your first payment for a yearly plan. Those two are given
+          once per member and once per card, and are taken back if the payment
+          is refunded. Each bonus&apos;s conditions are shown where it is
+          offered.
         </li>
         <li>
           <strong>Buying</strong>: where offered, you can buy points packs. The
@@ -66,9 +70,11 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          Each host sets a price in points per night. The total for a stay is
-          nights × that price, calculated by Swapyx and shown before you send a
-          request.
+          Each home has a price in points per night. The total for a stay is
+          nights × that price, plus a service fee of {SERVICE_FEE_PERCENT}%,
+          calculated by Swapyx and shown before you send a request. Nobody
+          receives the fee: those points leave the platform, which keeps points
+          worth having.
         </li>
         <li>
           Sending a request holds nothing. When the host accepts, the total is
@@ -76,8 +82,8 @@ const sections: LegalSection[] = [
           yours.
         </li>
         <li>
-          At check-in, the held points move to the host. That is final, except
-          as described in the{" "}
+          At check-in, the held points move to the host, without the service
+          fee. That is final, except as described in the{" "}
           <Link href="/legal/cancellations">Cancellation Policy</Link>.
         </li>
         <li>

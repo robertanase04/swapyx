@@ -40,7 +40,7 @@ const entriesOf = (id: string) =>
   db.select().from(calendarEntries).where(eq(calendarEntries.exchangeId, id));
 
 describe("requesting", () => {
-  it("prices a points stay on the server: nights × points per night", async () => {
+  it("prices a points stay on the server: nights × points per night, plus the fee", async () => {
     const { guest, listing } = await pointsSetup();
     const result = await requestExchange(db, {
       requesterId: guest.id,
@@ -51,7 +51,7 @@ describe("requesting", () => {
       message: NOTE,
       now: NOW,
     });
-    expect(result.pointsTotal).toBe(14 * 50);
+    expect(result.pointsTotal).toBe(14 * 50 + 70);
     expect(await statusOf(result.exchangeId)).toBe("requested");
     const [entry] = await entriesOf(result.exchangeId);
     expect(entry).toMatchObject({ status: "tentative", kind: "stay" });
@@ -240,8 +240,8 @@ describe("answering", () => {
     expect(await statusOf(exchangeId)).toBe("confirmed");
     expect((await entriesOf(exchangeId))[0]!.status).toBe("confirmed");
     expect(await getBalance(db, guest.id)).toEqual({
-      available: 1300,
-      held: 700,
+      available: 1230,
+      held: 770,
     });
     const events = await db
       .select()
@@ -264,8 +264,8 @@ describe("answering", () => {
   });
 
   it("fails acceptance cleanly if the guest spent the points meanwhile", async () => {
-    const { host, guest, exchangeId } = await requested(700);
-    // Spend 1 point elsewhere: 699 left, the stay costs 700.
+    const { host, guest, exchangeId } = await requested(770);
+    // Spend 1 point elsewhere: 769 left, the stay costs 770.
     const other = await createListing((await createUser()).id, {
       pointsPerNight: 1,
       minNights: 1,
@@ -457,7 +457,7 @@ describe("after confirmation", () => {
       reason: "Family emergency",
       today: day(10),
     });
-    expect(pointsReleased).toBe(700);
+    expect(pointsReleased).toBe(770);
     expect(await getBalance(db, guest.id)).toEqual({
       available: 2000,
       held: 0,
@@ -477,20 +477,20 @@ describe("after confirmation", () => {
     ).rejects.toMatchObject({ code: "STAY_STARTED" });
   });
 
-  it("pays the host at check-in, once, then completes after check-out", async () => {
+  it("pays the host at check-in without the fee, once, then completes after check-out", async () => {
     const { host, guest, exchangeId } = await confirmed();
     // The jobs work on the whole database, so look at this swap's balances.
     await captureStartedStays(db, day(29));
     expect(await getBalance(db, guest.id)).toEqual({
-      available: 1300,
-      held: 700,
+      available: 1230,
+      held: 770,
     });
     expect(await getBalance(db, host.id)).toEqual({ available: 0, held: 0 });
 
     await captureStartedStays(db, day(30));
     await captureStartedStays(db, day(31)); // a rerun pays nothing twice
     expect(await getBalance(db, guest.id)).toEqual({
-      available: 1300,
+      available: 1230,
       held: 0,
     });
     expect(await getBalance(db, host.id)).toEqual({ available: 700, held: 0 });

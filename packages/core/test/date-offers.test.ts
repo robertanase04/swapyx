@@ -81,11 +81,12 @@ describe("suggesting other dates", () => {
       checkOut: day(80),
       now: later(10),
     });
-    expect(offer).toEqual({ offerNumber: 2, pointsTotal: 20 * 50 });
+    expect(offer).toEqual({ offerNumber: 2, pointsTotal: 20 * 50 + 100 });
     expect(await load(exchangeId)).toMatchObject({
       status: "requested",
       offerNumber: 2,
-      pointsTotal: 1000,
+      pointsTotal: 1100,
+      pointsFee: 100,
       expiresAt: later(82),
     });
 
@@ -104,8 +105,8 @@ describe("suggesting other dates", () => {
       }),
     ]);
     expect(await getBalance(db, guest.id)).toEqual({
-      available: 1000,
-      held: 1000,
+      available: 900,
+      held: 1100,
     });
   });
 
@@ -275,6 +276,25 @@ describe("suggesting other dates", () => {
     });
     expect(declinedOverlapping).toEqual([]);
     expect((await load(exchangeId)).status).toBe("requested");
+  });
+
+  it("keeps a request made before the service fee without one", async () => {
+    const { host, exchangeId } = await pointsRequest();
+    const old = { pointsTotal: 700, pointsFee: 0 };
+    await db.update(exchanges).set(old).where(eq(exchanges.id, exchangeId));
+    await db
+      .update(exchangeOffers)
+      .set(old)
+      .where(eq(exchangeOffers.exchangeId, exchangeId));
+    const offer = await proposeDates(db, {
+      exchangeId,
+      memberId: host.id,
+      offerNumber: 1,
+      checkIn: day(60),
+      checkOut: day(80),
+      now: NOW,
+    });
+    expect(offer.pointsTotal).toBe(1000);
   });
 
   it("checks the dates like a request does", async () => {

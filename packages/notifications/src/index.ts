@@ -38,6 +38,7 @@ export {
 export {
   handleEvent,
   MESSAGE_EMAIL_WINDOW_MS,
+  sendExpiryReminders,
   sendReviewReminders,
   sendTripReminders,
 } from "./dispatch";

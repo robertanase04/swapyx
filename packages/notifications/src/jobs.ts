@@ -1,5 +1,6 @@
 import {
   completeFinishedExchanges,
+  expireBonuses,
   expireRequests,
   processOutbox,
   publishDueReviews,
@@ -7,6 +8,7 @@ import {
 } from "@swapyx/core";
 import {
   handleEvent,
+  sendExpiryReminders,
   sendReviewReminders,
   sendTripReminders,
 } from "./dispatch";
@@ -27,6 +29,7 @@ export async function runScheduledJobs(
 
   report.expired = await expireRequests(ctx.db, now);
   report.completed = await completeFinishedExchanges(ctx.db, today);
+  report.pointsExpired = await expireBonuses(ctx.db, now);
   report.reviewsPublished = await publishDueReviews(ctx.db, now);
 
   // Deliver what the steps above (and the app since the last run) queued.
@@ -45,6 +48,7 @@ export async function runScheduledJobs(
 
   report.tripReminders = await sendTripReminders(ctx, today);
   report.reviewReminders = await sendReviewReminders(ctx, now);
+  report.expiryReminders = await sendExpiryReminders(ctx, now);
   // Once a day is enough; it's cheap to run every time.
   report.pruned = await pruneEmailDeliveries(ctx.db);
   return report;

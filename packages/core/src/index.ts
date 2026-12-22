@@ -2,7 +2,9 @@ export * from "./errors";
 export { inTransaction, type Executor, type Tx } from "./tx";
 export { nightsBetween, toDateString } from "./dates";
 export { HIDDEN, redactContactInfo } from "./contact-filter";
+export { stayPoints, type StayPoints } from "@swapyx/validation";
 export * from "./points";
+export * from "./bonuses";
 export * from "./calendar";
 export * from "./exchanges";
 export {

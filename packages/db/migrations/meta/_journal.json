@@ -64,6 +64,13 @@
       "when": 1797937969201,
       "tag": "0008_date_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797941474578,
+      "tag": "0009_points_fee_and_bonuses",
+      "breakpoints": true
     }
   ]
 }

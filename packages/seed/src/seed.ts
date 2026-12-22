@@ -27,6 +27,7 @@ import {
   requestExchange,
   respondToReview,
   sendMessage,
+  stayPoints,
   submitReview,
   toDateString,
   withdrawExchange,
@@ -1748,7 +1749,10 @@ async function crowd() {
       await grantPoints(db, {
         userId: m(guest).id,
         kind: "purchase",
-        amount: stayLength(host) * homes.get(host)!.spec.pointsPerNight,
+        amount: stayPoints(
+          homes.get(host)!.spec.pointsPerNight,
+          stayLength(host),
+        ).total,
         description: "Bought points",
         idempotencyKey: `seed:topup:${guest}:${host}:${s}`,
       });

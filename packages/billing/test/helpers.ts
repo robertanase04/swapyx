@@ -26,6 +26,8 @@ export class FakeStripe {
   charges = new Map<string, Fake>();
   disputes = new Map<string, Fake>();
   customers = new Map<string, Fake>();
+  invoices = new Map<string, Fake>();
+  invoicePayments: { invoice: string; payment_intent: string }[] = [];
   created: Stripe.Checkout.SessionCreateParams[] = [];
   /** Runs before a session is returned, such as to deliver a webhook early. */
   onSessionCreated: ((session: Fake) => Promise<void>) | null = null;
@@ -79,6 +81,14 @@ export class FakeStripe {
     },
     subscriptions: {
       retrieve: async (id: string) => this.get(this.subscriptions, id),
+    },
+    invoices: { retrieve: async (id: string) => this.get(this.invoices, id) },
+    invoicePayments: {
+      list: async ({ payment }: { payment: { payment_intent: string } }) => ({
+        data: this.invoicePayments.filter(
+          (p) => p.payment_intent === payment.payment_intent,
+        ),
+      }),
     },
     charges: { retrieve: async (id: string) => this.get(this.charges, id) },
     disputes: {
@@ -138,6 +148,32 @@ export class FakeStripe {
       payment_intent: charge.payment_intent.id,
     });
     return charge;
+  }
+
+  /** An invoice of a subscription is paid; 0 is a trial's. */
+  async payInvoice(subscription: Fake, amount: number) {
+    const invoice = {
+      id: `in_${randomUUID()}`,
+      status: "paid",
+      amount_paid: amount,
+      customer: subscription.customer,
+      parent: { subscription_details: { subscription: subscription.id } },
+    };
+    this.invoices.set(invoice.id, invoice);
+    const charge = {
+      id: `ch_${randomUUID()}`,
+      amount,
+      amount_refunded: 0,
+      refunded: false,
+      payment_intent: { id: `pi_${randomUUID()}`, metadata: {} },
+    };
+    this.charges.set(charge.id, charge);
+    this.invoicePayments.push({
+      invoice: invoice.id,
+      payment_intent: charge.payment_intent.id,
+    });
+    await this.send("invoice.paid", invoice);
+    return { invoice, charge };
   }
 
   subscribe(session: Fake, overrides: Record<string, unknown> = {}) {
