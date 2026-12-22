@@ -68,8 +68,15 @@
     {
       "idx": 9,
       "version": "7",
-      "when": 1797941474578,
-      "tag": "0009_points_fee_and_bonuses",
+      "when": 1797937997206,
+      "tag": "0009_listing_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797941754358,
+      "tag": "0010_points_fee_and_bonuses",
       "breakpoints": true
     }
   ]

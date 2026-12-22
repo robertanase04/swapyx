@@ -9,7 +9,7 @@ export type CookieEntry = {
   name: string;
   purpose: string;
   duration: string;
-  kind: "cookie" | "local storage";
+  kind: "cookie" | "local storage" | "session storage";
   category: "strictly necessary" | "preferences" | "analytics" | "marketing";
   setBy: "Swapyx";
 };
@@ -54,6 +54,24 @@ export const cookieInventory: CookieEntry[] = [
     name: "swapyx.better-auth-passkey",
     purpose: "Holds the one-time challenge while you use a passkey.",
     duration: "5 minutes",
+    kind: "cookie",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+  {
+    name: "swapyx.confirm_email",
+    purpose:
+      "Remembers the address you signed up with while you confirm it, so we can show it and send the link again.",
+    duration: "Until you close the tab",
+    kind: "session storage",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+  {
+    name: "swapyx.test_inbox",
+    purpose:
+      "Only on our test version, where emails aren't sent: holds the confirmation email so it can be shown on screen.",
+    duration: "1 hour",
     kind: "cookie",
     category: "strictly necessary",
     setBy: "Swapyx",

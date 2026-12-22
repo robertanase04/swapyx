@@ -26,11 +26,11 @@ export function AppHeader({ member }: { member: Member | null }) {
               <span className="sr-only">points</span>
             </Link>
             <Link
-              href="/profile"
+              href="/account/homes"
               className="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition hover:bg-secondary sm:inline-flex"
             >
               <House className="size-4" aria-hidden />
-              Your home
+              {member.homes.length > 1 ? "Your homes" : "Your home"}
             </Link>
             <Link
               href="/account"
@@ -45,12 +45,20 @@ export function AppHeader({ member }: { member: Member | null }) {
             </Link>
           </div>
         ) : (
-          <Link
-            href="/sign-in"
-            className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
-          >
-            Sign in
-          </Link>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Link
+              href="/sign-in"
+              className="rounded-full px-3.5 py-2 text-sm font-semibold transition hover:bg-secondary"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/sign-up"
+              className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+            >
+              Join
+            </Link>
+          </div>
         )}
       </div>
     </header>

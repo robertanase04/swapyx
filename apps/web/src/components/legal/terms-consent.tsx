@@ -2,7 +2,6 @@
 
 import { apiErrorSchema } from "@swapyx/validation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -18,7 +17,6 @@ export function TermsConsent({
   version: string;
   next?: string;
 }) {
-  const router = useRouter();
   const [terms, setTerms] = useState(false);
   const [clauses, setClauses] = useState(false);
   const [sending, setSending] = useState(false);
@@ -38,7 +36,8 @@ export function TermsConsent({
         }),
       });
       if (response.ok) {
-        router.push(next);
+        // A full load, so no page drawn before accepting is reused.
+        window.location.assign(next);
         return;
       }
       const failure = apiErrorSchema.safeParse(await response.json());
@@ -116,7 +115,7 @@ export function TermsConsent({
 
       <Button
         size="lg"
-        className="w-full sm:w-auto"
+        className="h-12 w-full rounded-xl px-7 text-base font-semibold sm:w-auto"
         disabled={!terms || !clauses || sending}
         onClick={accept}
       >

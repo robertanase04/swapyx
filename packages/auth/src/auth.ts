@@ -9,9 +9,9 @@ import {
 } from "@swapyx/db";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP, twoFactor } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 
 /**
@@ -27,6 +27,8 @@ import { v7 as uuidv7 } from "uuid";
  */
 
 export type Mail = {
+  /** What it is for, so that a sender can treat them differently. */
+  kind: "confirm_email" | "account_exists" | "reset_password" | "sign_in_code";
   to: string;
   subject: string;
   text: string;
@@ -51,9 +53,36 @@ export type AuthConfig = {
   };
   /** Framework glue, such as nextCookies() in the web app. */
   plugins?: BetterAuthPlugin[];
+  /** False refuses new e-mail and password accounts. Defaults to true. */
+  signUp?: boolean;
   /** Tests turn this off; production keeps it on. */
   rateLimit?: boolean;
 };
+
+const PASSWORD_MIN = 10;
+const NAME_MAX = 50;
+
+/**
+ * Forgets a sign-up that was never confirmed, so that signing up again with
+ * the same address starts over: the newest name and password count, and the
+ * link in the older e-mail stops working. Only accounts nobody ever got
+ * into are removed, not one opened with a social login.
+ */
+async function forgetUnconfirmedSignUp(db: Database, email: string) {
+  await db.delete(users).where(
+    and(
+      eq(users.email, email.toLowerCase()),
+      eq(users.emailVerified, false),
+      eq(users.status, "active"),
+      sql`not exists (select 1 from security_events e where e.user_id = ${users.id})`,
+      sql`not exists (select 1 from sessions s where s.user_id = ${users.id})`,
+      sql`not exists (
+        select 1 from accounts a
+        where a.user_id = ${users.id} and a.provider_id <> 'credential'
+      )`,
+    ),
+  );
+}
 
 export function createAuth(config: AuthConfig) {
   const { db } = config;
@@ -87,16 +116,28 @@ export function createAuth(config: AuthConfig) {
 
     emailAndPassword: {
       enabled: true,
+      disableSignUp: config.signUp === false,
       requireEmailVerification: true,
-      minPasswordLength: 10,
+      minPasswordLength: PASSWORD_MIN,
       maxPasswordLength: 128,
       autoSignIn: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         await config.sendMail({
+          kind: "reset_password",
           to: user.email,
           subject: "Reset your Swapyx password",
           text: `Someone asked to reset your password. If it was you, open this link within an hour:\n\n${url}\n\nIf not, ignore this e-mail; your password stays the same.`,
+        });
+      },
+      // The sign-up form answers the same whether or not the address has an
+      // account; only the owner of the inbox is told.
+      onExistingUserSignUp: async ({ user }) => {
+        await config.sendMail({
+          kind: "account_exists",
+          to: user.email,
+          subject: "You already have a Swapyx account",
+          text: `Someone, probably you, tried to join Swapyx with this address, which already has an account. Sign in instead:\n\n${config.baseURL}/sign-in\n\nIf it wasn't you, ignore this e-mail; nothing has changed.`,
         });
       },
     },
@@ -107,9 +148,10 @@ export function createAuth(config: AuthConfig) {
       expiresIn: 60 * 60 * 24,
       sendVerificationEmail: async ({ user, url }) => {
         await config.sendMail({
+          kind: "confirm_email",
           to: user.email,
           subject: "Confirm your e-mail for Swapyx",
-          text: `Welcome to Swapyx! Confirm your e-mail address:\n\n${url}`,
+          text: `Welcome to Swapyx! Confirm your e-mail address to finish joining. The link works for 24 hours:\n\n${url}\n\nIf you didn't sign up, ignore this e-mail.`,
         });
       },
     },
@@ -152,10 +194,22 @@ export function createAuth(config: AuthConfig) {
       customRules: {
         "/sign-in/email": { window: 60, max: 5 },
         "/sign-up/email": { window: 60, max: 3 },
+        "/send-verification-email": { window: 60, max: 3 },
         "/email-otp/send-verification-otp": { window: 60, max: 3 },
         "/forget-password": { window: 60, max: 3 },
         "/two-factor/verify-totp": { window: 60, max: 5 },
       },
+    },
+
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-up/email" || config.signUp === false) return;
+        const { email, password } = (ctx.body ?? {}) as Record<string, unknown>;
+        // Better Auth refuses these itself, so they must change nothing.
+        if (typeof email !== "string" || typeof password !== "string") return;
+        if (password.length < PASSWORD_MIN) return;
+        await forgetUnconfirmedSignUp(db, email);
+      }),
     },
 
     plugins: [
@@ -165,6 +219,7 @@ export function createAuth(config: AuthConfig) {
         allowedAttempts: 5,
         sendVerificationOTP: async ({ email, otp }) => {
           await config.sendMail({
+            kind: "sign_in_code",
             to: email,
             subject: `${otp} is your Swapyx code`,
             text: `Your sign-in code is ${otp}. It works for 10 minutes. If you didn't ask for it, ignore this e-mail.`,
@@ -179,13 +234,16 @@ export function createAuth(config: AuthConfig) {
     databaseHooks: {
       user: {
         create: {
+          before: async (user) => ({
+            data: { ...user, name: user.name.trim().slice(0, NAME_MAX) },
+          }),
           // Every member gets a public profile and an empty wallet.
           after: async (user) => {
             await db
               .insert(userProfiles)
               .values({
                 userId: user.id,
-                displayName: user.name?.trim() || user.email.split("@")[0]!,
+                displayName: user.name || user.email.split("@")[0]!,
                 avatarUrl: user.image ?? null,
               })
               .onConflictDoNothing();

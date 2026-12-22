@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Mail } from "@swapyx/auth";
 import { getDb } from "@swapyx/db";
 import {
   sendTemplate,
@@ -8,6 +9,9 @@ import {
 } from "@swapyx/notifications";
 import { randomUUID } from "node:crypto";
 import { siteUrl } from "@/lib/site-url";
+import { keepInTestInbox } from "./test-inbox";
+
+export { readTestInbox, type TestMail } from "./test-inbox";
 
 const globalForMail = globalThis as typeof globalThis & {
   swapyxMail?: MailContext;
@@ -40,11 +44,8 @@ export function getMailContext(): MailContext {
 }
 
 /** For @swapyx/auth: sign-in codes, verification and reset links. */
-export async function sendAccountMail(mail: {
-  to: string;
-  subject: string;
-  text: string;
-}): Promise<void> {
+export async function sendAccountMail(mail: Mail): Promise<void> {
+  await keepInTestInbox(mail);
   await sendTemplate(getMailContext(), {
     dedupeKey: `account:${randomUUID()}`,
     to: { email: mail.to },

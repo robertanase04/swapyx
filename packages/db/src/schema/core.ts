@@ -180,6 +180,36 @@ export const listings = pgTable(
   ],
 );
 
+/**
+ * Photos of a home, in the order the owner chose; the first one is the
+ * cover. The files live in object storage in two sizes, already resized and
+ * without the metadata cameras add (such as GPS); only addresses are here.
+ */
+export const listingPhotos = pgTable(
+  "listing_photos",
+  {
+    id: id(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    position: smallint().notNull(),
+    /** Word from PHOTO_ROOMS in @swapyx/validation, such as "workspace". */
+    room: text(),
+    /** Up to 2000 px, for the gallery. */
+    largeUrl: text("large_url").notNull(),
+    /** Up to 900 px, for cards and thumbnails. */
+    cardUrl: text("card_url").notNull(),
+    width: smallint().notNull(),
+    height: smallint().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("listing_photos_listing_idx").on(t.listingId, t.position),
+    check("listing_photos_position", sql`${t.position} >= 0`),
+    check("listing_photos_size", sql`${t.width} > 0 and ${t.height} > 0`),
+  ],
+);
+
 // ── Exchanges ───────────────────────────────────────────────────────────
 
 export const exchangeKind = pgEnum("exchange_kind", [

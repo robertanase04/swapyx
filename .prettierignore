@@ -4,3 +4,4 @@ pnpm-lock.yaml
 .data
 next-env.d.ts
 packages/db/migrations
+apps/web/src/modules/hosting/cities.json

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getBalance, pointsExpiringBy } from "@swapyx/core";
+import { coverPhotoSql, getBalance, pointsExpiringBy } from "@swapyx/core";
 import {
   accounts,
   getDb,
@@ -363,11 +363,14 @@ export async function getOwnHomes(userId: string) {
     description: string;
     house_rules: string[];
     points_per_night: number;
+    accepts_points: boolean;
+    photo_url: string | null;
   }>(sql`
     select id, status, title, city, neighborhood, wifi_mbps, wifi_tested_at,
-           workspace_note, description, house_rules, points_per_night
+           workspace_note, description, house_rules, points_per_night,
+           accepts_points, ${coverPhotoSql("listings")} as photo_url
     from listings
-    where owner_id = ${userId}::uuid
+    where owner_id = ${userId}::uuid and status <> 'archived'
     order by status = 'published' desc, created_at, id
   `);
   return rows;

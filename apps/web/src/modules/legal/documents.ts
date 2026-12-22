@@ -1,3 +1,5 @@
+import { TERMS_VERSION } from "@swapyx/validation";
+
 /**
  * Every legal document, with the version members accept. Bump `version`
  * (a date) when a document changes in a way members must agree to again;
@@ -28,7 +30,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
     title: "Terms of Service",
     summary: "The agreement between you and Swapyx, and between members.",
     href: "/legal/terms",
-    version: "2026-12-22",
+    version: TERMS_VERSION,
     requiresAcceptance: true,
   },
   privacy: {

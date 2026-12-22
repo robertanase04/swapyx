@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   Coins,
   Crown,
+  House,
   Phone,
   ShieldAlert,
   Sparkles,
@@ -21,6 +22,7 @@ import {
   getWallet,
 } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
+import { editorPath } from "@/modules/hosting";
 
 export const metadata: Metadata = { title: "Account · Swapyx" };
 
@@ -92,7 +94,16 @@ export default async function AccountOverview() {
   );
 
   // Only things the member can do today.
+  const draft = homes.find((home) => home.status === "draft");
   const todo = [
+    (draft || homes.length === 0) && {
+      icon: House,
+      title: draft ? "Finish and publish your home" : "Add your home",
+      body: draft
+        ? `Your home in ${draft.city} is a draft that only you can see.`
+        : "With a home you can swap directly and earn points by hosting.",
+      href: draft ? editorPath(draft.id) : "/homes/new",
+    },
     !(profile?.bio && profile.work) && {
       icon: Sparkles,
       title: "Tell others about yourself",

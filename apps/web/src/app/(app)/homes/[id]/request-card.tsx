@@ -162,7 +162,13 @@ export function RequestCard({
         <p className="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
           You need a published home to offer a swap.
           {listing.swapTypes.includes("points") &&
-            " You can use points instead."}
+            " You can use points instead."}{" "}
+          <Link
+            href="/account/homes"
+            className="font-semibold underline underline-offset-2"
+          >
+            Go to your homes
+          </Link>
         </p>
       ) : (
         <form

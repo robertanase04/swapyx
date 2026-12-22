@@ -33,3 +33,4 @@ export {
   recordAcceptance,
   submitReport,
 } from "./legal";
+export * from "./hosting";

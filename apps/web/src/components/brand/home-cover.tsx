@@ -1,10 +1,12 @@
+import { cn } from "cn";
+import Image from "next/image";
 import { useId } from "react";
 import type { CoverScene } from "@/modules/listings";
 
 /**
  * A home's illustrated cover: the view from its desk, through its window.
  * Every scene shares the same desk and laptop, so the covers read as one
- * family. Real photos will sit beside these once hosts upload them.
+ * family. A home with photos shows its first one instead.
  */
 
 const INK = "#131c3a";
@@ -179,6 +181,18 @@ export function HomeCover({
   title?: string;
 }) {
   const id = useId();
+  if (scene.photo) {
+    return (
+      <Image
+        src={scene.photo}
+        alt={title ?? ""}
+        width={900}
+        height={675}
+        unoptimized
+        className={cn("object-cover", className)}
+      />
+    );
+  }
   const clip = `window-${id}`;
   const lit = scene.light === "moon" ? "#ffd9a0" : "rgb(255 255 255 / 0.75)";
 

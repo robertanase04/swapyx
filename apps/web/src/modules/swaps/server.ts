@@ -1,6 +1,11 @@
 import "server-only";
 
-import { busyRanges, nightsBetween, toDateString } from "@swapyx/core";
+import {
+  busyRanges,
+  coverPhotoSql,
+  nightsBetween,
+  toDateString,
+} from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import { sql, type SQL } from "drizzle-orm";
 import { initialsOf, toneFor } from "@/modules/search";
@@ -18,6 +23,7 @@ export type Stay = {
   listingId: string;
   title: string;
   city: string;
+  photoUrl: string | null;
   checkIn: string;
   checkOut: string;
   nights: number;
@@ -76,6 +82,7 @@ type Row = {
   host_listing_id: string;
   host_title: string;
   host_city: string;
+  host_photo: string | null;
   host_check_in: string | null;
   host_check_out: string | null;
   host_min: number;
@@ -85,6 +92,7 @@ type Row = {
   own_listing_id: string | null;
   own_title: string | null;
   own_city: string | null;
+  own_photo: string | null;
   own_check_in: string | null;
   own_check_out: string | null;
   own_min: number | null;
@@ -100,6 +108,7 @@ function stay(
   listingId: string | null,
   title: string | null,
   city: string | null,
+  photoUrl: string | null,
   checkIn: string | null,
   checkOut: string | null,
   minNights: number | null,
@@ -112,6 +121,7 @@ function stay(
     listingId,
     title: title ?? "",
     city: city ?? "",
+    photoUrl,
     checkIn,
     checkOut,
     nights: nightsBetween(checkIn, checkOut),
@@ -146,8 +156,10 @@ async function loadSwaps(
            e.points_total, e.points_fee, e.expires_at, e.updated_at, e.completed_at,
            other.id as other_id, p.display_name as other_name,
            hl.id as host_listing_id, hl.title as host_title, hl.city as host_city,
+           ${coverPhotoSql("hl")} as host_photo,
            hs.check_in as host_check_in, hs.check_out as host_check_out,
            ol.id as own_listing_id, ol.title as own_title, ol.city as own_city,
+           ${coverPhotoSql("ol")} as own_photo,
            os.check_in as own_check_in, os.check_out as own_check_out,
            m.body as message_body, m.sender_id = ${userId}::uuid as message_mine,
            m.created_at as message_at
@@ -190,6 +202,7 @@ async function loadSwaps(
       row.host_listing_id,
       row.host_title,
       row.host_city,
+      row.host_photo,
       row.host_check_in,
       row.host_check_out,
       row.host_min,
@@ -201,6 +214,7 @@ async function loadSwaps(
       row.own_listing_id,
       row.own_title,
       row.own_city,
+      row.own_photo,
       row.own_check_in,
       row.own_check_out,
       row.own_min,
