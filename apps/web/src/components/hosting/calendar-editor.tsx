@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import type { HomeCalendarEntry } from "@swapyx/core";
 import { ChevronDown, X } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
@@ -7,7 +8,7 @@ import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
 import { formatDate, formatStay } from "@/lib/format";
 import { setDates } from "@/modules/hosting";
-import { OFFLINE, SaveBar } from "./form";
+import { SaveBar } from "./form";
 
 const DAY = 86_400_000;
 const addDays = (date: string, days: number) =>
@@ -114,9 +115,9 @@ export function CalendarEditor({
         checkIn: first,
         checkOut,
         closed,
-      }).catch(() => null);
-      if (result?.ok) clear();
-      else setError(result?.error ?? OFFLINE);
+      }).catch(actionFailed);
+      if (result.ok) clear();
+      else setError(result.error);
     });
   }
 

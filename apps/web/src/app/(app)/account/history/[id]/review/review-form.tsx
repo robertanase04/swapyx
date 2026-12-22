@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { Check, EyeOff, Lock, Star } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
@@ -198,9 +199,9 @@ export function ReviewForm({
             ratings: aspects,
             body,
             privateNote: note,
-          }).catch(() => null);
-          if (!result?.ok) {
-            setFailure(result?.error ?? "Check your connection and try again.");
+          }).catch(actionFailed);
+          if (!result.ok) {
+            setFailure(result.error);
           }
         });
       }}

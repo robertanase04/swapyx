@@ -1,12 +1,13 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { homeStartSchema, type HomeStart } from "@swapyx/validation";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { actionClass } from "@/components/account/ui";
 import { editorPath, startHome } from "@/modules/hosting";
 import { CityPicker, type ChosenCity } from "./city-picker";
-import { errorsOf, OFFLINE, SaveBar, type FieldErrors } from "./form";
+import { errorsOf, SaveBar, type FieldErrors } from "./form";
 import { HomeTypePicker, RoomSteppers, withType } from "./home-basics";
 
 /** The three questions that make a draft; the rest waits in the editor. */
@@ -37,9 +38,9 @@ export function StartForm() {
     }
     setFailure(null);
     start(async () => {
-      const result = await startHome(parsed.data).catch(() => null);
-      if (result?.ok) router.replace(editorPath(result.id, "about"));
-      else setFailure(result?.error ?? OFFLINE);
+      const result = await startHome(parsed.data).catch(actionFailed);
+      if (result.ok) router.replace(editorPath(result.id, "about"));
+      else setFailure(result.error);
     });
   }
 

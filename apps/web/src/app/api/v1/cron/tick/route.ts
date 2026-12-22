@@ -1,4 +1,4 @@
-import { runScheduledJobs } from "@swapyx/notifications";
+import { runSteps, scheduledJobs } from "@swapyx/notifications";
 import { apiError } from "@/lib/api-response";
 import { settleRefunds } from "@/modules/billing/server";
 import { deletePhotosThatAreDue } from "@/modules/identity/server";
@@ -6,32 +6,38 @@ import { getMailContext } from "@/modules/notifications/server";
 
 // Has photos of identity documents deleted, returns money that is due,
 // expires requests, completes stays, publishes reviews, sends the queued
-// e-mails and the reminders. Call it every few minutes from a scheduler
-// (Vercel Cron, or any cron with the header below). Safe to call twice.
+// e-mails and the reminders. The schedule is in apps/web/vercel.json; any
+// other scheduler works too, with the header below. Safe to call twice.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export async function GET(request: Request) {
+function mayRun(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
-  const devOpen = process.env.NODE_ENV !== "production" && !secret;
-  if (
-    !devOpen &&
-    request.headers.get("authorization") !== `Bearer ${secret ?? ""}`
-  ) {
+  if (!secret) return process.env.NODE_ENV !== "production";
+  return request.headers.get("authorization") === `Bearer ${secret}`;
+}
+
+export async function GET(request: Request) {
+  if (!mayRun(request)) {
     return apiError(401, "unauthorized", "Missing or wrong cron secret.");
   }
   const started = Date.now();
-  // First, so that a problem with e-mails can't keep photos from going or
-  // money from being returned.
-  const photosDeleted = await deletePhotosThatAreDue();
-  const refunds = await settleRefunds();
-  const report = {
-    photosDeleted,
-    refunds,
-    ...(await runScheduledJobs(getMailContext())),
-  };
+  const { report, broken } = await runSteps({
+    photosDeleted: deletePhotosThatAreDue,
+    refunds: settleRefunds,
+    ...scheduledJobs(getMailContext()),
+  });
   console.info(
-    JSON.stringify({ event: "cron.tick", ms: Date.now() - started, ...report }),
+    JSON.stringify({
+      event: "cron.tick",
+      ms: Date.now() - started,
+      ...report,
+      broken,
+    }),
   );
-  return Response.json({ data: report });
+  // Marks the run as failed in Vercel's history of the schedule.
+  return Response.json(
+    { data: { ...report, broken } },
+    { status: broken.length > 0 ? 500 : 200 },
+  );
 }

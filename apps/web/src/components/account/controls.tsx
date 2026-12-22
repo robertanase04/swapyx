@@ -1,11 +1,10 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import type { ActionResult } from "@/lib/action-result";
 import { actionClass } from "./ui";
-
-const OFFLINE = "Check your connection and try again.";
 
 /** An on/off switch that saves as it moves, and moves back if it can't. */
 export function Toggle({
@@ -27,14 +26,15 @@ export function Toggle({
   const [saving, start] = useTransition();
 
   function flip() {
+    if (!action) return;
     const wanted = !on;
     setOn(wanted);
     setError(null);
     start(async () => {
-      const result = await action?.(wanted).catch(() => null);
-      if (result?.ok) return;
+      const result = await action(wanted).catch(actionFailed);
+      if (result.ok) return;
       setOn(!wanted);
-      setError(result ? result.error : OFFLINE);
+      setError(result.error);
     });
   }
 
@@ -111,10 +111,10 @@ export function ChoiceRow({
             setCurrent(wanted);
             setError(null);
             start(async () => {
-              const result = await action(wanted).catch(() => null);
-              if (result?.ok) return;
+              const result = await action(wanted).catch(actionFailed);
+              if (result.ok) return;
               setCurrent(before);
-              setError(result ? result.error : OFFLINE);
+              setError(result.error);
             });
           }}
           className="h-10 min-w-48 rounded-xl border border-input bg-card px-3 font-medium"
@@ -214,12 +214,12 @@ export function EditableRow({
               new FormData(event.currentTarget).get("value"),
             );
             start(async () => {
-              const result = await action(wanted).catch(() => null);
-              if (result?.ok) {
+              const result = await action(wanted).catch(actionFailed);
+              if (result.ok) {
                 setError(null);
                 setEditing(false);
               } else {
-                setError(result ? result.error : OFFLINE);
+                setError(result.error);
               }
             });
           }}

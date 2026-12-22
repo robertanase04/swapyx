@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { Camera, Video } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
@@ -42,13 +43,9 @@ export function IdentityCheck({
     action: () => Promise<ActionResult | { ok: true; url: string }>,
   ) =>
     start(async () => {
-      const result = await action().catch(() => null);
-      setError(
-        result?.ok
-          ? null
-          : (result?.error ?? "Check your connection and try again."),
-      );
-      if (result?.ok && "url" in result) window.location.assign(result.url);
+      const result = await action().catch(actionFailed);
+      setError(result.ok ? null : result.error);
+      if (result.ok && "url" in result) window.location.assign(result.url);
     });
 
   const problem = error && (

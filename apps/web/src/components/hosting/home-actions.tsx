@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useState, useTransition } from "react";
@@ -7,7 +8,6 @@ import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
 import type { ActionResult } from "@/lib/action-result";
 import { pause, publish, remove } from "@/modules/hosting";
-import { OFFLINE } from "./form";
 
 function useHomeAction(listingId: string) {
   const [error, setError] = useState<string | null>(null);
@@ -17,9 +17,9 @@ function useHomeAction(listingId: string) {
     then?: () => void,
   ) =>
     start(async () => {
-      const result = await action(listingId).catch(() => null);
-      setError(result?.ok ? null : (result?.error ?? OFFLINE));
-      if (result?.ok) then?.();
+      const result = await action(listingId).catch(actionFailed);
+      setError(result.ok ? null : result.error);
+      if (result.ok) then?.();
     });
   return { error, pending, run };
 }

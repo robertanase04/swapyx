@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { ArrowRight, CalendarClock, X } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { cn } from "cn";
@@ -211,12 +212,12 @@ export function SuggestDates({
           ? { hostCheckIn: hostDates.checkIn, hostCheckOut: hostDates.checkOut }
           : {}),
         note,
-      }).catch(() => null);
-      if (result?.ok) {
+      }).catch(actionFailed);
+      if (result.ok) {
         setNote("");
         dialog.current?.close();
       } else {
-        setError(result?.error ?? "Check your connection and try again.");
+        setError(result.error);
       }
     });
   }

@@ -1,5 +1,7 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
+import type { ActionResult } from "@/lib/action-result";
 import { PHOTO_ROOMS, PHOTOS_MAX, PHOTOS_MIN } from "@swapyx/validation";
 import {
   ArrowLeft,
@@ -128,17 +130,14 @@ export function PhotoManager({
   }
 
   /** Shows a change at once, and takes it back if it can't be saved. */
-  async function apply(
-    next: EditorPhoto[],
-    save: () => Promise<{ ok: boolean; error?: string }>,
-  ) {
+  async function apply(next: EditorPhoto[], save: () => Promise<ActionResult>) {
     const before = photos;
     setPhotos(next);
     setProblems([]);
-    const result = await save().catch(() => null);
-    if (result?.ok) return;
+    const result = await save().catch(actionFailed);
+    if (result.ok) return;
     setPhotos(before);
-    setProblems([result?.error ?? OFFLINE]);
+    setProblems([result.error]);
   }
 
   function move(id: string, to: number) {

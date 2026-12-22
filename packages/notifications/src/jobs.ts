@@ -14,42 +14,67 @@ import {
 } from "./dispatch";
 import { pruneEmailDeliveries, type MailContext } from "./send";
 
+/** What a run did, and the steps that broke and have to be looked at. */
+export type JobsResult = {
+  report: Record<string, number>;
+  broken: string[];
+};
+
 /**
- * Everything that runs on a clock, in one call, so one cron entry
- * (GET /api/v1/cron/tick, every few minutes) is enough. Each step is safe
- * to run again or at the same time on two servers, so a cron that fires
- * twice or a slow run that overlaps the next does no harm.
+ * Runs the steps one after the other. One that throws is logged and noted,
+ * and the rest still run: the scheduler doesn't retry, so otherwise one bad
+ * row could hold up everything behind it for good.
  */
-export async function runScheduledJobs(
+export async function runSteps(
+  steps: Record<string, () => Promise<number>>,
+): Promise<JobsResult> {
+  const result: JobsResult = { report: {}, broken: [] };
+  for (const [name, step] of Object.entries(steps)) {
+    try {
+      result.report[name] = await step();
+    } catch (error) {
+      console.error(`Scheduled job "${name}" failed`, error);
+      result.broken.push(name);
+    }
+  }
+  return result;
+}
+
+/**
+ * Everything that runs on a clock, for one call to GET /api/v1/cron/tick.
+ * Each step is safe to run again or at the same time on two servers, so a
+ * schedule that fires twice or a slow run that overlaps the next does no
+ * harm.
+ */
+export function scheduledJobs(
   ctx: MailContext,
   now: Date = new Date(),
-): Promise<Record<string, number>> {
+): Record<string, () => Promise<number>> {
   const today = toDateString(now);
-  const report: Record<string, number> = {};
-
-  report.expired = await expireRequests(ctx.db, now);
-  report.completed = await completeFinishedExchanges(ctx.db, today);
-  report.pointsExpired = await expireBonuses(ctx.db, now);
-  report.reviewsPublished = await publishDueReviews(ctx.db, now);
-
-  // Deliver what the steps above (and the app since the last run) queued.
-  let delivered = 0;
-  let failed = 0;
-  for (let round = 0; round < 10; round++) {
-    const result = await processOutbox(ctx.db, (event) =>
-      handleEvent(ctx, event),
-    );
-    delivered += result.delivered;
-    failed += result.failed;
-    if (result.delivered + result.failed < 50) break;
-  }
-  report.outboxDelivered = delivered;
-  report.outboxFailed = failed;
-
-  report.tripReminders = await sendTripReminders(ctx, today);
-  report.reviewReminders = await sendReviewReminders(ctx, now);
-  report.expiryReminders = await sendExpiryReminders(ctx, now);
-  // Once a day is enough; it's cheap to run every time.
-  report.pruned = await pruneEmailDeliveries(ctx.db);
-  return report;
+  let outboxFailed = 0;
+  return {
+    expired: () => expireRequests(ctx.db, now),
+    completed: () => completeFinishedExchanges(ctx.db, today),
+    pointsExpired: () => expireBonuses(ctx.db, now),
+    reviewsPublished: () => publishDueReviews(ctx.db, now),
+    // Deliver what the steps above (and the app since the last run) queued.
+    outboxDelivered: async () => {
+      let delivered = 0;
+      for (let round = 0; round < 10; round++) {
+        const result = await processOutbox(ctx.db, (event) =>
+          handleEvent(ctx, event),
+        );
+        delivered += result.delivered;
+        outboxFailed += result.failed;
+        if (result.delivered + result.failed < 50) break;
+      }
+      return delivered;
+    },
+    outboxFailed: async () => outboxFailed,
+    tripReminders: () => sendTripReminders(ctx, today),
+    reviewReminders: () => sendReviewReminders(ctx, now),
+    expiryReminders: () => sendExpiryReminders(ctx, now),
+    // Once a day is enough; it's cheap to run every time.
+    pruned: () => pruneEmailDeliveries(ctx.db),
+  };
 }
