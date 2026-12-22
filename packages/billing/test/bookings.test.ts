@@ -198,14 +198,24 @@ describe("when a paid stay can't happen", () => {
 
   it("returns the money if the dates went to someone else", async () => {
     const { guest, host, home, exchangeId } = await awaitingPayment();
+    // Dates the host only suggested aren't kept.
+    await proposeDates(db, {
+      exchangeId,
+      memberId: host.id,
+      offerNumber: 1,
+      checkIn: day(60),
+      checkOut: day(70),
+      note: "",
+      mayBuyPoints: true,
+    });
     const session = await stripe.openBooking(guest, exchangeId, FULL_PRICE);
     const quicker = await createMember(TOTAL);
     const other = await requestExchange(db, {
       kind: "points",
       requesterId: quicker.id,
       hostListingId: home.id,
-      checkIn: day(30),
-      checkOut: day(40),
+      checkIn: day(60),
+      checkOut: day(70),
       message: "Hi! I would love to stay for a while.",
     });
     await acceptExchange(db, {

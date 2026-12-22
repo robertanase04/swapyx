@@ -124,6 +124,7 @@ function ToPay({ swap }: { swap: Swap }) {
           ? `${swap.other.name} said yes. `
           : `${swap.other.name} is happy with these dates. `}
         You need {points.toLocaleString("en")} more points to confirm.
+        {swap.awaitingPayment && " The dates are kept for you until then."}
       </p>
       {amount === null ? (
         <p className="mt-1 text-muted-foreground">

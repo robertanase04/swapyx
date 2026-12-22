@@ -85,9 +85,10 @@ const sections: LegalSection[] = [
         </li>
         <li>
           If you have too few points when the host accepts, you have 24 hours,
-          or until check-in if that is sooner, to buy the missing ones. The stay
-          is confirmed, and the dates are yours, only once you do. If the dates
-          are taken before your payment arrives, we refund it in full.
+          or until check-in if that is sooner, to buy the missing ones. The
+          dates are kept for you until then, and the stay is confirmed once you
+          pay. If the stay can no longer be confirmed when your payment arrives,
+          we refund it in full.
         </li>
         <li>
           At check-in, the held points move to the host, without the service

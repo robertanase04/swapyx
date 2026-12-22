@@ -190,7 +190,7 @@ export const templates = {
         ],
         details: swapDetails(d),
         cta: { label: "See the price", url: swapUrl(d, url) },
-        footnote: `If you don't within ${d.hoursToPay} hours, the request closes and you pay nothing. The dates aren't kept for you until then.`,
+        footnote: `If you don't within ${d.hoursToPay} hours, the request closes and you pay nothing. The dates are kept for you until then.`,
       },
     }),
   }),

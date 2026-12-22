@@ -21,6 +21,8 @@ import {
   expireRequests,
   getBalance,
   getContactDetails,
+  isAvailable,
+  proposeDates,
   requestExchange,
   unblockDates,
   withdrawExchange,
@@ -427,6 +429,62 @@ describe("a guest short of points", () => {
     await expect(accept(exchangeId, guest.id)).rejects.toMatchObject({
       code: "INSUFFICIENT_POINTS",
     });
+  });
+
+  it("keeps the dates while they pay, and frees them after", async () => {
+    const { host, guest, home, exchangeId } = await ask(100);
+    const rival = await createUser("Rival", 5000);
+    const other = await requestExchange(db, {
+      kind: "points",
+      requesterId: rival.id,
+      hostListingId: home.id,
+      checkIn: day(35),
+      checkOut: day(45),
+      message: NOTE,
+      now: NOW,
+    });
+    await accept(exchangeId, host.id);
+    expect(await isAvailable(db, home.id, day(30), day(40))).toBe(false);
+    await expect(accept(other.exchangeId, host.id)).rejects.toMatchObject({
+      code: "DATES_UNAVAILABLE",
+    });
+    // Moving by a day isn't blocked by their own dates, and frees them.
+    await proposeDates(db, {
+      exchangeId,
+      memberId: guest.id,
+      offerNumber: 1,
+      checkIn: day(31),
+      checkOut: day(41),
+      mayBuyPoints: true,
+      now: NOW,
+    });
+    expect(await isAvailable(db, home.id, day(30), day(41))).toBe(true);
+    await acceptExchange(db, {
+      exchangeId,
+      memberId: host.id,
+      mayBuyPoints: true,
+      now: NOW,
+    });
+    expect(await isAvailable(db, home.id, day(31), day(41))).toBe(false);
+    // Time is up, and the job that closes requests hasn't run.
+    await db
+      .update(exchanges)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(exchanges.id, exchangeId));
+    expect(await isAvailable(db, home.id, day(31), day(41))).toBe(true);
+    await acceptExchange(db, {
+      exchangeId: other.exchangeId,
+      memberId: host.id,
+      now: NOW,
+    });
+    expect(await isAvailable(db, home.id, day(35), day(45))).toBe(false);
+  });
+
+  it("frees the dates when the request closes", async () => {
+    const { host, home, exchangeId } = await ask(100);
+    await accept(exchangeId, host.id);
+    await declineExchange(db, { exchangeId, hostId: host.id });
+    expect(await isAvailable(db, home.id, day(30), day(40))).toBe(true);
   });
 
   it("confirms with points earned meanwhile, but never before the host's yes", async () => {

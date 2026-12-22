@@ -152,7 +152,7 @@ async function afterTransition(
 
 /**
  * Closes an open request (declined, withdrawn or expired) and frees its
- * tentative dates. Returns false if it was no longer open.
+ * dates. Returns false if it was no longer open.
  */
 async function closeRequest(
   tx: Tx,
@@ -171,12 +171,7 @@ async function closeRequest(
   await tx
     .update(calendarEntries)
     .set({ status: "cancelled" })
-    .where(
-      and(
-        eq(calendarEntries.exchangeId, exchangeId),
-        eq(calendarEntries.status, "tentative"),
-      ),
-    );
+    .where(eq(calendarEntries.exchangeId, exchangeId));
   await afterTransition(tx, closed, "requested", to, actorId, reason);
   return true;
 }
@@ -640,6 +635,15 @@ async function waitForPayment(
   ) {
     throw new DomainError("DATES_UNAVAILABLE", "Those dates are taken.");
   }
+  // Nobody else can take the dates while the guest pays.
+  try {
+    await tx
+      .update(calendarEntries)
+      .set({ status: "confirmed" })
+      .where(eq(calendarEntries.exchangeId, exchange.id));
+  } catch (error) {
+    rethrowOverlap(error);
+  }
   await tx
     .update(exchanges)
     .set({
@@ -657,7 +661,7 @@ async function waitForPayment(
     await postSystemMessage(
       tx,
       conversationId,
-      "The host said yes. The stay is confirmed once the guest buys the missing points, within 24 hours.",
+      "The host said yes. The dates are kept for up to 24 hours, and the stay is confirmed once the guest buys the missing points.",
       exchange.hostId,
     );
   }
@@ -821,6 +825,14 @@ export async function proposeDates(
       current.hostCheckOut === (hostStay?.checkOut ?? null)
     ) {
       throw new DomainError("INVALID", "Those are the dates you have now.");
+    }
+
+    // Dates kept while the guest was to pay are free again.
+    if (exchange.hostAcceptedOffer === current.number) {
+      await tx
+        .update(calendarEntries)
+        .set({ status: "tentative" })
+        .where(eq(calendarEntries.exchangeId, exchange.id));
     }
 
     for (const stay of stays) {

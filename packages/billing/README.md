@@ -18,7 +18,7 @@ points before they can ask for a stay.
 
 Points are sold only for a stay, never to keep. A guest who is short asks as
 usual and pays nothing. When the host accepts, the request waits up to 24
-hours; the guest pays for the missing points, and that payment credits them
+hours with the dates kept; the guest pays for the missing points, and that payment credits them
 and confirms the stay in one transaction. If the host suggested the dates, the
 guest can pay at once.
 
