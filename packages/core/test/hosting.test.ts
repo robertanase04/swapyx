@@ -1,8 +1,11 @@
 import { calendarEntries, listings } from "@swapyx/db";
 import {
+  AMENITIES,
   homeAboutSchema,
   homeComfortsSchema,
   homeTermsSchema,
+  NIGHT_POINTS_MAX,
+  nightPoints,
   PHOTOS_MAX,
   PHOTOS_MIN,
 } from "@swapyx/validation";
@@ -11,7 +14,6 @@ import { describe, expect, it } from "vitest";
 import {
   acceptExchange,
   addPhoto,
-  comparePoints,
   createHome,
   getOwnHome,
   homeCalendar,
@@ -23,6 +25,7 @@ import {
   publishHome,
   recordWifiTest,
   removeHome,
+  repriceHomes,
   removePhoto,
   requestExchange,
   setClosedDates,
@@ -227,7 +230,6 @@ describe("writing a home", () => {
         .safeParse({
           acceptsSwaps: false,
           acceptsPoints: false,
-          pointsPerNight: 40,
           minNights: 30,
           maxNights: 7,
         })
@@ -460,24 +462,64 @@ describe("closing dates", () => {
   });
 });
 
-describe("comparing points", () => {
-  it("uses the same country when it has enough homes", async () => {
-    const host = await createUser("Hosts");
-    for (const pointsPerNight of [20, 30, 40, 50, 60]) {
-      await createListing(host.id, { countryCode: "IS", pointsPerNight });
-    }
-    const own = await draft();
+describe("points per night", () => {
+  const price = async (listingId: string) => {
     const [home] = await db
-      .update(listings)
-      .set({ countryCode: "IS" })
-      .where(eq(listings.id, own.listingId))
-      .returning();
-    expect(await comparePoints(db, home!)).toEqual({
-      homes: 5,
-      low: 30,
-      middle: 40,
-      high: 50,
-      inCountry: true,
+      .select()
+      .from(listings)
+      .where(eq(listings.id, listingId));
+    return home!;
+  };
+
+  it("follows what the owner saves about the home", async () => {
+    const own = await draft();
+    const before = await price(own.listingId);
+    expect(before.pointsPerNight).toBe(nightPoints(before).perNight);
+    await updateHome(db, {
+      ...own,
+      version: before.version,
+      section: "about",
+      values: { ...ABOUT, bedrooms: before.bedrooms + 1 },
     });
+    const after = await price(own.listingId);
+    expect(after.pointsPerNight).toBeGreaterThan(before.pointsPerNight);
+    expect(after.pointsPerNight).toBe(nightPoints(after).perNight);
+  });
+
+  it("is worked out again for homes with an older price", async () => {
+    const owner = await createUser("Old price");
+    const old = await createListing(owner.id, { pointsPerNight: 40 });
+    while (await repriceHomes(db));
+    const home = await price(old.id);
+    expect(home.pointsPerNight).toBe(nightPoints(home).perNight);
+    // An editor that was open meanwhile can still save.
+    expect(home.version).toBe(old.version);
+  });
+
+  it("grows with place, size and extras, within limits", () => {
+    const home = {
+      homeType: "apartment" as const,
+      bedrooms: 1,
+      city: "Iași",
+      countryCode: "RO",
+      hasOfficeWithDoor: false,
+      amenities: [] as string[],
+    };
+    const of = (change: Partial<typeof home>) => {
+      const points = nightPoints({ ...home, ...change });
+      const { perNight, placePoints, sizePoints, extraPoints } = points;
+      expect(placePoints + sizePoints + extraPoints).toBe(perNight);
+      expect(perNight % 10).toBe(0);
+      return perNight;
+    };
+    expect(of({})).toBe(500);
+    expect(of({ city: "BUCUREŞTI " })).toBe(600);
+    expect(of({ bedrooms: 0 })).toBeLessThan(500);
+    expect(of({ bedrooms: 3 })).toBe(850);
+    const all = of({ amenities: [...AMENITIES], hasOfficeWithDoor: true });
+    expect(all).toBe(600);
+    expect(of({ bedrooms: 20, countryCode: "CH", city: "Zürich" })).toBe(
+      NIGHT_POINTS_MAX,
+    );
   });
 });

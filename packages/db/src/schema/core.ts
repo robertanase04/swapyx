@@ -118,7 +118,11 @@ export const listings = pgTable(
     hasOfficeWithDoor: boolean("has_office_with_door").notNull().default(false),
     acceptsSwaps: boolean("accepts_swaps").notNull().default(true),
     acceptsPoints: boolean("accepts_points").notNull().default(true),
+    /** Worked out by nightPoints() in @swapyx/validation, never typed in. */
     pointsPerNight: integer("points_per_night").notNull(),
+    /** The PRICING_VERSION behind pointsPerNight; an older one is worked
+     *  out again by a timed job. */
+    pointsFormula: smallint("points_formula").notNull().default(0),
     minNights: smallint("min_nights").notNull().default(7),
     maxNights: smallint("max_nights").notNull().default(180),
     /** Average of published reviews of this home; kept by reviews.ts. */
@@ -249,11 +253,18 @@ export const exchanges = pgTable(
       () => listings.id,
       { onDelete: "restrict" },
     ),
-    /** What the guest pays, service fee included. Set by the server from
-     *  the listing's price, never by the client. */
+    /** What is paid, service fee included: the whole stay, or in a swap
+     *  the difference between the two stays, 0 if they waive it. Set by the
+     *  server from the homes' prices, never by the client. */
     pointsTotal: integer("points_total").notNull().default(0),
-    /** The part of pointsTotal the host doesn't receive. */
+    /** The part of pointsTotal nobody receives. */
     pointsFee: integer("points_fee").notNull().default(0),
+    /** Swaps only: the host gets the better stay, so the host pays. */
+    pointsFromHost: boolean("points_from_host").notNull().default(false),
+    /** Points a night of each home when the request was made; other dates
+     *  are priced with these. Null on requests older than the columns. */
+    hostHomePoints: integer("host_home_points"),
+    requesterHomePoints: integer("requester_home_points"),
     /** Which of exchange_offers is on the table; pointsTotal and the
      *  calendar entries always carry that offer's points and dates. */
     offerNumber: smallint("offer_number").notNull().default(1),
@@ -292,7 +303,7 @@ export const exchanges = pgTable(
     ),
     check(
       "exchanges_points_match_kind",
-      sql`(${t.kind} = 'points' and ${t.pointsTotal} > 0) or (${t.kind} = 'reciprocal' and ${t.pointsTotal} = 0)`,
+      sql`(${t.kind} = 'points' and ${t.pointsTotal} > 0 and not ${t.pointsFromHost}) or (${t.kind} = 'reciprocal' and ${t.pointsTotal} >= 0)`,
     ),
     check(
       "exchanges_points_fee_in_range",
@@ -324,6 +335,7 @@ export const exchangeOffers = pgTable(
     hostCheckOut: date("host_check_out"),
     pointsTotal: integer("points_total").notNull().default(0),
     pointsFee: integer("points_fee").notNull().default(0),
+    pointsFromHost: boolean("points_from_host").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [

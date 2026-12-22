@@ -244,7 +244,7 @@ async function confirmBooking(
   booking: {
     checkoutId: string;
     exchangeId: string;
-    guestId: string;
+    payerId: string;
     offerNumber: number;
   },
 ): Promise<void> {
@@ -253,7 +253,7 @@ async function confirmBooking(
     await tx.transaction((inner) =>
       acceptExchangeIn(inner, {
         exchangeId: booking.exchangeId,
-        memberId: booking.guestId,
+        memberId: booking.payerId,
         offerNumber: booking.offerNumber,
       }),
     );
@@ -339,7 +339,7 @@ async function syncCheckout(
     await confirmBooking(tx, {
       checkoutId: row.id,
       exchangeId: row.exchangeId,
-      guestId: row.userId,
+      payerId: row.userId,
       offerNumber: row.offerNumber!,
     });
   }

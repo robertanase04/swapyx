@@ -7,12 +7,13 @@ import {
   listings,
   type Database,
 } from "@swapyx/db";
-import { stayPoints } from "@swapyx/validation";
+import { stayPoints, swapPoints } from "@swapyx/validation";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { isAvailable, lockListings, rethrowOverlap } from "./calendar";
 import {
-  hostAgreed,
   missingFor,
+  nightsPaid,
+  otherAgreed,
   PAY_WITHIN_MS,
   returnBoughtPoints,
 } from "./bookings";
@@ -48,6 +49,10 @@ import { inTransaction, PG, pgCode, pgConstraint, type Tx } from "./tx";
  * A guest short of points can still ask, if points are for sale. The host's
  * yes then waits (hostAcceptedOffer) for the guest to buy what is missing,
  * and the payment confirms the stay.
+ *
+ * In a swap whoever gets the better stay pays the difference in points,
+ * unless the offer waives it. That can be the host. A host short of points
+ * buys them before accepting, and the payment is their yes.
  *
  * Every transition is one conditional UPDATE ... WHERE status = <from>.
  * If two people act at once (the host accepts while the guest withdraws),
@@ -191,6 +196,8 @@ export type RequestInput = {
   /** Reciprocal only: the host's dates there, if not the same dates. */
   hostCheckIn?: string;
   hostCheckOut?: string;
+  /** Reciprocal only: whoever gets the better stay pays the difference. */
+  settleDifference?: boolean;
   message: string;
   /** Points are for sale, so the guest may ask with too few. */
   mayBuyPoints?: boolean;
@@ -269,6 +276,8 @@ export async function requestExchange(
 
     let pointsTotal = 0;
     let pointsFee = 0;
+    let pointsFromHost = false;
+    let requesterHomePoints: number | null = null;
     let hostStay: {
       listingId: string;
       checkIn: string;
@@ -324,6 +333,27 @@ export async function requestExchange(
         );
       }
       hostStay = { listingId: own.id, checkIn, checkOut };
+      requesterHomePoints = own.pointsPerNight;
+      if (input.settleDifference) {
+        const price = swapPoints(
+          { perNight: listing.pointsPerNight, nights },
+          { perNight: own.pointsPerNight, nights: hostNights },
+        );
+        ({
+          total: pointsTotal,
+          fee: pointsFee,
+          fromHost: pointsFromHost,
+        } = price);
+        if (pointsTotal > 0 && !pointsFromHost) {
+          await checkPoints(
+            tx,
+            input.requesterId,
+            pointsTotal,
+            nightsPaid(pointsTotal - pointsFee, listing.pointsPerNight),
+            input.mayBuyPoints,
+          );
+        }
+      }
     }
 
     // A friendly early answer. The real guarantee comes at acceptance.
@@ -359,6 +389,9 @@ export async function requestExchange(
           requesterListingId: hostStay?.listingId ?? null,
           pointsTotal,
           pointsFee,
+          pointsFromHost,
+          hostHomePoints: listing.pointsPerNight,
+          requesterHomePoints,
           expiresAt,
         })
         .returning()) as [Exchange];
@@ -410,6 +443,7 @@ export async function requestExchange(
       hostCheckOut: hostStay?.checkOut ?? null,
       pointsTotal,
       pointsFee,
+      pointsFromHost,
     });
 
     await tx.insert(exchangeEvents).values({
@@ -530,7 +564,7 @@ export async function acceptExchangeIn(
   ) {
     const needsPoints =
       Boolean(input.mayBuyPoints) &&
-      exchange.kind === "points" &&
+      !offer.pointsFromHost &&
       (await getBalance(tx, exchange.requesterId)).available <
         offer.pointsTotal;
     const needsMembership =
@@ -564,10 +598,7 @@ export async function acceptExchangeIn(
     );
   }
 
-  if (
-    offer.proposerId === input.memberId &&
-    !(input.memberId === exchange.requesterId && hostAgreed(exchange, offer))
-  ) {
+  if (!otherAgreed(exchange, offer, input.memberId)) {
     throw new DomainError(
       "FORBIDDEN",
       "These are your dates, so the other member has to accept them.",
@@ -589,9 +620,11 @@ export async function acceptExchangeIn(
     rethrowOverlap(error);
   }
 
-  if (confirmed.kind === "points") {
+  if (confirmed.pointsTotal > 0) {
     await holdPoints(tx, {
-      userId: confirmed.requesterId,
+      userId: confirmed.pointsFromHost
+        ? confirmed.hostId
+        : confirmed.requesterId,
       exchangeId: confirmed.id,
       amount: confirmed.pointsTotal,
     });
@@ -631,7 +664,7 @@ export async function acceptExchangeIn(
 async function waitForPayment(
   tx: Tx,
   exchange: Exchange,
-  offer: { number: number; checkIn: string; checkOut: string },
+  offer: typeof exchangeOffers.$inferSelect,
   now: Date,
   needsMembership: boolean,
 ) {
@@ -647,7 +680,14 @@ async function waitForPayment(
       exchange.hostListingId,
       offer.checkIn,
       offer.checkOut,
-    ))
+    )) ||
+    (exchange.requesterListingId &&
+      !(await isAvailable(
+        tx,
+        exchange.requesterListingId,
+        offer.hostCheckIn!,
+        offer.hostCheckOut!,
+      )))
   ) {
     throw new DomainError("DATES_UNAVAILABLE", "Those dates are taken.");
   }
@@ -668,6 +708,9 @@ async function waitForPayment(
         Math.min(
           now.getTime() + PAY_WITHIN_MS,
           parseDate(offer.checkIn, "checkIn"),
+          offer.hostCheckIn
+            ? parseDate(offer.hostCheckIn, "checkIn")
+            : Infinity,
         ),
       ),
     })
@@ -751,6 +794,9 @@ export type DatesInput = {
   /** Reciprocal only: the host's stay at the requester's home. */
   hostCheckIn?: string;
   hostCheckOut?: string;
+  /** Reciprocal only: true to settle the difference in points, false to
+   *  waive it. Left out, it stays as it is now. */
+  settleDifference?: boolean;
   /** A few words with it, shown in the conversation. */
   note?: string;
   /** Points are for sale, so the guest may suggest more than they have. */
@@ -840,13 +886,20 @@ export async function proposeDates(
     }
     const [guestStay, hostStay] = stays;
 
+    const settle = input.settleDifference ?? current.pointsTotal > 0;
     if (
+      (!hostStay || settle === current.pointsTotal > 0) &&
       current.checkIn === input.checkIn &&
       current.checkOut === input.checkOut &&
       current.hostCheckIn === (hostStay?.checkIn ?? null) &&
       current.hostCheckOut === (hostStay?.checkOut ?? null)
     ) {
-      throw new DomainError("INVALID", "Those are the dates you have now.");
+      throw new DomainError(
+        "INVALID",
+        hostStay
+          ? "That is the offer you have now."
+          : "Those are the dates you have now.",
+      );
     }
 
     // Dates kept while the guest was to pay are free again.
@@ -857,6 +910,7 @@ export async function proposeDates(
         .where(eq(calendarEntries.exchangeId, exchange.id));
     }
 
+    const homePoints: number[] = [];
     for (const stay of stays) {
       if (
         parseDate(stay.checkIn, "checkIn") < parseDate(toDateString(now), "now")
@@ -868,6 +922,7 @@ export async function proposeDates(
         .from(listings)
         .where(eq(listings.id, stay.listingId));
       if (!home) throw new Error("The home of an exchange is missing.");
+      homePoints.push(home.pointsPerNight);
       if (stay.nights < home.minNights || stay.nights > home.maxNights) {
         throw new DomainError(
           "INVALID",
@@ -886,20 +941,45 @@ export async function proposeDates(
     }
 
     // The price per night stays what it was when the request was made.
-    const perNight =
-      (current.pointsTotal - current.pointsFee) /
-      nightsBetween(current.checkIn, current.checkOut);
-    const price = stayPoints(perNight, nights);
-    // Requests made before there was a service fee stay without one.
-    const pointsFee = current.pointsFee > 0 ? price.fee : 0;
-    const pointsTotal = price.hostEarns + pointsFee;
-    if (pointsTotal > 0 && input.memberId === exchange.requesterId) {
+    const guestHomePoints = exchange.hostHomePoints ?? homePoints[0]!;
+    let price: { total: number; fee: number; fromHost: boolean };
+    let paidNights = nights;
+    if (hostStay) {
+      const own = exchange.requesterHomePoints ?? homePoints[1]!;
+      price = settle
+        ? swapPoints(
+            { perNight: guestHomePoints, nights },
+            { perNight: own, nights: hostStay.nights },
+          )
+        : { total: 0, fee: 0, fromHost: false };
+      paidNights = nightsPaid(
+        price.total - price.fee,
+        price.fromHost ? own : guestHomePoints,
+      );
+    } else {
+      const perNight =
+        (current.pointsTotal - current.pointsFee) /
+        nightsBetween(current.checkIn, current.checkOut);
+      const stay = stayPoints(perNight, nights);
+      // Requests made before there was a service fee stay without one.
+      const fee = current.pointsFee > 0 ? stay.fee : 0;
+      price = { total: stay.hostEarns + fee, fee, fromHost: false };
+    }
+    const pointsTotal = price.total;
+    const pointsFee = price.fee;
+    const pointsFromHost = price.fromHost;
+    const memberPays =
+      input.memberId ===
+      (pointsFromHost ? exchange.hostId : exchange.requesterId);
+    if (pointsTotal > 0 && memberPays) {
       await checkPoints(
         tx,
         input.memberId,
         pointsTotal,
-        nights,
-        input.mayBuyPoints,
+        paidNights,
+        // The guest buys once the host agrees. A host's offer is their yes,
+        // so the guest's answer confirms it and the points must be there.
+        input.mayBuyPoints && !pointsFromHost,
       );
     }
 
@@ -914,6 +994,7 @@ export async function proposeDates(
       hostCheckOut: hostStay?.checkOut ?? null,
       pointsTotal,
       pointsFee,
+      pointsFromHost,
     });
     for (const stay of stays) {
       await tx
@@ -940,6 +1021,7 @@ export async function proposeDates(
         offerNumber: number,
         pointsTotal,
         pointsFee,
+        pointsFromHost,
         expiresAt:
           turnChanges || due < exchange.expiresAt ? due : exchange.expiresAt,
       })
@@ -1086,7 +1168,11 @@ export async function expireRequests(
   });
 }
 
-/** Pays hosts for points stays that started. Run daily; safe to rerun. */
+/**
+ * Moves the points of stays that started: to the host for a points stay,
+ * and in a swap to whoever gets the lesser stay, once the first of the two
+ * begins. Run daily; safe to rerun.
+ */
 export async function captureStartedStays(
   db: Database,
   today: string = toDateString(new Date()),
@@ -1094,12 +1180,16 @@ export async function captureStartedStays(
   parseDate(today, "today");
   const { rows } = await db.execute<{
     id: string;
-    host_id: string;
+    receiver_id: string;
     points_fee: number;
+    kind: Exchange["kind"];
   }>(sql`
-    select e.id, e.host_id, e.points_fee from exchanges e
+    select e.id, e.points_fee, e.kind,
+           case when e.points_from_host then e.requester_id
+                else e.host_id end as receiver_id
+    from exchanges e
     join points_holds h on h.exchange_id = e.id and h.status = 'held'
-    where e.status = 'confirmed' and e.kind = 'points'
+    where e.status = 'confirmed'
       and exists (
         select 1 from calendar_entries c
         where c.exchange_id = e.id and c.check_in <= ${today}::date and c.status = 'confirmed'
@@ -1110,9 +1200,9 @@ export async function captureStartedStays(
     const amount = await inTransaction(db, (tx) =>
       captureHold(tx, {
         exchangeId: row.id,
-        hostId: row.host_id,
+        receiverId: row.receiver_id,
         fee: row.points_fee,
-        description: "Stay",
+        description: row.kind === "points" ? "Stay" : "Swap difference",
       }),
     );
     if (amount > 0) captured++;

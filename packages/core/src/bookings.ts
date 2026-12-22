@@ -1,8 +1,14 @@
-import { billingCheckouts, exchangeOffers, exchanges } from "@swapyx/db";
+import {
+  billingCheckouts,
+  exchangeOffers,
+  exchanges,
+  listings,
+} from "@swapyx/db";
 import { MAX_BOUGHT_NIGHTS, missingPointsPrice } from "@swapyx/validation";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { nightsBetween } from "./dates";
 import { DomainError } from "./errors";
+import { membershipLevel } from "./membership";
 import { getBalance, postEntry } from "./points";
 import type { Executor, Tx } from "./tx";
 
@@ -54,6 +60,11 @@ export async function missingFor(
   return { points, nights: missingNights };
 }
 
+/** How many nights the difference in a swap amounts to, at the home the
+ *  payer stays in. The service fee doesn't count, as in a points stay. */
+export const nightsPaid = (difference: number, perNight: number) =>
+  difference / perNight;
+
 /** The host said yes to the dates on the table, by accepting or by
  *  suggesting them. */
 export function hostAgreed(
@@ -66,6 +77,22 @@ export function hostAgreed(
   );
 }
 
+/** The other member said yes to what is on the table, so this member's yes
+ *  settles it. */
+export function otherAgreed(
+  exchange: {
+    hostId: string;
+    requesterId: string;
+    hostAcceptedOffer: number | null;
+  },
+  offer: { number: number; proposerId: string },
+  memberId: string,
+): boolean {
+  return memberId === exchange.hostId
+    ? offer.proposerId === exchange.requesterId
+    : hostAgreed(exchange, offer);
+}
+
 export type BookingQuote = {
   offerNumber: number;
   points: number;
@@ -74,11 +101,20 @@ export type BookingQuote = {
   amount: number;
 };
 
-/** What the guest has to buy for a stay the host agreed to. */
+/**
+ * What a member has to buy to settle a stay the other one agreed to: the
+ * guest, or in a swap also a host who gets the better stay.
+ */
 export async function quoteBooking(
   db: Executor,
-  input: { exchangeId: string; guestId: string; now?: Date },
+  input: {
+    exchangeId: string;
+    memberId: string;
+    membershipRequired?: boolean;
+    now?: Date;
+  },
 ): Promise<BookingQuote> {
+  const now = input.now ?? new Date();
   const [row] = await db
     .select({ exchange: exchanges, offer: exchangeOffers })
     .from(exchanges)
@@ -90,24 +126,67 @@ export async function quoteBooking(
       ),
     )
     .where(eq(exchanges.id, input.exchangeId));
-  if (!row || row.exchange.requesterId !== input.guestId) {
+  if (
+    !row ||
+    (row.exchange.requesterId !== input.memberId &&
+      row.exchange.hostId !== input.memberId)
+  ) {
     throw new DomainError("NOT_FOUND", "Request not found.");
   }
   const { exchange, offer } = row;
-  if (
-    exchange.status !== "requested" ||
-    exchange.expiresAt <= (input.now ?? new Date())
-  ) {
+  if (exchange.status !== "requested" || exchange.expiresAt <= now) {
     throw new DomainError("STATE_CHANGED", "This request is no longer open.");
   }
-  if (exchange.kind !== "points" || !hostAgreed(exchange, offer)) {
-    throw new DomainError("STATE_CHANGED", "The host hasn't agreed yet.");
+  const payerId = offer.pointsFromHost ? exchange.hostId : exchange.requesterId;
+  if (offer.pointsTotal === 0 || payerId !== input.memberId) {
+    throw new DomainError("STATE_CHANGED", "You have no points to pay here.");
+  }
+  if (!otherAgreed(exchange, offer, input.memberId)) {
+    throw new DomainError(
+      "STATE_CHANGED",
+      offer.pointsFromHost
+        ? "The guest hasn't agreed yet."
+        : "The host hasn't agreed yet.",
+    );
+  }
+  // The host's payment has to confirm the swap, so nothing may be missing
+  // on the guest's side.
+  if (
+    offer.pointsFromHost &&
+    input.membershipRequired &&
+    (await membershipLevel(db, exchange.requesterId, now)) !== "full"
+  ) {
+    throw new DomainError(
+      "MEMBERSHIP_REQUIRED",
+      "The guest has to pay for their membership first. We'll keep this request open.",
+    );
+  }
+  let nights = nightsBetween(offer.checkIn, offer.checkOut);
+  if (exchange.kind === "reciprocal") {
+    const [home] = await db
+      .select({ perNight: listings.pointsPerNight })
+      .from(listings)
+      .where(
+        eq(
+          listings.id,
+          offer.pointsFromHost
+            ? exchange.requesterListingId!
+            : exchange.hostListingId,
+        ),
+      );
+    const agreed = offer.pointsFromHost
+      ? exchange.requesterHomePoints
+      : exchange.hostHomePoints;
+    nights = nightsPaid(
+      offer.pointsTotal - offer.pointsFee,
+      agreed ?? home!.perNight,
+    );
   }
   const missing = await missingFor(
     db,
-    input.guestId,
+    input.memberId,
     offer.pointsTotal,
-    nightsBetween(offer.checkIn, offer.checkOut),
+    nights,
   );
   if (missing.points === 0) {
     throw new DomainError(

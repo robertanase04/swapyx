@@ -4,6 +4,7 @@ import {
   expireRequests,
   processOutbox,
   publishDueReviews,
+  repriceHomes,
   toDateString,
 } from "@swapyx/core";
 import {
@@ -55,6 +56,7 @@ export function scheduledJobs(
   return {
     expired: () => expireRequests(ctx.db, now),
     completed: () => completeFinishedExchanges(ctx.db, today),
+    homesRepriced: () => repriceHomes(ctx.db),
     pointsExpired: () => expireBonuses(ctx.db, now),
     reviewsPublished: () => publishDueReviews(ctx.db, now),
     // Deliver what the steps above (and the app since the last run) queued.

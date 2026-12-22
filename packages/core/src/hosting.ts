@@ -7,16 +7,19 @@ import {
 } from "@swapyx/db";
 import {
   DESCRIPTION_MIN,
+  nightPoints,
   PHOTOS_MAX,
   PHOTOS_MIN,
+  PRICING_VERSION,
   TITLE_MIN,
   WORK_AMENITIES,
   type HomeSection,
   type HomeSectionValues,
   type HomeStart,
   type PhotoRoom,
+  type PricedHome,
 } from "@swapyx/validation";
-import { and, asc, eq, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, lt, ne, sql, type SQL } from "drizzle-orm";
 import { lockListings, rethrowOverlap } from "./calendar";
 import { redactContactInfo } from "./contact-filter";
 import { membershipForPublishing } from "./membership";
@@ -136,7 +139,7 @@ export async function createHome(
         timeZone: input.timeZone,
         bedrooms: input.bedrooms,
         sleeps: input.sleeps,
-        pointsPerNight: 40,
+        ...priceOf({ ...input, hasOfficeWithDoor: false, amenities: [] }),
       })
       .returning({ id: listings.id });
     return home!.id;
@@ -236,7 +239,11 @@ export async function updateHome(
     }
     await tx
       .update(listings)
-      .set({ ...changes, version: home.version + 1 })
+      .set({
+        ...changes,
+        ...priceOf({ ...home, ...changes }),
+        version: home.version + 1,
+      })
       .where(eq(listings.id, home.id));
   });
 }
@@ -689,42 +696,37 @@ export async function setClosedDates(
 
 // ── Points ──────────────────────────────────────────────────────────────
 
-export type PointsComparison = {
-  homes: number;
-  low: number;
-  middle: number;
-  high: number;
-  /** Where they are: the same country if there are enough, else anywhere. */
-  inCountry: boolean;
-};
-
-const COMPARISON_MIN = 5;
-
-/** What public homes of about this size ask for a night, or null when
- *  there are too few to compare with. */
-export async function comparePoints(
-  db: Database,
-  home: Pick<OwnHome, "ownerId" | "countryCode" | "bedrooms">,
-): Promise<PointsComparison | null> {
-  const compare = async (inCountry: boolean) => {
-    const { rows } = await db.execute<{
-      homes: number;
-      low: number;
-      middle: number;
-      high: number;
-    }>(sql`
-      select count(*)::int as homes,
-             percentile_disc(0.25) within group (order by l.points_per_night) as low,
-             percentile_disc(0.5) within group (order by l.points_per_night) as middle,
-             percentile_disc(0.75) within group (order by l.points_per_night) as high
-      from listings l join users u on u.id = l.owner_id and u.status = 'active'
-      where l.status = 'published' and l.accepts_points
-        and l.owner_id <> ${home.ownerId}::uuid
-        and l.bedrooms between ${home.bedrooms - 1}::int and ${home.bedrooms + 1}::int
-        ${inCountry ? sql`and l.country_code = ${home.countryCode}` : sql``}
-    `);
-    const row = rows[0];
-    return row && row.homes >= COMPARISON_MIN ? { ...row, inCountry } : null;
+/** The price columns of a home, for every write that changes the home. */
+function priceOf(home: PricedHome) {
+  return {
+    pointsPerNight: nightPoints(home).perNight,
+    pointsFormula: PRICING_VERSION,
   };
-  return (await compare(true)) ?? (await compare(false));
+}
+
+/**
+ * Works out again the homes priced with older figures. A home its owner
+ * saves meanwhile is skipped, because that already gave it the new price.
+ * Requests that were already sent keep the price they were sent with.
+ */
+export async function repriceHomes(db: Database, batch = 500): Promise<number> {
+  const old = await db
+    .select()
+    .from(listings)
+    .where(lt(listings.pointsFormula, PRICING_VERSION))
+    .orderBy(asc(listings.id))
+    .limit(batch);
+  for (const home of old) {
+    await db
+      .update(listings)
+      .set(priceOf(home))
+      .where(
+        and(
+          eq(listings.id, home.id),
+          eq(listings.version, home.version),
+          lt(listings.pointsFormula, PRICING_VERSION),
+        ),
+      );
+  }
+  return old.length;
 }
