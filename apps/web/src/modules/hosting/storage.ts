@@ -1,13 +1,13 @@
 import "server-only";
 
-import { del, put } from "@vercel/blob";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { r2Bucket, r2Settings } from "./r2";
 
 /**
- * Where home photos live. On Vercel: a public Blob store, whose variables
- * Vercel adds when the store is connected to the project. On a developer's
- * machine without one: files in .data/photos, served by /dev/photos.
+ * Where home photos live. Online: a public Cloudflare R2 bucket, on once
+ * all the R2_ variables are set. On a developer's machine without them:
+ * files in .data/photos, served by /dev/photos.
  * Anywhere else photos are off, and homes keep their illustrated cover.
  */
 
@@ -18,18 +18,17 @@ type Storage = {
 
 const YEAR = 365 * 24 * 60 * 60;
 
-const blob: Storage = {
-  async save(name, body) {
-    const { url } = await put(`homes/${name}`, body, {
-      access: "public",
-      contentType: "image/webp",
-      // Names are random and files never change.
-      cacheControlMaxAge: YEAR,
-    });
-    return url;
-  },
-  remove: (urls) => del(urls),
-};
+function r2(bucket: ReturnType<typeof r2Bucket>): Storage {
+  return {
+    save: (name, body) =>
+      bucket.put(`homes/${name}`, new Uint8Array(body), {
+        "Content-Type": "image/webp",
+        // Names are random and files never change.
+        "Cache-Control": `public, max-age=${YEAR}, immutable`,
+      }),
+    remove: bucket.remove,
+  };
+}
 
 const LOCAL_PREFIX = "/dev/photos/";
 export const localPhotoPath = (name: string) =>
@@ -56,9 +55,9 @@ const local: Storage = {
 };
 
 export function photoStorage(): Storage | null {
-  const { BLOB_READ_WRITE_TOKEN, BLOB_STORE_ID, NODE_ENV } = process.env;
-  if (BLOB_READ_WRITE_TOKEN || BLOB_STORE_ID) return blob;
-  return NODE_ENV === "production" ? null : local;
+  const settings = r2Settings();
+  if (settings) return r2(r2Bucket(settings));
+  return process.env.NODE_ENV === "production" ? null : local;
 }
 
 /** A file left behind costs little; a failed delete must not fail the

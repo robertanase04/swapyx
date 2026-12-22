@@ -110,12 +110,13 @@ response and keeps the first answers.
   the outbox, with no framework code.
 - `apps/web/src/modules/hosting`: a member's own homes (the editor at
   `/homes/new` and `/homes/[id]/edit`), with the rules in
-  `packages/core/src/hosting.ts`. Photos go to Vercel Blob, or to
+  `packages/core/src/hosting.ts`. Photos go to Cloudflare R2, or to
   `.data/photos` on a developer's machine; without either, homes can be
   published with their drawn cover. `cities.json` holds towns from
   [GeoNames](https://www.geonames.org) (CC BY 4.0, credited in the editor).
 - `packages/auth`: sign-in on Better Auth (e-mail and password, e-mail code,
-  Google, Apple, LinkedIn, passkeys, two-step verification).
+  Google, Apple, LinkedIn, passkeys, two-step verification). Sign-up asks
+  for a Cloudflare Turnstile check once its keys are set.
 
 ## Tests
 
