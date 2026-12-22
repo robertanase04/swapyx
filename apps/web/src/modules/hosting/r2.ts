@@ -28,6 +28,9 @@ export function r2Settings(env = process.env): R2Settings | null {
     : null;
 }
 
+/** Tries for an answer that may pass, such as "slow down". */
+const ATTEMPTS = 3;
+
 export function r2Bucket(settings: R2Settings, endpoint?: string) {
   const { accountId, bucket, publicUrl, accessKeyId, secretAccessKey } =
     settings;
@@ -36,17 +39,40 @@ export function r2Bucket(settings: R2Settings, endpoint?: string) {
     secretAccessKey,
     service: "s3",
     region: "auto",
-    retries: 2,
   });
   const base = `${endpoint ?? `https://${accountId}.eu.r2.cloudflarestorage.com`}/${bucket}/`;
 
-  async function send(method: "PUT" | "DELETE", key: string, init = {}) {
-    const response = await client.fetch(base + key, {
-      ...init,
-      method,
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!response.ok) {
+  /**
+   * Signs here but sends with a plain fetch. Next's fetch turns the body of
+   * a ready-made Request, which client.fetch() uses, into a stream. A stream
+   * has no Content-Length, and R2 refuses an upload without one.
+   */
+  async function send(
+    method: "PUT" | "DELETE",
+    key: string,
+    init: {
+      body?: Uint8Array<ArrayBuffer>;
+      headers?: Record<string, string>;
+    } = {},
+  ) {
+    const signal = AbortSignal.timeout(20_000);
+    for (let attempt = 1; ; attempt++) {
+      const { url, headers } = await client.sign(base + key, {
+        ...init,
+        method,
+      });
+      const response = await fetch(url, {
+        method,
+        headers,
+        body: init.body,
+        signal,
+      });
+      if (response.ok) return;
+      const passing = response.status >= 500 || response.status === 429;
+      if (passing && attempt < ATTEMPTS) {
+        await new Promise((resolve) => setTimeout(resolve, 100 * attempt));
+        continue;
+      }
       throw new Error(
         `R2 answered ${response.status} to ${method} ${key}: ${(await response.text()).slice(0, 300)}`,
       );
