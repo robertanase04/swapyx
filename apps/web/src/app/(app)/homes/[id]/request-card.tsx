@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { ArrowLeftRight, Check, Coins, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
@@ -81,9 +82,9 @@ export function RequestCard({
         checkIn,
         checkOut,
         message,
-      }).catch(() => null);
-      if (result?.ok) setSent(true);
-      else setError(result?.error ?? "Check your connection and try again.");
+      }).catch(actionFailed);
+      if (result.ok) setSent(true);
+      else setError(result.error);
     });
   }
 

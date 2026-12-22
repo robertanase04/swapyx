@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/action-result";
 
@@ -26,14 +27,8 @@ export function ActionButton({
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const result = await action().catch(() => null);
-            setError(
-              !result
-                ? "Check your connection and try again."
-                : result.ok
-                  ? null
-                  : result.error,
-            );
+            const result = await action().catch(actionFailed);
+            setError(result.ok ? null : result.error);
           })
         }
         className={className}

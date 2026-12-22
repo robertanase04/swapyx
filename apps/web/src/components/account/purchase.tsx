@@ -1,5 +1,6 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import {
@@ -44,12 +45,12 @@ function useStripe() {
   const [error, setError] = useState<string | null>(null);
   const go = (action: () => Promise<GoToStripe>) =>
     start(async () => {
-      const result = await action().catch(() => null);
-      if (result?.ok) {
+      const result = await action().catch(actionFailed);
+      if (result.ok) {
         setError(null);
         window.location.assign(result.url);
       } else {
-        setError(result?.error ?? "Check your connection and try again.");
+        setError(result.error);
       }
     });
   return { pending, error, setError, go };

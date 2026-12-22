@@ -1,10 +1,10 @@
 "use client";
 
+import { actionFailed } from "@/lib/action-failed";
 import { Gauge, Wifi } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { saveWifiTest } from "@/modules/hosting";
-import { OFFLINE } from "./form";
 
 const FILE = "/api/v1/speed-test";
 const STREAMS = 4;
@@ -98,10 +98,10 @@ export function SpeedTest({
     setLive(0);
     try {
       const result = await measure(controller.signal, setLive);
-      const saved = await saveWifiTest(listingId, result).catch(() => null);
-      if (!saved?.ok) throw new Error(saved?.error ?? OFFLINE);
-      onResult(result);
-      setState("done");
+      const saved = await saveWifiTest(listingId, result).catch(actionFailed);
+      if (saved.ok) onResult(result);
+      else setError(saved.error);
+      setState(saved.ok ? "done" : "idle");
     } catch (problem) {
       if (controller.signal.aborted) return;
       console.error(problem);
