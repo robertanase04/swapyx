@@ -1,0 +1,136 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { TermsConsent } from "@/components/legal/terms-consent";
+import { AuthHeading, AuthShell } from "@/components/auth/auth-shell";
+import { withNext } from "@/components/auth/confirmation";
+import { safeNext } from "@/lib/safe-next";
+import { getProfile } from "@/modules/account/server";
+import { getMember } from "@/modules/auth/server";
+import { currentTermsVersion } from "@/modules/legal";
+import { listings } from "@/modules/listings";
+import { findPopularCities } from "@/modules/search/server";
+import { AboutStep } from "./about-step";
+import { HomeStep } from "./home-step";
+import { PlacesStep } from "./places-step";
+import { StepProgress } from "./step-progress";
+
+export const metadata: Metadata = {
+  title: "Welcome · Swapyx",
+  robots: { index: false },
+};
+
+const steps = ["terms", "about", "places", "home"] as const;
+type Step = (typeof steps)[number];
+
+/** One cover per step, so moving on is felt on the right too. */
+const scenes: Record<Step, number> = { terms: 4, about: 1, places: 3, home: 0 };
+
+/**
+ * The first minutes of a new member. The confirmation link lands here.
+ * Only the terms are required; each other step can be skipped, saves by
+ * itself and can be edited later under Account.
+ */
+export default async function WelcomePage({
+  searchParams,
+}: PageProps<"/welcome">) {
+  const query = await searchParams;
+  const next = safeNext(query.next, "") || null;
+  const member = await getMember();
+  if (!member) {
+    // A link that expired or was replaced comes back with ?error=.
+    if (query.error) {
+      redirect(
+        `/verify-email?${new URLSearchParams({ problem: "link", ...(next && { next }) })}`,
+      );
+    }
+    redirect(withNext("/sign-in", withNext("/welcome", next)));
+  }
+
+  const asked = steps.find((step) => step === query.step) ?? "about";
+  const step: Step = !member.acceptedTerms
+    ? "terms"
+    : asked === "terms"
+      ? "about"
+      : asked;
+  const stepUrl = (to: Step) =>
+    `/welcome?${new URLSearchParams({ step: to, ...(next && { next }) })}`;
+
+  return (
+    <AuthShell wide scene={listings[scenes[step]]!.cover}>
+      <StepProgress current={steps.indexOf(step) + 1} total={steps.length} />
+      {step === "terms" && (
+        <>
+          <AuthHeading title={`Welcome, ${member.name}`}>
+            Your email is confirmed. Before you start, please read and accept
+            the terms that keep swaps fair for everyone.
+          </AuthHeading>
+          <div className="mt-8">
+            <TermsConsent
+              version={currentTermsVersion}
+              next={stepUrl("about")}
+            />
+          </div>
+        </>
+      )}
+      {step === "about" && <About userId={member.id} to={stepUrl("places")} />}
+      {step === "places" && (
+        <Places
+          userId={member.id}
+          back={stepUrl("about")}
+          to={stepUrl("home")}
+        />
+      )}
+      {step === "home" && (
+        <HomeStep back={stepUrl("places")} next={next} name={member.name} />
+      )}
+    </AuthShell>
+  );
+}
+
+async function About({ userId, to }: { userId: string; to: string }) {
+  const { profile } = await getProfile(userId);
+  return (
+    <>
+      <AuthHeading title="Tell members about you">
+        People open their homes more easily when they know who&apos;s asking.
+      </AuthHeading>
+      <AboutStep
+        to={to}
+        profile={{
+          displayName: profile?.displayName ?? "",
+          work: profile?.work ?? "",
+          bio: profile?.bio ?? "",
+          languages: profile?.languages ?? [],
+        }}
+      />
+    </>
+  );
+}
+
+async function Places({
+  userId,
+  back,
+  to,
+}: {
+  userId: string;
+  back: string;
+  to: string;
+}) {
+  const [{ profile }, popular] = await Promise.all([
+    getProfile(userId),
+    findPopularCities(),
+  ]);
+  return (
+    <>
+      <AuthHeading title="Where would you like to live for a while?">
+        When someone there wants to come to your city, we show you as a match.
+      </AuthHeading>
+      <PlacesStep
+        back={back}
+        to={to}
+        chosen={profile?.wantsToVisit ?? []}
+        popular={popular}
+      />
+    </>
+  );
+}

@@ -14,6 +14,9 @@ export async function POST(
 ) {
   const member = await getMember();
   if (!member) return apiError(401, "unauthorized", "Sign in again.");
+  if (!member.acceptedTerms) {
+    return apiError(403, "forbidden", "Accept our terms first.");
+  }
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) {
     return apiError(404, "not_found", "Home not found.");
