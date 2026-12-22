@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ArrowLeftRight,
   BadgeCheck,
@@ -44,7 +46,7 @@ export function ListingCard({
         )}
       >
         <HomeCover
-          scene={coverFor(listing.id)}
+          scene={coverFor(listing.id, listing.photoUrl)}
           className="aspect-[4/3] w-full transition duration-500 group-hover:scale-[1.03]"
         />
         {listing.wantsViewerCity && (

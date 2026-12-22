@@ -1,5 +1,6 @@
 import "server-only";
 
+import { coverPhotoSql } from "@swapyx/core";
 import type { Database } from "@swapyx/db";
 import { sql } from "drizzle-orm";
 import { initialsOf, toneFor } from "@/modules/search";
@@ -10,6 +11,7 @@ export type MemberHome = {
   city: string;
   minNights: number;
   maxNights: number;
+  photoUrl: string | null;
 };
 
 export type Member = {
@@ -52,7 +54,8 @@ export async function loadMember(
            p.display_name, a.available, a.held,
            (select coalesce(json_agg(json_build_object(
                      'id', l.id, 'title', l.title, 'city', l.city,
-                     'minNights', l.min_nights, 'maxNights', l.max_nights)
+                     'minNights', l.min_nights, 'maxNights', l.max_nights,
+                     'photoUrl', ${coverPhotoSql("l")})
                      order by l.published_at, l.id), '[]'::json)
               from listings l
              where l.owner_id = u.id and l.status = 'published') as homes,

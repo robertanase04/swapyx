@@ -89,9 +89,12 @@ function SwapCard({ swap }: { swap: Swap }) {
           <SwapPair
             mine={{
               city: theirStay.city,
-              cover: coverFor(theirStay.listingId),
+              cover: coverFor(theirStay.listingId, theirStay.photoUrl),
             }}
-            theirs={{ city: myStay.city, cover: coverFor(myStay.listingId) }}
+            theirs={{
+              city: myStay.city,
+              cover: coverFor(myStay.listingId, myStay.photoUrl),
+            }}
             size="sm"
           />
         </Link>
@@ -102,7 +105,7 @@ function SwapCard({ swap }: { swap: Swap }) {
           className="relative block self-start"
         >
           <HomeCover
-            scene={coverFor(only.listingId)}
+            scene={coverFor(only.listingId, only.photoUrl)}
             className={cn(
               "aspect-[16/9] w-full rounded-xl ring-2 md:aspect-[8/5]",
               myStay ? "ring-accent" : "ring-primary",

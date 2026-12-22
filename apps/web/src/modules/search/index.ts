@@ -11,8 +11,8 @@ export type {
 } from "@swapyx/core";
 
 /**
- * Homes have no photos yet, so each gets one of the illustrated covers,
- * picked from its id: the same home always has the same cover.
+ * A home without photos gets one of the illustrated covers, picked from
+ * its id: the same home always has the same cover.
  */
 function hash(id: string): number {
   // FNV-1a, then a final mix: ids made at the same moment differ in only a
@@ -30,8 +30,10 @@ export function galleryFor(id: string): CoverScene[] {
   return sampleHomes[hash(id) % sampleHomes.length]!.gallery;
 }
 
-export function coverFor(id: string): CoverScene {
-  return galleryFor(id)[0]!;
+/** A home's cover: its first photo if it has one, else its drawing. */
+export function coverFor(id: string, photo?: string | null): CoverScene {
+  const scene = galleryFor(id)[0]!;
+  return photo ? { ...scene, photo } : scene;
 }
 
 const TONES = [

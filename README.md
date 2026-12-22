@@ -108,6 +108,12 @@ response and keeps the first answers.
   exclusion constraint that stops two confirmed stays from overlapping.
 - `packages/core`: exchanges, calendar locking, points wallet, messaging and
   the outbox, with no framework code.
+- `apps/web/src/modules/hosting`: a member's own homes (the editor at
+  `/homes/new` and `/homes/[id]/edit`), with the rules in
+  `packages/core/src/hosting.ts`. Photos go to Vercel Blob, or to
+  `.data/photos` on a developer's machine; without either, homes can be
+  published with their drawn cover. `cities.json` holds towns from
+  [GeoNames](https://www.geonames.org) (CC BY 4.0, credited in the editor).
 - `packages/auth`: sign-in on Better Auth (e-mail and password, e-mail code,
   Google, Apple, LinkedIn, passkeys, two-step verification).
 
