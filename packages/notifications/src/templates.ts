@@ -726,6 +726,34 @@ export const templates = {
   }),
 
   // ── Account and security ───────────────────────────────────────────
+  identity_decided: define<{ recipientName: string; reason: string | null }>({
+    category: "security",
+    sample: { recipientName: "João", reason: null },
+    render: (d, url) => ({
+      subject: d.reason
+        ? "We couldn't verify your identity yet"
+        : "Your identity is verified",
+      content: {
+        preheader: d.reason ?? "Your profile now shows the Verified badge.",
+        heading: d.reason
+          ? "We couldn't verify your identity yet"
+          : `You're verified, ${d.recipientName}`,
+        paragraphs: d.reason
+          ? [
+              d.reason,
+              "You can try again, or ask for a video call with a person instead.",
+            ]
+          : [
+              "Your profile now shows the Verified badge. It tells other members that we checked who you are.",
+            ],
+        cta: {
+          label: d.reason ? "Try again" : "See your verification",
+          url: url("/account/verification"),
+        },
+      },
+    }),
+  }),
+
   account_email: define<{ subject: string; text: string }>({
     category: "security",
     sensitive: true,

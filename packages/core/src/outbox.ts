@@ -19,7 +19,8 @@ export type OutboxTopic =
   | "review.published"
   | "review.responded"
   | "report.received"
-  | "report.decided";
+  | "report.decided"
+  | "identity.decided";
 
 /** Call inside the transaction that makes the change. */
 export async function enqueue(

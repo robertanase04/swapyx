@@ -10,16 +10,14 @@ import {
 } from "@swapyx/billing";
 import { getDb } from "@swapyx/db";
 import { after } from "next/server";
-import Stripe from "stripe";
-
-let client: Stripe | null = null;
+import type Stripe from "stripe";
+import { applyIdentityEvent } from "@/modules/identity/server";
+import { getStripe } from "@/lib/stripe";
 
 /** Null until STRIPE_SECRET_KEY is set: then nothing is for sale. */
 export function getBilling(): Billing | null {
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) return null;
-  client ??= new Stripe(key, { appInfo: { name: "Swapyx" } });
-  return { db: getDb(), stripe: client };
+  const stripe = getStripe();
+  return stripe && { db: getDb(), stripe };
 }
 
 const PRICES_FOR_MS = 5 * 60_000;
@@ -92,6 +90,7 @@ export async function receiveWebhook(
   } catch {
     return "bad_signature";
   }
+  if (await applyIdentityEvent(event)) return "applied";
   const applied = await handleStripeEvent(billing, event);
   // A payment may have come too late for its stay.
   if (event.type.startsWith("checkout.")) after(settleRefunds);

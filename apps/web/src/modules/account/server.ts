@@ -107,7 +107,8 @@ export async function getVerification(userId: string) {
       .orderBy(desc(identityVerifications.createdAt)),
   ]);
   const check = (kind: "identity" | "address" | "linkedin") => {
-    const latest = rows.find((row) => row.kind === kind);
+    const own = rows.filter((row) => row.kind === kind);
+    const latest = own.find((row) => row.status === "verified") ?? own[0];
     const status: CheckStatus =
       !latest || latest.status === "expired" ? "none" : latest.status;
     return { status, failureReason: latest?.failureReason ?? null };

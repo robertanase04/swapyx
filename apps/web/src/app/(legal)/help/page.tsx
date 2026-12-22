@@ -129,6 +129,19 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
         a: "Look for verification badges, reviews from completed stays, a complete profile and a clear conversation. Ask questions. If something feels off, decline.",
       },
       {
+        q: "How do I verify my identity?",
+        a: (
+          <>
+            In Account › Verification. Take a photo of your ID and a selfie on
+            Stripe&apos;s page, or show your ID to a person at Swapyx in a short
+            video call if you don&apos;t want a selfie. Both give the same
+            badge. The{" "}
+            <Link href="/legal/privacy#identity">Privacy Policy</Link> says what
+            happens with the photos.
+          </>
+        ),
+      },
+      {
         q: "Someone asked me to pay a deposit. Is that normal?",
         a: "Members never pay each other. The only payment for a stay is for points you're missing: you make it to Swapyx, from your swaps page, after the host says yes. Anyone asking you to pay, use a booking link or move to WhatsApp before confirming is very likely a scammer. Report them.",
       },

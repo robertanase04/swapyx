@@ -1,5 +1,5 @@
 {
-  "id": "8b63de87-6487-400e-bc48-ce408f7642ad",
+  "id": "50187584-d60f-4c75-973a-7f58a0fcd102",
   "prevId": "f2e8d4f4-61dd-41d8-a8a1-0fdc4b51b3a3",
   "version": "7",
   "dialect": "postgresql",
@@ -144,37 +144,6 @@
           "notNull": true,
           "default": 0
         },
-        "exchange_id": {
-          "name": "exchange_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "offer_number": {
-          "name": "offer_number",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bought_nights": {
-          "name": "bought_nights",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "refund_due_at": {
-          "name": "refund_due_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "refunded_at": {
-          "name": "refunded_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "amount": {
           "name": "amount",
           "type": "integer",
@@ -247,37 +216,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "billing_checkouts_exchange_idx": {
-          "name": "billing_checkouts_exchange_idx",
-          "columns": [
-            {
-              "expression": "exchange_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "billing_checkouts_refund_due_idx": {
-          "name": "billing_checkouts_refund_due_idx",
-          "columns": [
-            {
-              "expression": "refund_due_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"billing_checkouts\".\"refund_due_at\" is not null and \"billing_checkouts\".\"refunded_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -287,19 +225,6 @@
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "billing_checkouts_exchange_id_exchanges_id_fk": {
-          "name": "billing_checkouts_exchange_id_exchanges_id_fk",
-          "tableFrom": "billing_checkouts",
-          "tableTo": "exchanges",
-          "columnsFrom": [
-            "exchange_id"
           ],
           "columnsTo": [
             "id"
@@ -443,7 +368,7 @@
           "name": "user_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "kind": {
           "name": "kind",
@@ -475,6 +400,49 @@
         "failure_reason": {
           "name": "failure_reason",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "method": {
+          "name": "method",
+          "type": "verification_method",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "consent_at": {
+          "name": "consent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "consent_version": {
+          "name": "consent_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "submitted_at": {
+          "name": "submitted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider_data_due_at": {
+          "name": "provider_data_due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider_data_requested_at": {
+          "name": "provider_data_requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider_data_deleted_at": {
+          "name": "provider_data_deleted_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -547,6 +515,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "identity_verifications_data_due_idx": {
+          "name": "identity_verifications_data_due_idx",
+          "columns": [
+            {
+              "expression": "provider_data_due_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"identity_verifications\".\"provider_data_deleted_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -560,7 +544,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -2275,12 +2259,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 1
-        },
-        "host_accepted_offer": {
-          "name": "host_accepted_offer",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false
         },
         "expires_at": {
           "name": "expires_at",
@@ -4943,6 +4921,14 @@
         "identity",
         "address",
         "linkedin"
+      ]
+    },
+    "public.verification_method": {
+      "name": "verification_method",
+      "schema": "public",
+      "values": [
+        "selfie",
+        "video_call"
       ]
     },
     "public.verification_status": {

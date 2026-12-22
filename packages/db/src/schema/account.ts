@@ -180,17 +180,47 @@ export const verificationStatus = pgEnum("verification_status", [
   "expired",
 ]);
 
-/** The provider's result only. Document images stay with the provider. */
+export const verificationMethod = pgEnum("verification_method", [
+  /** A photo of the document and a selfie, compared by the provider. */
+  "selfie",
+  /** Without biometrics: a person at Swapyx looks at the document. */
+  "video_call",
+]);
+
+/**
+ * The result of a check only. Photos stay with the provider until
+ * providerDataDueAt, when a job asks it to delete them. A row outlives a
+ * deleted account, without the link to the member, until that is done.
+ */
 export const identityVerifications = pgTable(
   "identity_verifications",
   {
     id: id(),
-    userId: userRef(),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     kind: verificationKind().notNull(),
     status: verificationStatus().notNull().default("pending"),
     provider: text().notNull(),
     providerRef: text("provider_ref").notNull(),
     failureReason: text("failure_reason"),
+    method: verificationMethod(),
+    /** When they agreed to the use of biometric data, and to which text. */
+    consentAt: timestamp("consent_at", { withTimezone: true }),
+    consentVersion: text("consent_version"),
+    /** When their part was done; null while the check is only started. */
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    /** The day to have the provider delete the photos; null if it has none. */
+    providerDataDueAt: timestamp("provider_data_due_at", {
+      withTimezone: true,
+    }),
+    providerDataRequestedAt: timestamp("provider_data_requested_at", {
+      withTimezone: true,
+    }),
+    /** When the provider confirmed that they are gone. */
+    providerDataDeletedAt: timestamp("provider_data_deleted_at", {
+      withTimezone: true,
+    }),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     createdAt: createdAt(),
@@ -202,6 +232,9 @@ export const identityVerifications = pgTable(
       t.provider,
       t.providerRef,
     ),
+    index("identity_verifications_data_due_idx")
+      .on(t.providerDataDueAt)
+      .where(sql`${t.providerDataDeletedAt} is null`),
   ],
 );
 

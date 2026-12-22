@@ -15,6 +15,7 @@
     "@swapyx/billing": "workspace:*",
     "@swapyx/core": "workspace:*",
     "@swapyx/db": "workspace:*",
+    "@swapyx/identity": "workspace:*",
     "@swapyx/notifications": "workspace:*",
     "@swapyx/validation": "workspace:*",
     "@vercel/blob": "2.9.0",

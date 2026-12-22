@@ -1,9 +1,15 @@
 import { BadgeCheck, Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import { cn } from "cn";
+import {
+  IdentityCheck,
+  type IdentityStage,
+} from "@/components/account/identity-check";
 import { AccountHeading, Panel, Pill } from "@/components/account/ui";
 import { getVerification, type CheckStatus } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
+import { formatDate } from "@/lib/format";
+import { getIdentityCheck, identityIsOn } from "@/modules/identity/server";
 
 export const metadata: Metadata = { title: "Verification · Swapyx" };
 
@@ -56,9 +62,29 @@ const stepStatus = (check: CheckStatus, otherwise: StepStatus): StepStatus =>
 
 export default async function VerificationPage() {
   const member = await requireMember("/account/verification");
+  // First, so that a result that just arrived shows below.
+  const check = await getIdentityCheck(member.id);
+  const canStart = identityIsOn();
   const { email, phone, identity, address, linkedin } = await getVerification(
     member.id,
   );
+  const hasPhotos =
+    check?.providerDataDueAt && !check.providerDataRequestedAt
+      ? check.providerDataDueAt
+      : null;
+  const photosUntil = hasPhotos && formatDate(hasPhotos);
+  const stage: IdentityStage =
+    check?.status === "verified"
+      ? "verified"
+      : check?.status === "rejected"
+        ? "failed"
+        : check?.status !== "pending"
+          ? "none"
+          : check.method === "video_call"
+            ? "call"
+            : check.submittedAt
+              ? "checking"
+              : "unfinished";
   const idChecked = identity.status === "verified";
   const current = idChecked
     ? address.status === "verified"
@@ -93,7 +119,10 @@ export default async function VerificationPage() {
         identity.status === "rejected" && identity.failureReason
           ? identity.failureReason
           : "Passport, ID card or driving licence.",
-      status: stepStatus(identity.status, "todo"),
+      status:
+        identity.status === "pending" && !check?.submittedAt
+          ? "todo"
+          : stepStatus(identity.status, "todo"),
     },
     {
       id: "address",
@@ -149,7 +178,11 @@ export default async function VerificationPage() {
       <Panel
         className="mt-6"
         title="Steps"
-        description="Phone, ID, address and LinkedIn checks can't be started here yet."
+        description={
+          canStart
+            ? "Phone, address and LinkedIn checks can't be started here yet."
+            : "Phone, ID, address and LinkedIn checks can't be started here yet."
+        }
       >
         <ol className="space-y-1">
           {steps.map((step, index) => (
@@ -177,6 +210,13 @@ export default async function VerificationPage() {
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {step.detail}
                 </p>
+                {step.id === "identity" && (
+                  <IdentityCheck
+                    canStart={canStart}
+                    stage={stage}
+                    photosUntil={photosUntil}
+                  />
+                )}
               </div>
             </li>
           ))}
@@ -188,8 +228,8 @@ export default async function VerificationPage() {
           className="mt-0.5 size-4 shrink-0 text-success"
           aria-hidden
         />
-        Checks are run by a certified identity provider. Swapyx keeps only the
-        result, never a copy of your documents.
+        Swapyx keeps only the result, never a copy of your ID or your selfie.
+        The badge says who a member is. It says nothing about their home.
       </p>
     </>
   );
