@@ -9,7 +9,11 @@ import {
   RemoveButton,
 } from "@/components/hosting/home-actions";
 import { EDITOR_SECTIONS, editorPath } from "@/modules/hosting";
-import { getEditor, previewCard } from "@/modules/hosting/server";
+import {
+  getEditor,
+  photosEnabled,
+  previewCard,
+} from "@/modules/hosting/server";
 
 export default async function EditorOverview({
   params,
@@ -19,7 +23,9 @@ export default async function EditorOverview({
   const isPublic = home.status === "published";
   const ready = blockers.length === 0;
   const better = EDITOR_SECTIONS.filter(
-    (section) => progress[section] === "optional",
+    (section) =>
+      progress[section] === "optional" &&
+      (section !== "photos" || photosEnabled()),
   );
   const improve = {
     photos: "Add photos. Homes with photos get asked first.",
