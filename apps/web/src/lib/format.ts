@@ -56,3 +56,13 @@ export function timeLeft(value: DateLike): string {
   const days = Math.floor(hours / 24);
   return days === 1 ? "in 1 day" : `in ${days} days`;
 }
+
+/** "now", "12 min", "3 h", "2 d", then the date: for narrow lists. */
+export function agoShort(value: DateLike): string {
+  const minutes = Math.floor((Date.now() - new Date(value).getTime()) / 60_000);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} h`;
+  if (minutes < 10_080) return `${Math.floor(minutes / 1440)} d`;
+  return dayMonth.format(new Date(value));
+}

@@ -2,6 +2,7 @@ import type { Database } from "@swapyx/db";
 import type { ListingSearch, MapSearch } from "@swapyx/validation";
 import { sql, type SQL } from "drizzle-orm";
 import { DomainError } from "./errors";
+import { coverPhotoSql } from "./hosting";
 
 /**
  * Finding homes: the explore list, the map and the place suggestions.
@@ -33,6 +34,8 @@ export type ListingSummary = {
   wifiMbps: number | null;
   hasWorkspace: boolean;
   hasOfficeWithDoor: boolean;
+  /** The first photo, or null while the home has none. */
+  photoUrl: string | null;
   acceptsSwaps: boolean;
   acceptsPoints: boolean;
   pointsPerNight: number;
@@ -361,6 +364,7 @@ type Row = {
   verified: boolean;
   wants_to_visit: string[];
   wants_viewer_city: boolean;
+  photo_url: string | null;
   sort_value: number;
 };
 
@@ -379,6 +383,7 @@ function columns(filters: Filters, viewer: SearchViewer, sortExpr: SQL): SQL {
     ${hostVerified} as verified,
     p.wants_to_visit,
     ${viewer ? wantsViewerCity(viewer) : sql`false`} as wants_viewer_city,
+    ${coverPhotoSql("l")} as photo_url,
     ${sortExpr} as sort_value
   `;
 }
@@ -398,6 +403,7 @@ function toSummary(row: Row): ListingSummary {
     wifiMbps: row.wifi_mbps,
     hasWorkspace: row.has_workspace,
     hasOfficeWithDoor: row.has_office_with_door,
+    photoUrl: row.photo_url,
     acceptsSwaps: row.accepts_swaps,
     acceptsPoints: row.accepts_points,
     pointsPerNight: row.points_per_night,

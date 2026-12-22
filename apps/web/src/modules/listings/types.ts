@@ -12,6 +12,8 @@ export type CoverScene = {
   accent: string;
   /** A sun in daytime, a moon at night. */
   light: "sun" | "moon";
+  /** The home's own first photo, shown in place of the drawing. */
+  photo?: string;
 };
 
 export type SwapType = "swap" | "points";
@@ -40,6 +42,8 @@ export type Review = {
 
 export type Listing = {
   id: string;
+  /** The member whose home it is; absent in the sample data. */
+  ownerId?: string;
   city: string;
   country: string;
   neighborhood: string;
@@ -49,8 +53,10 @@ export type Listing = {
   beds: number;
   guests: number;
   sizeM2: number;
-  wifiMbps: number;
-  wifiTested: string;
+  /** Null when the host hasn't said. */
+  wifiMbps: number | null;
+  /** When the speed was measured in Swapyx; null if the host typed it in. */
+  wifiTested: string | null;
   workspace: string;
   workExtras: string[];
   timezone: string;
@@ -71,4 +77,15 @@ export type Listing = {
   cover: CoverScene;
   /** Extra covers for the gallery: the same home in other light. */
   gallery: CoverScene[];
+  /** The home's own photos, the cover first. Empty until the host adds some. */
+  photos: ListingPhoto[];
+};
+
+export type ListingPhoto = {
+  url: string;
+  thumbnail: string;
+  width: number;
+  height: number;
+  /** What it shows, such as "Kitchen". */
+  label: string | null;
 };

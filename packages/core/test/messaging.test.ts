@@ -54,7 +54,7 @@ describe("messaging", () => {
     expect(before.message.body).toContain(HIDDEN);
     expect(before.message.body).not.toContain("744");
 
-    await acceptExchange(db, { exchangeId, hostId: host.id, now: NOW });
+    await acceptExchange(db, { exchangeId, memberId: host.id, now: NOW });
     const after = await sendMessage(db, {
       conversationId,
       senderId: host.id,

@@ -1,6 +1,11 @@
 import "server-only";
 
-import { nightsBetween, toDateString } from "@swapyx/core";
+import {
+  busyRanges,
+  coverPhotoSql,
+  nightsBetween,
+  toDateString,
+} from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import { sql, type SQL } from "drizzle-orm";
 import { initialsOf, toneFor } from "@/modules/search";
@@ -18,9 +23,15 @@ export type Stay = {
   listingId: string;
   title: string;
   city: string;
+  photoUrl: string | null;
   checkIn: string;
   checkOut: string;
   nights: number;
+  /** The stays this home takes. */
+  minNights: number;
+  maxNights: number;
+  /** The dates before the last suggestion, when it changed them. */
+  before: { checkIn: string; checkOut: string } | null;
 };
 
 /** An exchange as one of its two members sees it. */
@@ -28,6 +39,11 @@ export type Swap = {
   id: string;
   kind: "reciprocal" | "points";
   status: SwapStatus;
+  conversationId: string;
+  /** Which dates are on the table: 1 is the request itself. */
+  offerNumber: number;
+  /** An open request that waits for the viewer's answer. */
+  myTurn: boolean;
   /** True when the viewer sent the request. */
   sent: boolean;
   other: { id: string; name: string; initials: string; tone: string };
@@ -54,18 +70,31 @@ type Row = {
   expires_at: string;
   updated_at: string;
   completed_at: string | null;
+  conversation_id: string;
+  offer_number: number;
+  my_turn: boolean;
   other_id: string;
   other_name: string | null;
   host_listing_id: string;
   host_title: string;
   host_city: string;
+  host_photo: string | null;
   host_check_in: string | null;
   host_check_out: string | null;
+  host_min: number;
+  host_max: number;
+  host_before_in: string | null;
+  host_before_out: string | null;
   own_listing_id: string | null;
   own_title: string | null;
   own_city: string | null;
+  own_photo: string | null;
   own_check_in: string | null;
   own_check_out: string | null;
+  own_min: number | null;
+  own_max: number | null;
+  own_before_in: string | null;
+  own_before_out: string | null;
   message_body: string | null;
   message_mine: boolean | null;
   message_at: string | null;
@@ -75,17 +104,29 @@ function stay(
   listingId: string | null,
   title: string | null,
   city: string | null,
+  photoUrl: string | null,
   checkIn: string | null,
   checkOut: string | null,
+  minNights: number | null,
+  maxNights: number | null,
+  beforeIn: string | null,
+  beforeOut: string | null,
 ): Stay | null {
   if (!listingId || !checkIn || !checkOut) return null;
   return {
     listingId,
     title: title ?? "",
     city: city ?? "",
+    photoUrl,
     checkIn,
     checkOut,
     nights: nightsBetween(checkIn, checkOut),
+    minNights: minNights ?? 1,
+    maxNights: maxNights ?? 365,
+    before:
+      beforeIn && beforeOut && (beforeIn !== checkIn || beforeOut !== checkOut)
+        ? { checkIn: beforeIn, checkOut: beforeOut }
+        : null,
   };
 }
 
@@ -102,17 +143,30 @@ async function loadSwaps(
            case when e.status = 'requested' and e.expires_at <= now()
                 then 'expired' else e.status::text end as status,
            e.requester_id = ${userId}::uuid as sent,
+           conv.id as conversation_id, e.offer_number,
+           e.status = 'requested' and o.proposer_id <> ${userId}::uuid as my_turn,
+           hl.min_nights as host_min, hl.max_nights as host_max,
+           ol.min_nights as own_min, ol.max_nights as own_max,
+           before.check_in as host_before_in, before.check_out as host_before_out,
+           before.host_check_in as own_before_in, before.host_check_out as own_before_out,
            e.points_total, e.expires_at, e.updated_at, e.completed_at,
            other.id as other_id, p.display_name as other_name,
            hl.id as host_listing_id, hl.title as host_title, hl.city as host_city,
+           ${coverPhotoSql("hl")} as host_photo,
            hs.check_in as host_check_in, hs.check_out as host_check_out,
            ol.id as own_listing_id, ol.title as own_title, ol.city as own_city,
+           ${coverPhotoSql("ol")} as own_photo,
            os.check_in as own_check_in, os.check_out as own_check_out,
            m.body as message_body, m.sender_id = ${userId}::uuid as message_mine,
            m.created_at as message_at
     from exchanges e
     join users other on other.id =
       case when e.requester_id = ${userId}::uuid then e.host_id else e.requester_id end
+    join conversations conv on conv.exchange_id = e.id
+    join exchange_offers o
+      on o.exchange_id = e.id and o.number = e.offer_number
+    left join exchange_offers before
+      on before.exchange_id = e.id and before.number = e.offer_number - 1
     left join user_profiles p on p.user_id = other.id
     join listings hl on hl.id = e.host_listing_id
     left join listings ol on ol.id = e.requester_listing_id
@@ -126,9 +180,8 @@ async function loadSwaps(
     ) os on true
     left join lateral (
       select msg.body, msg.sender_id, msg.created_at
-      from conversations c
-      join messages msg on msg.conversation_id = c.id and msg.kind = 'text'
-      where c.exchange_id = e.id
+      from messages msg
+      where msg.conversation_id = conv.id and msg.kind = 'text'
       order by msg.seq desc limit 1
     ) m on true
     where (e.requester_id = ${userId}::uuid or e.host_id = ${userId}::uuid)
@@ -145,21 +198,34 @@ async function loadSwaps(
       row.host_listing_id,
       row.host_title,
       row.host_city,
+      row.host_photo,
       row.host_check_in,
       row.host_check_out,
+      row.host_min,
+      row.host_max,
+      row.host_before_in,
+      row.host_before_out,
     );
     const atRequester = stay(
       row.own_listing_id,
       row.own_title,
       row.own_city,
+      row.own_photo,
       row.own_check_in,
       row.own_check_out,
+      row.own_min,
+      row.own_max,
+      row.own_before_in,
+      row.own_before_out,
     );
     const name = row.other_name ?? "Swapyx member";
     return {
       id: row.id,
       kind: row.kind,
       status: row.status,
+      conversationId: row.conversation_id,
+      offerNumber: row.offer_number,
+      myTurn: row.my_turn && row.status === "requested",
       sent: row.sent,
       other: {
         id: row.other_id,
@@ -227,4 +293,49 @@ export async function getCompletedSwap(
     1,
   );
   return swap ?? null;
+}
+
+/** The swaps behind these conversations, whatever their state. */
+export async function listSwapsByIds(
+  userId: string,
+  exchangeIds: string[],
+): Promise<Map<string, Swap>> {
+  if (exchangeIds.length === 0) return new Map();
+  const swaps = await loadSwaps(
+    userId,
+    sql`e.id in (${sql.join(
+      exchangeIds.map((id) => sql`${id}::uuid`),
+      sql`, `,
+    )})`,
+    sql`e.id`,
+    exchangeIds.length,
+  );
+  return new Map(swaps.map((swap) => [swap.id, swap]));
+}
+
+export type BusyDates = {
+  listingId: string;
+  ranges: { checkIn: string; checkOut: string }[];
+};
+
+/**
+ * When the homes of an open request are taken, over the next two years:
+ * shown while choosing other dates. Null if it isn't the viewer's swap.
+ */
+export async function getBusyDates(
+  userId: string,
+  exchangeId: string,
+): Promise<BusyDates[] | null> {
+  const swap = (await listSwapsByIds(userId, [exchangeId])).get(exchangeId);
+  if (!swap) return null;
+  const from = toDateString(new Date());
+  const to = toDateString(new Date(Date.now() + 730 * 86_400_000));
+  return Promise.all(
+    [swap.myStay, swap.theirStay]
+      .filter((stay) => stay !== null)
+      .map(async ({ listingId }) => ({
+        listingId,
+        ranges: await busyRanges(getDb(), listingId, from, to),
+      })),
+  );
 }

@@ -1,26 +1,18 @@
-import {
-  ArrowLeftRight,
-  CalendarRange,
-  Check,
-  Clock,
-  Coins,
-} from "lucide-react";
+import { Check, Clock, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
-import { ActionButton } from "@/components/app/action-button";
 import { Avatar } from "@/components/app/avatar";
 import { SwapPair } from "@/components/app/swap-pair";
+import { SwapActions, SwapChip, SwapFacts } from "@/components/app/swap-parts";
 import { HomeCover } from "@/components/brand/home-cover";
 import { ago, formatDate, formatStay, timeLeft } from "@/lib/format";
 import { requireMember } from "@/modules/auth/server";
 import { coverFor } from "@/modules/search";
-import { acceptSwap, declineSwap, withdrawSwap } from "@/modules/swaps";
 import {
   listClosedSwaps,
   listCurrentSwaps,
-  type Stay,
   type Swap,
 } from "@/modules/swaps/server";
 
@@ -86,38 +78,8 @@ function titleOf({ status, myStay, theirStay, other, started }: Swap): string {
     : `${other.name} stays at your home`;
 }
 
-function chipOf(swap: Swap): { label: string; className: string } {
-  if (swap.status === "confirmed") {
-    return {
-      label: swap.started ? "Happening now" : "Confirmed",
-      className: "bg-success-soft text-success",
-    };
-  }
-  return swap.sent
-    ? {
-        label: `Waiting for ${swap.other.name}`,
-        className: "bg-warning-soft text-warning",
-      }
-    : { label: "Waiting for you", className: "bg-accent-soft text-ink" };
-}
-
-function StayLine({ who, stay }: { who: string; stay: Stay }) {
-  return (
-    <li className="flex items-start gap-1.5">
-      <CalendarRange className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <span>
-        <span className="font-medium text-foreground">
-          {who} in {stay.city}
-        </span>
-        : {formatStay(stay.checkIn, stay.checkOut)} · {stay.nights} nights
-      </span>
-    </li>
-  );
-}
-
 function SwapCard({ swap }: { swap: Swap }) {
   const { myStay, theirStay, other } = swap;
-  const chip = chipOf(swap);
   const only = myStay ?? theirStay;
 
   return (
@@ -127,9 +89,12 @@ function SwapCard({ swap }: { swap: Swap }) {
           <SwapPair
             mine={{
               city: theirStay.city,
-              cover: coverFor(theirStay.listingId),
+              cover: coverFor(theirStay.listingId, theirStay.photoUrl),
             }}
-            theirs={{ city: myStay.city, cover: coverFor(myStay.listingId) }}
+            theirs={{
+              city: myStay.city,
+              cover: coverFor(myStay.listingId, myStay.photoUrl),
+            }}
             size="sm"
           />
         </Link>
@@ -140,7 +105,7 @@ function SwapCard({ swap }: { swap: Swap }) {
           className="relative block self-start"
         >
           <HomeCover
-            scene={coverFor(only.listingId)}
+            scene={coverFor(only.listingId, only.photoUrl)}
             className={cn(
               "aspect-[16/9] w-full rounded-xl ring-2 md:aspect-[8/5]",
               myStay ? "ring-accent" : "ring-primary",
@@ -158,14 +123,7 @@ function SwapCard({ swap }: { swap: Swap }) {
       ) : null}
       <div className="flex min-w-0 flex-col">
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              "rounded-full px-2.5 py-1 text-xs font-semibold",
-              chip.className,
-            )}
-          >
-            {chip.label}
-          </span>
+          <SwapChip swap={swap} />
           {swap.status === "requested" && (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="size-3.5" aria-hidden />
@@ -176,25 +134,14 @@ function SwapCard({ swap }: { swap: Swap }) {
         <h3 className="mt-2 font-display text-xl font-semibold">
           {titleOf(swap)}
         </h3>
-        <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-          {myStay && <StayLine who="You" stay={myStay} />}
-          {theirStay && <StayLine who={other.name} stay={theirStay} />}
-          <li className="flex items-center gap-1.5">
-            {swap.kind === "reciprocal" ? (
-              <>
-                <ArrowLeftRight className="size-4" aria-hidden /> Direct swap
-              </>
-            ) : (
-              <>
-                <Coins className="size-4" aria-hidden />
-                {swap.sent ? "You pay" : "You earn"}{" "}
-                {swap.pointsTotal.toLocaleString("en")} points
-              </>
-            )}
-          </li>
-        </ul>
+        <div className="mt-2">
+          <SwapFacts swap={swap} />
+        </div>
         {swap.lastMessage && (
-          <div className="mt-3 flex gap-3 rounded-xl bg-secondary/60 p-3">
+          <Link
+            href={`/messages/${swap.conversationId}`}
+            className="mt-3 flex gap-3 rounded-xl bg-secondary/60 p-3 transition hover:bg-secondary"
+          >
             {!swap.lastMessage.mine && (
               <Avatar
                 initials={other.initials}
@@ -211,41 +158,24 @@ function SwapCard({ swap }: { swap: Swap }) {
                 {swap.lastMessage.body}
               </p>
             </div>
-          </div>
+          </Link>
         )}
         <div className="mt-4">
           <Stepper swap={swap} />
         </div>
-        {swap.status === "requested" && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {swap.sent ? (
-              <ActionButton
-                action={withdrawSwap.bind(null, swap.id)}
-                className={actionClass("outline", "py-2.5")}
-              >
-                Withdraw request
-              </ActionButton>
-            ) : (
-              <>
-                <ActionButton
-                  action={acceptSwap.bind(null, swap.id)}
-                  className={actionClass("primary", "py-2.5")}
-                >
-                  Accept these dates
-                </ActionButton>
-                <ActionButton
-                  action={declineSwap.bind(null, swap.id)}
-                  className={actionClass(
-                    "ghost",
-                    "py-2.5 text-muted-foreground",
-                  )}
-                >
-                  Decline
-                </ActionButton>
-              </>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <SwapActions swap={swap} />
+          <Link
+            href={`/messages/${swap.conversationId}`}
+            className={actionClass(
+              swap.status === "requested" ? "ghost" : "outline",
+              "self-start py-2.5",
             )}
-          </div>
-        )}
+          >
+            <MessageCircle className="size-4" aria-hidden />
+            Message {other.name}
+          </Link>
+        </div>
       </div>
     </article>
   );
@@ -267,7 +197,7 @@ export default async function SwapsPage() {
   const groups = [
     {
       title: "Needs your answer",
-      items: current.filter((s) => s.status === "requested" && !s.sent),
+      items: current.filter((s) => s.myTurn),
     },
     {
       title: "Happening now",
@@ -279,7 +209,7 @@ export default async function SwapsPage() {
     },
     {
       title: "Waiting for an answer",
-      items: current.filter((s) => s.status === "requested" && s.sent),
+      items: current.filter((s) => s.status === "requested" && !s.myTurn),
     },
   ].filter((group) => group.items.length > 0);
 

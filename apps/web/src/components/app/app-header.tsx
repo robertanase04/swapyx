@@ -13,7 +13,7 @@ export function AppHeader({ member }: { member: Member | null }) {
           <Link href="/explore" aria-label="Swapyx, explore homes">
             <Wordmark />
           </Link>
-          <DesktopNav />
+          <DesktopNav swaps={member?.waiting} messages={member?.unread} />
         </div>
         {member ? (
           <div className="flex items-center gap-2 sm:gap-3">
@@ -26,11 +26,11 @@ export function AppHeader({ member }: { member: Member | null }) {
               <span className="sr-only">points</span>
             </Link>
             <Link
-              href="/profile"
+              href="/account/homes"
               className="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition hover:bg-secondary sm:inline-flex"
             >
               <House className="size-4" aria-hidden />
-              Your home
+              {member.homes.length > 1 ? "Your homes" : "Your home"}
             </Link>
             <Link
               href="/account"

@@ -28,6 +28,7 @@ export type Message = {
   kind: "text" | "system";
   body: string;
   redacted: boolean;
+  clientId: string | null;
   createdAt: Date;
 };
 
@@ -116,13 +117,35 @@ export async function appendMessage(
   return { message, duplicate: false };
 }
 
-/** "Request accepted" and the like, shown in the thread to both members. */
-export function postSystemMessage(
+/**
+ * "Request accepted" and the like, shown in the thread to both members.
+ * It isn't news to the member who caused it, so they get no unread count,
+ * unless something the other member wrote before it is still unread.
+ */
+export async function postSystemMessage(
   tx: Tx,
   conversationId: string,
   body: string,
+  actorId: string | null = null,
 ): Promise<{ message: Message; duplicate: boolean }> {
-  return appendMessage(tx, { conversationId, kind: "system", body });
+  const posted = await appendMessage(tx, {
+    conversationId,
+    kind: "system",
+    body,
+  });
+  if (actorId) {
+    await tx.execute(sql`
+      update conversation_participants p set last_read_seq = ${posted.message.seq}
+      where p.conversation_id = ${conversationId} and p.user_id = ${actorId}
+        and not exists (
+          select 1 from messages m
+          where m.conversation_id = p.conversation_id
+            and m.seq > p.last_read_seq and m.seq < ${posted.message.seq}
+            and m.sender_id is distinct from p.user_id
+        )
+    `);
+  }
+  return posted;
 }
 
 type ConversationAccess = {
@@ -232,7 +255,8 @@ export async function sendMessage(
 
 /**
  * A page of messages, oldest first. Pass the smallest seq you have as
- * beforeSeq to load older ones.
+ * beforeSeq to load older ones, or the largest as afterSeq for what came
+ * since; hasMore then says whether even newer ones are left.
  * otherReadUpToSeq is how far the other member has read, shown as "Seen";
  * it is null unless both members allow read receipts.
  */
@@ -242,13 +266,17 @@ export async function listMessages(
     conversationId: string;
     viewerId: string;
     beforeSeq?: number;
+    afterSeq?: number;
     limit?: number;
   },
 ): Promise<{
   messages: Message[];
   hasMore: boolean;
   otherReadUpToSeq: number | null;
+  /** One of them blocked the other: neither can write any more. */
+  blocked: boolean;
 }> {
+  const newer = input.afterSeq !== undefined;
   const limit = Math.min(Math.max(input.limit ?? 50, 1), 100);
   const access = await accessFor(db, input.conversationId, input.viewerId);
 
@@ -261,13 +289,15 @@ export async function listMessages(
         input.beforeSeq === undefined
           ? undefined
           : sql`${messages.seq} < ${input.beforeSeq}`,
+        newer ? sql`${messages.seq} > ${input.afterSeq}` : undefined,
       ),
     )
-    .orderBy(sql`${messages.seq} desc`)
+    .orderBy(newer ? sql`${messages.seq} asc` : sql`${messages.seq} desc`)
     .limit(limit + 1);
 
   const hasMore = rows.length > limit;
-  const page = rows.slice(0, limit).reverse();
+  const page = rows.slice(0, limit);
+  if (!newer) page.reverse();
 
   let otherReadUpToSeq: number | null = null;
   if (access.otherUserId) {
@@ -285,7 +315,12 @@ export async function listMessages(
       otherReadUpToSeq = Number(receipt[0].last_read_seq);
   }
 
-  return { messages: page, hasMore, otherReadUpToSeq };
+  return {
+    messages: page,
+    hasMore,
+    otherReadUpToSeq,
+    blocked: access.blocked,
+  };
 }
 
 /** Marks everything up to seq as read. Never moves backwards. */
@@ -319,6 +354,8 @@ export type InboxItem = {
   otherName: string | null;
   lastMessageAt: Date | null;
   lastMessagePreview: string | null;
+  /** Null when the last message came from the system. */
+  lastMessageMine: boolean | null;
   unread: number;
 };
 
@@ -337,11 +374,13 @@ export async function listInbox(
     other_name: string | null;
     last_message_at: string | null;
     last_message_preview: string | null;
+    last_message_mine: boolean | null;
     unread: number;
   }>(sql`
     select c.id as conversation_id, c.exchange_id, e.status as exchange_status,
            other.user_id as other_user_id, prof.display_name as other_name,
            c.last_message_at, last.body as last_message_preview,
+           last.sender_id = ${userId} as last_message_mine,
            (select count(*)::int from messages m
              where m.conversation_id = c.id and m.seq > me.last_read_seq
                and m.sender_id is distinct from ${userId}) as unread
@@ -354,7 +393,7 @@ export async function listInbox(
     ) other on true
     left join user_profiles prof on prof.user_id = other.user_id
     left join lateral (
-      select left(body, 140) as body from messages
+      select left(body, 140) as body, sender_id from messages
       where conversation_id = c.id order by seq desc limit 1
     ) last on true
     where me.user_id = ${userId}
@@ -370,6 +409,7 @@ export async function listInbox(
     otherName: row.other_name,
     lastMessageAt: row.last_message_at ? new Date(row.last_message_at) : null,
     lastMessagePreview: row.last_message_preview,
+    lastMessageMine: row.last_message_mine,
     unread: Number(row.unread),
   }));
 }

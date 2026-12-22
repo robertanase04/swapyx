@@ -180,6 +180,36 @@ export const listings = pgTable(
   ],
 );
 
+/**
+ * Photos of a home, in the order the owner chose; the first one is the
+ * cover. The files live in object storage in two sizes, already resized and
+ * without the metadata cameras add (such as GPS); only addresses are here.
+ */
+export const listingPhotos = pgTable(
+  "listing_photos",
+  {
+    id: id(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    position: smallint().notNull(),
+    /** Word from PHOTO_ROOMS in @swapyx/validation, such as "workspace". */
+    room: text(),
+    /** Up to 2000 px, for the gallery. */
+    largeUrl: text("large_url").notNull(),
+    /** Up to 900 px, for cards and thumbnails. */
+    cardUrl: text("card_url").notNull(),
+    width: smallint().notNull(),
+    height: smallint().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("listing_photos_listing_idx").on(t.listingId, t.position),
+    check("listing_photos_position", sql`${t.position} >= 0`),
+    check("listing_photos_size", sql`${t.width} > 0 and ${t.height} > 0`),
+  ],
+);
+
 // ── Exchanges ───────────────────────────────────────────────────────────
 
 export const exchangeKind = pgEnum("exchange_kind", [
@@ -221,6 +251,9 @@ export const exchanges = pgTable(
     ),
     /** Set by the server from the listing's price, never by the client. */
     pointsTotal: integer("points_total").notNull().default(0),
+    /** Which of exchange_offers is on the table; pointsTotal and the
+     *  calendar entries always carry that offer's points and dates. */
+    offerNumber: smallint("offer_number").notNull().default(1),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     decidedAt: timestamp("decided_at", { withTimezone: true }),
     cancelledBy: uuid("cancelled_by").references(() => users.id, {
@@ -254,6 +287,43 @@ export const exchanges = pgTable(
     check(
       "exchanges_points_match_kind",
       sql`(${t.kind} = 'points' and ${t.pointsTotal} > 0) or (${t.kind} = 'reciprocal' and ${t.pointsTotal} = 0)`,
+    ),
+  ],
+);
+
+/**
+ * Append only: the dates each member put forward. The request is number 1;
+ * every later one is a suggestion of other dates. The newest is the one on
+ * the table, and it waits for the member who didn't make it.
+ */
+export const exchangeOffers = pgTable(
+  "exchange_offers",
+  {
+    exchangeId: uuid("exchange_id")
+      .notNull()
+      .references(() => exchanges.id, { onDelete: "cascade" }),
+    number: smallint().notNull(),
+    proposerId: uuid("proposer_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    /** The requester's stay at the host's home. */
+    checkIn: date("check_in").notNull(),
+    checkOut: date("check_out").notNull(),
+    /** Reciprocal only: the host's stay at the requester's home. */
+    hostCheckIn: date("host_check_in"),
+    hostCheckOut: date("host_check_out"),
+    pointsTotal: integer("points_total").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.exchangeId, t.number] }),
+    check(
+      "exchange_offers_dates",
+      sql`${t.checkOut} > ${t.checkIn} and ${t.hostCheckOut} > ${t.hostCheckIn}`,
+    ),
+    check(
+      "exchange_offers_host_dates",
+      sql`(${t.hostCheckIn} is null) = (${t.hostCheckOut} is null)`,
     ),
   ],
 );
