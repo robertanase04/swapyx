@@ -13,6 +13,7 @@ export type DomainErrorCode =
   | "REQUEST_EXPIRED"
   | "DATES_UNAVAILABLE"
   | "INSUFFICIENT_POINTS"
+  | "MEMBERSHIP_REQUIRED"
   | "BLOCKED"
   | "CONTACT_LOCKED"
   | "STAY_STARTED"
@@ -50,6 +51,7 @@ export function httpStatusFor(code: DomainErrorCode): number {
     case "INVALID":
       return 422;
     case "INSUFFICIENT_POINTS":
+    case "MEMBERSHIP_REQUIRED":
       return 402;
     default:
       return 409;

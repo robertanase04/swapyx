@@ -1,5 +1,6 @@
 import {
   BONUS_POINTS,
+  DomainError,
   acceptExchangeIn,
   bonusExpiry,
   enqueue,
@@ -18,7 +19,7 @@ import {
   subscriptions,
 } from "@swapyx/db";
 import { and, eq, isNull } from "drizzle-orm";
-import type Stripe from "stripe";
+import Stripe from "stripe";
 import { validate as isUuid } from "uuid";
 import { PRO_PRODUCT } from "./catalog";
 import type { Billing } from "./checkout";
@@ -442,6 +443,77 @@ async function reversePoints(
     .update(billingCheckouts)
     .set({ pointsReversed: row.pointsReversed + reversed })
     .where(eq(billingCheckouts.id, row.id));
+}
+
+/** What the first payment of a member in their trial would be. */
+export async function firstPayment(
+  { db, stripe }: Billing,
+  userId: string,
+): Promise<{ amount: number; currency: string; yearly: boolean } | null> {
+  const [row] = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.userId, userId));
+  if (row?.status !== "trialing" || !row.stripeSubscriptionId) return null;
+  const subscription = await stripe.subscriptions.retrieve(
+    row.stripeSubscriptionId,
+  );
+  const price = subscription.items.data[0]?.price;
+  if (subscription.status !== "trialing" || !price?.unit_amount) return null;
+  return {
+    amount: price.unit_amount,
+    currency: price.currency,
+    yearly: price.recurring?.interval === "year",
+  };
+}
+
+/**
+ * Ends a trial now and takes the first payment from the saved card. If the
+ * bank refuses, or wants the member to confirm it, nothing changes.
+ */
+export async function endTrial(
+  billing: Billing,
+  userId: string,
+  /** The price on their screen, in cents. */
+  amountShown: number,
+): Promise<void> {
+  const { db, stripe } = billing;
+  const due = await firstPayment(billing, userId);
+  const [row] = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.userId, userId));
+  if (!due || !row?.stripeSubscriptionId || !row.stripeCustomerId) {
+    throw new DomainError("STATE_CHANGED", "Your trial has already ended.");
+  }
+  if (due.amount !== amountShown) {
+    throw new DomainError("STATE_CHANGED", "The price has changed.");
+  }
+  try {
+    await stripe.subscriptions.update(row.stripeSubscriptionId, {
+      trial_end: "now",
+      payment_behavior: "error_if_incomplete",
+      // They want to stay, also if they had cancelled during the trial.
+      cancel_at_period_end: false,
+    });
+  } catch (error) {
+    if (error instanceof Stripe.errors.StripeCardError) {
+      throw new DomainError(
+        "INVALID",
+        "Your bank didn't accept the payment. Try another card under Manage or cancel plan.",
+      );
+    }
+    throw error;
+  }
+  // The bonus comes with Stripe's news about the invoice.
+  await inTransaction(db, (tx) =>
+    syncSubscription(
+      tx,
+      stripe,
+      row.stripeCustomerId!,
+      row.stripeSubscriptionId!,
+    ),
+  );
 }
 
 /** The events the webhook endpoint in Stripe should send. */

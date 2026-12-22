@@ -1,8 +1,9 @@
 "use server";
 
-import { DomainError, hitRateLimit } from "@swapyx/core";
+import { DomainError, hitRateLimit, requireMembership } from "@swapyx/core";
 import {
   catalogItems,
+  endTrial,
   openPortal,
   startBookingCheckout,
   startCheckout,
@@ -10,10 +11,11 @@ import {
 import { getDb } from "@swapyx/db";
 import { z } from "zod";
 import { siteUrl } from "@/lib/site-url";
+import type { ActionResult } from "@/lib/action-result";
 import type { Member } from "@/modules/account";
 import { asMember } from "@/modules/auth/server";
 import type { BillingPage, CatalogItem, GoToStripe } from "./index";
-import { getBilling, getPrices } from "./server";
+import { getBilling, getPrices, membershipIsRequired } from "./server";
 
 const pageUrl = (page: BillingPage) => `${siteUrl()}/account/${page}`;
 
@@ -71,6 +73,9 @@ export async function payForStay(
     if (!z.uuid().safeParse(exchangeId).success) {
       throw new DomainError("NOT_FOUND", "Request not found.");
     }
+    if (membershipIsRequired()) {
+      await requireMembership(getDb(), member.id, "full");
+    }
     const back = `${siteUrl()}/swaps`;
     return startBookingCheckout(billing, {
       member,
@@ -80,6 +85,21 @@ export async function payForStay(
       successUrl: (id) => `${back}?checkout=${id}`,
       cancelUrl: back,
     });
+  });
+}
+
+/** Ends the trial with the first payment, at the price on screen in cents. */
+export async function payFirst(amountShown: number): Promise<ActionResult> {
+  return asMember(async (member) => {
+    const billing = getBilling();
+    if (!billing) {
+      throw new DomainError("NOT_FOUND", "Payments are off right now.");
+    }
+    const limit = await hitRateLimit(getDb(), `billing:${member.id}`, 20, 3600);
+    if (!limit.allowed) {
+      throw new DomainError("INVALID", "Too many tries. Wait an hour.");
+    }
+    await endTrial(billing, member.id, amountShown);
   });
 }
 

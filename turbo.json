@@ -15,7 +15,8 @@
         "APPLE_*",
         "LINKEDIN_*",
         "STRIPE_*",
-        "IDENTITY_*"
+        "IDENTITY_*",
+        "MEMBERSHIP_REQUIRED"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]

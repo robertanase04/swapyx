@@ -1,7 +1,9 @@
 import "server-only";
 
+import { membershipLevel } from "@swapyx/core";
 import {
   confirmCheckout,
+  firstPayment,
   handleStripeEvent,
   loadPrices,
   sendDueRefunds,
@@ -18,6 +20,37 @@ import { getStripe } from "@/lib/stripe";
 export function getBilling(): Billing | null {
   const stripe = getStripe();
   return stripe && { db: getDb(), stripe };
+}
+
+/**
+ * Whether publishing, asking and confirming need a membership. Off until
+ * someone turns it on, and never while there is no way to buy one.
+ */
+export function membershipIsRequired(): boolean {
+  return process.env.MEMBERSHIP_REQUIRED === "true" && getBilling() !== null;
+}
+
+/** What the member's membership still lacks; null when nothing does. */
+export async function missingMembership(
+  userId: string,
+  need: "trial" | "full",
+): Promise<"start" | "pay" | null> {
+  if (!membershipIsRequired()) return null;
+  const level = await membershipLevel(getDb(), userId);
+  if (level === "full" || level === need) return null;
+  return level === "none" ? "start" : "pay";
+}
+
+/** For a member in their trial: the payment they can make now. */
+export async function getFirstPayment(userId: string) {
+  const billing = getBilling();
+  if (!billing) return null;
+  try {
+    return await firstPayment(billing, userId);
+  } catch (error) {
+    console.error("Could not read a trial", error);
+    return null;
+  }
 }
 
 const PRICES_FOR_MS = 5 * 60_000;

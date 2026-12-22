@@ -1,8 +1,16 @@
-import { BONUS_MONTHS, BONUS_POINTS } from "@swapyx/core";
+import {
+  BONUS_MONTHS,
+  BONUS_POINTS,
+  FOUNDING_HOMES,
+  FOUNDING_MONTHS,
+  hasFoundingOffer,
+} from "@swapyx/core";
+import { getDb } from "@swapyx/db";
 import { Check, Crown } from "lucide-react";
 import type { Metadata } from "next";
 import {
   ManageBilling,
+  PayFirst,
   PurchaseNews,
   PurchaseOptions,
 } from "@/components/account/purchase";
@@ -16,7 +24,12 @@ import { formatDate } from "@/lib/format";
 import { getWallet } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 import { PRO_TRIAL_DAYS, formatPrice } from "@/modules/billing";
-import { getPrices, getPurchase } from "@/modules/billing/server";
+import {
+  getFirstPayment,
+  getPrices,
+  getPurchase,
+  membershipIsRequired,
+} from "@/modules/billing/server";
 
 export const metadata: Metadata = { title: "Membership · Swapyx" };
 
@@ -24,6 +37,11 @@ const benefits = [
   "Stays with points, not only direct swaps",
   "Flexible-date search and city alerts",
   "Priority in search and a Pro badge",
+];
+
+const required = [
+  "Publish your home and ask for stays, also during the trial",
+  "Confirm swaps and stays, once you've paid",
 ];
 
 export default async function MembershipPage({
@@ -37,6 +55,11 @@ export default async function MembershipPage({
   const [{ plan, trialUsed, hasPaid }, prices] = await Promise.all([
     getWallet(id),
     getPrices(),
+  ]);
+  const isRequired = membershipIsRequired();
+  const [firstPayment, foundingOffer] = await Promise.all([
+    plan.pro && plan.trial && isRequired ? getFirstPayment(id) : null,
+    isRequired ? hasFoundingOffer(getDb(), id) : false,
   ]);
 
   return (
@@ -56,7 +79,9 @@ export default async function MembershipPage({
       <Panel title="Your plan" action={<PlanPill plan={plan} />}>
         <p className="text-muted-foreground">
           {!plan.pro
-            ? "You're on the free plan."
+            ? plan.freeUntil
+              ? `You have everything in Pro for free until ${formatDate(plan.freeUntil)}, because your home was one of the first ${FOUNDING_HOMES}. Nothing renews by itself.`
+              : "You're on the free plan."
             : plan.until
               ? `${plan.ends ? "Pro ends" : plan.trial ? "Your trial ends" : "Pro renews"} on ${formatDate(plan.until)}.`
               : "You're on Pro."}
@@ -65,6 +90,22 @@ export default async function MembershipPage({
           <p role="alert" className="mt-3 text-sm text-destructive">
             The last payment didn&apos;t go through. Update your card to keep
             Pro.
+          </p>
+        )}
+        {firstPayment && (
+          <div className="mt-4 rounded-xl bg-accent-soft p-4">
+            <p className="mb-3 text-sm font-medium">
+              Confirming takes your first payment. You don&apos;t have to wait
+              for the trial to end.
+            </p>
+            <PayFirst {...firstPayment} />
+          </div>
+        )}
+        {foundingOffer && (
+          <p className="mt-4 rounded-xl bg-accent-soft p-4 text-sm font-medium">
+            The first {FOUNDING_HOMES} homes get {FOUNDING_MONTHS} months of
+            membership for free. Publish yours before you subscribe: no card
+            needed.
           </p>
         )}
         {prices && hasPaid && (
@@ -88,7 +129,7 @@ export default async function MembershipPage({
             <Crown className="size-6 text-accent" aria-hidden /> Swapyx Pro
           </h2>
           <ul className="mt-4 space-y-2 text-white/85">
-            {benefits.map((benefit) => (
+            {(isRequired ? required : benefits).map((benefit) => (
               <li key={benefit} className="flex items-start gap-2.5">
                 <Check
                   className="mt-0.5 size-5 shrink-0 text-accent"

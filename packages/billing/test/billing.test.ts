@@ -19,6 +19,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   PRO_PRODUCT,
   confirmCheckout,
+  endTrial,
+  firstPayment,
   loadPrices,
   openPortal,
   startCheckout,
@@ -473,6 +475,42 @@ it("keeps the payment record of a deleted account", async () => {
     .from(billingCheckouts)
     .where(eq(billingCheckouts.id, id));
   expect(row).toMatchObject({ userId: null, status: "paid" });
+});
+
+describe("paying before the trial ends", () => {
+  async function inTrial() {
+    const member = await createMember();
+    const session = await stripe.open(member, "pro_monthly");
+    stripe.subscribe(session);
+    await stripe.send("checkout.session.completed", session);
+    return member;
+  }
+
+  it("takes the first payment at the price shown", async () => {
+    const member = await inTrial();
+    expect(await firstPayment(stripe.billing, member.id)).toEqual({
+      amount: 900,
+      currency: "eur",
+      yearly: false,
+    });
+    await expect(endTrial(stripe.billing, member.id, 700)).rejects.toThrow(
+      "price has changed",
+    );
+    await endTrial(stripe.billing, member.id, 900);
+    expect(await planOf(member.id)).toMatchObject({ status: "active" });
+    await expect(
+      endTrial(stripe.billing, member.id, 900),
+    ).rejects.toMatchObject({ code: "STATE_CHANGED" });
+  });
+
+  it("leaves the trial alone when the card is refused", async () => {
+    const member = await inTrial();
+    stripe.cardDeclined = true;
+    await expect(endTrial(stripe.billing, member.id, 900)).rejects.toThrow(
+      "didn't accept",
+    );
+    expect(await planOf(member.id)).toMatchObject({ status: "trialing" });
+  });
 });
 
 it("leaves every balance equal to its ledger", async () => {

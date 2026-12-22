@@ -6,6 +6,7 @@ import {
   buy,
   formatPrice,
   manageBilling,
+  payFirst,
   payForStay,
   POINTS_CURRENCY,
   type BillingPage,
@@ -131,6 +132,47 @@ export function PayForStay({
       >
         Pay {formatPrice(amount, POINTS_CURRENCY)} and confirm
       </button>
+      <Problem>{error}</Problem>
+    </div>
+  );
+}
+
+/** Ends the trial with the first payment, from the card saved for it. */
+export function PayFirst({
+  amount,
+  currency,
+  yearly,
+}: {
+  /** Cents. */
+  amount: number;
+  currency: string;
+  yearly: boolean;
+}) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const result = await payFirst(amount).catch(() => null);
+            setError(
+              result?.ok
+                ? null
+                : (result?.error ?? "Check your connection and try again."),
+            );
+          })
+        }
+        className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
+      >
+        {pending ? "Paying…" : `Pay ${formatPrice(amount, currency)} now`}
+      </button>
+      <p className="mt-2 text-sm text-muted-foreground">
+        We charge the card you saved. Your trial ends today, and your{" "}
+        {yearly ? "year" : "month"} starts.
+      </p>
       <Problem>{error}</Problem>
     </div>
   );

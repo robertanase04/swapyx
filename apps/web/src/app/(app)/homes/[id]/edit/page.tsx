@@ -8,6 +8,13 @@ import {
   PublishButton,
   RemoveButton,
 } from "@/components/hosting/home-actions";
+import {
+  FOUNDING_HOMES,
+  FOUNDING_MONTHS,
+  hasFoundingOffer,
+} from "@swapyx/core";
+import { getDb } from "@swapyx/db";
+import { missingMembership } from "@/modules/billing/server";
 import { EDITOR_SECTIONS, editorPath } from "@/modules/hosting";
 import {
   getEditor,
@@ -22,6 +29,9 @@ export default async function EditorOverview({
   const { member, home, photos, blockers, progress } = await getEditor(id);
   const isPublic = home.status === "published";
   const ready = blockers.length === 0;
+  const needsMembership =
+    !isPublic && (await missingMembership(member.id, "trial")) !== null;
+  const free = needsMembership && (await hasFoundingOffer(getDb(), member.id));
   const better = EDITOR_SECTIONS.filter(
     (section) =>
       progress[section] === "optional" &&
@@ -93,7 +103,29 @@ export default async function EditorOverview({
                   ))}
                 </ul>
               )}
-              {ready && (
+              {needsMembership && (
+                <p className="mt-4 max-w-[46ch] rounded-xl bg-white/[0.06] px-4 py-3 text-sm">
+                  {free ? (
+                    <>
+                      Yours can be one of the first {FOUNDING_HOMES} homes:
+                      publish it and your membership is free for{" "}
+                      {FOUNDING_MONTHS} months. No card needed, and nothing
+                      renews by itself.
+                    </>
+                  ) : (
+                    <>
+                      Publishing takes a membership; its trial is enough.{" "}
+                      <Link
+                        href="/account/membership"
+                        className="font-semibold underline underline-offset-2"
+                      >
+                        Start yours
+                      </Link>
+                    </>
+                  )}
+                </p>
+              )}
+              {ready && (!needsMembership || free) && (
                 <div className="mt-6">
                   <PublishButton
                     listingId={home.id}

@@ -15,7 +15,11 @@ import { after } from "next/server";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { asMember } from "@/modules/auth/server";
-import { getBilling, settleRefunds } from "@/modules/billing/server";
+import {
+  getBilling,
+  membershipIsRequired,
+  settleRefunds,
+} from "@/modules/billing/server";
 import { requireIdentity } from "@/modules/identity/server";
 
 /** Anyone can call an action with anything, so every input is checked. */
@@ -29,8 +33,11 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 
 const id = z.uuid();
 
-/** While payments are on, a guest may ask with too few points. */
-const mayBuyPoints = () => getBilling() !== null;
+const rules = () => ({
+  /** While payments are on, a guest may ask with too few points. */
+  mayBuyPoints: getBilling() !== null,
+  membershipRequired: membershipIsRequired(),
+});
 
 /** offerNumber: the dates on screen, so that only those can be accepted. */
 export async function acceptSwap(
@@ -42,7 +49,7 @@ export async function acceptSwap(
       exchangeId: parse(id, exchangeId),
       memberId: member.id,
       offerNumber: parse(z.int(), offerNumber),
-      mayBuyPoints: mayBuyPoints(),
+      ...rules(),
     }),
   );
 }
@@ -64,7 +71,7 @@ export async function suggestDates(
     proposeDates(getDb(), {
       ...parse(datesSchema, input),
       memberId: member.id,
-      mayBuyPoints: mayBuyPoints(),
+      ...rules(),
     }),
   );
 }
@@ -119,7 +126,7 @@ export async function requestSwap(
     await requestExchange(getDb(), {
       ...parse(requestSchema, input),
       requesterId: member.id,
-      mayBuyPoints: mayBuyPoints(),
+      ...rules(),
     });
   });
 }

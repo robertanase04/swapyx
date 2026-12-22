@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowLeftRight, CalendarRange, Coins } from "lucide-react";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
@@ -34,7 +35,7 @@ export function chipOf(swap: Swap): { label: string; className: string } {
   }
   if (swap.awaitingPayment && !swap.myTurn) {
     return {
-      label: `${swap.other.name} is buying points`,
+      label: `Waiting for ${swap.other.name} to pay`,
       className: "bg-warning-soft text-warning",
     };
   }
@@ -113,6 +114,29 @@ export function SwapFacts({ swap }: { swap: Swap }) {
   );
 }
 
+/** Confirming takes a paid membership: the way to it. */
+function NeedsMembership({ swap }: { swap: Swap }) {
+  return (
+    <div className="w-full rounded-xl bg-accent-soft p-4 text-sm">
+      <p className="font-semibold text-ink">
+        {swap.awaitingPayment && `${swap.other.name} said yes. `}
+        {swap.needsMembership === "start"
+          ? "You need a paid membership to confirm swaps."
+          : "Confirming takes your membership's first payment."}
+        {swap.awaitingPayment && " The dates are kept for you until then."}
+      </p>
+      <Link
+        href="/account/membership"
+        className={actionClass("primary", "mt-3 py-2.5")}
+      >
+        {swap.needsMembership === "start"
+          ? "Start your membership"
+          : "Pay for your membership"}
+      </Link>
+    </div>
+  );
+}
+
 /** What is missing before a stay the host agreed to is confirmed. */
 function ToPay({ swap }: { swap: Swap }) {
   if (!swap.toPay) return null;
@@ -153,8 +177,12 @@ export function SwapActions({ swap }: { swap: Swap }) {
   const hostStay = swap.sent ? swap.theirStay : swap.myStay;
   return (
     <div className="flex flex-wrap gap-2">
-      <ToPay swap={swap} />
-      {swap.myTurn && !swap.toPay && (
+      {swap.needsMembership ? (
+        <NeedsMembership swap={swap} />
+      ) : (
+        <ToPay swap={swap} />
+      )}
+      {swap.myTurn && !swap.needsMembership && !swap.toPay && (
         <ActionButton
           action={acceptSwap.bind(null, swap.id, swap.offerNumber)}
           className={actionClass("primary", "py-2.5")}

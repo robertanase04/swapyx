@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { membershipIsRequired } from "@/modules/billing/server";
 import { operator } from "@/modules/legal";
 
 export const metadata: Metadata = {
@@ -29,7 +30,9 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
       },
       {
         q: "Does Swapyx cost anything?",
-        a: "Joining, listing your home and swapping are free. Swapyx Pro and points for a stay are optional extras; you always see the final price before you pay.",
+        a: membershipIsRequired()
+          ? "Looking around and preparing your home are free. Publishing it and asking for a stay need a membership, which starts with a free trial; confirming a swap needs its first payment. You always see the final price before you pay."
+          : "Joining, listing your home and swapping are free. Swapyx Pro and points for a stay are optional extras; you always see the final price before you pay.",
       },
       {
         q: "How do I cancel Swapyx Pro?",
