@@ -20,12 +20,13 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {operator.legalName}, {operator.legalForm}, with its professional
-          office at {operator.professionalOffice}, trade register number{" "}
-          {operator.tradeRegisterNumber} (<strong>Swapyx</strong>,{" "}
-          <strong>we</strong>), is the controller of the personal data described
-          here, under the EU General Data Protection Regulation 2016/679 (
-          <strong>GDPR</strong>) and Romanian Law 190/2018.
+          {operator.legalName}, {operator.legalForm},
+          {operator.professionalOffice &&
+            ` with its professional office at ${operator.professionalOffice},`}{" "}
+          trade register number {operator.tradeRegisterNumber} (
+          <strong>Swapyx</strong>, <strong>we</strong>), is the controller of
+          the personal data described here, under the EU General Data Protection
+          Regulation 2016/679 (<strong>GDPR</strong>) and Romanian Law 190/2018.
         </p>
         <p>
           For anything about your data, write to {mail(operator.privacyEmail)}.

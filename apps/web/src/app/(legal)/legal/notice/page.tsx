@@ -30,7 +30,7 @@ const sections: LegalSection[] = [
           </tr>
           <tr>
             <th>Professional office</th>
-            <td>{operator.professionalOffice}</td>
+            <td>{operator.professionalOffice ?? "Added here before launch"}</td>
           </tr>
           <tr>
             <th>Trade register number</th>

@@ -4,6 +4,13 @@ const fiscalCode = "54919179";
 const vatRegistered = false;
 
 /**
+ * The "sediul profesional" in the trade register. Left out for now: it may
+ * be a home address, and the test site opens for anyone with the link. The
+ * law requires it before launch.
+ */
+const professionalOffice = null as string | null;
+
+/**
  * Who runs Swapyx, as every legal page states it: a Romanian PFA (persoană
  * fizică autorizată, a sole trader). Copy the details exactly as the trade
  * register has them. Law 365/2002 art. 5, the GDPR (art. 13) and the DSA
@@ -14,9 +21,7 @@ export const operator = {
   legalName: "Tănase Robert-Eduard Persoană Fizică Autorizată",
   /** Follows the name in a sentence. */
   legalForm: "a sole trader (PFA) registered in Romania",
-  /** The "sediul profesional" in the trade register. */
-  professionalOffice:
-    "Bd. Bucureștii Noi nr. 136, et. P, ap. 5, Sector 1, 012366 București, Romania",
+  professionalOffice,
   tradeRegisterNumber: "F2026031259000",
   taxId: vatRegistered ? `RO${fiscalCode}` : fiscalCode,
   vatRegistered,
@@ -30,8 +35,8 @@ export const operator = {
   authoritiesEmail: "authorities@swapyx.com",
   /** Languages we answer authorities and members in (DSA arts. 11-12). */
   languages: ["English", "Romanian"],
-  /** False while any detail above is still in square brackets. */
-  isComplete: true,
+  /** False while a detail the law requires is missing. */
+  isComplete: professionalOffice !== null,
   /** False until a lawyer has read these pages: shows a "draft" notice. */
   isReviewed: false,
 } as const;

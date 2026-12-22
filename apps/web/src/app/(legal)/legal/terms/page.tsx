@@ -21,13 +21,14 @@ const sections: LegalSection[] = [
       <>
         <p>
           These Terms of Service (the <strong>Terms</strong>) are a contract
-          between you and {operator.legalName}, {operator.legalForm}, with its
-          professional office at {operator.professionalOffice}, trade register
-          number {operator.tradeRegisterNumber}, tax identification number{" "}
-          {operator.taxId} (<strong>Swapyx</strong>, <strong>we</strong>,{" "}
-          <strong>us</strong>). They apply to the website swapyx.com, our apps
-          and every service we offer under the Swapyx name (together, the{" "}
-          <strong>Platform</strong>).
+          between you and {operator.legalName}, {operator.legalForm},
+          {operator.professionalOffice &&
+            ` with its professional office at ${operator.professionalOffice},`}{" "}
+          trade register number {operator.tradeRegisterNumber}, tax
+          identification number {operator.taxId} (<strong>Swapyx</strong>,{" "}
+          <strong>we</strong>, <strong>us</strong>). They apply to the website
+          swapyx.com, our apps and every service we offer under the Swapyx name
+          (together, the <strong>Platform</strong>).
         </p>
         <p>
           You accept these Terms when you create an account, by ticking the box
@@ -420,7 +421,8 @@ const sections: LegalSection[] = [
           . You can use this text, but you do not have to:
         </p>
         <blockquote>
-          To {operator.legalName}, {operator.professionalOffice},{" "}
+          To {operator.legalName},{" "}
+          {operator.professionalOffice && `${operator.professionalOffice}, `}
           {operator.supportEmail}: I withdraw from my contract for the following
           service: [Swapyx Pro or the points pack]. Ordered on: [date]. My name,
           address and account e-mail: [details]. Date: [date].
@@ -915,9 +917,10 @@ const sections: LegalSection[] = [
     title: "Contact",
     body: (
       <p>
-        {operator.legalName}, {operator.professionalOffice}. E-mail:{" "}
-        <a href={`mailto:${operator.email}`}>{operator.email}</a>. Questions
-        about these Terms:{" "}
+        {operator.legalName}
+        {operator.professionalOffice && `, ${operator.professionalOffice}`}.
+        E-mail: <a href={`mailto:${operator.email}`}>{operator.email}</a>.
+        Questions about these Terms:{" "}
         <a href={`mailto:${operator.legalEmail}`}>{operator.legalEmail}</a>.
       </p>
     ),

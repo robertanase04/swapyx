@@ -37,7 +37,7 @@ export function LegalDocument({
           <span>
             Draft. A lawyer reviews this text before launch.
             {!operator.isComplete &&
-              " Details in square brackets are still to be filled in."}
+              " The office address is added before then."}
           </span>
         </p>
       )}
