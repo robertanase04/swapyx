@@ -44,8 +44,8 @@ Don't record the call, take pictures or write down the document number.
 
 Stripe keeps the photos for 7 years unless told otherwise. We have them
 deleted 30 days after the last step, when the member asks, or when the
-account is gone. **This runs in `/api/v1/cron/tick`, so without a scheduler
-nothing is deleted on time.** Stripe's own face measurements, kept up to a
+account is gone. **This runs in `/api/v1/cron/tick`, so nothing is
+deleted on time where the schedule is off** (see the main README). Stripe's own face measurements, kept up to a
 year against fraud, are not ours to delete; the consent and the Privacy
 Policy say so.
 
@@ -55,4 +55,4 @@ Policy say so.
   which needs approval outside the US and the UK.
 - A lawyer's review of the consent, section 7 of the Privacy Policy, the 30
   days and the impact assessment (DPIA).
-- A scheduler for `/api/v1/cron/tick`.
+- The schedule running in production, with `CRON_SECRET` set there.

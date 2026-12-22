@@ -43,6 +43,25 @@ delete that folder to start fresh.
 | `pnpm db:generate` | Write a migration after changing the Drizzle schema |
 | `pnpm db:migrate`  | Apply migrations                                    |
 
+## Scheduled jobs
+
+`/api/v1/cron/tick` does everything that runs on a clock: it expires requests
+and points, completes stays, publishes reviews, returns money, has identity
+photos deleted and sends e-mails. [Vercel Schedules](https://vercel.com/docs/schedules)
+calls it every 20 minutes, as set in `apps/web/vercel.json`.
+
+- **`CRON_SECRET`** must be in Vercel (Settings > Environment Variables) for
+  Production and Preview, then redeploy. Without it every run gets a 401.
+- **`dev`** starts switched off. Turn it on once, in Vercel under
+  Observability > Schedules > Preview > `dev` > `tick` > Enable. It stays on.
+- **Production** starts by itself with the first deployment that has the
+  schedule.
+- **Why 20 minutes:** the Hobby plan allows a run every 15 minutes at most and
+  5,000 runs a month for the whole team. `dev` and production together use up
+  to 4,464. On Pro it can run every 5 minutes.
+- A run that failed isn't repeated; the next one picks up what is left. The
+  history is on the same page, and the log line is `cron.tick`.
+
 ## Layout
 
 ```
