@@ -147,6 +147,11 @@ export function Pill({
   );
 }
 
+/** Marks a part of the page that is designed but doesn't work yet. */
+export function ComingSoon() {
+  return <Pill tone="neutral">Coming soon</Pill>;
+}
+
 const buttonTones = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90",
   outline: "border bg-card hover:bg-secondary",

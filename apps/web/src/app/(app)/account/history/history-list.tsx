@@ -6,10 +6,27 @@ import { useState } from "react";
 import { cn } from "cn";
 import { Pill, actionClass } from "@/components/account/ui";
 import { HomeCover } from "@/components/brand/home-cover";
-import type { HistoryItem } from "@/modules/account";
 import type { CoverScene } from "@/modules/listings";
 
-type Item = HistoryItem & { cover: CoverScene };
+export type HistoryItem = {
+  id: string;
+  /** "both" in a swap of homes. */
+  role: "host" | "guest" | "both";
+  title: string;
+  /** Where and when, one line per stay. */
+  lines: string[];
+  points: number | null;
+  year: number;
+  cover: CoverScene;
+  otherName: string;
+  /** Stars they gave, once both reviews are public. */
+  received: number | null;
+  canReview: boolean;
+  theirsWritten: boolean;
+  closesOn: string;
+};
+
+const roleLabels = { host: "Hosted", guest: "Stayed", both: "Swapped" };
 
 const filters = [
   { id: "all", label: "All" },
@@ -17,10 +34,10 @@ const filters = [
   { id: "host", label: "As a host" },
 ] as const;
 
-export function HistoryList({ items }: { items: Item[] }) {
+export function HistoryList({ items }: { items: HistoryItem[] }) {
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
   const shown = items.filter(
-    (item) => filter === "all" || item.role === filter,
+    (item) => filter === "all" || item.role === filter || item.role === "both",
   );
   const years = [...new Set(shown.map((item) => item.year))];
 
@@ -64,20 +81,17 @@ export function HistoryList({ items }: { items: Item[] }) {
                     className="aspect-[4/3] w-28 shrink-0 rounded-xl sm:w-36"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Pill tone={item.role === "host" ? "brand" : "accent"}>
-                        {item.role === "host" ? "Hosted" : "Stayed"}
-                      </Pill>
-                      <span className="text-xs text-muted-foreground">
-                        {item.dates} · {item.nights} nights
-                      </span>
-                    </div>
+                    <Pill tone={item.role === "guest" ? "accent" : "brand"}>
+                      {roleLabels[item.role]}
+                    </Pill>
                     <p className="mt-1.5 font-display text-lg font-semibold">
                       {item.title}
                     </p>
-                    <p className="text-sm text-muted-foreground">
-                      {item.place}
-                    </p>
+                    {item.lines.map((line) => (
+                      <p key={line} className="text-sm text-muted-foreground">
+                        {line}
+                      </p>
+                    ))}
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                       {item.points !== null && (
                         <span
@@ -88,16 +102,16 @@ export function HistoryList({ items }: { items: Item[] }) {
                         >
                           <Coins className="size-4" aria-hidden />
                           {item.points > 0 ? "+" : "−"}
-                          {Math.abs(item.points)}
+                          {Math.abs(item.points).toLocaleString("en")}
                         </span>
                       )}
-                      {item.reviewReceived !== null && (
+                      {item.received !== null && (
                         <span className="inline-flex items-center gap-1">
                           <Star className="size-4 fill-ink" aria-hidden />{" "}
-                          {item.reviewReceived}.0 from them
+                          {item.received}.0 from them
                         </span>
                       )}
-                      {!item.reviewGiven && item.reviewWindow && (
+                      {item.canReview && (
                         <Link
                           href={`/account/history/${item.id}/review`}
                           className={actionClass("primary", "px-3 py-1.5")}
@@ -107,12 +121,12 @@ export function HistoryList({ items }: { items: Item[] }) {
                         </Link>
                       )}
                     </div>
-                    {!item.reviewGiven && item.reviewWindow && (
+                    {item.canReview && (
                       <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
                         <Lock className="mt-px size-3.5 shrink-0" aria-hidden />
-                        {item.reviewWindow.theirsWritten
-                          ? `${item.other.name} has reviewed you. Write yours to read it, by ${item.reviewWindow.closesOn}.`
-                          : `Open until ${item.reviewWindow.closesOn}. Neither of you sees the other's review until both are in.`}
+                        {item.theirsWritten
+                          ? `${item.otherName} has reviewed you. Write yours to read it, by ${item.closesOn}.`
+                          : `Open until ${item.closesOn}. Neither of you sees the other's review until both are in.`}
                       </p>
                     )}
                   </div>

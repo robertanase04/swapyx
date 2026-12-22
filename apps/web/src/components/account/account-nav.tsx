@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
+import { SignOutButton } from "./sign-out-button";
 
 export const accountSections = [
   {
@@ -105,6 +106,9 @@ export function AccountSidebar() {
             </li>
           );
         })}
+        <li className="mt-2 border-t pt-2">
+          <SignOutButton className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-card/60 hover:text-foreground disabled:opacity-50" />
+        </li>
       </ul>
     </nav>
   );
@@ -138,6 +142,7 @@ export function AccountList() {
           </li>
         ))}
       </ul>
+      <SignOutButton className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-card px-4 py-3.5 font-medium shadow-card disabled:opacity-50" />
     </nav>
   );
 }

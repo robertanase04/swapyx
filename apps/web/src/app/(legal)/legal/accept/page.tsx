@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TermsConsent } from "@/components/legal/terms-consent";
+import { safeNext } from "@/lib/safe-next";
 import { currentTermsVersion, formatLegalDate } from "@/modules/legal";
 
 export const metadata: Metadata = {
@@ -15,10 +16,7 @@ export default async function AcceptPage({
   searchParams,
 }: PageProps<"/legal/accept">) {
   const { next } = await searchParams;
-  const target =
-    typeof next === "string" && next.startsWith("/") && !next.startsWith("//")
-      ? next
-      : "/explore";
+  const target = safeNext(next);
 
   return (
     <div className="mx-auto w-full max-w-2xl px-5 py-12 sm:px-8 lg:py-16">

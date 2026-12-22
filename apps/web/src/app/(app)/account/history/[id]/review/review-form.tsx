@@ -2,10 +2,11 @@
 
 import { Check, EyeOff, Lock, Star } from "lucide-react";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
 import { Avatar } from "@/components/app/avatar";
+import { sendReview } from "@/modules/swaps";
 
 // Mirrors the limits in @swapyx/core (reviews.ts).
 const BODY_MIN = 30;
@@ -118,22 +119,27 @@ function Stars({
 }
 
 export function ReviewForm({
+  exchangeId,
   other,
   rates,
   closesOn,
   theirsWritten,
+  alreadySent,
 }: {
+  exchangeId: string;
   other: { name: string; initials: string; tone: string };
   rates: { home: boolean; guest: boolean };
   closesOn: string;
   theirsWritten: boolean;
+  alreadySent: boolean;
 }) {
   const [rating, setRating] = useState(0);
   const [aspects, setAspects] = useState<Record<string, number>>({});
   const [body, setBody] = useState("");
   const [note, setNote] = useState("");
   const [showErrors, setShowErrors] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [sending, start] = useTransition();
   const bodyId = useId();
   const noteId = useId();
 
@@ -150,7 +156,7 @@ export function ReviewForm({
         ? `Write at least ${BODY_MIN} characters (${BODY_MIN - length} to go).`
         : null;
 
-  if (sent) {
+  if (alreadySent) {
     return (
       <div className="rounded-2xl bg-card p-6 text-center shadow-card sm:p-10">
         <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
@@ -161,7 +167,7 @@ export function ReviewForm({
         </h2>
         <p className="mx-auto mt-2 max-w-[46ch] text-muted-foreground">
           {theirsWritten
-            ? `You can read what ${other.name} wrote about you on your profile.`
+            ? `You and ${other.name} can now each see what the other wrote.`
             : `It stays private until ${other.name} writes one too, or until ${closesOn}. Then both appear at once.`}
         </p>
         <Link
@@ -183,8 +189,20 @@ export function ReviewForm({
           setShowErrors(true);
           return;
         }
-        // Wired to submitReview from @swapyx/core once the swaps API lands.
-        setSent(true);
+        setFailure(null);
+        // Once it's saved the page redraws with alreadySent.
+        start(async () => {
+          const result = await sendReview({
+            exchangeId,
+            rating,
+            ratings: aspects,
+            body,
+            privateNote: note,
+          }).catch(() => null);
+          if (!result?.ok) {
+            setFailure(result?.error ?? "Check your connection and try again.");
+          }
+        });
       }}
       className="space-y-6"
     >
@@ -323,13 +341,14 @@ export function ReviewForm({
         <div className="flex flex-col items-end gap-1">
           <button
             type="submit"
+            disabled={sending}
             className={actionClass("primary", "px-6 py-2.5 text-base")}
           >
-            Send review
+            {sending ? "Sending…" : "Send review"}
           </button>
-          {showErrors && missing && (
+          {(failure || (showErrors && missing)) && (
             <p role="alert" className="text-sm text-destructive">
-              {missing}
+              {failure ?? missing}
             </p>
           )}
         </div>

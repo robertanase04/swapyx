@@ -1,7 +1,9 @@
 import { ArrowLeftRight } from "lucide-react";
 import { cn } from "cn";
 import { HomeCover } from "@/components/brand/home-cover";
-import type { Listing } from "@/modules/listings";
+import type { CoverScene } from "@/modules/listings";
+
+type Home = { city: string; cover: CoverScene };
 
 /**
  * Your home and theirs, side by side. Cobalt marks yours and coral marks
@@ -13,8 +15,8 @@ export function SwapPair({
   size = "md",
   className,
 }: {
-  mine: Listing;
-  theirs: Listing;
+  mine: Home;
+  theirs: Home;
   size?: "sm" | "md";
   className?: string;
 }) {

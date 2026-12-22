@@ -23,7 +23,8 @@ import { cn } from "cn";
 import { Avatar } from "@/components/app/avatar";
 import { SaveButton } from "@/components/app/save-button";
 import { HomeCover } from "@/components/brand/home-cover";
-import { currentUser, getListing, listings, myHome } from "@/modules/listings";
+import { getMember } from "@/modules/auth/server";
+import { coverFor } from "@/modules/search";
 import { getHomeDetail } from "@/modules/search/server";
 import { RequestCard } from "./request-card";
 
@@ -42,15 +43,11 @@ const MONTHS = [
   "Dec",
 ];
 
-export function generateStaticParams() {
-  return [...listings, myHome].map((listing) => ({ id: listing.id }));
-}
-
 export async function generateMetadata({
   params,
 }: PageProps<"/homes/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const listing = getListing(id) ?? (await getHomeDetail(id));
+  const listing = await getHomeDetail(id);
   return {
     title: listing
       ? `${listing.title} · ${listing.city} · Swapyx`
@@ -77,11 +74,12 @@ function Section({
 
 export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
   const { id } = await params;
-  // Sample homes first (the design pages), then real ones from the database.
-  const listing = getListing(id) ?? (await getHomeDetail(id));
+  const [listing, member] = await Promise.all([getHomeDetail(id), getMember()]);
   if (!listing) notFound();
 
-  const wantsYou = listing.wantsToVisit.includes(currentUser.city);
+  const isOwn = member?.homes.some((home) => home.id === listing.id) ?? false;
+  const myCities = new Set(isOwn ? [] : member?.homes.map((h) => h.city));
+  const wantsYou = listing.wantsToVisit.find((city) => myCities.has(city));
   const speedShare = Math.min(listing.wifiMbps / 500, 1);
 
   const facts = [
@@ -307,7 +305,7 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                     <p className="text-sm font-semibold">Wants to visit</p>
                     <ul className="mt-2 flex flex-wrap gap-2">
                       {listing.wantsToVisit.map((city) => {
-                        const you = city === currentUser.city;
+                        const you = myCities.has(city);
                         return (
                           <li
                             key={city}
@@ -444,15 +442,35 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
           {wantsYou && (
             <p className="mb-3 flex items-center gap-2 rounded-xl bg-accent-soft px-4 py-3 text-sm font-medium">
               <ArrowLeftRight className="size-4 shrink-0" aria-hidden />
-              {listing.host.name} wants to visit {currentUser.city}. A direct
-              swap fits.
+              {listing.host.name} wants to visit {wantsYou}. A direct swap fits.
             </p>
           )}
-          <RequestCard
-            listing={listing}
-            myHome={myHome}
-            points={currentUser.points}
-          />
+          {isOwn ? (
+            <div
+              id="request"
+              className="scroll-mt-24 rounded-2xl bg-card p-5 shadow-card sm:p-6"
+            >
+              <h2 className="font-display text-xl font-semibold">
+                This is your home
+              </h2>
+              <p className="mt-1 text-muted-foreground">
+                Other members see this page and can ask you for a stay here.
+              </p>
+            </div>
+          ) : (
+            <RequestCard
+              listing={listing}
+              member={
+                member && {
+                  points: member.points.available,
+                  homes: member.homes.map((home) => ({
+                    ...home,
+                    cover: coverFor(home.id),
+                  })),
+                }
+              }
+            />
+          )}
         </aside>
       </div>
 

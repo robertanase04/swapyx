@@ -4,11 +4,14 @@ import {
   schema,
   securityEvents,
   userProfiles,
+  users,
   type Database,
 } from "@swapyx/db";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { emailOTP, twoFactor } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 
 /**
@@ -195,6 +198,20 @@ export function createAuth(config: AuthConfig) {
       },
       session: {
         create: {
+          // Runs for every way in, after the password or code was right, so
+          // only the member themselves learns that the account is suspended.
+          before: async (session) => {
+            const [user] = await db
+              .select({ status: users.status })
+              .from(users)
+              .where(eq(users.id, session.userId));
+            if (user?.status === "suspended") {
+              throw new APIError("FORBIDDEN", {
+                code: "ACCOUNT_SUSPENDED",
+                message: "This account is suspended.",
+              });
+            }
+          },
           // Shown to the member under Account › Security.
           after: async (session) => {
             await db.insert(securityEvents).values({

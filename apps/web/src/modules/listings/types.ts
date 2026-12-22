@@ -72,17 +72,3 @@ export type Listing = {
   /** Extra covers for the gallery: the same home in other light. */
   gallery: CoverScene[];
 };
-
-export type SwapStatus = "requested" | "agreed" | "confirmed" | "completed";
-
-export type Swap = {
-  id: string;
-  direction: "incoming" | "sent";
-  status: SwapStatus;
-  type: SwapType;
-  listingId: string;
-  dates: string;
-  nights: number;
-  updated: string;
-  note: string;
-};

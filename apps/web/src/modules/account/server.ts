@@ -1,0 +1,410 @@
+import "server-only";
+
+import {
+  accounts,
+  getDb,
+  identityVerifications,
+  notificationPreferences,
+  passkeys,
+  securityEvents,
+  sessions,
+  subscriptions,
+  userPreferences,
+  userPrivate,
+  userProfiles,
+  users,
+} from "@swapyx/db";
+import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { formatDate, formatStay } from "@/lib/format";
+import {
+  channels,
+  notificationCategories,
+  notificationDefaults,
+  type Category,
+  type Channel,
+} from "./notifications";
+
+export { loadMember } from "./member";
+
+/** Everything here is for the member's own eyes: always pass their own id. */
+
+export async function getProfile(userId: string) {
+  const db = getDb();
+  const [[profile], [personal]] = await Promise.all([
+    db.select().from(userProfiles).where(eq(userProfiles.userId, userId)),
+    db.select().from(userPrivate).where(eq(userPrivate.userId, userId)),
+  ]);
+  return { profile: profile ?? null, personal: personal ?? null };
+}
+
+export async function getPreferences(userId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(userPreferences)
+    .where(eq(userPreferences.userId, userId));
+  // The same defaults as the table's columns.
+  return (
+    row ?? {
+      locale: "en",
+      currency: "EUR",
+      timeZone: "Europe/Bucharest",
+      units: "metric",
+      verifiedOnlyRequests: false,
+      minStayWeeks: 1,
+      profileInSearchEngines: true,
+      readReceipts: true,
+    }
+  );
+}
+
+/** Which switches are on: the member's changes over the defaults. */
+export async function getNotificationSwitches(
+  userId: string,
+): Promise<Record<Category, Record<Channel, boolean>>> {
+  const rows = await getDb()
+    .select()
+    .from(notificationPreferences)
+    .where(eq(notificationPreferences.userId, userId));
+  const changed = new Map(
+    rows.map((row) => [`${row.category}:${row.channel}`, row.enabled]),
+  );
+  return Object.fromEntries(
+    notificationCategories.map(({ id }) => [
+      id,
+      Object.fromEntries(
+        channels.map((channel) => [
+          channel.id,
+          changed.get(`${id}:${channel.id}`) ??
+            notificationDefaults[id].includes(channel.id),
+        ]),
+      ),
+    ]),
+  ) as Record<Category, Record<Channel, boolean>>;
+}
+
+// ── Verification ────────────────────────────────────────────────────────
+
+export type CheckStatus = "verified" | "pending" | "rejected" | "none";
+
+export async function getVerification(userId: string) {
+  const db = getDb();
+  const [[user], rows] = await Promise.all([
+    db
+      .select({
+        email: users.email,
+        emailVerified: users.emailVerified,
+        phone: userPrivate.phone,
+        phoneVerified: userPrivate.phoneVerified,
+      })
+      .from(users)
+      .leftJoin(userPrivate, eq(userPrivate.userId, users.id))
+      .where(eq(users.id, userId)),
+    db
+      .select()
+      .from(identityVerifications)
+      .where(eq(identityVerifications.userId, userId))
+      .orderBy(desc(identityVerifications.createdAt)),
+  ]);
+  const check = (kind: "identity" | "address" | "linkedin") => {
+    const latest = rows.find((row) => row.kind === kind);
+    const status: CheckStatus =
+      !latest || latest.status === "expired" ? "none" : latest.status;
+    return { status, failureReason: latest?.failureReason ?? null };
+  };
+  return {
+    email: { value: user?.email ?? "", verified: user?.emailVerified ?? false },
+    phone: {
+      value: user?.phone ?? null,
+      verified: user?.phoneVerified ?? false,
+    },
+    identity: check("identity"),
+    address: check("address"),
+    linkedin: check("linkedin"),
+  };
+}
+
+// ── Security ────────────────────────────────────────────────────────────
+
+const EVENT_LABELS: Record<
+  (typeof securityEvents.$inferSelect)["type"],
+  { label: string; alert?: boolean }
+> = {
+  sign_in: { label: "Signed in" },
+  sign_in_failed: { label: "Failed sign-in", alert: true },
+  sign_out: { label: "Signed out" },
+  new_device: { label: "New device", alert: true },
+  password_changed: { label: "Password changed" },
+  email_changed: { label: "Email changed" },
+  two_factor_enabled: { label: "Two-step sign-in turned on" },
+  two_factor_disabled: { label: "Two-step sign-in turned off", alert: true },
+  passkey_added: { label: "Passkey added" },
+  passkey_removed: { label: "Passkey removed" },
+  session_revoked: { label: "Device signed out" },
+  data_export_requested: { label: "Copy of your data requested" },
+  deletion_requested: { label: "Account closing requested" },
+  deletion_cancelled: { label: "Account closing cancelled" },
+};
+
+/** "Chrome on macOS" from a browser's user agent. */
+export function deviceName(userAgent: string | null): {
+  name: string;
+  phone: boolean;
+} {
+  const ua = userAgent ?? "";
+  const phone = /iPhone|iPad|Android|Mobile/i.test(ua);
+  // Seeded events hold the finished name already.
+  if (ua && !ua.includes("/")) return { name: ua, phone };
+  const browser = /Edg\//.test(ua)
+    ? "Edge"
+    : /OPR\//.test(ua)
+      ? "Opera"
+      : /Firefox\/|FxiOS\//.test(ua)
+        ? "Firefox"
+        : /Chrome\/|CriOS\//.test(ua)
+          ? "Chrome"
+          : /Safari\//.test(ua)
+            ? "Safari"
+            : "Unknown browser";
+  const system = /iPhone/.test(ua)
+    ? "iPhone"
+    : /iPad/.test(ua)
+      ? "iPad"
+      : /Android/.test(ua)
+        ? "Android"
+        : /Mac OS X/.test(ua)
+          ? "macOS"
+          : /Windows/.test(ua)
+            ? "Windows"
+            : /Linux/.test(ua)
+              ? "Linux"
+              : null;
+  return { name: system ? `${browser} on ${system}` : browser, phone };
+}
+
+export async function getSecurity(userId: string, currentToken: string | null) {
+  const db = getDb();
+  const [[user], open, logins, keys, events] = await Promise.all([
+    db.select().from(users).where(eq(users.id, userId)),
+    db
+      .select()
+      .from(sessions)
+      .where(
+        and(eq(sessions.userId, userId), gt(sessions.expiresAt, new Date())),
+      )
+      .orderBy(desc(sessions.updatedAt))
+      .limit(30),
+    db
+      .select({ provider: accounts.providerId })
+      .from(accounts)
+      .where(eq(accounts.userId, userId)),
+    db
+      .select({ id: passkeys.id })
+      .from(passkeys)
+      .where(eq(passkeys.userId, userId)),
+    db
+      .select()
+      .from(securityEvents)
+      .where(eq(securityEvents.userId, userId))
+      .orderBy(desc(securityEvents.createdAt))
+      .limit(10),
+  ]);
+  return {
+    emailVerified: user?.emailVerified ?? false,
+    twoFactor: user?.twoFactorEnabled ?? false,
+    hasPassword: logins.some((login) => login.provider === "credential"),
+    providers: new Set(logins.map((login) => login.provider)),
+    passkeys: keys.length,
+    // Session tokens stay on the server: whoever has one is signed in.
+    sessions: open
+      .map((session) => ({
+        id: session.id,
+        device: deviceName(session.userAgent),
+        lastActive: session.updatedAt,
+        current: session.token === currentToken,
+      }))
+      .sort((a, b) => Number(b.current) - Number(a.current)),
+    activity: events.map((event) => ({
+      id: event.id,
+      label: EVENT_LABELS[event.type].label,
+      alert: EVENT_LABELS[event.type].alert ?? false,
+      detail: [deviceName(event.userAgent).name, event.location]
+        .filter(Boolean)
+        .join(" · "),
+      when: event.createdAt,
+    })),
+  };
+}
+
+// ── Wallet ──────────────────────────────────────────────────────────────
+
+export type LedgerEntry = {
+  id: string;
+  label: string;
+  detail: string;
+  amount: number;
+  kind: "earned" | "spent" | "bonus";
+};
+
+export async function getLedger(
+  userId: string,
+  limit: number,
+): Promise<LedgerEntry[]> {
+  const { rows } = await getDb().execute<{
+    id: string;
+    kind: string;
+    amount: number;
+    description: string;
+    created_at: string;
+    city: string | null;
+    other_name: string | null;
+    check_in: string | null;
+    check_out: string | null;
+  }>(sql`
+    select l.id, l.kind, l.amount, l.description, l.created_at,
+           h.city, p.display_name as other_name, c.check_in, c.check_out
+    from points_ledger l
+    left join exchanges e on e.id = l.exchange_id
+    left join listings h on h.id = e.host_listing_id
+    left join user_profiles p on p.user_id =
+      case when e.host_id = l.user_id then e.requester_id else e.host_id end
+    left join calendar_entries c
+      on c.exchange_id = e.id and c.listing_id = e.host_listing_id
+    where l.user_id = ${userId}::uuid
+    order by l.created_at desc, l.id desc
+    limit ${limit}
+  `);
+  return rows.map((row) => {
+    const other = row.other_name ?? "a member";
+    const label =
+      row.kind === "hosting_earned"
+        ? `Hosted ${other}`
+        : row.kind === "stay_spent"
+          ? `Stayed with ${other} in ${row.city}`
+          : row.description;
+    return {
+      id: row.id,
+      label,
+      detail:
+        row.check_in && row.check_out
+          ? formatStay(row.check_in, row.check_out)
+          : formatDate(row.created_at),
+      amount: row.amount,
+      kind: /bonus|adjustment|refund/.test(row.kind)
+        ? "bonus"
+        : row.amount > 0
+          ? "earned"
+          : "spent",
+    };
+  });
+}
+
+export async function getWallet(userId: string) {
+  const db = getDb();
+  const [ledger, holds, expiring, [subscription]] = await Promise.all([
+    getLedger(userId, 100),
+    db.execute<{
+      id: string;
+      amount: number;
+      city: string;
+      check_in: string;
+      check_out: string;
+    }>(sql`
+      select h.id, h.amount, l.city, c.check_in, c.check_out
+      from points_holds h
+      join exchanges e on e.id = h.exchange_id
+      join listings l on l.id = e.host_listing_id
+      join calendar_entries c on c.exchange_id = e.id and c.listing_id = l.id
+      where h.user_id = ${userId}::uuid and h.status = 'held'
+      order by c.check_in
+    `),
+    db.execute<{ total: number }>(sql`
+      select coalesce(sum(amount), 0)::int as total from points_ledger
+      where user_id = ${userId}::uuid and amount > 0
+        and expires_at between now() and now() + interval '90 days'
+    `),
+    db.select().from(subscriptions).where(eq(subscriptions.userId, userId)),
+  ]);
+  return {
+    ledger,
+    holds: holds.rows.map((hold) => ({
+      id: hold.id,
+      amount: hold.amount,
+      label: `${hold.city}, ${formatStay(hold.check_in, hold.check_out)}`,
+    })),
+    expiringSoon: expiring.rows[0]?.total ?? 0,
+    plan:
+      subscription?.plan === "pro" && subscription.status !== "canceled"
+        ? {
+            pro: true as const,
+            trial: subscription.status === "trialing",
+            until: subscription.currentPeriodEnd,
+            ends: subscription.cancelAtPeriodEnd,
+          }
+        : { pro: false as const },
+  };
+}
+
+// ── Homes ───────────────────────────────────────────────────────────────
+
+/** All the member's homes, drafts and paused ones too. */
+export async function getOwnHomes(userId: string) {
+  const { rows } = await getDb().execute<{
+    id: string;
+    status: "draft" | "published" | "paused" | "archived";
+    title: string;
+    city: string;
+    neighborhood: string | null;
+    wifi_mbps: number | null;
+    wifi_tested_at: string | null;
+    workspace_note: string | null;
+    description: string;
+    house_rules: string[];
+    points_per_night: number;
+  }>(sql`
+    select id, status, title, city, neighborhood, wifi_mbps, wifi_tested_at,
+           workspace_note, description, house_rules, points_per_night
+    from listings
+    where owner_id = ${userId}::uuid
+    order by status = 'published' desc, created_at, id
+  `);
+  return rows;
+}
+
+// ── Reviews of finished stays ───────────────────────────────────────────
+
+/** For each exchange: what the member may know about its two reviews. */
+export async function getReviewStates(userId: string, exchangeIds: string[]) {
+  const states = new Map<
+    string,
+    { mine: boolean; theirsWritten: boolean; received: number | null }
+  >();
+  if (exchangeIds.length === 0) return states;
+  const { rows } = await getDb().execute<{
+    exchange_id: string;
+    mine: boolean;
+    theirs_written: boolean;
+    received: number | null;
+  }>(sql`
+    select exchange_id,
+           bool_or(author_id = ${userId}::uuid) as mine,
+           bool_or(author_id <> ${userId}::uuid) as theirs_written,
+           -- Double blind: their stars only once published.
+           max(rating) filter (
+             where author_id <> ${userId}::uuid and published_at is not null
+           ) as received
+    from reviews
+    where exchange_id in (${sql.join(
+      exchangeIds.map((id) => sql`${id}::uuid`),
+      sql`, `,
+    )})
+    group by exchange_id
+  `);
+  for (const row of rows) {
+    states.set(row.exchange_id, {
+      mine: row.mine,
+      theirsWritten: row.theirs_written,
+      received: row.received,
+    });
+  }
+  return states;
+}

@@ -5,17 +5,22 @@ import { AccountHeading, Panel } from "@/components/account/ui";
 import {
   channels,
   notificationCategories,
-  notificationDefaults,
+  saveNotification,
 } from "@/modules/account";
+import { getNotificationSwitches } from "@/modules/account/server";
+import { requireMember } from "@/modules/auth/server";
 
 export const metadata: Metadata = { title: "Notifications · Swapyx" };
 
-export default function NotificationsPage() {
+export default async function NotificationsPage() {
+  const member = await requireMember("/account/notifications");
+  const switches = await getNotificationSwitches(member.id);
+
   return (
     <>
       <AccountHeading
         title="Notifications"
-        description="Choose what we send you, and where."
+        description="Choose what we send you, and where. Push and SMS start with the phone apps; your choices are kept until then."
       />
 
       <Panel>
@@ -51,7 +56,10 @@ export default function NotificationsPage() {
                       <Toggle
                         hideLabel
                         label={`${category.label} by ${channel.label}`}
-                        defaultOn={notificationDefaults[category.id]?.includes(
+                        defaultOn={switches[category.id][channel.id]}
+                        action={saveNotification.bind(
+                          null,
+                          category.id,
                           channel.id,
                         )}
                       />
@@ -82,29 +90,6 @@ export default function NotificationsPage() {
               </tr>
             </tbody>
           </table>
-        </div>
-      </Panel>
-
-      <Panel className="mt-6" title="Quiet time">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="font-medium">No push at night</p>
-              <p className="text-sm text-muted-foreground">
-                22:00 to 08:00 in your time zone
-              </p>
-            </div>
-            <Toggle hideLabel label="No push at night" defaultOn />
-          </div>
-          <div className="flex items-center justify-between gap-4 border-t pt-4">
-            <div>
-              <p className="font-medium">Pause everything for a week</p>
-              <p className="text-sm text-muted-foreground">
-                Except security alerts and confirmed trip details
-              </p>
-            </div>
-            <Toggle hideLabel label="Pause everything for a week" />
-          </div>
         </div>
       </Panel>
     </>

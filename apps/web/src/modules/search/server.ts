@@ -10,7 +10,8 @@ import {
 import { getDb } from "@swapyx/db";
 import type { Amenity, ListingSearch, MapSearch } from "@swapyx/validation";
 import { sql } from "drizzle-orm";
-import { getSession } from "@/modules/auth/server";
+import { ago } from "@/lib/format";
+import { getMember } from "@/modules/auth/server";
 import type { Listing } from "@/modules/listings";
 import {
   AMENITY_LABELS,
@@ -27,13 +28,8 @@ import {
  * "wants my city" filter and the two-way-match boost need a member.
  */
 export async function getViewer(): Promise<SearchViewer> {
-  if (!process.env.BETTER_AUTH_SECRET) return null;
-  try {
-    const session = await getSession();
-    return session ? { userId: session.user.id } : null;
-  } catch {
-    return null;
-  }
+  const member = await getMember();
+  return member ? { userId: member.id } : null;
 }
 
 export function databaseConfigured(): boolean {
@@ -88,17 +84,6 @@ function utcOffset(timeZone: string): string {
   } catch {
     return timeZone;
   }
-}
-
-// Raw SQL rows give timestamps as strings, typed columns as Dates.
-function ago(value: Date | string | null): string {
-  if (!value) return "not yet";
-  const days = Math.round(
-    (Date.now() - new Date(value).getTime()) / 86_400_000,
-  );
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  return `${days} days ago`;
 }
 
 const monthYear = new Intl.DateTimeFormat("en", {
@@ -203,7 +188,7 @@ export async function getHomeDetail(id: string): Promise<Listing | null> {
     guests: row.sleeps,
     sizeM2: row.size_m2 ?? 0,
     wifiMbps: row.wifi_mbps ?? 0,
-    wifiTested: ago(row.wifi_tested_at),
+    wifiTested: row.wifi_tested_at ? ago(row.wifi_tested_at) : "not yet",
     workspace:
       row.workspace_note ??
       (row.has_office_with_door

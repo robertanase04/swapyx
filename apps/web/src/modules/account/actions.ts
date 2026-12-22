@@ -1,0 +1,236 @@
+"use server";
+
+import { DomainError } from "@swapyx/core";
+import {
+  getDb,
+  notificationPreferences,
+  securityEvents,
+  sessions,
+  userPreferences,
+  userPrivate,
+  userProfiles,
+} from "@swapyx/db";
+import { and, eq } from "drizzle-orm";
+import { headers } from "next/headers";
+import { z } from "zod";
+import type { ActionResult } from "@/lib/action-result";
+import { asMember, getAuth } from "@/modules/auth/server";
+import {
+  channels,
+  notificationCategories,
+  type Category,
+  type Channel,
+} from "./notifications";
+import {
+  preferenceOptions,
+  type ChoicePreference,
+  type SwitchPreference,
+} from "./preferences";
+
+function check<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    throw new DomainError(
+      "INVALID",
+      result.error.issues[0]?.message ?? "Check this and try again.",
+    );
+  }
+  return result.data;
+}
+
+// ── Profile ─────────────────────────────────────────────────────────────
+
+const text = (max: number) =>
+  z.string().trim().max(max, `Use at most ${max} characters.`);
+const orNull = (value: string) => value || null;
+const list = z
+  .string()
+  .transform((value) => [
+    ...new Set(
+      value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  ])
+  .pipe(
+    z
+      .array(z.string().max(60, "One of these is too long."))
+      .max(20, "Use at most 20."),
+  );
+
+const profileFields = {
+  displayName: text(50).min(1, "Your name can't be empty."),
+  work: text(80).transform(orNull),
+  bio: text(1000).transform(orNull),
+  languages: list,
+  wantsToVisit: list,
+};
+const personalFields = {
+  legalName: text(120).transform(orNull),
+  phone: text(30)
+    .regex(/^(\+[\d ]{7,})?$/, "Start with + and the country code.")
+    .transform(orNull),
+  birthDate: z
+    .union([z.literal(""), z.iso.date("Use a real date.")])
+    .transform(orNull),
+};
+
+export type ProfileField = keyof typeof profileFields;
+export type PersonalField = keyof typeof personalFields;
+
+export async function saveProfileField(
+  field: ProfileField,
+  value: string,
+): Promise<ActionResult> {
+  return asMember(async (member) => {
+    const name = check(z.enum(Object.keys(profileFields)), field);
+    const schema: z.ZodType = profileFields[name as ProfileField];
+    await getDb()
+      .update(userProfiles)
+      .set({ [name]: check(schema, value) })
+      .where(eq(userProfiles.userId, member.id));
+  });
+}
+
+export async function savePersonalField(
+  field: PersonalField,
+  value: string,
+): Promise<ActionResult> {
+  return asMember(async (member) => {
+    const name = check(z.enum(Object.keys(personalFields)), field);
+    const schema: z.ZodType = personalFields[name as PersonalField];
+    const change = {
+      [name]: check(schema, value),
+      // A new number has to be confirmed again.
+      ...(name === "phone" && { phoneVerified: false }),
+    };
+    await getDb()
+      .insert(userPrivate)
+      .values({ userId: member.id, ...change })
+      .onConflictDoUpdate({ target: userPrivate.userId, set: change });
+  });
+}
+
+// ── Preferences ─────────────────────────────────────────────────────────
+
+const timeZone = z.string().refine((zone) => {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}, "Pick a time zone from the list.");
+
+async function savePreference(
+  userId: string,
+  change: Partial<typeof userPreferences.$inferInsert>,
+) {
+  await getDb()
+    .insert(userPreferences)
+    .values({ ...change, userId })
+    .onConflictDoUpdate({ target: userPreferences.userId, set: change });
+}
+
+export async function saveChoice(
+  name: ChoicePreference,
+  value: string,
+): Promise<ActionResult> {
+  return asMember(async (member) => {
+    if (name === "timeZone") {
+      return savePreference(member.id, { timeZone: check(timeZone, value) });
+    }
+    const options = Object.hasOwn(preferenceOptions, name)
+      ? preferenceOptions[name]
+      : [];
+    if (!options.some((option) => option.value === value)) {
+      throw new DomainError("INVALID", "Pick one from the list.");
+    }
+    await savePreference(member.id, {
+      [name]: name === "minStayWeeks" ? Number(value) : value,
+    });
+  });
+}
+
+const switches = z.enum([
+  "verifiedOnlyRequests",
+  "profileInSearchEngines",
+  "readReceipts",
+]);
+
+export async function saveSwitch(
+  name: SwitchPreference,
+  on: boolean,
+): Promise<ActionResult> {
+  return asMember((member) =>
+    savePreference(member.id, {
+      [check(switches, name)]: check(z.boolean(), on),
+    }),
+  );
+}
+
+export async function saveNotification(
+  category: Category,
+  channel: Channel,
+  on: boolean,
+): Promise<ActionResult> {
+  return asMember(async (member) => {
+    const enabled = check(z.boolean(), on);
+    await getDb()
+      .insert(notificationPreferences)
+      .values({
+        userId: member.id,
+        category: check(
+          z.enum(notificationCategories.map((c) => c.id)),
+          category,
+        ),
+        channel: check(z.enum(channels.map((c) => c.id)), channel),
+        enabled,
+      })
+      .onConflictDoUpdate({
+        target: [
+          notificationPreferences.userId,
+          notificationPreferences.category,
+          notificationPreferences.channel,
+        ],
+        set: { enabled },
+      });
+  });
+}
+
+// ── Devices ─────────────────────────────────────────────────────────────
+
+export async function signOutDevice(sessionId: string): Promise<ActionResult> {
+  return asMember(async (member) => {
+    const db = getDb();
+    const [session] = await db
+      .select({ token: sessions.token, userAgent: sessions.userAgent })
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.id, check(z.uuid(), sessionId)),
+          eq(sessions.userId, member.id),
+        ),
+      );
+    if (!session) return; // Already signed out.
+    await getAuth().api.revokeSession({
+      headers: await headers(),
+      body: { token: session.token },
+    });
+    await db.insert(securityEvents).values({
+      userId: member.id,
+      type: "session_revoked",
+      userAgent: session.userAgent,
+    });
+  });
+}
+
+export async function signOutOtherDevices(): Promise<ActionResult> {
+  return asMember(async (member) => {
+    await getAuth().api.revokeOtherSessions({ headers: await headers() });
+    await getDb()
+      .insert(securityEvents)
+      .values({ userId: member.id, type: "session_revoked" });
+  });
+}

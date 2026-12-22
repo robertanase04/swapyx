@@ -3,26 +3,31 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeCover } from "@/components/brand/home-cover";
-import { history } from "@/modules/account";
-import { getListing } from "@/modules/listings";
+import { formatDate, formatStay } from "@/lib/format";
+import { requireMember } from "@/modules/auth/server";
+import { coverFor } from "@/modules/search";
+import { getCompletedSwap } from "@/modules/swaps/server";
+import { getExchangeReviews } from "@swapyx/core";
+import { getDb } from "@swapyx/db";
 import { ReviewForm } from "./review-form";
 
 export const metadata: Metadata = { title: "Write a review · Swapyx" };
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export default async function ReviewPage({
   params,
 }: PageProps<"/account/history/[id]/review">) {
   const { id } = await params;
-  const item = history.find((h) => h.id === id);
-  if (!item || item.reviewGiven || !item.reviewWindow) notFound();
-  const cover = getListing(item.coverId)!.cover;
-
-  // Who stayed where decides the questions: a guest rates the home, a host
-  // rates the guest, and in a swap of homes each member does both.
-  const rates = {
-    home: item.kind === "reciprocal" || item.role === "guest",
-    guest: item.kind === "reciprocal" || item.role === "host",
-  };
+  const member = await requireMember(`/account/history/${id}/review`);
+  const swap = UUID.test(id) ? await getCompletedSwap(member.id, id) : null;
+  const main = swap?.myStay ?? swap?.theirStay;
+  if (!swap || !main) notFound();
+  const state = await getExchangeReviews(getDb(), {
+    exchangeId: swap.id,
+    viewerId: member.id,
+  });
+  if (!state.closesAt || (!state.canWrite && !state.mine)) notFound();
 
   return (
     <>
@@ -35,27 +40,31 @@ export default async function ReviewPage({
 
       <header className="mb-8 flex items-center gap-4">
         <HomeCover
-          scene={cover}
+          scene={coverFor(main.listingId)}
           className="aspect-[4/3] w-24 shrink-0 rounded-xl sm:w-32"
         />
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">
-            {item.dates} · {item.nights} nights
+            {formatStay(main.checkIn, main.checkOut)} · {main.nights} nights
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-[-0.025em] sm:text-4xl">
-            {item.role === "host"
-              ? `How was hosting ${item.other.name}?`
-              : `How was your stay with ${item.other.name}?`}
+            {!swap.myStay
+              ? `How was hosting ${swap.other.name}?`
+              : `How was your stay with ${swap.other.name}?`}
           </h1>
-          <p className="mt-1 text-muted-foreground">{item.place}</p>
+          <p className="mt-1 text-muted-foreground">
+            {swap.myStay ? main.city : `Your home in ${main.city}`}
+          </p>
         </div>
       </header>
 
       <ReviewForm
-        other={item.other}
-        rates={rates}
-        closesOn={item.reviewWindow.closesOn}
-        theirsWritten={item.reviewWindow.theirsWritten}
+        exchangeId={swap.id}
+        other={swap.other}
+        rates={state.rates}
+        closesOn={formatDate(state.closesAt)}
+        theirsWritten={state.theirsWritten}
+        alreadySent={state.mine !== null}
       />
     </>
   );

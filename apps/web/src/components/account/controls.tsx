@@ -1,31 +1,51 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
+import type { ActionResult } from "@/lib/action-result";
 import { actionClass } from "./ui";
 
-/** An on/off switch. Local state only until the API exists. */
+const OFFLINE = "Check your connection and try again.";
+
+/** An on/off switch that saves as it moves, and moves back if it can't. */
 export function Toggle({
   label,
   defaultOn = false,
   locked = false,
   hideLabel = false,
+  action,
 }: {
   label: string;
   defaultOn?: boolean;
   locked?: boolean;
   hideLabel?: boolean;
+  /** Left out for switches that are locked. */
+  action?: (on: boolean) => Promise<ActionResult>;
 }) {
   const [on, setOn] = useState(defaultOn);
-  return (
+  const [error, setError] = useState<string | null>(null);
+  const [saving, start] = useTransition();
+
+  function flip() {
+    const wanted = !on;
+    setOn(wanted);
+    setError(null);
+    start(async () => {
+      const result = await action?.(wanted).catch(() => null);
+      if (result?.ok) return;
+      setOn(!wanted);
+      setError(result ? result.error : OFFLINE);
+    });
+  }
+
+  const button = (
     <button
       type="button"
       role="switch"
       aria-checked={on}
       aria-label={hideLabel ? label : undefined}
-      disabled={locked}
-      onClick={() => setOn((value) => !value)}
+      disabled={locked || !action || saving}
+      onClick={flip}
       className="group inline-flex items-center gap-3 disabled:cursor-not-allowed"
     >
       {!hideLabel && <span className="text-sm">{label}</span>}
@@ -45,54 +65,144 @@ export function Toggle({
       </span>
     </button>
   );
+  if (!error) return button;
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      {button}
+      <span role="alert" className="text-xs text-destructive">
+        {error}
+      </span>
+    </span>
+  );
+}
+
+/** A setting picked from a list, saved on change. */
+export function ChoiceRow({
+  label,
+  hint,
+  value,
+  options,
+  action,
+}: {
+  label: string;
+  hint?: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  action: (value: string) => Promise<ActionResult>;
+}) {
+  const [current, setCurrent] = useState(value);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, start] = useTransition();
+  return (
+    <label className="block border-t py-4 first:border-t-0 first:pt-0 last:pb-0">
+      <span className="flex flex-wrap items-center justify-between gap-3">
+        <span>
+          <span className="block font-medium">{label}</span>
+          {hint && (
+            <span className="block text-sm text-muted-foreground">{hint}</span>
+          )}
+        </span>
+        <select
+          value={current}
+          disabled={saving}
+          onChange={(event) => {
+            const wanted = event.target.value;
+            const before = current;
+            setCurrent(wanted);
+            setError(null);
+            start(async () => {
+              const result = await action(wanted).catch(() => null);
+              if (result?.ok) return;
+              setCurrent(before);
+              setError(result ? result.error : OFFLINE);
+            });
+          }}
+          className="h-10 min-w-48 rounded-xl border border-input bg-card px-3 font-medium"
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </span>
+      {error && (
+        <span role="alert" className="mt-1 block text-sm text-destructive">
+          {error}
+        </span>
+      )}
+    </label>
+  );
 }
 
 /** A setting with an inline editor that opens in place of its value. */
 export function EditableRow({
   label,
   value,
+  display,
   empty = "Not added",
   hint,
   type = "text",
+  multiline = false,
+  action,
 }: {
   label: string;
+  /** What the editor starts with. */
   value: string | null;
+  /** What to show when closed, if not the value itself. */
+  display?: string | null;
   empty?: string;
   hint?: string;
   type?: string;
+  multiline?: boolean;
+  action: (value: string) => Promise<ActionResult>;
 }) {
   const [editing, setEditing] = useState(false);
-  const [current, setCurrent] = useState(value);
-  const [draft, setDraft] = useState(value ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, start] = useTransition();
   const inputId = useId();
+  const field = {
+    id: inputId,
+    name: "value",
+    defaultValue: value ?? "",
+    autoFocus: true,
+    "aria-invalid": error !== null,
+    className:
+      "w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive",
+  };
 
   return (
     <div className="border-t py-4 first:border-t-0 first:pt-0 last:pb-0">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <label htmlFor={inputId} className="font-medium">
-            {label}
-          </label>
-          {!editing && (
-            <p
-              className={cn(
-                "mt-0.5 text-sm",
-                !current && "text-muted-foreground",
-              )}
-            >
-              {current || empty}
-            </p>
+          {editing ? (
+            <label htmlFor={inputId} className="font-medium">
+              {label}
+            </label>
+          ) : (
+            <>
+              <p className="font-medium">{label}</p>
+              <p
+                className={cn(
+                  "mt-0.5 text-sm",
+                  !value && "text-muted-foreground",
+                )}
+              >
+                {value ? (display ?? value) : empty}
+              </p>
+            </>
           )}
         </div>
         <button
           type="button"
+          aria-label={`${editing ? "Cancel" : value ? "Edit" : "Add"} ${label.toLowerCase()}`}
           onClick={() => {
-            setDraft(current ?? "");
-            setEditing((value) => !value);
+            setError(null);
+            setEditing((open) => !open);
           }}
           className="shrink-0 text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
-          {editing ? "Cancel" : current ? "Edit" : "Add"}
+          {editing ? "Cancel" : value ? "Edit" : "Add"}
         </button>
       </div>
       {editing && (
@@ -100,51 +210,48 @@ export function EditableRow({
           className="mt-3"
           onSubmit={(event) => {
             event.preventDefault();
-            setCurrent(draft.trim() || null);
-            setEditing(false);
+            const wanted = String(
+              new FormData(event.currentTarget).get("value"),
+            );
+            start(async () => {
+              const result = await action(wanted).catch(() => null);
+              if (result?.ok) {
+                setError(null);
+                setEditing(false);
+              } else {
+                setError(result ? result.error : OFFLINE);
+              }
+            });
           }}
         >
-          <input
-            id={inputId}
-            type={type}
-            value={draft}
-            autoFocus
-            onChange={(event) => setDraft(event.target.value)}
-            className="h-11 w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          />
+          {multiline ? (
+            <textarea
+              {...field}
+              rows={4}
+              className={cn(field.className, "py-2.5")}
+            />
+          ) : (
+            <input
+              {...field}
+              type={type}
+              className={cn(field.className, "h-11")}
+            />
+          )}
+          {error && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
           {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
-          <button type="submit" className={actionClass("primary", "mt-3")}>
-            Save
+          <button
+            type="submit"
+            disabled={saving}
+            className={actionClass("primary", "mt-3")}
+          >
+            {saving ? "Saving…" : "Save"}
           </button>
         </form>
       )}
     </div>
-  );
-}
-
-/** A button that turns into a done state after one press. */
-export function OneShotButton({
-  idle,
-  done,
-  tone = "outline",
-}: {
-  idle: string;
-  done: string;
-  tone?: Parameters<typeof actionClass>[0];
-}) {
-  const [pressed, setPressed] = useState(false);
-  return (
-    <button
-      type="button"
-      disabled={pressed}
-      onClick={() => setPressed(true)}
-      className={actionClass(
-        pressed ? "ghost" : tone,
-        pressed ? "text-success disabled:opacity-100" : undefined,
-      )}
-    >
-      {pressed && <Check className="size-4" aria-hidden />}
-      {pressed ? done : idle}
-    </button>
   );
 }
