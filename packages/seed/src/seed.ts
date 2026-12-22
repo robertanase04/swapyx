@@ -213,6 +213,7 @@ async function createMember(spec: MemberSpec): Promise<Member> {
         spec.verification === "rejected"
           ? "The photo of the document was blurry."
           : null,
+      submittedAt: at(-spec.joinedDaysAgo + 1),
       verifiedAt:
         spec.verification === "verified" ? at(-spec.joinedDaysAgo + 2) : null,
       createdAt: at(-spec.joinedDaysAgo + 1),

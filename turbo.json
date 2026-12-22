@@ -14,7 +14,8 @@
         "GOOGLE_*",
         "APPLE_*",
         "LINKEDIN_*",
-        "STRIPE_*"
+        "STRIPE_*",
+        "IDENTITY_*"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]

@@ -13,6 +13,7 @@ import { getDb } from "@swapyx/db";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { asMember } from "@/modules/auth/server";
+import { requireIdentity } from "@/modules/identity/server";
 
 /** Anyone can call an action with anything, so every input is checked. */
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
@@ -90,12 +91,13 @@ const requestSchema = z.object({
 export async function requestSwap(
   input: z.input<typeof requestSchema>,
 ): Promise<ActionResult> {
-  return asMember((member) =>
-    requestExchange(getDb(), {
+  return asMember(async (member) => {
+    await requireIdentity(member.id);
+    await requestExchange(getDb(), {
       ...parse(requestSchema, input),
       requesterId: member.id,
-    }),
-  );
+    });
+  });
 }
 
 const stars = z.int().min(1).max(5).optional();

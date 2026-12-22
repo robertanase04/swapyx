@@ -104,10 +104,11 @@ const sections: LegalSection[] = [
           <tr>
             <td>Verification</td>
             <td>
-              The result of an identity check (passed or not, date, document
-              country); not the document images
+              The result of an identity check (passed or not, why not, the date,
+              and whether it was done with a selfie or in a video call), and
+              your consent to the selfie check; not the images. See section 7
             </td>
-            <td>Our verification provider</td>
+            <td>You, and Stripe if you do the selfie check</td>
           </tr>
           <tr>
             <td>Tax reporting (hosts only, where required)</td>
@@ -178,6 +179,16 @@ const sections: LegalSection[] = [
             <td>
               Our and Members&apos; legitimate interest in a safe platform
               (6(1)(f))
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Compare your face in a selfie with the photo on your ID (biometric
+              data)
+            </td>
+            <td>
+              Your explicit consent (6(1)(a) and 9(2)(a)), asked separately. A
+              video call is the alternative
             </td>
           </tr>
           <tr>
@@ -313,9 +324,12 @@ const sections: LegalSection[] = [
               <td>Ireland; group companies in the USA (see section 6)</td>
             </tr>
             <tr>
-              <td>Identity verification provider</td>
-              <td>Checking identity documents, when offered</td>
-              <td>Named here before we start using it</td>
+              <td>Stripe Payments Europe, Limited (Stripe Identity)</td>
+              <td>
+                Checking your ID and selfie, if you choose that check. We send
+                it only a reference number; you give it the photos directly
+              </td>
+              <td>Ireland; group companies in the USA (see section 6)</td>
             </tr>
           </tbody>
         </table>
@@ -326,8 +340,9 @@ const sections: LegalSection[] = [
         <h3>Independent controllers</h3>
         <ul>
           <li>
-            Stripe, for the part of a payment it decides on itself, such as
-            preventing fraud and meeting its own legal duties. See{" "}
+            Stripe, for the part of a payment or an identity check it decides on
+            itself, such as preventing fraud and meeting its own legal duties.
+            See section 7 and{" "}
             <a href="https://stripe.com/privacy">stripe.com/privacy</a>.
           </li>
           <li>
@@ -368,6 +383,66 @@ const sections: LegalSection[] = [
         Contractual Clauses with additional safeguards. Write to{" "}
         {mail(operator.privacyEmail)} for a copy of the safeguards.
       </p>
+    ),
+  },
+  {
+    id: "identity",
+    title: "Checking your identity",
+    body: (
+      <>
+        <p>
+          Members open their homes to each other, so we offer a check of who you
+          are and may require it before you publish a home or request an
+          Exchange. You choose how to do it. Both ways give the same badge.
+        </p>
+        <h3>With your ID and a selfie</h3>
+        <ul>
+          <li>
+            You take the photos on a page run by Stripe. Its software checks
+            that the document is genuine and compares your face with the photo
+            on it. The comparison uses <strong>biometric data</strong>, so we do
+            it only with your explicit consent, given separately from the Terms.
+          </li>
+          <li>
+            We receive the result and save it. We do not copy the photos, your
+            document number or your personal identification number (CNP) to our
+            systems. While Stripe keeps them for us, we could open them there,
+            and do so only to look into a wrong result or a fraud.
+          </li>
+          <li>
+            We have Stripe delete the photos and the details it read from them
+            30 days after the check ends. This can take up to 7 more days. You
+            can ask for it sooner in Account › Verification.
+          </li>
+          <li>
+            Stripe also keeps measurements of your face for up to one year, as
+            an independent controller, to prevent fraud. Our deletion does not
+            cover these. Stripe may also ask, separately, to use your photos to
+            improve its technology; you can say no and still be verified. To
+            object or withdraw, write to{" "}
+            <a href="mailto:privacy@stripe.com">privacy@stripe.com</a>. See{" "}
+            <a href="https://support.stripe.com/questions/managing-your-id-verification-information">
+              how Stripe handles this information
+            </a>
+            .
+          </li>
+        </ul>
+        <h3>In a video call</h3>
+        <p>
+          You show your ID to a person at Swapyx, who compares it with you by
+          eye. No software measures your face. We do not record the call, take
+          pictures or write down the document number; we save only the result.
+          The legal basis is our and Members&apos; legitimate interest in a safe
+          platform (6(1)(f)).
+        </p>
+        <h3>Changing your mind</h3>
+        <p>
+          You can withdraw your consent at any time by deleting the photos in
+          Account › Verification or by writing to us. A check that has already
+          passed stays valid. If the software doesn&apos;t accept your photos,
+          you can always ask for the video call, where a person decides.
+        </p>
+      </>
     ),
   },
   {
@@ -430,8 +505,15 @@ const sections: LegalSection[] = [
               <td>3 years after the decision</td>
             </tr>
             <tr>
-              <td>Verification results</td>
-              <td>While your account is open, plus 1 year</td>
+              <td>Verification results, and your consent to a selfie check</td>
+              <td>While your account is open</td>
+            </tr>
+            <tr>
+              <td>Photos of your ID and selfie, at Stripe for us</td>
+              <td>
+                30 days after the check ends, plus up to 7 days for the
+                deletion. Sooner if you ask or delete your account
+              </td>
             </tr>
             <tr>
               <td>Sign-in attempt counters</td>

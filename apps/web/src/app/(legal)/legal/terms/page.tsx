@@ -187,8 +187,8 @@ const sections: LegalSection[] = [
           A check confirms only the specific fact it describes, using the
           information available when it ran. It is not an endorsement, a
           background check or a guarantee of a Member&apos;s identity, honesty,
-          conduct or Home. Identity documents are handled by the provider; we
-          receive the result, as explained in the Privacy Policy.
+          conduct or Home. The Privacy Policy explains the ways to verify your
+          identity and what happens with your documents.
         </p>
       </>
     ),

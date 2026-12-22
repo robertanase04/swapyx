@@ -387,6 +387,31 @@ export async function handleEvent(
       return;
     }
 
+    case "identity.decided": {
+      const { rows } = await ctx.db.execute<{
+        user_id: string | null;
+        status: string;
+        failure_reason: string | null;
+      }>(sql`
+        select user_id, status, failure_reason from identity_verifications
+        where id = ${String(payload.checkId)}::uuid
+      `);
+      const check = rows[0];
+      // Another try may already be under way: then there is no news to send.
+      if (!check?.user_id || !["verified", "rejected"].includes(check.status)) {
+        return;
+      }
+      await sendToUser(ctx, check.user_id, {
+        dedupeKey: key("identity_decided", check.user_id),
+        template: "identity_decided",
+        data: (user) => ({
+          recipientName: user.name,
+          reason: check.status === "rejected" ? check.failure_reason : null,
+        }),
+      });
+      return;
+    }
+
     default:
       return;
   }
