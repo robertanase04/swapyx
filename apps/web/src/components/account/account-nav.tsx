@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Bell,
   ChevronRight,
+  Crown,
   History,
   LayoutGrid,
   Lock,
@@ -43,10 +44,16 @@ export const accountSections = [
     hint: "Password, passkeys, 2FA, devices",
   },
   {
+    href: "/account/membership",
+    label: "Membership",
+    icon: Crown,
+    hint: "Your plan, and what Swapyx Pro adds",
+  },
+  {
     href: "/account/wallet",
     label: "Wallet",
     icon: Wallet,
-    hint: "Points, plan, payments, invoices",
+    hint: "Points, payments, invoices",
   },
   {
     href: "/account/history",

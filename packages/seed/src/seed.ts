@@ -734,6 +734,18 @@ async function people() {
       languages: ["Italian", "English"],
       boughtPoints: 4000,
     },
+    // Set up, but never had Pro or paid: for trying out checkout.
+    {
+      key: "maya",
+      email: "maya@example.com",
+      name: "Maya",
+      joinedDaysAgo: 45,
+      verification: "verified",
+      bio: "I write from wherever there's a quiet desk and good bread nearby.",
+      work: "Editor",
+      languages: ["English", "German"],
+      wantsToVisit: ["Lisbon", "Cluj-Napoca"],
+    },
     // Edge cases.
     {
       key: "elena",
@@ -1903,6 +1915,7 @@ async function report() {
     "ana",
     "joao",
     "sofia",
+    "maya",
     "marco",
     "priya",
     "diego",

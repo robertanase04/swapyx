@@ -147,6 +147,18 @@ export function Pill({
   );
 }
 
+export function PlanPill({
+  plan,
+}: {
+  plan: { pro: boolean; trial?: boolean };
+}) {
+  return (
+    <Pill tone={plan.pro ? "brand" : "neutral"}>
+      {plan.pro ? (plan.trial ? "Pro trial" : "Pro") : "Free"}
+    </Pill>
+  );
+}
+
 /** Marks a part of the page that is designed but doesn't work yet. */
 export function ComingSoon() {
   return <Pill tone="neutral">Coming soon</Pill>;

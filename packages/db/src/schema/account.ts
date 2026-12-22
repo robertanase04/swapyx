@@ -326,7 +326,68 @@ export const subscriptions = pgTable("subscriptions", {
   stripeSubscriptionId: text("stripe_subscription_id").unique(),
   currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
   cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  /** Set by the first trial. A member gets one, so a second has no trial. */
+  trialUsedAt: timestamp("trial_used_at", { withTimezone: true }),
   updatedAt: updatedAt(),
+});
+
+export const checkoutStatus = pgEnum("checkout_status", [
+  "pending",
+  /** Finished by the member, but the bank confirms the money later. */
+  "processing",
+  "paid",
+  "failed",
+  "expired",
+]);
+
+/**
+ * One row for each time a member starts to pay, written before Stripe is
+ * called. It is also the record of what they agreed to, so it outlives a
+ * deleted account, without the link to the member.
+ */
+export const billingCheckouts = pgTable(
+  "billing_checkouts",
+  {
+    id: id(),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    /** A key of the catalog in packages/billing, such as "points_500". */
+    item: text().notNull(),
+    status: checkoutStatus().notNull().default("pending"),
+    /** Points this purchase credits; 0 for a subscription. */
+    points: integer().notNull().default(0),
+    /** Points taken back so far after a refund or a dispute. */
+    pointsReversed: integer("points_reversed").notNull().default(0),
+    /** The final price shown, VAT included, in cents. */
+    amount: integer().notNull(),
+    currency: text().notNull(),
+    /** When they asked for access before the 14 days to withdraw end. */
+    immediateAccessAt: timestamp("immediate_access_at", {
+      withTimezone: true,
+    }).notNull(),
+    stripeSessionId: text("stripe_session_id").unique(),
+    stripePaymentIntentId: text("stripe_payment_intent_id").unique(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("billing_checkouts_user_time_idx").on(t.userId, t.createdAt.desc()),
+    check(
+      "billing_checkouts_reversed_in_range",
+      sql`${t.pointsReversed} between 0 and ${t.points}`,
+    ),
+  ],
+);
+
+/** Stripe events already applied, so one delivered twice counts once. */
+export const stripeEvents = pgTable("stripe_events", {
+  id: text().primaryKey(),
+  type: text().notNull(),
+  processedAt: timestamp("processed_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 // ── Privacy ─────────────────────────────────────────────────────────────

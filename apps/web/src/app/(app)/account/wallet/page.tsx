@@ -1,36 +1,52 @@
-import { Crown } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   AccountHeading,
   Panel,
   ComingSoon,
-  Pill,
+  PlanPill,
+  actionClass,
 } from "@/components/account/ui";
-import { formatDate } from "@/lib/format";
+import {
+  ManageBilling,
+  PurchaseNews,
+  PurchaseOptions,
+} from "@/components/account/purchase";
 import { getWallet } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
+import { catalog, formatPrice, type CatalogItem } from "@/modules/billing";
+import { getPrices, getPurchase } from "@/modules/billing/server";
 import { Ledger } from "./ledger";
 
 export const metadata: Metadata = { title: "Wallet · Swapyx" };
 
-const packs = [
-  { points: 500, price: "€19" },
-  { points: 1200, price: "€39" },
-  { points: 3000, price: "€89" },
-];
+const packs: CatalogItem[] = ["points_500", "points_1200", "points_3000"];
 
-export default async function WalletPage() {
-  const member = await requireMember("/account/wallet");
-  const wallet = await getWallet(member.id);
-  const { available, held } = member.points;
+export default async function WalletPage({
+  searchParams,
+}: PageProps<"/account/wallet">) {
+  const { id } = await requireMember("/account/wallet");
+  const { checkout } = await searchParams;
+  // First, so that points just bought are in the balance below.
+  const purchase =
+    typeof checkout === "string" ? await getPurchase(id, checkout) : null;
+  const [wallet, prices] = await Promise.all([getWallet(id), getPrices()]);
+  const { available, held } = wallet.points;
   const total = available + held;
 
   return (
     <>
       <AccountHeading
         title="Wallet"
-        description="Points you earn by hosting, your plan, and payments."
+        description="Points you earn by hosting, and your payments."
       />
+
+      {typeof checkout === "string" && (
+        <PurchaseNews
+          status={purchase?.status}
+          paid="Payment received. Thank you! Your invoice is under Cards and invoices."
+        />
+      )}
 
       <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-card">
         <div className="p-6 sm:p-8">
@@ -87,66 +103,54 @@ export default async function WalletPage() {
       <Panel
         className="mt-6"
         title="Get more points"
-        description="Hosting is the main way to earn. Soon you can also top up before a trip; prices aren't final."
-        action={<ComingSoon />}
+        description="Hosting is the main way to earn. Short of a few points before a trip? Top up."
+        action={prices ? undefined : <ComingSoon />}
       >
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {packs.map((pack) => (
-            <li key={pack.points} className="rounded-xl border p-4 text-center">
-              <p className="font-display text-2xl font-bold tabular-nums">
-                {pack.points.toLocaleString("en")}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                points for {pack.price}
-              </p>
-            </li>
-          ))}
-        </ul>
+        {prices && (
+          <PurchaseOptions
+            agreement="Add the points right away. I can still withdraw within 14 days and get money back for points I haven't used, but not for points spent on a stay."
+            options={packs.map((item) => ({
+              item,
+              title: catalog[item].points.toLocaleString("en"),
+              note: "points",
+              button: `Buy for ${formatPrice(prices[item].amount, prices[item].currency)}`,
+            }))}
+          />
+        )}
       </Panel>
 
       <Panel
         className="mt-6"
         title="Your plan"
-        action={
-          <Pill tone={wallet.plan.pro ? "brand" : "neutral"}>
-            {wallet.plan.pro
-              ? wallet.plan.trial
-                ? "Pro trial"
-                : "Pro"
-              : "Free"}
-          </Pill>
+        description={
+          wallet.plan.pro
+            ? "See when it renews, or cancel it."
+            : "See what Swapyx Pro adds."
         }
+        action={<PlanPill plan={wallet.plan} />}
       >
-        {wallet.plan.pro && wallet.plan.until && (
-          <p className="mb-4 text-sm text-muted-foreground">
-            {wallet.plan.trial
-              ? "Your trial ends"
-              : wallet.plan.ends
-                ? "Ends"
-                : "Renews"}{" "}
-            on {formatDate(wallet.plan.until)}.
-          </p>
-        )}
-        <div className="rounded-xl bg-gradient-to-br from-ink to-[#24306b] p-5 text-white">
-          <p className="inline-flex items-center gap-2 font-display text-xl font-semibold">
-            <Crown className="size-5 text-accent" aria-hidden /> Swapyx Pro
-          </p>
-          <ul className="mt-2 space-y-1 text-sm text-white/80">
-            <li>Stays with points, not only direct swaps</li>
-            <li>Flexible-date search and city alerts</li>
-            <li>Priority in search and a Pro badge</li>
-          </ul>
-        </div>
+        <Link href="/account/membership" className={actionClass()}>
+          Open membership
+        </Link>
       </Panel>
 
       <Panel
         className="mt-6"
-        title="Payment methods and invoices"
-        action={<ComingSoon />}
+        title="Cards and invoices"
+        action={prices ? undefined : <ComingSoon />}
       >
         <p className="text-sm text-muted-foreground">
-          Cards will be stored by Stripe, never on Swapyx servers.
+          Cards are stored by Stripe, never on Swapyx servers.
         </p>
+        {prices && wallet.hasPaid && (
+          <div className="mt-4">
+            <ManageBilling from="wallet">
+              {wallet.plan.pro
+                ? "Manage plan, cards and invoices"
+                : "Manage cards and invoices"}
+            </ManageBilling>
+          </div>
+        )}
       </Panel>
     </>
   );

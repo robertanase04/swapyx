@@ -218,6 +218,9 @@ importers:
       '@swapyx/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@swapyx/billing':
+        specifier: workspace:*
+        version: link:../../packages/billing
       '@swapyx/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -266,6 +269,9 @@ importers:
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
+      stripe:
+        specifier: 23.4.0
+        version: 23.4.0(@types/node@26.6.12)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -310,6 +316,37 @@ importers:
       '@better-auth/utils':
         specifier: 0.5.3
         version: 0.5.3
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  packages/billing:
+    dependencies:
+      '@swapyx/core':
+        specifier: workspace:*
+        version: link:../core
+      '@swapyx/db':
+        specifier: workspace:*
+        version: link:../db
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(@electric-sql/pglite@0.6.3)(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1)
+      kysely:
+        specifier: 0.29.10
+        version: 0.29.10
+      stripe:
+        specifier: 23.4.0
+        version: 23.4.0(@types/node@26.6.12)
+      uuid:
+        specifier: ^14.0.3
+        version: 14.0.3
+    devDependencies:
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
@@ -4937,6 +4974,15 @@ packages:
   strip-json-comments@3.1.1:
     resolution: {integrity: sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig==}
     engines: {node: '>=8'}
+
+  stripe@23.4.0:
+    resolution: {integrity: sha512-9TCSxe0M1pQheiq1CwF0at7AOLZn3FWQma5KOk3k239jNZRMbknTsMeNPQO2xCxXEzDAoYn9LNznScfroZq91A==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
 
   styled-jsx@5.1.6:
     resolution: {integrity: sha512-qSVyDTeMotdvQYoHWLNGwRFJHC+i+ZvdBRYosOFgC+Wg1vx4frN2/RG/NA7SYqqvKNLf39P2LSRA2pu6n0XYZA==}
@@ -9683,6 +9729,10 @@ snapshots:
   strip-final-newline@4.0.0: {}
 
   strip-json-comments@3.1.1: {}
+
+  stripe@23.4.0(@types/node@26.6.12):
+    optionalDependencies:
+      '@types/node': 26.6.12
 
   styled-jsx@5.1.6(@babel/core@7.29.20(supports-color@7.2.0))(react@19.3.1):
     dependencies:

@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   // Workspace packages ship TypeScript source, so Next compiles them.
   transpilePackages: [
     "@swapyx/auth",
+    "@swapyx/billing",
     "@swapyx/core",
     "@swapyx/db",
     "@swapyx/notifications",
