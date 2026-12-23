@@ -1,6 +1,12 @@
 "use client";
 
-import { Check, Eye, EyeOff } from "lucide-react";
+import {
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  passwordRules,
+  unmetPasswordRules,
+} from "@swapyx/auth/password";
+import { Check, Circle, Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "cn";
@@ -72,47 +78,75 @@ export function PasswordField({
   );
 }
 
-// Mirrors the limits in packages/auth.
-export const PASSWORD_MIN = 10;
-const PASSWORD_MAX = 128;
-
-/** For choosing a password: says the rule, and when it is met. */
-export function NewPasswordField({
+/** A new password, typed twice, with the rules ticked off as they are met. */
+export function NewPasswordFields({
   label,
   autoFocus,
 }: {
   label?: string;
   autoFocus?: boolean;
 }) {
-  const t = useTranslations("signUp");
+  const t = useTranslations("newPassword");
   const [password, setPassword] = useState("");
-  const longEnough = password.length >= PASSWORD_MIN;
+  const unmet = unmetPasswordRules(password);
   return (
-    <PasswordField
-      id="password"
-      name="password"
-      label={label}
-      autoComplete="new-password"
-      autoFocus={autoFocus}
-      minLength={PASSWORD_MIN}
-      maxLength={PASSWORD_MAX}
-      value={password}
-      onChange={(event) => setPassword(event.target.value)}
-      aria-describedby="password-rule"
-      required
-    >
-      <p
-        id="password-rule"
-        className={cn(
-          "mt-1.5 flex items-center gap-1.5 text-sm",
-          longEnough ? "text-success" : "text-muted-foreground",
-        )}
+    <>
+      <PasswordField
+        id="password"
+        name="password"
+        label={label}
+        autoComplete="new-password"
+        autoFocus={autoFocus}
+        maxLength={PASSWORD_MAX}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        aria-describedby="password-rules"
+        required
       >
-        {longEnough && <Check className="size-4" aria-hidden />}
-        {t("passwordRule", { count: PASSWORD_MIN })}
-      </p>
-    </PasswordField>
+        <ul id="password-rules" className="mt-2 space-y-1 text-sm">
+          {passwordRules.map((rule) => {
+            const met = !unmet.includes(rule);
+            const Icon = met ? Check : Circle;
+            return (
+              <li
+                key={rule}
+                className={cn(
+                  "flex items-center gap-1.5",
+                  met ? "text-success" : "text-muted-foreground",
+                )}
+              >
+                <Icon
+                  className={cn("size-4 shrink-0", !met && "scale-50")}
+                  aria-hidden
+                />
+                {t(rule, { count: PASSWORD_MIN })}
+              </li>
+            );
+          })}
+        </ul>
+      </PasswordField>
+      <PasswordField
+        id="password-again"
+        name="password-again"
+        label={t("again")}
+        autoComplete="new-password"
+        maxLength={PASSWORD_MAX}
+        required
+      />
+    </>
   );
+}
+
+/** What is wrong with what was typed in NewPasswordFields, if anything. */
+export function newPasswordProblem(form: FormData) {
+  const password = String(form.get("password"));
+  if (unmetPasswordRules(password).length > 0) {
+    return "newPassword.weak" as const;
+  }
+  if (password !== form.get("password-again")) {
+    return "newPassword.different" as const;
+  }
+  return null;
 }
 
 export function FormError({ id, children }: { id?: string; children: string }) {

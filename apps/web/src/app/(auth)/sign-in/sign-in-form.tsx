@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { actionClass } from "@/components/account/ui";
 import {
+  confirmAgain,
   rememberAddress,
   sendConfirmation,
-  withNext,
 } from "@/components/auth/confirmation";
 import { authLinkClass } from "@/components/auth/auth-shell";
 import { FormError, PasswordField, TextField } from "@/components/auth/fields";
@@ -51,7 +51,7 @@ export function SignInForm({ next }: { next: string | null }) {
       if (result.error.code === "EMAIL_NOT_VERIFIED") {
         rememberAddress(email);
         await sendConfirmation(email, next);
-        window.location.assign(withNext("/verify-email", next));
+        window.location.assign(confirmAgain("unconfirmed", next));
         return;
       }
       setError(t(problemOf(result.error)));

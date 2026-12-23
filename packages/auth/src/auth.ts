@@ -14,6 +14,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { captcha, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq, gt, like, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
+import { PASSWORD_MAX, PASSWORD_MIN, unmetPasswordRules } from "./password";
 
 /**
  * Sign-in for Swapyx, on Better Auth. Sessions, linked logins, passkeys and
@@ -79,8 +80,14 @@ export type AuthConfig = {
   rateLimit?: boolean;
 };
 
-const PASSWORD_MIN = 10;
 const NAME_MAX = 50;
+/** Where a password is chosen, and the field it comes in. */
+const NEW_PASSWORDS: Record<string, string> = {
+  "/sign-up/email": "password",
+  "/reset-password": "newPassword",
+  "/change-password": "newPassword",
+  "/email-otp/reset-password": "password",
+};
 const RESET_LINK_SECONDS = 60 * 60;
 /** Links that can work at once; asking for more sends nothing. */
 const RESET_LINKS_MAX = 3;
@@ -178,7 +185,7 @@ export function createAuth(config: AuthConfig) {
       disableSignUp: config.signUp === false,
       requireEmailVerification: true,
       minPasswordLength: PASSWORD_MIN,
-      maxPasswordLength: 128,
+      maxPasswordLength: PASSWORD_MAX,
       autoSignIn: true,
       revokeSessionsOnPasswordReset: true,
       resetPasswordTokenExpiresIn: RESET_LINK_SECONDS,
@@ -226,7 +233,8 @@ export function createAuth(config: AuthConfig) {
 
     emailVerification: {
       sendOnSignUp: true,
-      autoSignInAfterVerification: true,
+      // The link only confirms the address; signing in takes the password.
+      autoSignInAfterVerification: false,
       expiresIn: 60 * 60 * 24,
       sendVerificationEmail: async ({ user, url }) => {
         await config.sendMail({
@@ -285,11 +293,21 @@ export function createAuth(config: AuthConfig) {
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== "/sign-up/email" || config.signUp === false) return;
-        const { email, password } = (ctx.body ?? {}) as Record<string, unknown>;
+        const field = NEW_PASSWORDS[ctx.path];
+        if (!field) return;
+        const body = (ctx.body ?? {}) as Record<string, unknown>;
+        const password = body[field];
         // Better Auth refuses these itself, so they must change nothing.
-        if (typeof email !== "string" || typeof password !== "string") return;
-        if (password.length < PASSWORD_MIN) return;
+        if (typeof password !== "string") return;
+        if (unmetPasswordRules(password).length > 0) {
+          throw new APIError("BAD_REQUEST", {
+            code: "PASSWORD_TOO_WEAK",
+            message: "This password doesn't meet all the rules.",
+          });
+        }
+        if (ctx.path !== "/sign-up/email" || config.signUp === false) return;
+        const { email } = body;
+        if (typeof email !== "string" || password.length > PASSWORD_MAX) return;
         await forgetUnconfirmedSignUp(db, email);
       }),
     },

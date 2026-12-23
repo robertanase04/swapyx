@@ -21,6 +21,7 @@ import {
 } from "vitest";
 import { inject } from "vitest";
 import { createAuth, resetLinkWorks, type Mail } from "../src";
+import { unmetPasswordRules } from "../src/password";
 
 /**
  * Sign-in flows end to end, through the same HTTP handler the site uses,
@@ -93,7 +94,7 @@ function browser(
 
 let n = 0;
 const email = () => `Member.${Date.now()}.${n++}@Example.com`;
-const PASSWORD = "correct horse battery";
+const PASSWORD = "Correct horse 1!";
 
 const lastMail = () => outbox.at(-1)!;
 const linkIn = (mail: Mail) => {
@@ -111,6 +112,7 @@ async function verifiedMember() {
   });
   const token = new URL(linkIn(lastMail())).searchParams.get("token");
   await b(`/verify-email?token=${token}`);
+  await b("/sign-in/email", { email: address, password: PASSWORD });
   return { address: address.toLowerCase(), b };
 }
 
@@ -235,7 +237,7 @@ describe("e-mail and password", () => {
     const token = await askForReset(address);
     const reset = await browser()("/reset-password", {
       token,
-      newPassword: "a brand new passphrase",
+      newPassword: "A brand new phrase 2!",
     });
     expect(reset.status).toBe(200);
 
@@ -252,7 +254,7 @@ describe("e-mail and password", () => {
       (
         await browser()("/sign-in/email", {
           email: address,
-          password: "a brand new passphrase",
+          password: "A brand new phrase 2!",
         })
       ).status,
     ).toBe(200);
@@ -260,7 +262,7 @@ describe("e-mail and password", () => {
 
   it("tells the member that the password changed", async () => {
     const { address } = await verifiedMember();
-    await useReset(await askForReset(address), "a brand new passphrase");
+    await useReset(await askForReset(address), "A brand new phrase 2!");
     expect(lastMail()).toEqual({
       kind: "password_changed",
       to: address,
@@ -288,12 +290,12 @@ describe("e-mail and password", () => {
 
     // A refused password doesn't spend the link.
     expect((await useReset(first, "short")).json?.code).toBe(
-      "PASSWORD_TOO_SHORT",
+      "PASSWORD_TOO_WEAK",
     );
-    expect((await useReset(first, "a brand new passphrase")).status).toBe(200);
+    expect((await useReset(first, "A brand new phrase 2!")).status).toBe(200);
     for (const token of [first, second]) {
       expect(await resetLinkWorks(db, token)).toBe(false);
-      expect((await useReset(token, "someone else's idea")).json?.code).toBe(
+      expect((await useReset(token, "Someone else's idea 4!")).json?.code).toBe(
         "INVALID_TOKEN",
       );
     }
@@ -313,7 +315,7 @@ describe("e-mail and password", () => {
       .set({ expiresAt: new Date(Date.now() - 1000) })
       .where(link);
     expect(await resetLinkWorks(db, token)).toBe(false);
-    expect((await useReset(token, "a brand new passphrase")).json?.code).toBe(
+    expect((await useReset(token, "A brand new phrase 2!")).json?.code).toBe(
       "INVALID_TOKEN",
     );
   });
@@ -376,12 +378,48 @@ describe("e-mail and password", () => {
       password: PASSWORD,
       name: "Ana Pop",
     });
-    await useReset(await askForReset(address), "a brand new passphrase");
+    await useReset(await askForReset(address), "A brand new phrase 2!");
     const signIn = await browser()("/sign-in/email", {
       email: address,
-      password: "a brand new passphrase",
+      password: "A brand new phrase 2!",
     });
     expect(signIn.status).toBe(200);
+  });
+});
+
+describe("rules for a new password", () => {
+  it.each([
+    ["Short1!", "length"],
+    ["no capital 1!", "uppercase"],
+    ["NO SMALL 1!", "lowercase"],
+    ["No number!", "digit"],
+    ["No symbol 1", "symbol"],
+  ])("refuses %s, on the server too", async (password, rule) => {
+    expect(unmetPasswordRules(password)).toEqual([rule]);
+    const address = email();
+    const signUp = await browser()("/sign-up/email", {
+      email: address,
+      password,
+      name: "Ana Pop",
+    });
+    expect(signUp.status).toBe(400);
+    expect(signUp.json?.code).toBe("PASSWORD_TOO_WEAK");
+    expect(await db.$count(users, eq(users.email, address.toLowerCase()))).toBe(
+      0,
+    );
+  });
+
+  it("takes eight characters, and letters of other languages", () => {
+    expect(unmetPasswordRules("Swapyx1!")).toEqual([]);
+    expect(unmetPasswordRules("Șțăîâ 12?")).toEqual([]);
+  });
+
+  it("covers changing the password from the account", async () => {
+    const { b } = await verifiedMember();
+    const change = (newPassword: string) =>
+      b("/change-password", { currentPassword: PASSWORD, newPassword });
+    expect((await change("weak")).json?.code).toBe("PASSWORD_TOO_WEAK");
+    expect((await change("Strong enough 6!")).status).toBe(200);
   });
 });
 
@@ -395,7 +433,7 @@ describe("signing up", () => {
   const userWith = (address: string) =>
     db.select().from(users).where(eq(users.email, address.toLowerCase()));
 
-  it("signs the member in where they asked to go once they confirm", async () => {
+  it("only confirms the address: signing in still takes the password", async () => {
     const address = email();
     const b = browser();
     await b(
@@ -410,7 +448,8 @@ describe("signing up", () => {
     expect((await b("/get-session")).json).toBeNull();
     const opened = await b(`/verify-email${url.search}`);
     expect(opened.status).toBe(302);
-    expect((await b("/get-session")).json).not.toBeNull();
+    expect((await userWith(address))[0]!.emailVerified).toBe(true);
+    expect((await b("/get-session")).json).toBeNull();
   });
 
   it("answers the same for a taken address, and tells only its owner", async () => {
@@ -418,7 +457,7 @@ describe("signing up", () => {
     const before = await userWith(address);
     const taken = await browser()(
       "/sign-up/email",
-      signUp(address, { password: "someone else's password" }),
+      signUp(address, { password: "Someone else's phrase 3!" }),
     );
     expect(lastMail()).toMatchObject({ kind: "account_exists", to: address });
     expect(linkIn(lastMail())).toBe(`${ORIGIN}/sign-in`);
@@ -445,7 +484,7 @@ describe("signing up", () => {
 
     await browser()(
       "/sign-up/email",
-      signUp(address, { password: "the second passphrase", name: "Ana P" }),
+      signUp(address, { password: "The second phrase 5!", name: "Ana P" }),
     );
     const again = await userWith(address);
     expect(again).toHaveLength(1);
@@ -462,7 +501,7 @@ describe("signing up", () => {
       (
         await browser()("/sign-in/email", {
           email: address,
-          password: "the second passphrase",
+          password: "The second phrase 5!",
         })
       ).status,
     ).toBe(200);
