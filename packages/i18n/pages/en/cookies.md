@@ -16,6 +16,7 @@ We use **only strictly necessary cookies**: without them you could not sign in o
 | `swapyx.state`, `swapyx.oauth_state` | Protects sign-in with Google, Apple or LinkedIn from forged requests. | 10 minutes |
 | `swapyx.better-auth-passkey` | Holds the one-time challenge while you use a passkey. | 5 minutes |
 | `swapyx.locale` | Remembers the language you picked for the site. | 1 year |
+| `swapyx.airport` | Remembers the airport you picked for flight suggestions. Set only when you pick one. | 1 year |
 | `swapyx.confirm_email` | Remembers the address you signed up with while you confirm it, so we can show it and send the link again. | Until you close the tab |
 | `swapyx.test_inbox` | Only on our test version, where emails aren't sent: holds the confirmation email so it can be shown on screen. | 1 hour |
 

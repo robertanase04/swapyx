@@ -16,6 +16,7 @@
     "@swapyx/billing": "workspace:*",
     "@swapyx/core": "workspace:*",
     "@swapyx/db": "workspace:*",
+    "@swapyx/flights": "workspace:*",
     "@swapyx/i18n": "workspace:*",
     "@swapyx/identity": "workspace:*",
     "@swapyx/notifications": "workspace:*",

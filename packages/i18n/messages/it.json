@@ -14,7 +14,8 @@
     "yourHomes": "{count, plural, one {La tua casa} many {Le tue case} other {Le tue case}}",
     "yourAccount": "Il tuo account",
     "signIn": "Accedi",
-    "join": "Iscriviti"
+    "join": "Iscriviti",
+    "start": "Home"
   },
   "footer": {
     "tagline": "Scambia casa per settimane o mesi.",
@@ -228,6 +229,33 @@
     "map": "Mappa",
     "mapFailed": "Non è stato possibile caricare la mappa. L’elenco funziona comunque.",
     "zoomIn": "{count, plural, one {# casa} many {# case} other {# case}}, ingrandisci"
+  },
+  "start": {
+    "metaTitle": "Home",
+    "greeting": "Dove vai adesso, {name}?",
+    "seeAll": "Vedi tutte le case",
+    "wantYou": "Host che vogliono visitare la tua città",
+    "recommended": "Case da scoprire"
+  },
+  "flights": {
+    "title": "Case a un volo economico da te",
+    "leaving": "Da {airports}",
+    "chooseAirport": "Scegli il tuo aeroporto",
+    "airportPlaceholder": "Città o codice dell’aeroporto",
+    "noAirport": "Nessun aeroporto con questo nome.",
+    "nearMe": "Usa gli aeroporti vicino a me",
+    "month": "Mese",
+    "anyMonth": "Prossimi 3 mesi",
+    "wantsYourCity": "Vuole la tua città",
+    "nights": "{count, plural, one {# notte} many {# notti} other {# notti}}",
+    "moreHomes": "Altre case lì in queste date",
+    "flight": "Volo",
+    "stops": "{count, plural, =0 {Diretto} one {# scalo} many {# scali} other {# scali}}",
+    "from": "da {price}",
+    "perPerson": "andata e ritorno, a persona",
+    "sample": "Prezzi di esempio, per mostrare come funziona questa pagina. Non sono voli reali.",
+    "none": "Nessuna casa libera corrisponde a un volo economico per questa scelta. Prova un altro aeroporto o un altro mese.",
+    "note": "I voli sono venduti da Aviasales, non da Swapyx, e si prenotano separatamente dal soggiorno. Altri viaggiatori hanno trovato questi prezzi negli ultimi giorni, quindi potrebbero essere cambiati: il prezzo finale lo vedi lì. Potremmo ricevere una commissione se acquisti."
   },
   "filters": {
     "title": "Filtri",

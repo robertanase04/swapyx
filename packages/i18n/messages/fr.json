@@ -14,7 +14,8 @@
     "yourHomes": "{count, plural, one {Votre logement} many {Vos logements} other {Vos logements}}",
     "yourAccount": "Votre compte",
     "signIn": "Se connecter",
-    "join": "S’inscrire"
+    "join": "S’inscrire",
+    "start": "Accueil"
   },
   "footer": {
     "tagline": "Échangez vos logements pour des semaines ou des mois.",
@@ -228,6 +229,33 @@
     "map": "Carte",
     "mapFailed": "La carte n’a pas pu se charger. La liste fonctionne toujours.",
     "zoomIn": "{count, plural, one {# logement} many {# logements} other {# logements}}, zoomer"
+  },
+  "start": {
+    "metaTitle": "Accueil",
+    "greeting": "Où allez-vous ensuite, {name} ?",
+    "seeAll": "Voir tous les logements",
+    "wantYou": "Des hôtes qui veulent visiter votre ville",
+    "recommended": "Des logements à découvrir"
+  },
+  "flights": {
+    "title": "Des logements à un vol pas cher",
+    "leaving": "Au départ de {airports}",
+    "chooseAirport": "Choisissez votre aéroport",
+    "airportPlaceholder": "Ville ou code d’aéroport",
+    "noAirport": "Aucun aéroport de ce nom.",
+    "nearMe": "Utiliser les aéroports près de moi",
+    "month": "Mois",
+    "anyMonth": "3 prochains mois",
+    "wantsYourCity": "Veut votre ville",
+    "nights": "{count, plural, one {# nuit} many {# nuits} other {# nuits}}",
+    "moreHomes": "Plus de logements sur place à ces dates",
+    "flight": "Vol",
+    "stops": "{count, plural, =0 {Direct} one {# escale} many {# escales} other {# escales}}",
+    "from": "dès {price}",
+    "perPerson": "aller-retour, par personne",
+    "sample": "Prix d’exemple, pour montrer comment fonctionne cette page. Ce ne sont pas de vrais vols.",
+    "none": "Aucun logement libre ne correspond à un vol pas cher pour ce choix. Essayez un autre aéroport ou un autre mois.",
+    "note": "Les vols sont vendus par Aviasales, pas par Swapyx, et se réservent séparément du séjour. D’autres voyageurs ont trouvé ces prix ces derniers jours, ils ont donc pu changer : le prix final s’affiche là-bas. Nous pouvons toucher une commission si vous achetez."
   },
   "filters": {
     "title": "Filtres",

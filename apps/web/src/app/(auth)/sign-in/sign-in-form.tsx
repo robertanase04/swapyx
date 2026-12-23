@@ -44,7 +44,7 @@ export function SignInForm({ next }: { next: string | null }) {
       });
       if (!result.error) {
         // A full load, so nothing drawn while signed out is reused.
-        window.location.assign(next ?? "/explore");
+        window.location.assign(next ?? "/home");
         return;
       }
       // The password was right, but they never confirmed: send a new link.

@@ -16,6 +16,7 @@ Folosim **doar cookie-uri strict necesare**: fără ele nu te-ai putea autentifi
 | `swapyx.state`, `swapyx.oauth_state` | Protejează autentificarea cu Google, Apple sau LinkedIn de cereri falsificate. | 10 minute |
 | `swapyx.better-auth-passkey` | Păstrează codul de unică folosință cât timp folosești o cheie de acces (passkey). | 5 minute |
 | `swapyx.locale` | Reține limba pe care ai ales-o pentru site. | 1 an |
+| `swapyx.airport` | Reține aeroportul pe care l-ai ales pentru sugestiile de zboruri. Se setează doar când alegi unul. | 1 an |
 | `swapyx.confirm_email` | Reține adresa cu care te-ai înscris până o confirmi, ca să ți-o putem arăta și să trimitem din nou linkul. | Până închizi fila |
 | `swapyx.test_inbox` | Doar în versiunea noastră de test, unde nu se trimit e-mailuri: păstrează e-mailul de confirmare ca să poată fi afișat pe ecran. | 1 oră |
 

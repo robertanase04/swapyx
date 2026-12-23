@@ -14,7 +14,11 @@ export default async function AppLayout({
       <HideInMessages>
         <SiteFooter className="mt-16" />
       </HideInMessages>
-      <MobileTabBar swaps={member?.waiting} messages={member?.unread} />
+      <MobileTabBar
+        signedIn={member !== null}
+        swaps={member?.waiting}
+        messages={member?.unread}
+      />
     </div>
   );
 }

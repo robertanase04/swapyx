@@ -36,6 +36,7 @@ Para cualquier cosa sobre tus datos, escribe a {privacyEmail}. No hemos nombrado
 | Crear y gestionar tu cuenta, mostrar tu perfil y tus Anuncios, permitirte solicitar, confirmar y gestionar Intercambios, entregar mensajes, llevar tu saldo de Puntos | Ejecución de nuestro contrato contigo (6(1)(b)) |
 | Cobrar las funciones de pago y llevar la contabilidad | Contrato (6(1)(b)); obligación legal según el derecho contable y fiscal (6(1)(c)) |
 | Mantener segura la Plataforma: ocultar los datos de contacto en los mensajes antes de la confirmación, detectar fraude, spam y robos de cuentas, limitar los intentos de acceso, verificar la identidad donde se ofrezca o se exija | Interés legítimo nuestro y de los Miembros en una plataforma segura (6(1)(f)) |
+| Sugerirte Casas a las que puedes volar barato, desde los aeropuertos cercanos a tu ubicación aproximada o a tu Casa, o desde el aeropuerto que elijas. No guardamos esa ubicación, y al servicio de precios de vuelos solo le preguntamos por aeropuertos, nunca por ti | Nuestro interés legítimo en mostrarte viajes que encajen contigo (6(1)(f)) |
 | Comprobar que una Casa es real, cuando su anfitrión nos lo pide | Interés legítimo nuestro y de los Miembros en una plataforma segura (6(1)(f)) |
 | Saber cuándo algo falla, y arreglarlo | Interés legítimo nuestro y de los Miembros en un sitio que funcione (6(1)(f)) |
 | Comparar tu cara en un selfi con la foto de tu documento (datos biométricos) | Tu consentimiento explícito (6(1)(a) y 9(2)(a)), pedido por separado. La alternativa es una videollamada |
@@ -87,6 +88,7 @@ Actualizamos esta lista antes de añadir un proveedor que trate tus datos person
 
 - Stripe, para la parte de un pago o de un control de identidad que decide por sí misma, como prevenir el fraude y cumplir sus propias obligaciones legales. Consulta la sección 7 y [stripe.com/privacy](https://stripe.com/privacy).
 - Cloudflare, para los datos técnicos de esa comprobación que usa para distinguir mejor a los bots de las personas. Consulta [su aviso de privacidad de Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).
+- Aviasales, si sigues un enlace de un vuelo a su sitio. No le enviamos datos sobre ti; allí se aplica su propia política de privacidad.
 - Google, Apple y LinkedIn, si inicias sesión con ellos. Nos dan tu nombre, tu correo y, si está disponible, tu foto; se aplican sus propias políticas de privacidad.
 - Autoridades fiscales (la ANAF en Rumanía, que puede pasar los datos a otras autoridades fiscales de la UE), tribunales, policía y otras autoridades, cuando la ley o una orden lo exija.
 - Asesores profesionales (abogados, contables, auditores) obligados a la confidencialidad.

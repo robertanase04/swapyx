@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   blockMember,
   countryCodeFor,
+  matchStays,
   prefixQuery,
   searchListings,
   searchMap,
@@ -410,3 +411,75 @@ function searchMapForced(bbox: string) {
     pinLimit: 3,
   });
 }
+
+describe("matchStays", () => {
+  it("finds a free home near each place, for its dates and nights", async () => {
+    const box = corner();
+    const far = corner();
+    const host = await createUser("Host");
+    const [lat, lng] = box.center.split(",").map(Number) as [number, number];
+    const [farLat, farLng] = far.center.split(",").map(Number) as [
+      number,
+      number,
+    ];
+    const home = await createListing(host.id, box.at(0.3, 0));
+    await createListing(host.id, { ...box.at(), status: "draft" });
+    await db.insert(calendarEntries).values({
+      listingId: home.id,
+      kind: "block",
+      status: "confirmed",
+      checkIn: day(40),
+      checkOut: day(50),
+    });
+
+    const ids = async (viewer?: string) =>
+      (
+        await matchStays(
+          db,
+          [
+            { lat, lng, checkIn: day(20), checkOut: day(30) },
+            // Too short for the home, then taken, then right after.
+            { lat, lng, checkIn: day(20), checkOut: day(23) },
+            { lat, lng, checkIn: day(35), checkOut: day(45) },
+            { lat, lng, checkIn: day(50), checkOut: day(60) },
+            // Nobody lives there.
+            { lat: farLat, lng: farLng, checkIn: day(20), checkOut: day(30) },
+          ],
+          viewer ? { userId: viewer } : null,
+        )
+      ).map((homes) => homes.map((item) => item.id));
+
+    expect(await ids()).toEqual([[home.id], [], [], [home.id], []]);
+    // Never the member's own home.
+    expect((await ids(host.id)).flat()).toEqual([]);
+    const guest = await createUser("Guest");
+    expect((await ids(guest.id))[0]).toEqual([home.id]);
+    await blockMember(db, { blockerId: host.id, blockedId: guest.id });
+    expect((await ids(guest.id)).flat()).toEqual([]);
+    expect(await matchStays(db, [])).toEqual([]);
+  });
+
+  it("puts hosts who want the member's city first", async () => {
+    const box = corner();
+    const [lat, lng] = box.center.split(",").map(Number) as [number, number];
+    const [plain, keen, me] = [
+      await createUser("Plain"),
+      await createUser("Keen"),
+      await createUser("Me"),
+    ];
+    await createListing(plain.id, box.at());
+    const wanted = await createListing(keen.id, box.at());
+    await createListing(me.id, { city: "Matchville" });
+    await db
+      .update(userProfiles)
+      .set({ wantsToVisit: ["Matchville"] })
+      .where(eq(userProfiles.userId, keen.id));
+    const [homes] = await matchStays(
+      db,
+      [{ lat, lng, checkIn: day(20), checkOut: day(30) }],
+      { userId: me.id },
+    );
+    expect(homes).toHaveLength(2);
+    expect(homes![0]).toMatchObject({ id: wanted.id, wantsViewerCity: true });
+  });
+});

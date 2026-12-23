@@ -20,10 +20,17 @@ export function AppHeader({ member }: { member: Member | null }) {
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <div className="flex items-center gap-8">
-          <Link href="/explore" aria-label={t("home")}>
+          <Link
+            href={member ? "/home" : "/explore"}
+            aria-label={t(member ? "start" : "home")}
+          >
             <Wordmark />
           </Link>
-          <DesktopNav swaps={member?.waiting} messages={member?.unread} />
+          <DesktopNav
+            signedIn={member !== null}
+            swaps={member?.waiting}
+            messages={member?.unread}
+          />
         </div>
         {member ? (
           <div className="flex items-center gap-2 sm:gap-3">

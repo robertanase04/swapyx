@@ -16,6 +16,7 @@ Nous utilisons **uniquement des cookies strictement nécessaires** : sans eux, v
 | `swapyx.state`, `swapyx.oauth_state` | Protège la connexion avec Google, Apple ou LinkedIn contre les requêtes falsifiées. | 10 minutes |
 | `swapyx.better-auth-passkey` | Contient le défi à usage unique pendant que vous utilisez une clé d’accès. | 5 minutes |
 | `swapyx.locale` | Retient la langue que vous avez choisie pour le site. | 1 an |
+| `swapyx.airport` | Retient l’aéroport que vous avez choisi pour les suggestions de vols. Créé uniquement quand vous en choisissez un. | 1 an |
 | `swapyx.confirm_email` | Retient l’adresse de votre inscription le temps que vous la confirmiez, pour l’afficher et renvoyer le lien. | Jusqu’à la fermeture de l’onglet |
 | `swapyx.test_inbox` | Seulement sur notre version de test, où les e-mails ne sont pas envoyés : contient l’e-mail de confirmation pour l’afficher à l’écran. | 1 heure |
 

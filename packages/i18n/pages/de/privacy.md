@@ -36,6 +36,7 @@ Schreib zu allem rund um deine Daten an {privacyEmail}. Wir haben keinen Datensc
 | Dein Konto erstellen und führen, dein Profil und deine Inserate zeigen, dir ermöglichen, einen Tausch anzufragen, zu bestätigen und zu verwalten, Nachrichten zustellen, deinen Punktestand führen | Erfüllung unseres Vertrags mit dir (6(1)(b)) |
 | Kostenpflichtige Funktionen abrechnen und Bücher führen | Vertrag (6(1)(b)); rechtliche Verpflichtung nach dem Buchhaltungs- und Steuerrecht (6(1)(c)) |
 | Die Plattform sicher halten: Kontaktdaten in Nachrichten vor der Bestätigung verbergen, Betrug, Spam und Kontoübernahmen erkennen, Anmeldeversuche begrenzen, die Identität prüfen, wo es angeboten oder verlangt wird | Unser berechtigtes Interesse und das der Mitglieder an einer sicheren Plattform (6(1)(f)) |
+| Unterkünfte vorschlagen, zu denen du günstig fliegen kannst, ab den Flughäfen in der Nähe deines ungefähren Standorts oder deiner Unterkunft oder ab dem Flughafen, den du auswählst. Wir speichern diesen Standort nicht und fragen den Dienst für Flugpreise nur nach Flughäfen, nie nach dir | Unser berechtigtes Interesse, dir passende Reisen zu zeigen (6(1)(f)) |
 | Prüfen, ob es eine Unterkunft wirklich gibt, wenn ihr Gastgeber uns darum bittet | Unser berechtigtes Interesse und das der Mitglieder an einer sicheren Plattform (6(1)(f)) |
 | Erfahren, wenn etwas nicht funktioniert, und es beheben | Unser berechtigtes Interesse und das der Mitglieder an einer funktionierenden Website (6(1)(f)) |
 | Dein Gesicht auf einem Selfie mit dem Foto auf deinem Ausweis vergleichen (biometrische Daten) | Deine ausdrückliche Einwilligung (6(1)(a) und 9(2)(a)), gesondert abgefragt. Die Alternative ist ein Videoanruf |
@@ -87,6 +88,7 @@ Wir aktualisieren diese Liste, bevor wir einen Anbieter hinzufügen, der deine p
 
 - Stripe, für den Teil einer Zahlung oder Identitätsprüfung, über den es selbst entscheidet, etwa Betrugsprävention und die Erfüllung eigener rechtlicher Pflichten. Siehe Abschnitt 7 und [stripe.com/privacy](https://stripe.com/privacy).
 - Cloudflare, für die technischen Angaben aus dieser Prüfung, die es nutzt, um Bots besser von Menschen zu unterscheiden. Siehe [die Datenschutzhinweise zu Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).
+- Aviasales, wenn du einem Fluglink auf dessen Website folgst. Wir senden keine Daten über dich dorthin; dort gilt die eigene Datenschutzerklärung von Aviasales.
 - Google, Apple und LinkedIn, wenn du dich damit anmeldest. Sie teilen uns deinen Namen, deine E-Mail-Adresse und, falls vorhanden, dein Foto mit; es gelten ihre eigenen Datenschutzerklärungen.
 - Steuerbehörden (in Rumänien die ANAF, die Daten an andere Steuerbehörden in der EU weitergeben kann), Gerichte, Polizei und andere Behörden, wenn das Gesetz oder eine Anordnung es verlangt.
 - Berater (Anwälte, Buchhalter, Prüfer), die zur Vertraulichkeit verpflichtet sind.

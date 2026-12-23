@@ -36,6 +36,7 @@ Pentru orice ține de datele tale, scrie la {privacyEmail}. Nu am numit un respo
 | Să îți creăm și să îți administrăm contul, să îți arătăm profilul și Anunțurile, să poți cere, confirma și gestiona Schimburi, să livrăm mesaje, să îți ținem soldul de Puncte | Executarea contractului cu tine (6(1)(b)) |
 | Să încasăm funcțiile plătite și să ținem evidența contabilă | Contract (6(1)(b)); obligație legală conform legislației contabile și fiscale (6(1)(c)) |
 | Să păstrăm Platforma sigură: să ascundem datele de contact din mesaje înainte de confirmare, să detectăm fraudele, spamul și preluarea conturilor, să limităm încercările de autentificare, să verificăm identitatea acolo unde se oferă sau se cere | Interesul nostru legitim și al Membrilor pentru o platformă sigură (6(1)(f)) |
+| Să îți sugerăm Case la care poți ajunge ieftin cu avionul, din aeroporturile aflate lângă locația ta aproximativă sau lângă Casa ta, ori din aeroportul pe care îl alegi. Nu păstrăm această locație, iar serviciul de prețuri pentru zboruri primește de la noi doar aeroporturi, niciodată date despre tine | Interesul nostru legitim de a-ți arăta călătorii care ți se potrivesc (6(1)(f)) |
 | Să verificăm că o Casă este reală, când gazda ei ne cere asta | Interesul nostru legitim și al Membrilor pentru o platformă sigură (6(1)(f)) |
 | Să aflăm când ceva se strică și să reparăm | Interesul nostru legitim și al Membrilor pentru un site care funcționează (6(1)(f)) |
 | Să comparăm fața ta dintr-un selfie cu poza din actul de identitate (date biometrice) | Consimțământul tău explicit (6(1)(a) și 9(2)(a)), cerut separat. Alternativa este un apel video |
@@ -87,6 +88,7 @@ Actualizăm această listă înainte să adăugăm un furnizor care îți preluc
 
 - Stripe, pentru partea dintr-o plată sau dintr-o verificare de identitate asupra căreia decide singur, cum ar fi prevenirea fraudelor și îndeplinirea propriilor obligații legale. Vezi secțiunea 7 și [stripe.com/privacy](https://stripe.com/privacy).
 - Cloudflare, pentru detaliile tehnice din acea verificare pe care le folosește ca să deosebească mai bine roboții de oameni. Vezi [informarea sa de confidențialitate pentru Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).
+- Aviasales, dacă deschizi un link de zbor către site-ul său. Nu îi trimitem date despre tine; acolo se aplică propria sa politică de confidențialitate.
 - Google, Apple și LinkedIn, dacă te autentifici cu ele. Ne transmit numele, e-mailul și, dacă există, poza ta; se aplică propriile lor politici de confidențialitate.
 - Autoritățile fiscale (ANAF în România, care le poate transmite altor autorități fiscale din UE), instanțele, poliția și alte autorități, când legea ne obligă sau când o autoritate dispune asta.
 - Consultanții profesionali (avocați, contabili, auditori) care au obligație de confidențialitate.

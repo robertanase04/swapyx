@@ -16,6 +16,7 @@ Cookie 是网站保存在你浏览器中的小文件。本地存储等类似技�
 | `swapyx.state`、`swapyx.oauth_state` | 保护通过 Google、Apple 或 LinkedIn 登录的过程，防止伪造请求。 | 10 分钟 |
 | `swapyx.better-auth-passkey` | 在你使用通行密钥时保存一次性质询。 | 5 分钟 |
 | `swapyx.locale` | 记住你为网站选择的语言。 | 1 年 |
+| `swapyx.airport` | 记住你为航班推荐选择的机场。仅在你选择机场时设置。 | 1 年 |
 | `swapyx.confirm_email` | 在你确认之前记住你注册时使用的邮箱地址，以便显示它并重新发送链接。 | 直到你关闭标签页 |
 | `swapyx.test_inbox` | 仅用于不会真正发送邮件的测试版本：保存确认邮件，以便在屏幕上显示。 | 1 小时 |
 

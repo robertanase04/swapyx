@@ -31,12 +31,15 @@ export function RequestCard({
   member,
   canBuyPoints,
   needsMembership,
+  dates,
 }: {
   listing: Listing;
   /** Points missing for a stay are for sale. */
   canBuyPoints: boolean;
   /** Asking takes a membership and they have none. */
   needsMembership: boolean;
+  /** Already chosen, such as those of a cheap flight. */
+  dates: { checkIn: string; checkOut: string } | null;
   /** Null when signed out. */
   member: {
     points: number;
@@ -51,8 +54,8 @@ export function RequestCard({
   );
   const [homeId, setHomeId] = useState(member?.homes[0]?.id);
   const [settle, setSettle] = useState(true);
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
+  const [checkIn, setCheckIn] = useState(dates?.checkIn ?? "");
+  const [checkOut, setCheckOut] = useState(dates?.checkOut ?? "");
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);

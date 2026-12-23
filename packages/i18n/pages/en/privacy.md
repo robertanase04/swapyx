@@ -36,6 +36,7 @@ For anything about your data, write to {privacyEmail}. We have not appointed a d
 | Create and run your account, show your profile and Listings, let you request, confirm and manage Exchanges, deliver messages, keep your Points balance | Performing our contract with you (6(1)(b)) |
 | Charge for paid features and keep accounting records | Contract (6(1)(b)); legal obligation under accounting and tax law (6(1)(c)) |
 | Keep the Platform safe: hide contact details in messages before confirmation, detect fraud, spam and account takeover, rate-limit sign-in attempts, verify identity where offered or required | Our and Members' legitimate interest in a safe platform (6(1)(f)) |
+| Suggest Homes you can fly to cheaply, from the airports near your approximate location or your Home, or from the airport you pick. We don't store that location, and we ask the flight price service only about airports, never about you | Our legitimate interest in showing trips that suit you (6(1)(f)) |
 | Check that a Home is real, when its host asks us to | Our and Members' legitimate interest in a safe platform (6(1)(f)) |
 | Find out when something breaks, and fix it | Our and Members' legitimate interest in a site that works (6(1)(f)) |
 | Compare your face in a selfie with the photo on your ID (biometric data) | Your explicit consent (6(1)(a) and 9(2)(a)), asked separately. A video call is the alternative |
@@ -87,6 +88,7 @@ We update this list before we add a provider that handles your personal data.
 
 - Stripe, for the part of a payment or an identity check it decides on itself, such as preventing fraud and meeting its own legal duties. See section 7 and [stripe.com/privacy](https://stripe.com/privacy).
 - Cloudflare, for the technical details from that check that it uses to get better at telling bots from people. See [its Turnstile privacy notice](https://www.cloudflare.com/turnstile-privacy-policy/).
+- Aviasales, if you follow a flight link to its site. We send it no data about you; its own privacy policy applies there.
 - Google, Apple and LinkedIn, if you sign in with them. They tell us your name, e-mail and, if available, photo; their own privacy policies apply.
 - Tax authorities (ANAF in Romania, which may pass it to other EU tax authorities), courts, police and other authorities, when the law requires us or when an authority orders it.
 - Professional advisers (lawyers, accountants, auditors) bound by confidentiality.
