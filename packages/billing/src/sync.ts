@@ -200,40 +200,48 @@ async function reverseMembershipBonuses(
     payment: { type: "payment_intent", payment_intent: paymentIntentId },
   });
   for (const payment of payments) {
-    const returned = await tx
-      .update(membershipBonuses)
-      .set({ reversedAt: new Date() })
-      .where(
-        and(
-          eq(membershipBonuses.invoiceId, idOf(payment.invoice)!),
-          isNull(membershipBonuses.reversedAt),
-        ),
-      )
-      .returning();
-    for (const { id, userId, points } of returned) {
-      if (!userId) continue;
-      await tx
-        .select({ userId: pointsAccounts.userId })
-        .from(pointsAccounts)
-        .where(eq(pointsAccounts.userId, userId))
-        .for("update");
-      const { available } = await getBalance(tx, userId);
-      const amount = Math.min(points, available);
-      if (amount < points) {
-        log("returned_bonus_already_spent", {
-          userId,
-          missing: points - amount,
-        });
-      }
-      if (amount === 0) continue;
-      await postEntry(tx, {
+    await returnBonusesOf(tx, idOf(payment.invoice)!);
+  }
+}
+
+/** Takes back the bonuses an invoice brought, up to what is left of them. */
+export async function returnBonusesOf(
+  tx: Tx,
+  invoiceId: string,
+): Promise<void> {
+  const returned = await tx
+    .update(membershipBonuses)
+    .set({ reversedAt: new Date() })
+    .where(
+      and(
+        eq(membershipBonuses.invoiceId, invoiceId),
+        isNull(membershipBonuses.reversedAt),
+      ),
+    )
+    .returning();
+  for (const { id, userId, points } of returned) {
+    if (!userId) continue;
+    await tx
+      .select({ userId: pointsAccounts.userId })
+      .from(pointsAccounts)
+      .where(eq(pointsAccounts.userId, userId))
+      .for("update");
+    const { available } = await getBalance(tx, userId);
+    const amount = Math.min(points, available);
+    if (amount < points) {
+      log("returned_bonus_already_spent", {
         userId,
-        kind: "adjustment",
-        amount: -amount,
-        description: "Membership bonus returned with a refund",
-        idempotencyKey: `membership_bonus:${id}:returned`,
+        missing: points - amount,
       });
     }
+    if (amount === 0) continue;
+    await postEntry(tx, {
+      userId,
+      kind: "adjustment",
+      amount: -amount,
+      description: "Membership bonus returned with a refund",
+      idempotencyKey: `membership_bonus:${id}:returned`,
+    });
   }
 }
 

@@ -1085,82 +1085,90 @@ export async function proposeDates(
 
 // ── After confirmation ──────────────────────────────────────────────────
 
+type CancelInput = {
+  exchangeId: string;
+  actorId: string;
+  reason: string;
+  today?: string;
+};
+
 /**
  * Either member cancels a confirmed swap before anyone has checked in.
  * The dates open up again and held points go back to the guest; the part
  * they bought for this stay goes back as money.
  */
-export async function cancelExchange(
+export function cancelExchange(
   db: Database,
-  input: {
-    exchangeId: string;
-    actorId: string;
-    reason: string;
-    today?: string;
-  },
+  input: CancelInput,
+): Promise<{ pointsReleased: number; pointsRefunded: number }> {
+  return inTransaction(db, (tx) => cancelExchangeIn(tx, input));
+}
+
+/** cancelExchange as a part of a larger transaction. */
+export async function cancelExchangeIn(
+  tx: Tx,
+  input: CancelInput,
 ): Promise<{ pointsReleased: number; pointsRefunded: number }> {
   const today = input.today ?? toDateString(new Date());
   parseDate(today, "today");
 
-  return inTransaction(db, async (tx) => {
-    const exchange = await loadExchange(tx, input.exchangeId);
-    if (
-      !exchange ||
-      (exchange.hostId !== input.actorId &&
-        exchange.requesterId !== input.actorId)
-    ) {
-      throw new DomainError("NOT_FOUND", "Swap not found.");
-    }
+  const exchange = await loadExchange(tx, input.exchangeId);
+  if (
+    !exchange ||
+    (exchange.hostId !== input.actorId &&
+      exchange.requesterId !== input.actorId)
+  ) {
+    throw new DomainError("NOT_FOUND", "Swap not found.");
+  }
 
-    const [cancelled] = await tx
-      .update(exchanges)
-      .set({
-        status: "cancelled",
-        cancelledBy: input.actorId,
-        closeReason: input.reason,
-      })
-      .where(
-        and(
-          eq(exchanges.id, exchange.id),
-          eq(exchanges.status, "confirmed"),
-          sql`not exists (
+  const [cancelled] = await tx
+    .update(exchanges)
+    .set({
+      status: "cancelled",
+      cancelledBy: input.actorId,
+      closeReason: input.reason,
+    })
+    .where(
+      and(
+        eq(exchanges.id, exchange.id),
+        eq(exchanges.status, "confirmed"),
+        sql`not exists (
             select 1 from calendar_entries
             where exchange_id = ${exchange.id} and check_in <= ${today}::date
           )`,
-        ),
-      )
-      .returning();
-    if (!cancelled) {
-      const current = await loadExchange(tx, exchange.id);
-      if (current?.status === "confirmed") {
-        throw new DomainError(
-          "STAY_STARTED",
-          "The stay has started. Contact support to change it.",
-        );
-      }
+      ),
+    )
+    .returning();
+  if (!cancelled) {
+    const current = await loadExchange(tx, exchange.id);
+    if (current?.status === "confirmed") {
       throw new DomainError(
-        "STATE_CHANGED",
-        `This swap is already ${current?.status ?? "gone"}.`,
+        "STAY_STARTED",
+        "The stay has started. Contact support to change it.",
       );
     }
-
-    await tx
-      .update(calendarEntries)
-      .set({ status: "cancelled" })
-      .where(eq(calendarEntries.exchangeId, exchange.id));
-    const released = await releaseHold(tx, exchange.id);
-    const pointsRefunded = await returnBoughtPoints(tx, exchange.id);
-    const pointsReleased = released - pointsRefunded;
-    await afterTransition(
-      tx,
-      cancelled,
-      "confirmed",
-      "cancelled",
-      input.actorId,
-      input.reason,
+    throw new DomainError(
+      "STATE_CHANGED",
+      `This swap is already ${current?.status ?? "gone"}.`,
     );
-    return { pointsReleased, pointsRefunded };
-  });
+  }
+
+  await tx
+    .update(calendarEntries)
+    .set({ status: "cancelled" })
+    .where(eq(calendarEntries.exchangeId, exchange.id));
+  const released = await releaseHold(tx, exchange.id);
+  const pointsRefunded = await returnBoughtPoints(tx, exchange.id);
+  const pointsReleased = released - pointsRefunded;
+  await afterTransition(
+    tx,
+    cancelled,
+    "confirmed",
+    "cancelled",
+    input.actorId,
+    input.reason,
+  );
+  return { pointsReleased, pointsRefunded };
 }
 
 // ── Jobs ────────────────────────────────────────────────────────────────

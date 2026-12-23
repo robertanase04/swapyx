@@ -25,6 +25,7 @@ import {
 } from "@swapyx/core";
 import {
   billingCheckouts,
+  contractWithdrawals,
   emailDeliveries,
   emailSuppressions,
   exchanges,
@@ -884,5 +885,93 @@ describe("scheduled e-mails", () => {
       last: async () => 2,
     });
     expect(result).toEqual({ report: { first: 1, last: 2 }, broken: ["bad"] });
+  });
+});
+
+describe("withdrawing from a purchase", () => {
+  const submittedAt = new Date("2027-01-12T12:05:09Z");
+
+  it("confirms what was sent and when, in the member's language", async () => {
+    const user = await createUser("Ana");
+    const [checkout] = await db
+      .insert(billingCheckouts)
+      .values({
+        userId: user.id,
+        item: "pro_monthly",
+        status: "paid",
+        amount: 900,
+        currency: "eur",
+        immediateAccessAt: new Date(),
+        paidAt: new Date("2027-01-05T10:00:00Z"),
+      })
+      .returning();
+    const email = `${user.id}@elsewhere.example`;
+    const [withdrawal] = await db
+      .insert(contractWithdrawals)
+      .values({
+        userId: user.id,
+        checkoutId: checkout!.id,
+        name: "Ana Pop",
+        email,
+        locale: "ro",
+        refundAmount: 720,
+        stripeInvoiceId: "in_1",
+        submittedAt,
+      })
+      .returning();
+    await handleEvent(ctx, {
+      id: 990_001,
+      topic: "contract.withdrawn",
+      payload: { withdrawalId: withdrawal!.id },
+      attempts: 0,
+    });
+    const sent = await db
+      .select()
+      .from(emailDeliveries)
+      .where(eq(emailDeliveries.toEmail, email));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.subject).toBe("Am primit retragerea ta din contract");
+    for (const part of [
+      "Ana Pop",
+      "Swapyx Pro, abonament lunar",
+      "5 ianuarie 2027",
+      "12 ianuarie 2027",
+      "14:05:09",
+      email,
+    ]) {
+      expect(sent[0]!.textBody).toContain(part);
+    }
+    expect(sent[0]!.textBody).toMatch(/7,20/);
+  });
+
+  it("tells our team about one in the member's own words", async () => {
+    const email = `someone-${Date.now()}@elsewhere.example`;
+    const [withdrawal] = await db
+      .insert(contractWithdrawals)
+      .values({
+        name: "Someone",
+        email,
+        locale: "en",
+        details: "Swapyx Pro, last week",
+        submittedAt,
+      })
+      .returning();
+    await handleEvent(ctx, {
+      id: 990_002,
+      topic: "contract.withdrawn",
+      payload: { withdrawalId: withdrawal!.id },
+      attempts: 0,
+    });
+    const sent = await db
+      .select()
+      .from(emailDeliveries)
+      .where(sql`${emailDeliveries.dedupeKey} like 'outbox:990002:%'`);
+    expect(sent.map(({ template }) => template).sort()).toEqual([
+      "contract_withdrawn",
+      "withdrawal_new",
+    ]);
+    for (const { textBody } of sent) {
+      expect(textBody).toContain("Swapyx Pro, last week");
+    }
   });
 });

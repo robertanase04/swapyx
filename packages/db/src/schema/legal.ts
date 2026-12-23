@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   index,
+  integer,
   pgEnum,
   pgTable,
   text,
@@ -12,7 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { REPORT_CATEGORIES, REPORT_MEASURES } from "@swapyx/validation";
 import { v7 as uuidv7 } from "uuid";
-import { users } from "./account";
+import { billingCheckouts, users } from "./account";
 import { conversations, listings } from "./core";
 
 /**
@@ -118,6 +119,57 @@ export const contentReports = pgTable(
     check(
       "content_reports_decided",
       sql`(${t.status} in ('actioned', 'no_action')) = (${t.decidedAt} is not null)`,
+    ),
+  ],
+);
+
+/**
+ * Members who withdrew from a purchase online (OUG 34/2014, art. 11^1). The
+ * proof of what they sent and when, and of what we gave back, so it outlives
+ * a deleted account, without the link to the member.
+ */
+export const contractWithdrawals = pgTable(
+  "contract_withdrawals",
+  {
+    id: uuid().primaryKey().$defaultFn(uuidv7),
+    /** Null when they weren't signed in, until our team finds them. */
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    /** The purchase; null while we only have their words for it. */
+    checkoutId: uuid("checkout_id").references(() => billingCheckouts.id, {
+      onDelete: "restrict",
+    }),
+    /** Their statement: who they are, which contract, where to confirm. */
+    name: text().notNull(),
+    details: text(),
+    email: text().notNull(),
+    locale: text().notNull(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** Cents to give back; null while the purchase isn't known. */
+    refundAmount: integer("refund_amount"),
+    /** For a membership: what to end, and the invoice to refund. */
+    stripeSubscriptionId: text("stripe_subscription_id"),
+    stripeInvoiceId: text("stripe_invoice_id"),
+    /** Null until the contract has ended and the money is on its way. */
+    settledAt: timestamp("settled_at", { withTimezone: true }),
+    /** Who on our team matched it to a purchase or closed it, and why. */
+    handledBy: uuid("handled_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    note: text(),
+  },
+  (t) => [
+    uniqueIndex("contract_withdrawals_checkout_idx").on(t.checkoutId),
+    index("contract_withdrawals_user_idx").on(t.userId),
+    index("contract_withdrawals_open_idx")
+      .on(t.submittedAt)
+      .where(sql`${t.settledAt} is null`),
+    check(
+      "contract_withdrawals_names_a_contract",
+      sql`${t.checkoutId} is not null or ${t.details} is not null`,
     ),
   ],
 );

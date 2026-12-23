@@ -1,8 +1,10 @@
 import "server-only";
 
 import type { Mail } from "@swapyx/auth";
+import { processOutbox } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import {
+  handleEvent,
   renderTemplate,
   sendTemplate,
   transportFromEnv,
@@ -63,4 +65,15 @@ export async function sendAccountMail(mail: Mail): Promise<void> {
 export async function accountMailSubject(mail: TestMail): Promise<string> {
   const words = wordsIn(await getLocale());
   return renderTemplate("account_email", mail, String, words).subject;
+}
+
+/** Sends the queued e-mails now, for one that can't wait for the scheduled
+ *  jobs. Never throws: those jobs try again. */
+export async function deliverMail(): Promise<void> {
+  try {
+    const context = getMailContext();
+    await processOutbox(context.db, (event) => handleEvent(context, event));
+  } catch (error) {
+    console.error("Could not send queued e-mails", error);
+  }
 }

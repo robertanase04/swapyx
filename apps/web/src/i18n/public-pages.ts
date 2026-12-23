@@ -17,6 +17,7 @@ export const publicPages = [
   "/legal/points",
   "/legal/notice",
   "/legal/report",
+  "/withdraw",
 ] as const;
 export type PublicPage = (typeof publicPages)[number];
 

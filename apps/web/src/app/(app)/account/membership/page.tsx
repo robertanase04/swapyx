@@ -9,6 +9,7 @@ import { getDb } from "@swapyx/db";
 import { Check, Crown } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import {
   ManageBilling,
   PayFirst,
@@ -57,6 +58,7 @@ export default async function MembershipPage({
   const format = await getFormatter();
   const t = await getTranslations("membership");
   const sections = await getTranslations("account");
+  const withdraw = await getTranslations("withdraw");
   const isRequired = membershipIsRequired();
   const [firstPayment, foundingOffer] = await Promise.all([
     plan.pro && plan.trial && isRequired ? getFirstPayment(id) : null,
@@ -109,10 +111,16 @@ export default async function MembershipPage({
           </p>
         )}
         {prices && hasPaid && (
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
             <ManageBilling from="membership">
               {t(plan.pro ? "manage" : "manageCards")}
             </ManageBilling>
+            <Link
+              href="/withdraw"
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              {withdraw("link")}
+            </Link>
           </div>
         )}
       </Panel>

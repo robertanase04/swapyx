@@ -44,6 +44,8 @@ export type Words = {
   date: (value: string) => string;
   /** "5 February 2027", inside a sentence. */
   longDate: (value: string) => string;
+  /** "23 December 2026 at 14:05:09 EET", in Romania, where we are. */
+  moment: (value: Date) => string;
   /** "€40.70", for an amount in euro cents. */
   euros: (cents: number) => string;
 };
@@ -64,6 +66,16 @@ function build(locale: Locale): Words {
     year: "numeric",
     timeZone: "UTC",
   });
+  const moment = new Intl.DateTimeFormat(tag, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone: "Europe/Bucharest",
+    timeZoneName: "short",
+  });
   const euros = new Intl.NumberFormat(locale === "en" ? "en-IE" : locale, {
     style: "currency",
     currency: "EUR",
@@ -74,6 +86,7 @@ function build(locale: Locale): Words {
     t: createTranslator({ locale, messages: emails[locale], timeZone: "UTC" }),
     date: (value) => date.format(new Date(`${value}T00:00:00Z`)),
     longDate: (value) => longDate.format(new Date(`${value}T00:00:00Z`)),
+    moment: (value) => moment.format(value),
     euros: (cents) => euros.format(cents / 100),
   };
 }

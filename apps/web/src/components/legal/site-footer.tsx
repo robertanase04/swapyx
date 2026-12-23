@@ -28,6 +28,7 @@ const columns: {
       { href: "/legal/cookies", label: "cookies" },
       { href: "/legal/cancellations", label: "cancellations" },
       { href: "/legal/points", label: "points" },
+      { href: "/withdraw", label: "withdraw" },
     ],
   },
   {

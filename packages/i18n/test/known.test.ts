@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL("../../..", import.meta.url));
 const sources = [
   "packages/{core,billing,identity}/src/**/*.ts",
   "packages/validation/src/{hosting,legal,waitlist}.ts",
-  "apps/web/src/modules/{account,auth,billing,hosting,identity,messages,swaps}/**/*.ts",
+  "apps/web/src/modules/{account,auth,billing,hosting,identity,messages,swaps,withdrawals}/**/*.ts",
   "apps/web/src/lib/api-response.ts",
   "apps/web/src/app/api/v1/{conversations,me,places,reports,swaps,waitlist}/**/*.ts",
 ];
@@ -25,6 +25,8 @@ const notForMembers = new Set([
   "upTo must be a number.",
   "clientId must be 8 to 64 characters.",
   "Explain the decision.",
+  "Say what you did about it.",
+  "This withdrawal is already handled.",
   "Say why, in words for the member.",
   "This call isn't waiting.",
   "Check not found.",
@@ -38,6 +40,7 @@ const notForMembers = new Set([
   // In e-mails only: packages/i18n/emails has them.
   "They are closing their Swapyx account.",
   "Their Swapyx account is no longer active.",
+  "They withdrew from buying the points for this stay.",
   "Only the Swapyx team can do this.",
   "Outdated version.",
   "This page link is out of date.",

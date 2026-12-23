@@ -11,7 +11,10 @@ export function AppHeader({ member }: { member: Member | null }) {
   const t = useTranslations("nav");
   const format = useFormatter();
   const toDo = member
-    ? member.openReports + member.openHomeChecks + member.openCalls
+    ? member.openReports +
+      member.openHomeChecks +
+      member.openCalls +
+      member.openWithdrawals
     : 0;
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">

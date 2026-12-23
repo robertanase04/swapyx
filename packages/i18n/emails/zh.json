@@ -252,6 +252,28 @@
     "undo": "改变主意，或并非你本人操作？请在此之前登录并保留账户。",
     "cta": "保留我的账户"
   },
+  "withdrawal": {
+    "subject": "我们已收到你的合同撤销申请",
+    "preheader": "请保存此邮件作为凭证。",
+    "body": "兹确认你已撤销与 Swapyx 的合同。以下是你提交的内容，请保存此邮件作为凭证。",
+    "unpaid": "Swapyx Pro 已结束。未曾扣款，因此无需退款。",
+    "pro": "Swapyx Pro 已结束。我们退还 {amount}，即你支付的金额扣除已使用的天数。",
+    "stay": "住宿已取消，对方会员已获通知。我们全额退还你购买积分的 {amount}。",
+    "refundHow": "款项将在最多 14 天内按原支付方式退回。银行通常需要 5 到 10 天。",
+    "open": "我们的工作人员正在查找这笔购买，并会就退款与你联系。以下方时间为准。",
+    "foundSubject": "你的撤销已处理完成",
+    "foundBody": "我们找到了你要撤销的购买。",
+    "name": "姓名",
+    "contract": "合同",
+    "ordered": "购买日期",
+    "sent": "提交时间",
+    "sentTo": "确认发送至",
+    "pro_monthly": "Swapyx Pro 月度方案",
+    "pro_yearly": "Swapyx Pro 年度方案",
+    "booking": "{city} 住宿的积分",
+    "otherReason": "对方撤销了为此次住宿购买的积分。",
+    "footnote": "不是你提交的？请回复此邮件告诉我们。"
+  },
   "account": {
     "resetSubject": "重置你的 Swapyx 密码",
     "resetBody": "有人请求重置你的密码。如果是你本人，请在一小时内打开此链接：",

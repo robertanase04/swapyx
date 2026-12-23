@@ -24,6 +24,7 @@ export default async function WalletPage() {
   const wallet = await getWallet(id);
   const t = await getTranslations("wallet");
   const plan = await getTranslations("membership");
+  const withdraw = await getTranslations("withdraw");
   const sections = await getTranslations("account");
   const format = await getFormatter();
   const canPay = getBilling() !== null;
@@ -113,10 +114,16 @@ export default async function WalletPage() {
       >
         <p className="text-sm text-muted-foreground">{t("stripe")}</p>
         {canPay && wallet.hasPaid && (
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
             <ManageBilling from="wallet">
               {wallet.plan.pro ? t("manageAll") : plan("manageCards")}
             </ManageBilling>
+            <Link
+              href="/withdraw"
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              {withdraw("link")}
+            </Link>
           </div>
         )}
       </Panel>

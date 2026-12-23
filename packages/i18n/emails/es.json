@@ -252,6 +252,28 @@
     "undo": "¿Has cambiado de idea o no fuiste tú? Inicia sesión antes de ese día y mantén tu cuenta.",
     "cta": "Mantener mi cuenta"
   },
+  "withdrawal": {
+    "subject": "Hemos recibido tu desistimiento",
+    "preheader": "Guarda este correo como prueba.",
+    "body": "Confirmamos que has desistido de un contrato con Swapyx. Esto es lo que nos enviaste; guarda este correo como prueba.",
+    "unpaid": "Swapyx Pro ha terminado. No se cobró nada, así que no hay nada que devolver.",
+    "pro": "Swapyx Pro ha terminado. Te devolvemos {amount}: lo que pagaste, menos los días usados.",
+    "stay": "La estancia está cancelada y el otro miembro lo sabe. Te devolvemos todo lo que pagaste por los puntos, {amount}.",
+    "refundHow": "El dinero vuelve por el mismo medio de pago, en un máximo de 14 días. Los bancos suelen tardar de 5 a 10 días.",
+    "open": "Una persona de nuestro equipo está buscando esta compra y te escribirá sobre el reembolso. Cuenta la hora que aparece abajo.",
+    "foundSubject": "Tu desistimiento está tramitado",
+    "foundBody": "Hemos encontrado la compra de la que desististe.",
+    "name": "Nombre",
+    "contract": "Contrato",
+    "ordered": "Comprado el",
+    "sent": "Enviado el",
+    "sentTo": "Confirmación a",
+    "pro_monthly": "Swapyx Pro, plan mensual",
+    "pro_yearly": "Swapyx Pro, plan anual",
+    "booking": "Puntos para la estancia en {city}",
+    "otherReason": "Ha desistido de la compra de los puntos para esta estancia.",
+    "footnote": "¿No lo enviaste tú? Responde a este correo y dínoslo."
+  },
   "account": {
     "resetSubject": "Restablece tu contraseña de Swapyx",
     "resetBody": "Alguien ha pedido restablecer tu contraseña. Si fuiste tú, abre este enlace en menos de una hora:",

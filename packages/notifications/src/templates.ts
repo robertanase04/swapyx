@@ -135,13 +135,17 @@ const sampleSwap: SwapData = {
   youPay: false,
 };
 
-/** What core writes when it cancels for a member whose account ends. */
+/** What the packages write when they cancel on behalf of a member. */
 const CORE_REASONS: Record<
   string,
-  "cancelled.closingReason" | "cancelled.inactiveReason"
+  | "cancelled.closingReason"
+  | "cancelled.inactiveReason"
+  | "withdrawal.otherReason"
 > = {
   "They are closing their Swapyx account.": "cancelled.closingReason",
   "Their Swapyx account is no longer active.": "cancelled.inactiveReason",
+  "They withdrew from buying the points for this stay.":
+    "withdrawal.otherReason",
 };
 
 const ACCOUNT_LINKS = {
@@ -154,6 +158,100 @@ type AccountLink = keyof typeof ACCOUNT_LINKS;
 
 const POINTS = new Intl.NumberFormat("en-GB");
 const MONTHS = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+
+/** A member's withdrawal from a purchase, as they sent it. */
+export type WithdrawalData = {
+  name: string;
+  email: string;
+  submittedAt: Date;
+  /** Null until our team finds the purchase their words are about. */
+  purchase: {
+    item: string;
+    /** YYYY-MM-DD */
+    orderedOn: string;
+    refundAmount: number;
+    /** Whether they pay for days they used. */
+    partial: boolean;
+    stay: { city: string; checkIn: string; checkOut: string } | null;
+  } | null;
+  /** The purchase in their own words. */
+  details: string | null;
+};
+
+const sampleWithdrawal: WithdrawalData = {
+  name: "Ana Pop",
+  email: "ana@example.com",
+  submittedAt: new Date("2027-01-12T12:05:09Z"),
+  purchase: {
+    item: "pro_yearly",
+    orderedOn: "2027-01-05",
+    refundAmount: 7749,
+    partial: true,
+    stay: null,
+  },
+  details: null,
+};
+
+/** What happened to the contract, and to the money. */
+function withdrawalOutcome(
+  { purchase }: WithdrawalData,
+  { t, euros }: Words,
+): string[] {
+  if (!purchase) return [t("withdrawal.open")];
+  const amount = euros(purchase.refundAmount);
+  if (purchase.stay) {
+    return [t("withdrawal.stay", { amount }), t("withdrawal.refundHow")];
+  }
+  if (purchase.refundAmount === 0 && !purchase.partial) {
+    return [t("withdrawal.unpaid")];
+  }
+  return [t("withdrawal.pro", { amount }), t("withdrawal.refundHow")];
+}
+
+/** The content of the statement and when it was sent: art. 11^1 asks that
+ *  the confirmation repeats both. */
+function withdrawalDetails(
+  d: WithdrawalData,
+  words: Words,
+): EmailContent["details"] {
+  const { t } = words;
+  const { purchase } = d;
+  const contract = [];
+  if (purchase?.stay) {
+    contract.push(t("withdrawal.booking", { city: purchase.stay.city }));
+  } else if (purchase) {
+    contract.push(
+      t(
+        purchase.item === "pro_yearly"
+          ? "withdrawal.pro_yearly"
+          : "withdrawal.pro_monthly",
+      ),
+    );
+  }
+  if (d.details) contract.push(d.details);
+  return [
+    { label: t("withdrawal.name"), value: d.name },
+    { label: t("withdrawal.contract"), value: contract.join(". ") },
+    ...(purchase?.stay
+      ? [
+          {
+            label: t("details.dates"),
+            value: stay(words, purchase.stay.checkIn, purchase.stay.checkOut),
+          },
+        ]
+      : []),
+    ...(purchase
+      ? [
+          {
+            label: t("withdrawal.ordered"),
+            value: words.longDate(purchase.orderedOn),
+          },
+        ]
+      : []),
+    { label: t("withdrawal.sent"), value: words.moment(d.submittedAt) },
+    { label: t("withdrawal.sentTo"), value: d.email },
+  ];
+}
 
 function define<D>(template: Template<D>): Template<D> {
   return template;
@@ -1020,6 +1118,72 @@ export const templates = {
           label: t("membershipEnded.cta"),
           url: url("/account/membership"),
         },
+      },
+    }),
+  }),
+
+  // ── Withdrawing from a purchase ────────────────────────────────────
+  /** The confirmation of receipt that the law asks for, sent at once. */
+  contract_withdrawn: define<WithdrawalData>({
+    category: "security",
+    sample: sampleWithdrawal,
+    render: (d, _url, words) => {
+      const { t } = words;
+      return {
+        subject: t("withdrawal.subject"),
+        content: {
+          preheader: t("withdrawal.preheader"),
+          heading: t("withdrawal.subject"),
+          paragraphs: [t("withdrawal.body"), ...withdrawalOutcome(d, words)],
+          details: withdrawalDetails(d, words),
+          footnote: t("withdrawal.footnote"),
+        },
+      };
+    },
+  }),
+
+  /** Our team matched a statement in the member's own words. */
+  withdrawal_applied: define<WithdrawalData>({
+    category: "security",
+    sample: { ...sampleWithdrawal, details: "Swapyx Pro, 5 January" },
+    render: (d, _url, words) => {
+      const { t } = words;
+      return {
+        subject: t("withdrawal.foundSubject"),
+        content: {
+          preheader: t("withdrawal.foundBody"),
+          heading: t("withdrawal.foundSubject"),
+          paragraphs: [
+            t("withdrawal.foundBody"),
+            ...withdrawalOutcome(d, words),
+          ],
+          details: withdrawalDetails(d, words),
+          footnote: t("withdrawal.footnote"),
+        },
+      };
+    },
+  }),
+
+  /** To whoever runs Swapyx: one that needs a person. */
+  withdrawal_new: define<WithdrawalData>({
+    category: "security",
+    englishOnly: true,
+    reason: "You get this e-mail because you run Swapyx.",
+    sample: {
+      ...sampleWithdrawal,
+      purchase: null,
+      details: "Swapyx Pro, bought last week",
+    },
+    render: (d, url, words) => ({
+      subject: "A withdrawal from a purchase waits for you",
+      content: {
+        preheader: "The money has to go back within 14 days.",
+        heading: "A withdrawal waits for you",
+        paragraphs: [
+          "Someone withdrew from a purchase in their own words. Find the purchase, so that it ends and the money goes back. The law gives us 14 days from the time below.",
+        ],
+        details: withdrawalDetails(d, words),
+        cta: { label: "Open withdrawals", url: url("/admin/withdrawals") },
       },
     }),
   }),

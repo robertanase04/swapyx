@@ -252,6 +252,28 @@
     "undo": "Changed your mind, or wasn't it you? Sign in before that day and keep your account.",
     "cta": "Keep my account"
   },
+  "withdrawal": {
+    "subject": "We received your withdrawal",
+    "preheader": "Keep this e-mail as proof.",
+    "body": "This confirms that you withdrew from a contract with Swapyx. Here is what you sent us; keep this e-mail as proof.",
+    "unpaid": "Swapyx Pro has ended. Nothing was charged, so there is nothing to return.",
+    "pro": "Swapyx Pro has ended. We return {amount}: what you paid, without the days you used.",
+    "stay": "The stay is cancelled and the other member knows. We return all {amount} you paid for its points.",
+    "refundHow": "The money goes back the way you paid, within 14 days at most. Banks usually take 5 to 10 days.",
+    "open": "A person on our team is looking for this purchase and will write to you about the refund. The time below is the one that counts.",
+    "foundSubject": "Your withdrawal is done",
+    "foundBody": "We found the purchase you withdrew from.",
+    "name": "Name",
+    "contract": "Contract",
+    "ordered": "Bought on",
+    "sent": "Sent on",
+    "sentTo": "Confirmation to",
+    "pro_monthly": "Swapyx Pro, monthly plan",
+    "pro_yearly": "Swapyx Pro, yearly plan",
+    "booking": "Points for the stay in {city}",
+    "otherReason": "They withdrew from buying the points for this stay.",
+    "footnote": "Didn't send this? Reply to this e-mail and tell us."
+  },
   "account": {
     "resetSubject": "Reset your Swapyx password",
     "resetBody": "Someone asked to reset your password. If it was you, open this link within an hour:",
