@@ -1322,6 +1322,219 @@
     "changesEnd": "Esta casa está verificada. Si cambias su dirección, tendrás que verificarla otra vez.",
     "open": "Abrir"
   },
+  "site": {
+    "title": "Swapyx: intercambia casas, vive donde quieras",
+    "description": "Intercambia tu casa con personas de todo el mundo. Quédate semanas o meses, con un escritorio y un wifi en los que puedes confiar. Únete a la lista de espera.",
+    "imageAlt": "Swapyx: ¿dónde te gustaría despertar? Seis ventanas ilustradas con vistas a ciudades de todo el mundo."
+  },
+  "landing": {
+    "join": "Unirme a la lista",
+    "title": "Tu casa por la suya. Trabaja desde las dos.",
+    "intro": "Intercambia casas y vive donde quieras unas semanas o unos meses. Te esperan un escritorio de verdad y un wifi ya probado.",
+    "offer": "Lo estamos construyendo ahora. Las primeras 100 casas publicadas reciben 6 meses de suscripción gratis.",
+    "wakeUp": "¿Dónde te gustaría despertar?",
+    "windows": "Elige tus ventanas. Cada una es un voto por las ciudades que abriremos primero y muestra la hora que es allí ahora mismo.",
+    "how": "Cómo funcionará un intercambio",
+    "steps": {
+      "list": {
+        "title": "Publica tu casa",
+        "body": "Añade fotos, tu espacio de trabajo, una prueba de velocidad del wifi y las fechas en que estarás fuera."
+      },
+      "match": {
+        "title": "Encuentra la tuya",
+        "body": "Busca por ciudad con fechas flexibles, como «cuatro semanas entre marzo y mayo»."
+      },
+      "go": {
+        "title": "Poneos de acuerdo y listo",
+        "body": "Hablad, fijad las fechas y confirmad. Las direcciones exactas solo se comparten cuando los dos habéis dicho que sí."
+      }
+    },
+    "monday": "Lista para el lunes por la mañana",
+    "mondayBody": "Un sofá bonito no ayuda con una fecha de entrega. Cada anuncio mostrará una foto del escritorio y la silla, la velocidad del wifi medida allí mismo, la zona horaria y los espacios de coworking cercanos.",
+    "noHome": "¿No tienes casa que ofrecer? Únete igualmente",
+    "noHomeBody": "No todo el mundo tiene una casa que intercambiar. Estamos preparando un sistema de puntos, para que una estancia no siempre necesite un intercambio directo. Dinos adónde quieres ir y nos ayudarás a darle forma.",
+    "pickCities": "Elige tus ciudades",
+    "scene": {
+      "lisbon": "Lisboa",
+      "whose": "La casa de {owner}, seis semanas para {guest}",
+      "caption": "Un ejemplo de intercambio. Ninguno de los dos le paga alquiler al otro."
+    },
+    "facts": {
+      "wifi": {
+        "term": "Wifi, medido allí",
+        "detail": "240 Mbps de bajada, 95 de subida"
+      },
+      "desk": {
+        "term": "Escritorio",
+        "detail": "140 cm, junto a la ventana"
+      },
+      "chair": {
+        "term": "Silla",
+        "detail": "Regulable, con reposabrazos"
+      },
+      "timeZone": {
+        "term": "Zona horaria",
+        "detail": "2 horas menos que en Cluj-Napoca"
+      },
+      "coworking": {
+        "term": "Coworking más cercano",
+        "detail": "A 6 minutos a pie"
+      },
+      "caption": "Un ejemplo de anuncio en Lisboa."
+    }
+  },
+  "waitlist": {
+    "cities": {
+      "lisbon": "Lisboa",
+      "newYork": "Nueva York",
+      "tokyo": "Tokio",
+      "paris": "París",
+      "capeTown": "Ciudad del Cabo",
+      "barcelona": "Barcelona",
+      "sydney": "Sídney",
+      "mexicoCity": "Ciudad de México",
+      "berlin": "Berlín",
+      "bangkok": "Bangkok",
+      "athens": "Atenas",
+      "rioDeJaneiro": "Río de Janeiro"
+    },
+    "citiesLabel": "Ciudades en las que te gustaría quedarte",
+    "sentence": "Mi casa en <home></home> por una en <cities></cities>. Duración: <stay></stay>.",
+    "sentenceOpen": "Mi casa por una en <cities></cities>. Duración: <stay></stay>.",
+    "sentenceGuest": "Una estancia en <cities></cities>. Duración: <stay></stay>.",
+    "moreCities": "{count, number} más",
+    "notChosen": "sin elegir todavía",
+    "otherCities": "¿Piensas en otro lugar?",
+    "otherCitiesHint": "Vale cualquier ciudad. Sepáralas con comas.",
+    "full": "Ya son {count, number} ciudades, el máximo que puedes añadir.",
+    "stayLength": "¿Cuánto tiempo sueles quedarte?",
+    "stays": {
+      "under_2_weeks": "Menos de 2 semanas",
+      "2_to_4_weeks": "2–4 semanas",
+      "1_to_3_months": "1–3 meses",
+      "over_3_months": "Más de 3 meses"
+    },
+    "hasHome": "¿Tienes una casa que podrías ofrecer?",
+    "yes": "Sí",
+    "no": "Ahora no",
+    "homeLocation": "¿Dónde está?",
+    "homeLocationExample": "Cluj-Napoca, Rumanía",
+    "homeLocationHint": "Solo la ciudad y el país, sin la calle.",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "join": "Unirme a la lista de espera",
+    "joining": "Apuntándote…",
+    "notSaved": "No hemos podido guardar tu inscripción. Comprueba tu conexión e inténtalo de nuevo.",
+    "consent": "Usaremos tus respuestas para preparar el lanzamiento y escribirte sobre Swapyx. Nada más. Puedes salir de la lista cuando quieras. Consulta nuestra <policy>Política de privacidad</policy>.",
+    "joined": "Ya estás en la lista, {name}",
+    "joinedBody": "Te escribiremos cuando abra Swapyx. ¿Conoces a alguien con casa en una de tus ciudades? Envíale esta página, porque un intercambio es cosa de dos.",
+    "share": "Enviar a un amigo",
+    "shareText": "Intercambia tu casa durante unas semanas o unos meses.",
+    "linkCopied": "Enlace copiado",
+    "copyLink": "Copia este enlace: {url}"
+  },
+  "help": {
+    "title": "Ayuda y preguntas frecuentes",
+    "description": "Respuestas sobre el intercambio de casas en Swapyx.",
+    "intro": "Respuestas a preguntas habituales. ¿No encuentras la tuya? Escribe a <mail>{email}</mail>.",
+    "topics": "Temas"
+  },
+  "legal": {
+    "title": "Legal",
+    "description": "Términos, privacidad, cookies y normas de Swapyx.",
+    "intro": "Las reglas de Swapyx, en lenguaje sencillo. Cada documento empieza con un breve resumen.",
+    "home": "Inicio de Swapyx",
+    "help": "Ayuda",
+    "open": "Abrir Swapyx",
+    "documents": {
+      "terms": {
+        "title": "Términos del servicio",
+        "summary": "El acuerdo entre tú y Swapyx, y entre los miembros."
+      },
+      "privacy": {
+        "title": "Política de privacidad",
+        "summary": "Qué recogemos, por qué, con quién lo compartimos y tus derechos."
+      },
+      "cookies": {
+        "title": "Política de cookies",
+        "summary": "Las cookies que usamos y cómo controlarlas."
+      },
+      "community": {
+        "title": "Normas de la comunidad",
+        "summary": "Cómo nos tratamos entre nosotros y cómo tratamos las casas de los demás."
+      },
+      "cancellations": {
+        "title": "Política de cancelación",
+        "summary": "Qué pasa cuando los planes cambian antes o durante una estancia."
+      },
+      "points": {
+        "title": "Condiciones de los puntos",
+        "summary": "Cómo se ganan, se gastan y se retienen los puntos y cuándo caducan."
+      },
+      "notice": {
+        "title": "Aviso legal",
+        "summary": "Quién gestiona Swapyx y cómo contactar con nosotros, también para las autoridades."
+      },
+      "report": {
+        "title": "Denunciar un contenido o a un miembro",
+        "summary": "Cuéntanos algo ilegal o contrario a nuestras normas."
+      }
+    },
+    "documentsLabel": "Documentos legales",
+    "onThisPage": "En esta página",
+    "inShort": "En resumen",
+    "since": "Desde el {date}",
+    "inEffect": "En vigor desde el {date} · Versión {version}",
+    "print": "Imprimir o guardar como PDF",
+    "draft": "Borrador. Un abogado revisa este texto antes del lanzamiento.",
+    "draftOffice": "Para entonces añadiremos la dirección del domicilio profesional.",
+    "officeClause": ", con domicilio profesional en {office}",
+    "officeMissing": "Se añadirá aquí antes del lanzamiento",
+    "vatRegistered": "Registrado a efectos del IVA en Rumanía",
+    "vatNotRegistered": "No registrado a efectos del IVA"
+  },
+  "consent": {
+    "pageTitle": "Aceptar los términos",
+    "title": "Antes de empezar",
+    "intro": "Swapyx funciona porque los miembros confían unos en otros. Lee y acepta nuestros términos, en vigor desde el {date}.",
+    "terms": "Acepto los <terms>Términos del servicio</terms>, incluidas las Normas de la comunidad, la Política de cancelación y las Condiciones de los puntos, y he leído la <privacy>Política de privacidad</privacy>. Tengo 18 años o más.",
+    "clauses": "Acepto expresamente estas cláusulas de los Términos, como exige el artículo 1203 del Código Civil rumano: los límites de la responsabilidad de Swapyx (secciones 3, 8, 13, 20); la suspensión y el cierre de cuentas, la cancelación de intercambios, la retención o retirada de puntos (9, 16, 17, 22); la caducidad y la corrección de puntos (9); los cambios en la Plataforma y en los Términos (19, 23); mi obligación de indemnizar a Swapyx (21); la ley aplicable y los tribunales competentes (24). <read>Leerlas</read>.",
+    "agree": "Aceptar y continuar",
+    "saving": "Guardando…"
+  },
+  "report": {
+    "intro": "Cuéntanos si un anuncio, perfil, reseña o mensaje es ilegal o incumple nuestras <guidelines>Normas de la comunidad</guidelines>. No necesitas una cuenta. Revisamos cada denuncia, te decimos qué hemos decidido y nunca revelamos al miembro quién lo ha denunciado.",
+    "danger": "<strong>Si alguien está en peligro, llama primero al 112.</strong> Si hay un problema urgente durante una estancia, escribe también a <mail>{email}</mail>.",
+    "about": "Estás denunciando: <strong>{what}</strong>.",
+    "aboutHome": "{name}, «{title}», {city}",
+    "aboutConversation": "{name} y vuestra conversación",
+    "somethingElse": "¿Es otra cosa?",
+    "category": "¿De qué se trata?",
+    "categories": {
+      "scam_or_fraud": "Estafa, fraude o petición de dinero",
+      "fake_listing": "Anuncio o perfil falso o engañoso",
+      "safety_risk": "Riesgo para la seguridad",
+      "harassment_or_hate": "Acoso, amenazas u odio",
+      "discrimination": "Discriminación",
+      "illegal_content": "Otro contenido ilegal",
+      "intellectual_property": "Infracción de derechos de autor o de marca",
+      "privacy_violation": "Datos personales de alguien compartidos sin su permiso",
+      "other_rules_breach": "Otro incumplimiento de las Normas de la comunidad"
+    },
+    "link": "Enlace al contenido",
+    "linkHint": "El anuncio, el perfil o la reseña. Si es un mensaje, pon el enlace de la conversación y di cuál es.",
+    "explanation": "¿Qué está mal?",
+    "explanationHint": "Explica por qué es ilegal o incumple nuestras normas. Si se trata de una ley, di cuál, si puedes.",
+    "name": "Tu nombre",
+    "email": "Tu correo electrónico",
+    "goodFaith": "Creo, de buena fe, que la información de esta denuncia es exacta y completa.",
+    "send": "Enviar denuncia",
+    "sending": "Enviando…",
+    "failed": "Algo ha salido mal.",
+    "notSent": "No hemos podido enviar tu denuncia. Comprueba tu conexión o envíala por correo a {email}.",
+    "received": "Denuncia recibida",
+    "thanks": "Gracias. La revisaremos y te escribiremos lo que hayamos decidido. Si alguien está en peligro, llama ahora al 112."
+  },
   "known": {
     "swapyx_member": "Miembro de Swapyx",
     "something_went_wrong_try_again": "Algo ha ido mal. Inténtalo de nuevo.",
@@ -1507,7 +1720,35 @@
     "this_code_is_no_longer_valid_get_a_new_one_and_take_the_photos_again": "Este código ya no vale. Pide uno nuevo y repite las fotos.",
     "bonus_for_your_verified_home": "Bonificación por tu casa verificada",
     "take_both_photos_first": "Haz antes las dos fotos.",
-    "finish_your_listing_first": "Termina antes tu anuncio."
+    "finish_your_listing_first": "Termina antes tu anuncio.",
+    "choose_what_this_is_about": "Elige de qué se trata.",
+    "paste_the_link_to_the_listing_profile_or_message": "Pega el enlace al anuncio, al perfil o al mensaje.",
+    "that_link_is_too_long": "Ese enlace es demasiado largo.",
+    "paste_a_full_link_starting_with_https": "Pega un enlace completo, que empiece por https://.",
+    "tell_us_what_is_wrong": "Dinos qué está mal.",
+    "please_explain_in_at_least_n_characters": "Explícalo en al menos {n, number} caracteres.",
+    "keep_it_under_n_characters": "Usa como máximo {n, number} caracteres.",
+    "enter_your_name": "Escribe tu nombre.",
+    "keep_your_name_under_n_characters": "Tu nombre puede tener como máximo {n, number} caracteres.",
+    "enter_your_email_address": "Escribe tu correo electrónico.",
+    "enter_a_valid_email_address": "Escribe un correo electrónico válido.",
+    "confirm_that_the_report_is_accurate_and_made_in_good_faith": "Confirma que la denuncia es exacta y se hace de buena fe.",
+    "accept_the_terms_of_service_to_continue": "Acepta los Términos del servicio para continuar.",
+    "accept_the_clauses_listed_to_continue": "Acepta las cláusulas indicadas para continuar.",
+    "that_email_address_is_too_long": "Ese correo electrónico es demasiado largo.",
+    "enter_a_valid_email_address_like_ana_example_com": "Escribe un correo electrónico válido, como ana@example.com.",
+    "keep_each_city_under_n_characters": "Cada ciudad puede tener como máximo {n, number} caracteres.",
+    "choose_whether_you_have_a_home_you_could_offer": "Elige si tienes una casa que podrías ofrecer.",
+    "keep_the_location_under_n_characters": "El lugar puede tener como máximo {n, number} caracteres.",
+    "add_at_least_one_city": "Añade al menos una ciudad.",
+    "add_up_to_n_cities": "Añade como máximo {n, number} ciudades.",
+    "choose_how_long_you_usually_stay": "Elige cuánto tiempo sueles quedarte.",
+    "enter_the_city_and_country_of_your_home": "Escribe la ciudad y el país de tu casa.",
+    "too_many_attempts_wait_a_little_and_try_again": "Demasiados intentos. Espera un poco e inténtalo de nuevo.",
+    "some_answers_need_fixing": "Hay que corregir algunas respuestas.",
+    "we_couldnt_save_your_signup_try_again_in_a_moment": "No hemos podido guardar tu inscripción. Inténtalo de nuevo en un momento.",
+    "you_have_sent_several_reports_in_a_short_time_try_again_later": "Has enviado varias denuncias en poco tiempo. Inténtalo más tarde.",
+    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "No hemos podido guardar tu denuncia. Inténtalo de nuevo o envíanosla por correo."
   },
   "mapControls": {
     "toggleAttribution": "Mostrar u ocultar los créditos del mapa",

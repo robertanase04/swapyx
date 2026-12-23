@@ -4,4 +4,6 @@ pnpm-lock.yaml
 .data
 next-env.d.ts
 packages/db/migrations
+# Prettier pads every table cell to the longest one, which hides what a change says.
+packages/i18n/pages
 apps/web/src/modules/hosting/cities.json

@@ -4,6 +4,7 @@ import { getRequestConfig } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { getMember } from "@/modules/auth/server";
 import { LOCALE_COOKIE } from "./cookie";
+import { getUrlLocale } from "./url-locale";
 
 /** What the member saved in their account, so it follows them everywhere. */
 async function savedLocale() {
@@ -17,10 +18,13 @@ async function savedLocale() {
 }
 
 /**
- * The language of this request: the member's own setting, then the choice
- * made in this browser, then the browser's languages, then English.
+ * The language of this request: the one in the address (/fr/help), then the
+ * member's own setting, then the choice made in this browser, then the
+ * browser's languages, then English.
  */
 async function pickLocale(): Promise<Locale> {
+  const named = await getUrlLocale();
+  if (named) return named;
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
   const saved = await savedLocale();
   if (isLocale(saved)) return saved;

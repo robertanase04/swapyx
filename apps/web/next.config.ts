@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
     "@swapyx/notifications",
     "@swapyx/validation",
   ],
+  // The help and legal pages: packages/i18n/pages.
+  turbopack: { rules: { "*.md": { type: "text" } } },
   poweredByHeader: false,
   // Tells the browser too where it runs; empty off Vercel. See
   // lib/error-reporting.ts.

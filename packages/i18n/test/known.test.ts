@@ -10,10 +10,10 @@ const root = fileURLToPath(new URL("../../..", import.meta.url));
 /** Where texts for members are written in English. */
 const sources = [
   "packages/{core,billing,identity}/src/**/*.ts",
-  "packages/validation/src/hosting.ts",
+  "packages/validation/src/{hosting,legal,waitlist}.ts",
   "apps/web/src/modules/{account,auth,billing,hosting,identity,messages,swaps,withdrawals}/**/*.ts",
   "apps/web/src/lib/api-response.ts",
-  "apps/web/src/app/api/v1/{conversations,me,places,swaps}/**/*.ts",
+  "apps/web/src/app/api/v1/{conversations,me,places,reports,swaps,waitlist}/**/*.ts",
 ];
 
 /** Never reach a member: mistakes in code, and tools for our team. */

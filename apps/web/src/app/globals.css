@@ -115,7 +115,19 @@
   animation: trade-places 1.5s cubic-bezier(0.65, 0, 0.25, 1) 0.5s backwards;
 }
 
+/* City windows change light when the visitor's clock is known. */
+.city-window {
+  transition: border-color 200ms ease;
+}
+.city-window svg * {
+  transition: fill 600ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .city-window,
+  .city-window svg * {
+    transition: none;
+  }
   html {
     scroll-behavior: auto;
   }

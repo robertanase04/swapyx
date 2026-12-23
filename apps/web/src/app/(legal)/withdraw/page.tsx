@@ -1,16 +1,19 @@
 import { withdrawableContracts, type Contract } from "@swapyx/billing";
-import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { pageMetadata } from "@/i18n/page-metadata";
+import { SiteLink } from "@/i18n/site-link";
 import { datesIn } from "@/lib/dates";
 import { getMember } from "@/modules/auth/server";
 import { formatPrice } from "@/modules/billing";
 import { getBilling } from "@/modules/billing/server";
 import { WithdrawForm, type Purchase } from "./withdraw-form";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata() {
   const t = await getTranslations("withdraw");
-  return { title: `${t("link")} · Swapyx`, description: t("intro") };
+  return pageMetadata("/withdraw", {
+    title: `${t("link")} · Swapyx`,
+    description: t("intro"),
+  });
 }
 
 /** Without Stripe the member can still describe the purchase. */
@@ -69,12 +72,12 @@ export default async function WithdrawPage() {
   const link = (href: string) =>
     function TextLink(chunks: React.ReactNode) {
       return (
-        <Link
+        <SiteLink
           href={href}
           className="font-medium text-primary underline-offset-2 hover:underline"
         >
           {chunks}
-        </Link>
+        </SiteLink>
       );
     };
 

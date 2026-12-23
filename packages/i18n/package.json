@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./emails/*.json": "./emails/*.json",
-    "./messages/*.json": "./messages/*.json"
+    "./messages/*.json": "./messages/*.json",
+    "./pages/*.md": "./pages/*.md"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
