@@ -5,10 +5,17 @@ import { MAX_BOUGHT_NIGHTS, SERVICE_FEE_PERCENT } from "@swapyx/validation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { operator, supervisoryAuthority } from "./operator";
 
-async function read(locale: Locale, page: PageName): Promise<string> {
-  const file = await import(`@swapyx/i18n/pages/${locale}/${page}.md`);
-  return file.default as string;
-}
+// One import per language: Turbopack can't follow two unknown parts in a path.
+const files: Record<Locale, (page: PageName) => Promise<{ default: string }>> =
+  {
+    en: (page) => import(`@swapyx/i18n/pages/en/${page}.md`),
+    ro: (page) => import(`@swapyx/i18n/pages/ro/${page}.md`),
+    fr: (page) => import(`@swapyx/i18n/pages/fr/${page}.md`),
+    de: (page) => import(`@swapyx/i18n/pages/de/${page}.md`),
+    it: (page) => import(`@swapyx/i18n/pages/it/${page}.md`),
+    es: (page) => import(`@swapyx/i18n/pages/es/${page}.md`),
+    zh: (page) => import(`@swapyx/i18n/pages/zh/${page}.md`),
+  };
 
 /**
  * A help or legal page in the visitor's language, with our details in
@@ -41,5 +48,5 @@ export async function getPage(page: PageName) {
     maxBoughtNights: MAX_BOUGHT_NIGHTS,
     serviceFeePercent: SERVICE_FEE_PERCENT,
   };
-  return parsePage(fillPage(await read(locale, page), values));
+  return parsePage(fillPage((await files[locale](page)).default, values));
 }
