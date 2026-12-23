@@ -59,7 +59,28 @@
     "notMember": "Non hai ancora un account?",
     "createAccount": "Crea un account",
     "suspended": "Questo account è sospeso. Scrivici se pensi che sia un errore.",
-    "wrong": "Email e password non corrispondono."
+    "wrong": "Email e password non corrispondono.",
+    "forgot": "Hai dimenticato la password?",
+    "passwordChanged": "La password è stata cambiata. Accedi con quella nuova."
+  },
+  "resetPassword": {
+    "metaTitle": "Password dimenticata",
+    "title": "Hai dimenticato la password?",
+    "intro": "Scrivi l’email del tuo account e ti invieremo un link per sceglierne una nuova.",
+    "submit": "Inviami il link",
+    "sending": "Invio…",
+    "backToSignIn": "Torna all’accesso",
+    "sentTitle": "Controlla la posta",
+    "sentBody": "Se <address></address> ha un account Swapyx, sta arrivando un link per scegliere una nuova password. Vale un’ora.",
+    "nothingYet": "Ancora niente dopo qualche minuto? Controlla nello spam o <again>chiedilo di nuovo</again>.",
+    "chooseTitle": "Scegli una nuova password",
+    "chooseIntro": "Uscirai dall’account su tutti i tuoi dispositivi, poi potrai accedere con la nuova password.",
+    "newPassword": "Nuova password",
+    "save": "Salva la nuova password",
+    "saving": "Salvataggio…",
+    "failedTitle": "Questo link non funziona più",
+    "failedBody": "Ogni link funziona una sola volta, per un’ora. Chiedine uno nuovo.",
+    "sendNew": "Chiedi un nuovo link"
   },
   "signUp": {
     "metaTitle": "Crea il tuo account",

@@ -148,6 +148,7 @@ const ACCOUNT_LINKS = {
   confirm_email: "confirm",
   account_exists: "exists",
   reset_password: "reset",
+  password_changed: "changed",
 } as const;
 type AccountLink = keyof typeof ACCOUNT_LINKS;
 

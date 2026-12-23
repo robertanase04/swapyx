@@ -359,9 +359,9 @@ const sections: LegalSection[] = [
               <td>Cloudflare, Inc.</td>
               <td>
                 Storing and delivering the photos of homes; checking that a
-                person, not a bot, is creating an account (Turnstile), from the
-                IP address and technical details of the browser; passing on
-                e-mails you send to our addresses
+                person, not a bot, is creating an account or asking for a new
+                password (Turnstile), from the IP address and technical details
+                of the browser; passing on e-mails you send to our addresses
               </td>
               <td>
                 Photos stored in the EU and delivered from servers near you;
@@ -415,8 +415,8 @@ const sections: LegalSection[] = [
             <a href="https://stripe.com/privacy">stripe.com/privacy</a>.
           </li>
           <li>
-            Cloudflare, for the technical details from the sign-up check that it
-            uses to get better at telling bots from people. See{" "}
+            Cloudflare, for the technical details from that check that it uses
+            to get better at telling bots from people. See{" "}
             <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
               its Turnstile privacy notice
             </a>
