@@ -39,7 +39,7 @@ export function HomeStep({
           />
         </Link>
         <Link
-          href={next ?? "/explore"}
+          href={next ?? "/home"}
           className="group flex items-center gap-4 rounded-2xl bg-card p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft">

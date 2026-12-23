@@ -14,7 +14,8 @@
     "yourHomes": "{count, plural, one {Dein Zuhause} other {Deine Unterkünfte}}",
     "yourAccount": "Dein Konto",
     "signIn": "Anmelden",
-    "join": "Registrieren"
+    "join": "Registrieren",
+    "start": "Start"
   },
   "footer": {
     "tagline": "Wohnungstausch für Wochen oder Monate.",
@@ -228,6 +229,33 @@
     "map": "Karte",
     "mapFailed": "Die Karte konnte nicht geladen werden. Die Liste funktioniert weiterhin.",
     "zoomIn": "{count, plural, one {# Unterkunft} other {# Unterkünfte}}, vergrößern"
+  },
+  "start": {
+    "metaTitle": "Start",
+    "greeting": "Wohin geht es als Nächstes, {name}?",
+    "seeAll": "Alle Unterkünfte ansehen",
+    "wantYou": "Gastgeber, die deine Stadt besuchen möchten",
+    "recommended": "Unterkünfte, die einen Blick wert sind"
+  },
+  "flights": {
+    "title": "Unterkünfte, nur einen günstigen Flug entfernt",
+    "leaving": "Ab {airports}",
+    "chooseAirport": "Wähle deinen Flughafen",
+    "airportPlaceholder": "Stadt oder Flughafencode",
+    "noAirport": "Kein Flughafen mit diesem Namen.",
+    "nearMe": "Flughäfen in meiner Nähe verwenden",
+    "month": "Monat",
+    "anyMonth": "Nächste 3 Monate",
+    "wantsYourCity": "Möchte in deine Stadt",
+    "nights": "{count, plural, one {# Nacht} other {# Nächte}}",
+    "moreHomes": "Mehr Unterkünfte dort in diesem Zeitraum",
+    "flight": "Flug",
+    "stops": "{count, plural, =0 {Direkt} one {# Umstieg} other {# Umstiege}}",
+    "from": "ab {price}",
+    "perPerson": "hin und zurück, pro Person",
+    "sample": "Beispielpreise, die zeigen, wie diese Seite funktioniert. Es sind keine echten Flüge.",
+    "none": "Für diese Auswahl passt keine freie Unterkunft zu einem günstigen Flug. Versuche es mit einem anderen Flughafen oder Monat.",
+    "note": "Die Flüge verkauft Aviasales, nicht Swapyx; du buchst sie getrennt vom Aufenthalt. Andere Reisende haben diese Preise in den letzten Tagen gefunden, sie können sich also geändert haben: Den Endpreis siehst du dort. Wenn du kaufst, erhalten wir möglicherweise eine Provision."
   },
   "filters": {
     "title": "Filter",

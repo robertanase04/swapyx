@@ -1,3 +1,4 @@
+import { listingSearchSchema } from "@swapyx/validation";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -74,8 +75,13 @@ function Section({
   );
 }
 
-export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
+export default async function HomePage({
+  params,
+  searchParams,
+}: PageProps<"/homes/[id]">) {
   const { id } = await params;
+  const { checkIn, checkOut } = await searchParams;
+  const chosen = listingSearchSchema.safeParse({ checkIn, checkOut }).data;
   const [listing, member, t, tListing, format, locale] = await Promise.all([
     loadHome(id),
     getMember(),
@@ -532,6 +538,11 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
           ) : (
             <RequestCard
               listing={listing}
+              dates={
+                chosen?.checkIn && chosen.checkOut
+                  ? { checkIn: chosen.checkIn, checkOut: chosen.checkOut }
+                  : null
+              }
               canBuyPoints={getBilling() !== null}
               needsMembership={
                 member !== null &&

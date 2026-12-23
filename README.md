@@ -153,6 +153,24 @@ first verified and published home brings its owner 500 points, once.
 - Publish a privacy policy and link it from the form, which collects personal
   data.
 
+## Flight suggestions
+
+`/home` pairs cheap return flights with homes that are free between them.
+
+- `packages/flights` holds the world's airports (OurAirports, public domain;
+  rebuild with `scripts/build-airports.mjs`) and reads prices from the Aviasales
+  Data API (Travelpayouts): what its users found in the last 48 hours.
+- Flights leave from up to 4 airports at most 200 km from the member, by the
+  approximate location Vercel gives for the connection, else by their home, or
+  from the airport they picked (cookie `swapyx.airport`).
+- `matchStays` in `packages/core` finds the homes for all flights in one query.
+- Nothing found means nothing shown, unless the member picked an airport or month.
+- `TRAVELPAYOUTS_TOKEN` turns it on. Without it, test versions show example
+  prices, marked as such, and the live site shows no flights.
+- The flight is sold by someone else, apart from the stay. Don't call the two a
+  package, sell them together or pass on the member's details: that can bring in
+  the EU rules for package travel.
+
 ## Version notes
 
 - TypeScript stays on 6.0 and ESLint on 9 until `eslint-config-next` and its

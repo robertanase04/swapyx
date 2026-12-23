@@ -3,6 +3,7 @@
 import {
   ArrowLeftRight,
   Compass,
+  House,
   MessageCircle,
   UserRound,
 } from "lucide-react";
@@ -12,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "cn";
 
 const items = [
+  { href: "/home", label: "start", icon: House, match: ["/home"] },
   {
     href: "/explore",
     label: "explore",
@@ -39,13 +41,18 @@ function useActive() {
   const editing = /^\/homes\/(new|[^/]+\/edit)(\/|$)/.test(pathname);
   const path = editing ? "/account/homes" : pathname;
   return (match: readonly string[]) =>
-    match.some((start) => path.startsWith(start));
+    // "/homes" is not under "/home".
+    match.some((start) => path === start || path.startsWith(`${start}/`));
 }
 
-/** What waits for the member behind a tab. */
-type Counts = { swaps?: number; messages?: number };
+/** Whether there is a member, and what waits for them behind a tab. */
+type Props = { signedIn: boolean; swaps?: number; messages?: number };
 
-const countFor = (href: string, counts: Counts) =>
+/** The start page is about the member, so visitors don't see it. */
+const itemsFor = (signedIn: boolean) =>
+  items.filter((item) => signedIn || item.href !== "/home");
+
+const countFor = (href: string, counts: Props) =>
   (href === "/swaps" && counts.swaps) ||
   (href === "/messages" && counts.messages) ||
   0;
@@ -78,12 +85,12 @@ export function HideInMessages({ children }: { children: React.ReactNode }) {
 }
 
 /** Text links in the desktop header. */
-export function DesktopNav(counts: Counts) {
+export function DesktopNav(counts: Props) {
   const t = useTranslations("nav");
   const isActive = useActive();
   return (
     <nav aria-label={t("main")} className="hidden items-center gap-1 md:flex">
-      {items.map((item) => {
+      {itemsFor(counts.signedIn).map((item) => {
         const active = isActive(item.match);
         return (
           <Link
@@ -107,7 +114,7 @@ export function DesktopNav(counts: Counts) {
 }
 
 /** Tab bar fixed to the bottom of small screens, like a native app. */
-export function MobileTabBar(counts: Counts) {
+export function MobileTabBar(counts: Props) {
   const t = useTranslations("nav");
   const isActive = useActive();
   // An open conversation needs the bottom of the screen for writing.
@@ -117,8 +124,8 @@ export function MobileTabBar(counts: Counts) {
       aria-label={t("main")}
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-4">
-        {items.map((item) => {
+      <ul className="grid auto-cols-fr grid-flow-col">
+        {itemsFor(counts.signedIn).map((item) => {
           const active = isActive(item.match);
           const Icon = item.icon;
           return (

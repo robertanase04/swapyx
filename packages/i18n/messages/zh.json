@@ -14,7 +14,8 @@
     "yourHomes": "{count, plural, other {我的房源}}",
     "yourAccount": "我的账户",
     "signIn": "登录",
-    "join": "注册"
+    "join": "注册",
+    "start": "首页"
   },
   "footer": {
     "tagline": "换房居住，几周或几个月。",
@@ -228,6 +229,33 @@
     "map": "地图",
     "mapFailed": "地图无法加载，列表仍可使用。",
     "zoomIn": "{count, plural, other {# 套房源}}，放大查看"
+  },
+  "start": {
+    "metaTitle": "首页",
+    "greeting": "{name}，下一站去哪里？",
+    "seeAll": "查看所有房源",
+    "wantYou": "想来你所在城市的房东",
+    "recommended": "值得一看的房源"
+  },
+  "flights": {
+    "title": "低价航班可达的房源",
+    "leaving": "从 {airports} 出发",
+    "chooseAirport": "选择你的机场",
+    "airportPlaceholder": "城市或机场代码",
+    "noAirport": "没有找到这个机场。",
+    "nearMe": "使用我附近的机场",
+    "month": "月份",
+    "anyMonth": "未来 3 个月",
+    "wantsYourCity": "想来你的城市",
+    "nights": "{count, plural, other {# 晚}}",
+    "moreHomes": "当地这些日期的更多房源",
+    "flight": "航班",
+    "stops": "{count, plural, =0 {直飞} other {转机 # 次}}",
+    "from": "{price} 起",
+    "perPerson": "往返，每人",
+    "sample": "这些是示例价格，用来展示本页的功能，并非真实航班。",
+    "none": "按这个选择，没有空闲房源能与低价航班匹配。换个机场或月份试试。",
+    "note": "机票由 Aviasales 出售，而非 Swapyx，需与住宿分开预订。这些价格由其他旅客在最近几天查到，可能已有变动，最终价格以对方网站为准。如果你购买，我们可能会获得佣金。"
   },
   "filters": {
     "title": "筛选",

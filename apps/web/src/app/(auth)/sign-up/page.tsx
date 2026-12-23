@@ -59,7 +59,7 @@ export default async function SignUpPage({
   searchParams,
 }: PageProps<"/sign-up">) {
   const next = safeNext((await searchParams).next, "") || null;
-  if (await getMember()) redirect(next ?? "/explore");
+  if (await getMember()) redirect(next ?? "/home");
   const t = await getTranslations("signUp");
   const scene = listings[4]!.cover;
 

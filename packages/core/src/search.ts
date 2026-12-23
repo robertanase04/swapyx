@@ -491,6 +491,68 @@ export async function searchListings(
   return { items, nextCursor, total };
 }
 
+/** A stay someone could travel to: where it is and when. */
+export type StayOption = {
+  lat: number;
+  lng: number;
+  /** YYYY-MM-DD */
+  checkIn: string;
+  checkOut: string;
+};
+
+/**
+ * The best homes for each stay, within radiusKm of its place, free on its
+ * dates and open to that many nights: the same rules as a search with those
+ * dates, for hundreds of stays in one query. The answer has the homes of
+ * options[i] at i, best first.
+ */
+export async function matchStays(
+  db: Database,
+  options: StayOption[],
+  viewer: SearchViewer = null,
+  { radiusKm = 100, perStay = 3 } = {},
+): Promise<ListingSummary[][]> {
+  const found: ListingSummary[][] = options.map(() => []);
+  if (!options.length) return found;
+
+  const filters: Filters = { radiusKm };
+  const key = sortKey("recommended", filters, viewer);
+  const where = conditions(filters, viewer);
+  const stays = options.map((stay, at) => ({
+    at,
+    lat: stay.lat,
+    lng: stay.lng,
+    check_in: stay.checkIn,
+    check_out: stay.checkOut,
+  }));
+  const { rows } = await db.execute<Row & { at: number }>(sql`
+    select stay.at, home.*
+    from jsonb_to_recordset(${JSON.stringify(stays)}::jsonb)
+      as stay(at int, lat float8, lng float8, check_in date, check_out date)
+    cross join lateral (
+      select ${columns(filters, viewer, key.expr)}
+      ${FROM}
+      where ${sql.join(where, sql` and `)}
+        and st_dwithin(
+          l.location::geography,
+          st_setsrid(st_makepoint(stay.lng, stay.lat), 4326)::geography,
+          ${radiusKm * 1000}::float8
+        )
+        and stay.check_out - stay.check_in between l.min_nights and l.max_nights
+        and not exists (
+          select 1 from calendar_entries c
+          where c.listing_id = l.id and ${takenSql("c")}
+            and c.period && daterange(stay.check_in, stay.check_out, '[)')
+        )
+      order by sort_value desc, l.id desc
+      limit ${perStay}
+    ) home
+    order by stay.at, home.sort_value desc, home.id desc
+  `);
+  for (const row of rows) found[row.at]!.push(toSummary(row));
+  return found;
+}
+
 export type MapPin = {
   id: string;
   lat: number;

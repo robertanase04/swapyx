@@ -201,6 +201,17 @@ const sections: LegalSection[] = [
             </td>
           </tr>
           <tr>
+            <td>
+              Suggest Homes you can fly to cheaply, from the airports near your
+              approximate location or your Home, or from the airport you pick.
+              We don&apos;t store that location, and we ask the flight price
+              service only about airports, never about you
+            </td>
+            <td>
+              Our legitimate interest in showing trips that suit you (6(1)(f))
+            </td>
+          </tr>
+          <tr>
             <td>Check that a Home is real, when its host asks us to</td>
             <td>
               Our and Members&apos; legitimate interest in a safe platform
@@ -422,6 +433,10 @@ const sections: LegalSection[] = [
               its Turnstile privacy notice
             </a>
             .
+          </li>
+          <li>
+            Aviasales, if you follow a flight link to its site. We send it no
+            data about you; its own privacy policy applies there.
           </li>
           <li>
             Google, Apple and LinkedIn, if you sign in with them. They tell us

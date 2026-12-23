@@ -67,6 +67,15 @@ export const cookieInventory: CookieEntry[] = [
     setBy: "Swapyx",
   },
   {
+    name: "swapyx.airport",
+    purpose:
+      "Remembers the airport you picked for flight suggestions. Set only when you pick one.",
+    duration: "1 year",
+    kind: "cookie",
+    category: "strictly necessary",
+    setBy: "Swapyx",
+  },
+  {
     name: "swapyx.confirm_email",
     purpose:
       "Remembers the address you signed up with while you confirm it, so we can show it and send the link again.",

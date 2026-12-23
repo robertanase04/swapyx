@@ -14,7 +14,8 @@
     "yourHomes": "{count, plural, one {Casa ta} few {Casele tale} other {Casele tale}}",
     "yourAccount": "Contul tău",
     "signIn": "Intră în cont",
-    "join": "Înscrie-te"
+    "join": "Înscrie-te",
+    "start": "Acasă"
   },
   "footer": {
     "tagline": "Schimb de case pentru săptămâni sau luni.",
@@ -228,6 +229,33 @@
     "map": "Hartă",
     "mapFailed": "Harta nu s-a putut încărca. Lista funcționează în continuare.",
     "zoomIn": "{count, plural, one {# casă} few {# case} other {# de case}}, mărește harta"
+  },
+  "start": {
+    "metaTitle": "Acasă",
+    "greeting": "Unde mergi mai departe, {name}?",
+    "seeAll": "Vezi toate casele",
+    "wantYou": "Gazde care vor să vină în orașul tău",
+    "recommended": "Case care merită văzute"
+  },
+  "flights": {
+    "title": "Case la un zbor ieftin distanță",
+    "leaving": "Din {airports}",
+    "chooseAirport": "Alege aeroportul",
+    "airportPlaceholder": "Oraș sau cod de aeroport",
+    "noAirport": "Niciun aeroport cu acest nume.",
+    "nearMe": "Folosește aeroporturile din apropiere",
+    "month": "Luna",
+    "anyMonth": "Următoarele 3 luni",
+    "wantsYourCity": "Vrea în orașul tău",
+    "nights": "{count, plural, one {# noapte} few {# nopți} other {# de nopți}}",
+    "moreHomes": "Mai multe case acolo la aceste date",
+    "flight": "Zbor",
+    "stops": "{count, plural, =0 {Direct} one {# escală} few {# escale} other {# de escale}}",
+    "from": "de la {price}",
+    "perPerson": "dus-întors, de persoană",
+    "sample": "Prețuri de exemplu, ca să arate cum funcționează pagina. Nu sunt zboruri reale.",
+    "none": "Nicio casă liberă nu se potrivește cu un zbor ieftin pentru alegerea ta. Încearcă alt aeroport sau altă lună.",
+    "note": "Zborurile sunt vândute de Aviasales, nu de Swapyx, și se rezervă separat de sejur. Prețurile au fost găsite de alți călători în ultimele zile, deci se pot schimba: prețul final îl vezi acolo. Putem primi un comision dacă cumperi."
   },
   "filters": {
     "title": "Filtre",

@@ -18,7 +18,8 @@
         "NEXT_PUBLIC_SENTRY_DSN",
         "STRIPE_*",
         "IDENTITY_*",
-        "MEMBERSHIP_REQUIRED"
+        "MEMBERSHIP_REQUIRED",
+        "TRAVELPAYOUTS_*"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]

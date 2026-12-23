@@ -14,7 +14,8 @@
     "yourHomes": "{count, plural, one {Your home} other {Your homes}}",
     "yourAccount": "Your account",
     "signIn": "Sign in",
-    "join": "Join"
+    "join": "Join",
+    "start": "Home"
   },
   "footer": {
     "tagline": "Swap homes for weeks or months.",
@@ -228,6 +229,33 @@
     "map": "Map",
     "mapFailed": "The map couldn't load. The list still works.",
     "zoomIn": "{count, plural, one {# home} other {# homes}}, zoom in"
+  },
+  "start": {
+    "metaTitle": "Home",
+    "greeting": "Where to next, {name}?",
+    "seeAll": "See all homes",
+    "wantYou": "Hosts who want to visit your city",
+    "recommended": "Homes worth a look"
+  },
+  "flights": {
+    "title": "Homes a cheap flight away",
+    "leaving": "From {airports}",
+    "chooseAirport": "Choose your airport",
+    "airportPlaceholder": "City or airport code",
+    "noAirport": "No airport with that name.",
+    "nearMe": "Use the airports near me",
+    "month": "Month",
+    "anyMonth": "Next 3 months",
+    "wantsYourCity": "Wants your city",
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "moreHomes": "More homes there on these dates",
+    "flight": "Flight",
+    "stops": "{count, plural, =0 {Direct} one {# change} other {# changes}}",
+    "from": "from {price}",
+    "perPerson": "return, per person",
+    "sample": "Example prices, to show how this page works. These aren't real flights.",
+    "none": "No free home matches a cheap flight for this choice. Try another airport or month.",
+    "note": "Flights are sold by Aviasales, not by Swapyx, and are booked separately from the stay. Other travellers found these prices in the last days, so they may have changed: you see the final price there. We may earn a commission if you buy."
   },
   "filters": {
     "title": "Filters",

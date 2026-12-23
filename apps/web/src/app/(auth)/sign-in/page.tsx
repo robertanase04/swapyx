@@ -23,7 +23,7 @@ export default async function SignInPage({
 }: PageProps<"/sign-in">) {
   const query = await searchParams;
   const next = safeNext(query.next, "") || null;
-  if (await getMember()) redirect(next ?? "/explore");
+  if (await getMember()) redirect(next ?? "/home");
 
   const t = await getTranslations("signIn");
 

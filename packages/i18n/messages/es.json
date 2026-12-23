@@ -14,7 +14,8 @@
     "yourHomes": "{count, plural, one {Tu casa} many {Tus casas} other {Tus casas}}",
     "yourAccount": "Tu cuenta",
     "signIn": "Iniciar sesión",
-    "join": "Regístrate"
+    "join": "Regístrate",
+    "start": "Inicio"
   },
   "footer": {
     "tagline": "Intercambia tu casa durante semanas o meses.",
@@ -228,6 +229,33 @@
     "map": "Mapa",
     "mapFailed": "No se ha podido cargar el mapa. La lista sigue funcionando.",
     "zoomIn": "{count, plural, one {# casa} many {# casas} other {# casas}}, acercar"
+  },
+  "start": {
+    "metaTitle": "Inicio",
+    "greeting": "¿Adónde vas ahora, {name}?",
+    "seeAll": "Ver todas las casas",
+    "wantYou": "Anfitriones que quieren visitar tu ciudad",
+    "recommended": "Casas que merecen un vistazo"
+  },
+  "flights": {
+    "title": "Casas a un vuelo barato de ti",
+    "leaving": "Desde {airports}",
+    "chooseAirport": "Elige tu aeropuerto",
+    "airportPlaceholder": "Ciudad o código de aeropuerto",
+    "noAirport": "Ningún aeropuerto con ese nombre.",
+    "nearMe": "Usar los aeropuertos cercanos",
+    "month": "Mes",
+    "anyMonth": "Próximos 3 meses",
+    "wantsYourCity": "Quiere tu ciudad",
+    "nights": "{count, plural, one {# noche} many {# noches} other {# noches}}",
+    "moreHomes": "Más casas allí en estas fechas",
+    "flight": "Vuelo",
+    "stops": "{count, plural, =0 {Directo} one {# escala} many {# escalas} other {# escalas}}",
+    "from": "desde {price}",
+    "perPerson": "ida y vuelta, por persona",
+    "sample": "Precios de ejemplo, para mostrar cómo funciona esta página. No son vuelos reales.",
+    "none": "Ninguna casa libre encaja con un vuelo barato para esta elección. Prueba con otro aeropuerto u otro mes.",
+    "note": "Los vuelos los vende Aviasales, no Swapyx, y se reservan aparte de la estancia. Otros viajeros encontraron estos precios en los últimos días, así que pueden haber cambiado: el precio final lo ves allí. Podemos recibir una comisión si compras."
   },
   "filters": {
     "title": "Filtros",
