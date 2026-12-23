@@ -1198,6 +1198,7 @@
     "moderatedContact": "Hai risolto, o pensi che ci sbagliamo? Scrivi a <link>{email}</link>."
   },
   "known": {
+    "swapyx_member": "Membro Swapyx",
     "something_went_wrong_try_again": "Qualcosa è andato storto. Riprova.",
     "something_went_wrong_try_again_in_a_moment": "Qualcosa è andato storto. Riprova tra poco.",
     "check_this_and_try_again": "Controlla e riprova.",

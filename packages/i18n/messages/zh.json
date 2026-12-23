@@ -1198,6 +1198,7 @@
     "moderatedContact": "已修正，或认为我们有误？请写信至 <link>{email}</link>。"
   },
   "known": {
+    "swapyx_member": "Swapyx 会员",
     "something_went_wrong_try_again": "出了点问题，请重试。",
     "something_went_wrong_try_again_in_a_moment": "出了点问题，请稍后重试。",
     "check_this_and_try_again": "请检查后重试。",

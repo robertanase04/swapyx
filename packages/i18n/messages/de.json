@@ -1198,6 +1198,7 @@
     "moderatedContact": "Behoben, oder liegen wir falsch? Schreib an <link>{email}</link>."
   },
   "known": {
+    "swapyx_member": "Swapyx-Mitglied",
     "something_went_wrong_try_again": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
     "something_went_wrong_try_again_in_a_moment": "Etwas ist schiefgelaufen. Versuch es gleich noch einmal.",
     "check_this_and_try_again": "Prüfe das und versuch es noch einmal.",

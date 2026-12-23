@@ -1198,6 +1198,7 @@
     "moderatedContact": "C’est corrigé, ou vous pensez que nous avons tort ? Écrivez à <link>{email}</link>."
   },
   "known": {
+    "swapyx_member": "Membre Swapyx",
     "something_went_wrong_try_again": "Une erreur est survenue. Réessayez.",
     "something_went_wrong_try_again_in_a_moment": "Une erreur est survenue. Réessayez dans un instant.",
     "check_this_and_try_again": "Vérifiez et réessayez.",

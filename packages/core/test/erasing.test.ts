@@ -23,6 +23,7 @@ import {
   proposeDates,
   reopenAccount,
   requestExchange,
+  sendMessage,
   type ErasedElsewhere,
 } from "../src";
 import { createListing, createUser, day, db, NOTE, NOW } from "./helpers";
@@ -298,6 +299,17 @@ describe("erasing closed accounts", () => {
       expect.stringMatching(/^A member suggested other dates: /),
       expect.stringMatching(/^Ana suggested other dates: /),
     ]);
+    const { rows: talks } = await db.execute<{ id: string }>(
+      sql`select id from conversations where exchange_id = ${exchangeId}`,
+    );
+    await expect(
+      sendMessage(db, {
+        conversationId: talks[0]!.id,
+        senderId: other.id,
+        body: "Are you there?",
+        clientId: "after-erasing",
+      }),
+    ).rejects.toMatchObject({ code: "BLOCKED" });
     expect(await erase()).toBe(0);
   });
 

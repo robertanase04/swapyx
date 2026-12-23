@@ -172,7 +172,9 @@ async function accessFor(
       other.user_id as other_user_id,
       exists (select 1 from user_blocks b
               where (b.blocker_id = ${userId} and b.blocked_id = other.user_id)
-                 or (b.blocker_id = other.user_id and b.blocked_id = ${userId})) as blocked
+                 or (b.blocker_id = other.user_id and b.blocked_id = ${userId}))
+        or exists (select 1 from users u
+              where u.id = other.user_id and u.status = 'erased') as blocked
     from conversations c
     left join exchanges e on e.id = c.exchange_id
     left join lateral (
@@ -273,7 +275,8 @@ export async function listMessages(
   messages: Message[];
   hasMore: boolean;
   otherReadUpToSeq: number | null;
-  /** One of them blocked the other: neither can write any more. */
+  /** One of them blocked the other, or the other is gone (./erasing.ts):
+   *  nobody can write any more. */
   blocked: boolean;
 }> {
   const newer = input.afterSeq !== undefined;
