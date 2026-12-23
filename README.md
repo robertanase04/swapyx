@@ -66,6 +66,22 @@ calls it every 20 minutes, as set in `apps/web/vercel.json`.
   month, and the log shows `points.alarm`. The measure is in
   `packages/core/src/points-coverage.ts`.
 
+## Error reports
+
+Errors on `dev` and production go to [Sentry](https://tanase-robert-eduard-persoana.sentry.io)
+(project `swapyx-web`, kept in the EU), which e-mails about each new one.
+
+- **What is reported:** errors nobody caught, in the browser and on the
+  server, and everything the server writes with `console.error`. Use
+  `console.error` for what someone should look at and `console.warn` for the
+  rest. Rules a member ran into (`DomainError`) aren't reported.
+- **What is left out:** who it happened to, IP addresses, cookies, form
+  contents, e-mail addresses, and whatever follows a `?` in an address.
+  `lib/error-reporting.ts` does this and the Privacy Policy promises it.
+- **`SENTRY_AUTH_TOKEN`** in Vercel lets a build send its source maps, so an
+  error shows our own code. Make it in Sentry under Settings > Organization
+  Tokens.
+
 ## Layout
 
 ```

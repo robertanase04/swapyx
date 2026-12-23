@@ -39,6 +39,11 @@
     "tooMany": "Trop de tentatives. Attendez une minute, puis réessayez.",
     "updated": "Swapyx vient d’être mis à jour. Rechargez la page et réessayez."
   },
+  "broken": {
+    "title": "Cette page ne fonctionne pas",
+    "body": "Un problème est survenu de notre côté et nous en avons été informés. Réessayez dans un instant.",
+    "retry": "Réessayer"
+  },
   "auth": {
     "email": "E-mail",
     "password": "Mot de passe",

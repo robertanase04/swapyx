@@ -127,6 +127,15 @@ const sections: LegalSection[] = [
             <td>Your device</td>
           </tr>
           <tr>
+            <td>Error reports</td>
+            <td>
+              When something on Swapyx breaks: what went wrong, the page, the
+              browser and device type, and the time. Not your name, e-mail or IP
+              address, and not what you typed
+            </td>
+            <td>Your device and our servers</td>
+          </tr>
+          <tr>
             <td>Reports and support</td>
             <td>What you or others report, our decisions, support e-mails</td>
             <td>You, other Members, third parties</td>
@@ -178,6 +187,13 @@ const sections: LegalSection[] = [
             </td>
             <td>
               Our and Members&apos; legitimate interest in a safe platform
+              (6(1)(f))
+            </td>
+          </tr>
+          <tr>
+            <td>Find out when something breaks, and fix it</td>
+            <td>
+              Our and Members&apos; legitimate interest in a site that works
               (6(1)(f))
             </td>
           </tr>
@@ -327,6 +343,13 @@ const sections: LegalSection[] = [
               <td>
                 Photos stored in the EU and delivered from servers near you;
                 company in the USA (see section 6)
+              </td>
+            </tr>
+            <tr>
+              <td>Sentry (Functional Software, Inc.)</td>
+              <td>Collecting the error reports described in section 2</td>
+              <td>
+                Kept in Frankfurt, Germany; company in the USA (see section 6)
               </td>
             </tr>
             <tr>
@@ -530,6 +553,10 @@ const sections: LegalSection[] = [
             <tr>
               <td>Security events and sign-in history</td>
               <td>12 months</td>
+            </tr>
+            <tr>
+              <td>Error reports</td>
+              <td>At most 90 days</td>
             </tr>
             <tr>
               <td>Reports and moderation decisions</td>

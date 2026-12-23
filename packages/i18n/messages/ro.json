@@ -39,6 +39,11 @@
     "tooMany": "Prea multe încercări. Așteaptă un minut, apoi încearcă din nou.",
     "updated": "Swapyx tocmai a fost actualizat. Reîncarcă pagina și încearcă din nou."
   },
+  "broken": {
+    "title": "Pagina asta nu merge",
+    "body": "S-a stricat ceva la noi și am fost anunțați. Încearcă din nou peste câteva momente.",
+    "retry": "Încearcă din nou"
+  },
   "auth": {
     "email": "E-mail",
     "password": "Parolă",

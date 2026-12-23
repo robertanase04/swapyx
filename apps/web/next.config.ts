@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -14,6 +15,9 @@ const nextConfig: NextConfig = {
     "@swapyx/validation",
   ],
   poweredByHeader: false,
+  // Tells the browser too where it runs; empty off Vercel. See
+  // lib/error-reporting.ts.
+  env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "" },
   // The preview app is open to anyone with the link, on test data, so search
   // engines must skip it. The live site stays indexable.
   async headers() {
@@ -27,4 +31,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default createNextIntlPlugin()(nextConfig);
+export default withSentryConfig(createNextIntlPlugin()(nextConfig), {
+  org: "tanase-robert-eduard-persoana",
+  project: "swapyx-web",
+  // With the token, a build sends Sentry the source maps, so that an error
+  // shows our code instead of the minified one. Builds work without it.
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  widenClientFileUpload: true,
+  silent: true,
+  telemetry: false,
+});
