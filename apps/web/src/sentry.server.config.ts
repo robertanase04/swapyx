@@ -32,6 +32,9 @@ Sentry.init({
   ],
   // Adds nothing to our requests to Stripe, Resend and Cloudflare.
   tracePropagationTargets: [],
+  // Warnings of Node.js itself, which Vercel writes with console.error, such
+  // as "(node:2) Warning: …" about a setting that will change.
+  ignoreErrors: [/^\(node:\d+\) /],
   dataCollection: collectOnlyErrors,
   beforeBreadcrumb: keepBreadcrumb,
   beforeSend(event) {
