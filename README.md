@@ -160,6 +160,8 @@ first verified and published home brings its owner 500 points, once.
 - Nothing found means nothing shown, unless the member picked an airport or month.
 - `TRAVELPAYOUTS_TOKEN` turns it on. Without it, test versions show example
   prices, marked as such, and the live site shows no flights.
+- On test versions, `/home?at=44.43,26.10` shows the page as from that place. The
+  live site ignores it.
 - The flight is sold by someone else, apart from the stay. Don't call the two a
   package, sell them together or pass on the member's details: that can bring in
   the EU rules for package travel.

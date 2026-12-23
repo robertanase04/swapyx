@@ -57,14 +57,27 @@ export function flightMonths(now = new Date()): string[] {
   return Array.from({ length: 6 }, (_, index) => nextMonth(current, index + 1));
 }
 
+function isLiveSite(): boolean {
+  return process.env.VERCEL
+    ? process.env.VERCEL_ENV === "production"
+    : process.env.NODE_ENV === "production";
+}
+
 /** Real prices with a token; examples on test versions without one; on the
  *  live site without one, nothing. */
 function priceSource(): "travelpayouts" | "sample" | null {
   if (process.env.TRAVELPAYOUTS_TOKEN) return "travelpayouts";
-  const live = process.env.VERCEL
-    ? process.env.VERCEL_ENV === "production"
-    : process.env.NODE_ENV === "production";
-  return live ? null : "sample";
+  return isLiveSite() ? null : "sample";
+}
+
+/** "44.43,26.10" from /home?at=, to see the page as from anywhere. Test
+ *  versions only: the live site ignores it. */
+function pretendPlace(at: string | undefined) {
+  if (!at || isLiveSite()) return null;
+  const [, lat, lng] = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(at) ?? [];
+  if (!lat || !lng) return null;
+  const place = { lat: Number(lat), lng: Number(lng) };
+  return Math.abs(place.lat) <= 90 && Math.abs(place.lng) <= 180 ? place : null;
 }
 
 /** Roughly where the connection is, as Vercel works it out from the IP
@@ -92,7 +105,12 @@ async function homePlace(memberId: string) {
 
 async function departureAirports(
   memberId: string,
+  pretendAt?: string,
 ): Promise<{ airports: Airport[]; picked: boolean }> {
+  const pretend = pretendPlace(pretendAt);
+  if (pretend) {
+    return { airports: await nearbyAirports(pretend), picked: false };
+  }
   const code = (await cookies()).get(AIRPORT_COOKIE)?.value;
   const chosen = code ? await airportByCode(code) : null;
   if (chosen) return { airports: [chosen], picked: true };
@@ -147,10 +165,11 @@ function moreUrl(trip: Trip): string {
 export async function getFlightMatches(
   memberId: string,
   month: string | null,
+  pretendAt?: string,
 ): Promise<FlightMatches | null> {
   const source = priceSource();
   if (!source) return null;
-  const { airports, picked } = await departureAirports(memberId);
+  const { airports, picked } = await departureAirports(memberId, pretendAt);
   const result = {
     airports: airports.map(toOption),
     picked,

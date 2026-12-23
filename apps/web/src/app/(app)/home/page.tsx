@@ -32,7 +32,7 @@ function HomeRow({ title, homes }: { title: string; homes: ListingSummary[] }) {
 /** Where a member lands: trips worth taking, then homes worth a look. */
 export default async function StartPage({ searchParams }: PageProps<"/home">) {
   const member = await requireMember("/home");
-  const { month: asked } = await searchParams;
+  const { month: asked, at } = await searchParams;
   const months = flightMonths();
   const month = months.find((option) => option === asked) ?? null;
 
@@ -40,7 +40,7 @@ export default async function StartPage({ searchParams }: PageProps<"/home">) {
     findListings(listingSearchSchema.parse({ limit: "8", ...search }));
   const [t, flights, wantYou, recommended] = await Promise.all([
     getTranslations("start"),
-    getFlightMatches(member.id, month),
+    getFlightMatches(member.id, month, typeof at === "string" ? at : undefined),
     homes({ wantsMyCity: "1", limit: "4" }),
     homes({}),
   ]);
