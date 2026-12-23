@@ -26,6 +26,8 @@ export type MailContext = {
   secret: string;
   /** Such as "Swapyx <hello@swapyx.com>". */
   from: string;
+  /** Who runs Swapyx: gets the alarms. */
+  operatorEmail: string;
   /** Keep rendered bodies for the dev mailbox. Bodies of e-mails with a
    *  code or a reset link are never kept, whatever this says. */
   keepBodies: boolean;
@@ -91,9 +93,11 @@ export async function sendTemplate<T extends TemplateId>(
       : undefined;
   const footer = {
     reason:
-      category === "security"
-        ? "You get this e-mail because of activity on your Swapyx account."
-        : `You get this e-mail because ${categoryReason[category]} are on in your settings.`,
+      "reason" in template && template.reason
+        ? template.reason
+        : category === "security"
+          ? "You get this e-mail because of activity on your Swapyx account."
+          : `You get this e-mail because ${categoryReason[category]} are on in your settings.`,
     unsubscribeUrl,
     preferencesUrl: url("/account/notifications"),
   };
