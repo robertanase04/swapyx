@@ -949,7 +949,8 @@
     "close": "Dein Konto schließen",
     "closing": "Dein Konto wird am {date} geschlossen. Bis dahin kannst du es behalten: Dein Profil und deine Unterkünfte sind dann wieder sichtbar.",
     "closingPlan": "Deine Mitgliedschaft endet am {date} und wird nicht mehr berechnet. Um auch sie zu behalten, schalte die Verlängerung unter Mitgliedschaft wieder ein.",
-    "hidden": "Dein Profil und deine Unterkünfte werden sofort ausgeblendet, und du hast {days} Tage, um es dir anders zu überlegen. Danach werden deine persönlichen Daten gelöscht."
+    "hidden": "Dein Profil und deine Unterkünfte werden sofort ausgeblendet, und du hast {days} Tage, um es dir anders zu überlegen. Danach werden deine persönlichen Daten gelöscht.",
+    "kept": "Nachrichten und Bewertungen, die du geschrieben hast, bleiben für die anderen Mitglieder erhalten, ohne deinen Namen."
   },
   "closeAccount": {
     "close": "Mein Konto schließen",
@@ -1264,6 +1265,7 @@
     "open": "Öffnen"
   },
   "known": {
+    "swapyx_member": "Swapyx-Mitglied",
     "something_went_wrong_try_again": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
     "something_went_wrong_try_again_in_a_moment": "Etwas ist schiefgelaufen. Versuch es gleich noch einmal.",
     "check_this_and_try_again": "Prüfe das und versuch es noch einmal.",

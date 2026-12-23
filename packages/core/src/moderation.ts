@@ -155,7 +155,8 @@ async function suspendAccount(tx: Tx, userId: string): Promise<void> {
     .update(users)
     // Also one that was closing, or closing would be a way out of it.
     .set({ status: "suspended", deleteAfter: null })
-    .where(eq(users.id, userId));
+    // An erased one has nobody left to keep out.
+    .where(and(eq(users.id, userId), ne(users.status, "erased")));
   await tx.delete(sessions).where(eq(sessions.userId, userId));
   await endOpenHomeChecks(tx, { ownerId: userId });
 }
@@ -372,7 +373,7 @@ export type ReportedMember = {
   id: string;
   name: string;
   email: string;
-  status: "active" | "suspended" | "pending_deletion";
+  status: (typeof users.$inferSelect)["status"];
   joinedAt: Date;
   verified: boolean;
   publicHomes: number;

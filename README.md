@@ -47,7 +47,7 @@ delete that folder to start fresh.
 
 `/api/v1/cron/tick` does everything that runs on a clock: it expires requests
 and points, completes stays, publishes reviews, returns money, has identity
-photos deleted and sends e-mails. [Vercel Schedules](https://vercel.com/docs/schedules)
+photos deleted, sends e-mails and erases accounts closed for 30 days. [Vercel Schedules](https://vercel.com/docs/schedules)
 calls it every 20 minutes, as set in `apps/web/vercel.json`.
 
 - **`CRON_SECRET`** must be in Vercel (Settings > Environment Variables) for

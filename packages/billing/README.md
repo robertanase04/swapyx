@@ -89,8 +89,12 @@ never had a membership, stays public. Decide what to do with those first.
 Closing stops the renewal at once; after the 30 days to change one's mind the
 subscription is cancelled at Stripe. One with a failed payment is cancelled at
 once. `/api/v1/cron/tick` tries again what Stripe missed. Coming back doesn't
-turn renewing on again. Nothing erases the member's data after the 30 days yet;
-that has to come after the cancellation.
+turn renewing on again.
+
+Once the cancellation is through, the same job erases the member's data
+(`packages/core/src/erasing.ts`) and deletes their customer at Stripe, with the
+saved cards. Stripe keeps the invoices and payments, which accounting needs,
+and a refund still works.
 
 ## Membership bonuses
 

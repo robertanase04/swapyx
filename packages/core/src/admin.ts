@@ -125,8 +125,8 @@ export async function findMembers(
            (select count(*)::int from listings l
              where l.owner_id = u.id and l.status <> 'archived') as homes
     from users u left join user_profiles p on p.user_id = u.id
-    -- As text: what is left of an erased account isn't a member.
-    where u.status::text <> 'erased'
+    -- What is left of an erased account isn't a member.
+    where u.status <> 'erased'
       ${
         words
           ? sql`and (u.email like ${pattern}
@@ -236,7 +236,7 @@ export async function getMemberDetail(
              count(*) filter (where x.status = 'cancelled')::int as cancelled
       from exchanges x where u.id in (x.host_id, x.requester_id)
     ) e
-    where u.id = ${memberId}::uuid and u.status::text <> 'erased'
+    where u.id = ${memberId}::uuid and u.status <> 'erased'
   `);
   const row = rows[0];
   if (!row) return null;

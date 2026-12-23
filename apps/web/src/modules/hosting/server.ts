@@ -19,7 +19,7 @@ import { photoStorage } from "./storage";
 
 export { cityFor, largestCity, searchCities } from "./cities";
 export { cleanCheckPhoto, storePhoto } from "./photos";
-export { localPhotoPath } from "./storage";
+export { localPhotoPath, photoStorage } from "./storage";
 
 export const photosEnabled = () => photoStorage() !== null;
 

@@ -18,6 +18,7 @@ import type {
 import { eq, sql } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { datesIn } from "@/lib/dates";
+import { getKnown } from "@/lib/known-server";
 import { getMember } from "@/modules/auth/server";
 import type { Listing } from "@/modules/listings";
 import {
@@ -200,6 +201,8 @@ export async function getHomeDetail(
   );
   const labelOf = (a: Amenity) => tAll(`amenities.${a}`);
   const name = row.display_name;
+  // "Swapyx member" once the author has closed their account.
+  const known = await getKnown();
 
   return {
     id: row.id,
@@ -253,8 +256,8 @@ export async function getHomeDetail(
       memberSince: String(new Date(row.member_since).getUTCFullYear()),
     },
     reviews: reviews.map((review) => ({
-      author: review.authorName,
-      initials: initialsOf(review.authorName),
+      author: known(review.authorName),
+      initials: initialsOf(known(review.authorName)),
       tone: toneFor(review.authorId),
       when: dates.month(review.publishedAt),
       body: review.body,

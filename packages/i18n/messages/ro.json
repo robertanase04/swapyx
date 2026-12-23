@@ -949,7 +949,8 @@
     "close": "Închide-ți contul",
     "closing": "Contul tău se închide pe {date}. Până atunci îl poți păstra: profilul și casele apar din nou.",
     "closingPlan": "Abonamentul se încheie pe {date} și nu se mai încasează nimic; ca să-l păstrezi și pe el, repornește reînnoirea la Abonament.",
-    "hidden": "Profilul și casele tale se ascund imediat și ai {days} de zile să te răzgândești. După aceea datele personale sunt șterse."
+    "hidden": "Profilul și casele tale se ascund imediat și ai {days} de zile să te răzgândești. După aceea datele personale sunt șterse.",
+    "kept": "Mesajele și recenziile scrise de tine rămân pentru ceilalți membri, fără numele tău."
   },
   "closeAccount": {
     "close": "Închide contul",
@@ -1264,6 +1265,7 @@
     "open": "Deschide"
   },
   "known": {
+    "swapyx_member": "Membru Swapyx",
     "something_went_wrong_try_again": "Ceva nu a mers. Încearcă din nou.",
     "something_went_wrong_try_again_in_a_moment": "Ceva nu a mers. Încearcă din nou peste puțin timp.",
     "check_this_and_try_again": "Verifică și încearcă din nou.",

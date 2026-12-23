@@ -1,12 +1,13 @@
 import {
   closeAccount,
+  eraseClosedAccounts,
   matchHomesToMemberships,
   reopenAccount,
 } from "@swapyx/core";
 import { listings, subscriptions, users } from "@swapyx/db";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { stopClosedSubscriptions } from "../src";
+import { deleteCustomer, stopClosedSubscriptions } from "../src";
 import { FakeStripe, createHome, createMember, db } from "./helpers";
 
 let stripe: FakeStripe;
@@ -95,6 +96,39 @@ describe("closing an account", () => {
     subscription.status = "canceled";
     await stopClosedSubscriptions(stripe.billing, user.id);
     expect((await planOf(user.id)).status).toBe("canceled");
+  });
+});
+
+describe("erasing a closed account", () => {
+  it("waits for the cancellation, then deletes the customer", async () => {
+    const { user } = await subscriber({ status: "active" });
+    await closeAccount(db, { userId: user.id });
+    await db
+      .update(users)
+      .set({ deleteAfter: new Date(Date.now() - 1000) })
+      .where(eq(users.id, user.id));
+    // Not by their number: other tests leave closed accounts behind.
+    const erase = async () => {
+      await eraseClosedAccounts(db, {
+        eraseElsewhere: async ({ stripeCustomerId }) => {
+          if (stripeCustomerId) {
+            await deleteCustomer(stripe.billing.stripe, stripeCustomerId);
+          }
+        },
+      });
+      return (await planOf(user.id))?.status;
+    };
+    expect(await erase()).toBe("active");
+    await stopClosedSubscriptions(stripe.billing);
+    stripe.down = true;
+    expect(await erase()).toBe("canceled");
+    stripe.down = false;
+    expect(await erase()).toBeUndefined();
+    expect(stripe.customers.size).toBe(0);
+  });
+
+  it("accepts a customer that is already gone", async () => {
+    await deleteCustomer(stripe.billing.stripe, "cus_gone");
   });
 });
 
