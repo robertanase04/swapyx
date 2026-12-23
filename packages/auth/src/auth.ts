@@ -5,13 +5,14 @@ import {
   securityEvents,
   userProfiles,
   users,
+  verifications,
   type Database,
 } from "@swapyx/db";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { captcha, emailOTP, twoFactor } from "better-auth/plugins";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, like, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 
 /**
@@ -33,7 +34,11 @@ import { v7 as uuidv7 } from "uuid";
 export type Mail = { to: string } & (
   | { kind: "sign_in_code"; code: string }
   | {
-      kind: "confirm_email" | "account_exists" | "reset_password";
+      kind:
+        | "confirm_email"
+        | "account_exists"
+        | "reset_password"
+        | "password_changed";
       link: string;
     }
 );
@@ -46,6 +51,11 @@ export type AuthConfig = {
   baseURL: string;
   /** Delivers an e-mail; until a provider is chosen it can log instead. */
   sendMail: (mail: Mail) => Promise<void>;
+  /**
+   * Finishes work after the answer has left, such as after() in Next. Without
+   * it a password reset answers more slowly for an address with an account.
+   */
+  afterResponse?: (work: Promise<void>) => void;
   social?: {
     google?: { clientId: string; clientSecret: string };
     apple?: {
@@ -60,8 +70,9 @@ export type AuthConfig = {
   /** False refuses new e-mail and password accounts. Defaults to true. */
   signUp?: boolean;
   /**
-   * Cloudflare Turnstile's secret key. With it, creating an account needs
-   * the token of a passed check, in the x-captcha-response header.
+   * Cloudflare Turnstile's secret key. With it, creating an account and
+   * asking for a password reset need the token of a passed check, in the
+   * x-captcha-response header.
    */
   turnstileSecret?: string;
   /** Tests turn this off; production keeps it on. */
@@ -70,6 +81,36 @@ export type AuthConfig = {
 
 const PASSWORD_MIN = 10;
 const NAME_MAX = 50;
+const RESET_LINK_SECONDS = 60 * 60;
+/** Links that can work at once; asking for more sends nothing. */
+const RESET_LINKS_MAX = 3;
+
+/** Better Auth's name for a reset link in the verifications table. */
+const resetLink = (token: string) => `reset-password:${token}`;
+
+const liveResetLinks = (userId: string) =>
+  and(
+    eq(verifications.value, userId),
+    like(verifications.identifier, resetLink("%")),
+    gt(verifications.expiresAt, new Date()),
+  );
+
+/** Whether a link from a "reset your password" e-mail can still be used. */
+export async function resetLinkWorks(
+  db: Database,
+  token: string,
+): Promise<boolean> {
+  const [link] = await db
+    .select({ id: verifications.id })
+    .from(verifications)
+    .where(
+      and(
+        eq(verifications.identifier, resetLink(token)),
+        gt(verifications.expiresAt, new Date()),
+      ),
+    );
+  return link !== undefined;
+}
 
 /**
  * Forgets a sign-up that was never confirmed, so that signing up again with
@@ -96,6 +137,15 @@ async function forgetUnconfirmedSignUp(db: Database, email: string) {
 export function createAuth(config: AuthConfig) {
   const { db } = config;
   const passkeyId = new URL(config.baseURL).hostname;
+
+  /** For e-mails whose sending must not show in the answer, or undo it. */
+  async function sendQuietly(mail: Mail) {
+    const work = config.sendMail(mail).catch((error: unknown) => {
+      console.error("Account e-mail failed", error);
+    });
+    if (config.afterResponse) config.afterResponse(work);
+    else await work;
+  }
 
   return betterAuth({
     appName: "Swapyx",
@@ -131,11 +181,36 @@ export function createAuth(config: AuthConfig) {
       maxPasswordLength: 128,
       autoSignIn: true,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => {
-        await config.sendMail({
+      resetPasswordTokenExpiresIn: RESET_LINK_SECONDS,
+      // The form answers the same whether or not the address has an account.
+      sendResetPassword: async ({ user, token }) => {
+        // Counts this one too, so nobody can fill a member's inbox.
+        const live = await db.$count(verifications, liveResetLinks(user.id));
+        if (live > RESET_LINKS_MAX) return;
+        // Straight to our page, with the secret after the "?", where error
+        // reports leave it out.
+        await sendQuietly({
           kind: "reset_password",
           to: user.email,
-          link: url,
+          link: `${config.baseURL}/reset-password?token=${token}`,
+        });
+      },
+      onPasswordReset: async ({ user }, request) => {
+        await db.delete(verifications).where(liveResetLinks(user.id));
+        // The link came from their inbox, which is what confirming asks for.
+        await db
+          .update(users)
+          .set({ emailVerified: true })
+          .where(eq(users.id, user.id));
+        await db.insert(securityEvents).values({
+          userId: user.id,
+          type: "password_changed",
+          userAgent: request?.headers.get("user-agent") ?? null,
+        });
+        await sendQuietly({
+          kind: "password_changed",
+          to: user.email,
+          link: `${config.baseURL}/forgot-password`,
         });
       },
       // The sign-up form answers the same whether or not the address has an
@@ -202,7 +277,8 @@ export function createAuth(config: AuthConfig) {
         "/sign-up/email": { window: 60, max: 3 },
         "/send-verification-email": { window: 60, max: 3 },
         "/email-otp/send-verification-otp": { window: 60, max: 3 },
-        "/forget-password": { window: 60, max: 3 },
+        "/request-password-reset": { window: 60, max: 3 },
+        "/reset-password": { window: 60, max: 5 },
         "/two-factor/verify-totp": { window: 60, max: 5 },
       },
     },
@@ -225,8 +301,13 @@ export function createAuth(config: AuthConfig) {
               provider: "cloudflare-turnstile",
               secretKey: config.turnstileSecret,
               // A sign-in code also opens an account for a new address, so
-              // asking for one needs the check too.
-              endpoints: ["/sign-up/email", "/email-otp/send-verification-otp"],
+              // asking for one needs the check too. A reset sends e-mail to
+              // any member's address.
+              endpoints: [
+                "/sign-up/email",
+                "/email-otp/send-verification-otp",
+                "/request-password-reset",
+              ],
             }),
           ]
         : []),

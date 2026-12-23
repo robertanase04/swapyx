@@ -122,10 +122,17 @@
       "breakpoints": true
     },
     {
-      "idx": 18,
+      "idx": 17,
       "version": "7",
-      "when": 1798025001289,
-      "tag": "0018_contract_withdrawals",
+      "when": 1798024957907,
+      "tag": "0019_account_erased",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798026541982,
+      "tag": "0020_contract_withdrawals",
       "breakpoints": true
     }
   ]

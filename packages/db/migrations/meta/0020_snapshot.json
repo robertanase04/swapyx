@@ -1,6 +1,6 @@
 {
-  "id": "998638cf-1e77-4b24-b51e-c47e84b54834",
-  "prevId": "4e4c41eb-a0bb-45b5-a252-178ea9ae812a",
+  "id": "6f30b45e-adff-4934-b1d2-ebeee37e7148",
+  "prevId": "df8ad613-c43c-403b-821a-65f4e243156f",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -5252,7 +5252,8 @@
       "values": [
         "active",
         "suspended",
-        "pending_deletion"
+        "pending_deletion",
+        "erased"
       ]
     },
     "public.checkout_status": {

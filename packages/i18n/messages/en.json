@@ -60,7 +60,28 @@
     "notMember": "Not a member yet?",
     "createAccount": "Create an account",
     "suspended": "This account is suspended. Contact us if you think that's a mistake.",
-    "wrong": "That email and password don't match."
+    "wrong": "That email and password don't match.",
+    "forgot": "Forgot your password?",
+    "passwordChanged": "Your password is changed. Sign in with the new one."
+  },
+  "resetPassword": {
+    "metaTitle": "Forgot your password",
+    "title": "Forgot your password?",
+    "intro": "Type the email of your account and we'll send you a link to choose a new one.",
+    "submit": "Send me the link",
+    "sending": "Sending…",
+    "backToSignIn": "Back to sign in",
+    "sentTitle": "Check your inbox",
+    "sentBody": "If <address></address> has a Swapyx account, a link to choose a new password is on its way. It works for one hour.",
+    "nothingYet": "Nothing after a few minutes? Look in your spam folder, or <again>ask again</again>.",
+    "chooseTitle": "Choose a new password",
+    "chooseIntro": "You'll be signed out on all your devices, then you can sign in with the new password.",
+    "newPassword": "New password",
+    "save": "Save the new password",
+    "saving": "Saving…",
+    "failedTitle": "That link no longer works",
+    "failedBody": "Each link works once, for one hour. Ask for a new one.",
+    "sendNew": "Get a new link"
   },
   "signUp": {
     "metaTitle": "Create your account",
@@ -928,7 +949,8 @@
     "close": "Close your account",
     "closing": "Your account closes on {date}. Until then you can keep it: your profile and homes show again.",
     "closingPlan": "Your membership ends on {date} and isn't charged again; to keep that too, turn renewing back on under Membership.",
-    "hidden": "Your profile and homes are hidden at once, and you have {days} days to change your mind. After that your personal data is deleted."
+    "hidden": "Your profile and homes are hidden at once, and you have {days} days to change your mind. After that your personal data is deleted.",
+    "kept": "Messages and reviews you wrote stay for the other members, without your name."
   },
   "closeAccount": {
     "close": "Close my account",
@@ -1239,6 +1261,7 @@
     "closeAccount": "Your free account is a contract too. You can end it at any time under <link>Account, Privacy and data</link>."
   },
   "known": {
+    "swapyx_member": "Swapyx member",
     "something_went_wrong_try_again": "Something went wrong. Try again.",
     "something_went_wrong_try_again_in_a_moment": "Something went wrong. Try again in a moment.",
     "check_this_and_try_again": "Check this and try again.",

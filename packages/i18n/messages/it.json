@@ -60,7 +60,28 @@
     "notMember": "Non hai ancora un account?",
     "createAccount": "Crea un account",
     "suspended": "Questo account è sospeso. Scrivici se pensi che sia un errore.",
-    "wrong": "Email e password non corrispondono."
+    "wrong": "Email e password non corrispondono.",
+    "forgot": "Hai dimenticato la password?",
+    "passwordChanged": "La password è stata cambiata. Accedi con quella nuova."
+  },
+  "resetPassword": {
+    "metaTitle": "Password dimenticata",
+    "title": "Hai dimenticato la password?",
+    "intro": "Scrivi l’email del tuo account e ti invieremo un link per sceglierne una nuova.",
+    "submit": "Inviami il link",
+    "sending": "Invio…",
+    "backToSignIn": "Torna all’accesso",
+    "sentTitle": "Controlla la posta",
+    "sentBody": "Se <address></address> ha un account Swapyx, sta arrivando un link per scegliere una nuova password. Vale un’ora.",
+    "nothingYet": "Ancora niente dopo qualche minuto? Controlla nello spam o <again>chiedilo di nuovo</again>.",
+    "chooseTitle": "Scegli una nuova password",
+    "chooseIntro": "Uscirai dall’account su tutti i tuoi dispositivi, poi potrai accedere con la nuova password.",
+    "newPassword": "Nuova password",
+    "save": "Salva la nuova password",
+    "saving": "Salvataggio…",
+    "failedTitle": "Questo link non funziona più",
+    "failedBody": "Ogni link funziona una sola volta, per un’ora. Chiedine uno nuovo.",
+    "sendNew": "Chiedi un nuovo link"
   },
   "signUp": {
     "metaTitle": "Crea il tuo account",
@@ -928,7 +949,8 @@
     "close": "Chiudi il tuo account",
     "closing": "Il tuo account verrà chiuso il {date}. Fino ad allora puoi mantenerlo: il profilo e le case torneranno visibili.",
     "closingPlan": "Il tuo abbonamento termina il {date} e non verrà più addebitato; per mantenere anche quello, riattiva il rinnovo in Abbonamento.",
-    "hidden": "Il profilo e le case vengono nascosti subito e hai {days} giorni per ripensarci. Dopo, i tuoi dati personali vengono eliminati."
+    "hidden": "Il profilo e le case vengono nascosti subito e hai {days} giorni per ripensarci. Dopo, i tuoi dati personali vengono eliminati.",
+    "kept": "I messaggi e le recensioni che hai scritto restano per gli altri membri, senza il tuo nome."
   },
   "closeAccount": {
     "close": "Chiudi il mio account",
@@ -1239,6 +1261,7 @@
     "closeAccount": "Anche il tuo account gratuito è un contratto. Puoi chiuderlo in qualsiasi momento da <link>Account, Privacy e dati</link>."
   },
   "known": {
+    "swapyx_member": "Membro Swapyx",
     "something_went_wrong_try_again": "Qualcosa è andato storto. Riprova.",
     "something_went_wrong_try_again_in_a_moment": "Qualcosa è andato storto. Riprova tra poco.",
     "check_this_and_try_again": "Controlla e riprova.",

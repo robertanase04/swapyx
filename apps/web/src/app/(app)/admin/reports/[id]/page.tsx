@@ -197,7 +197,9 @@ export default async function ReportPage({
                     ? "Active"
                     : member.status === "suspended"
                       ? "Suspended"
-                      : "Closing"}
+                      : member.status === "erased"
+                        ? "Erased"
+                        : "Closing"}
                 </Pill>
               }
             >

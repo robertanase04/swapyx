@@ -60,7 +60,28 @@
     "notMember": "¿Aún no tienes cuenta?",
     "createAccount": "Crear una cuenta",
     "suspended": "Esta cuenta está suspendida. Escríbenos si crees que es un error.",
-    "wrong": "El correo y la contraseña no coinciden."
+    "wrong": "El correo y la contraseña no coinciden.",
+    "forgot": "¿Has olvidado tu contraseña?",
+    "passwordChanged": "Tu contraseña ha cambiado. Inicia sesión con la nueva."
+  },
+  "resetPassword": {
+    "metaTitle": "Contraseña olvidada",
+    "title": "¿Has olvidado tu contraseña?",
+    "intro": "Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva.",
+    "submit": "Enviarme el enlace",
+    "sending": "Enviando…",
+    "backToSignIn": "Volver a iniciar sesión",
+    "sentTitle": "Revisa tu correo",
+    "sentBody": "Si <address></address> tiene una cuenta de Swapyx, te llegará un enlace para elegir una contraseña nueva. Funciona durante una hora.",
+    "nothingYet": "¿No llega nada después de unos minutos? Mira en la carpeta de spam o <again>pídelo de nuevo</again>.",
+    "chooseTitle": "Elige una contraseña nueva",
+    "chooseIntro": "Se cerrará la sesión en todos tus dispositivos y podrás entrar con la contraseña nueva.",
+    "newPassword": "Contraseña nueva",
+    "save": "Guardar la contraseña nueva",
+    "saving": "Guardando…",
+    "failedTitle": "Ese enlace ya no funciona",
+    "failedBody": "Cada enlace funciona una sola vez, durante una hora. Pide uno nuevo.",
+    "sendNew": "Pedir un enlace nuevo"
   },
   "signUp": {
     "metaTitle": "Crea tu cuenta",
@@ -928,7 +949,8 @@
     "close": "Cerrar tu cuenta",
     "closing": "Tu cuenta se cierra el {date}. Hasta entonces puedes mantenerla: tu perfil y tus casas volverán a verse.",
     "closingPlan": "Tu suscripción termina el {date} y no se vuelve a cobrar; para mantenerla también, reactiva la renovación en Suscripción.",
-    "hidden": "Tu perfil y tus casas se ocultan al momento y tienes {days} días para cambiar de idea. Después se eliminan tus datos personales."
+    "hidden": "Tu perfil y tus casas se ocultan al momento y tienes {days} días para cambiar de idea. Después se eliminan tus datos personales.",
+    "kept": "Los mensajes y las reseñas que escribiste se conservan para los demás miembros, sin tu nombre."
   },
   "closeAccount": {
     "close": "Cerrar mi cuenta",
@@ -1239,6 +1261,7 @@
     "closeAccount": "Tu cuenta gratuita también es un contrato. Puedes cerrarla cuando quieras en <link>Cuenta, Privacidad y datos</link>."
   },
   "known": {
+    "swapyx_member": "Miembro de Swapyx",
     "something_went_wrong_try_again": "Algo ha ido mal. Inténtalo de nuevo.",
     "something_went_wrong_try_again_in_a_moment": "Algo ha ido mal. Inténtalo de nuevo en un momento.",
     "check_this_and_try_again": "Revísalo e inténtalo de nuevo.",

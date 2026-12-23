@@ -73,6 +73,17 @@ export class FakeStripe {
         this.customers.set(idempotencyKey, customer);
         return customer;
       },
+      del: async (id: string) => {
+        if (this.down) throw new Error("Stripe is down");
+        for (const [key, customer] of this.customers) {
+          if (customer.id === id) return void this.customers.delete(key);
+        }
+        throw new StripeLib.errors.StripeInvalidRequestError({
+          type: "invalid_request_error",
+          code: "resource_missing",
+          message: "No such customer",
+        } as never);
+      },
     },
     checkout: {
       sessions: {

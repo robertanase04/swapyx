@@ -337,9 +337,9 @@ const sections: LegalSection[] = [
               <td>Cloudflare, Inc.</td>
               <td>
                 Storing and delivering the photos of homes; checking that a
-                person, not a bot, is creating an account (Turnstile), from the
-                IP address and technical details of the browser; passing on
-                e-mails you send to our addresses
+                person, not a bot, is creating an account or asking for a new
+                password (Turnstile), from the IP address and technical details
+                of the browser; passing on e-mails you send to our addresses
               </td>
               <td>
                 Photos stored in the EU and delivered from servers near you;
@@ -393,8 +393,8 @@ const sections: LegalSection[] = [
             <a href="https://stripe.com/privacy">stripe.com/privacy</a>.
           </li>
           <li>
-            Cloudflare, for the technical details from the sign-up check that it
-            uses to get better at telling bots from people. See{" "}
+            Cloudflare, for the technical details from that check that it uses
+            to get better at telling bots from people. See{" "}
             <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
               its Turnstile privacy notice
             </a>
@@ -518,7 +518,8 @@ const sections: LegalSection[] = [
               <td>
                 While your account is open. After you ask to delete it, 30 days
                 in which you can change your mind, then deleted or anonymised
-                within a further 30 days
+                within a further 30 days. If a stay of yours has started or a
+                report about you is open, we wait until that ends
               </td>
             </tr>
             <tr>
@@ -534,7 +535,9 @@ const sections: LegalSection[] = [
               <td>Exchange records, Points history, reviews</td>
               <td>
                 5 years after the Exchange ends, to handle claims (the general
-                limitation period in Romania is 3 years)
+                limitation period in Romania is 3 years). If you delete your
+                account, without your name, and with only the type and city of
+                your Homes
               </td>
             </tr>
             <tr>

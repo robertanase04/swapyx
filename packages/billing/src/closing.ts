@@ -10,6 +10,7 @@ import {
   or,
   type SQL,
 } from "drizzle-orm";
+import Stripe from "stripe";
 import type { Billing } from "./checkout";
 import { syncSubscription } from "./sync";
 
@@ -87,4 +88,22 @@ export async function stopClosedSubscriptions(
     }
   }
   return stopped;
+}
+
+/**
+ * Deletes a member's customer at Stripe, with their address and saved cards.
+ * Invoices and payments stay there, for accounting. Fine to repeat.
+ */
+export async function deleteCustomer(
+  stripe: Stripe,
+  customerId: string,
+): Promise<void> {
+  try {
+    await stripe.customers.del(customerId);
+  } catch (error) {
+    const gone =
+      error instanceof Stripe.errors.StripeError &&
+      error.code === "resource_missing";
+    if (!gone) throw error;
+  }
 }

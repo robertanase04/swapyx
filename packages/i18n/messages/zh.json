@@ -60,7 +60,28 @@
     "notMember": "还不是会员？",
     "createAccount": "创建账户",
     "suspended": "此账户已被停用。如果你认为有误，请联系我们。",
-    "wrong": "邮箱和密码不匹配。"
+    "wrong": "邮箱和密码不匹配。",
+    "forgot": "忘记密码？",
+    "passwordChanged": "密码已更改，请使用新密码登录。"
+  },
+  "resetPassword": {
+    "metaTitle": "忘记密码",
+    "title": "忘记密码？",
+    "intro": "请输入你账户的邮箱，我们会发送链接，让你设置新密码。",
+    "submit": "发送链接",
+    "sending": "正在发送…",
+    "backToSignIn": "返回登录",
+    "sentTitle": "请查收邮件",
+    "sentBody": "如果 <address></address> 有 Swapyx 账户，设置新密码的链接即将送达，一小时内有效。",
+    "nothingYet": "几分钟后仍未收到？请查看垃圾邮件文件夹，或<again>重新申请</again>。",
+    "chooseTitle": "设置新密码",
+    "chooseIntro": "你将在所有设备上退出登录，然后可以使用新密码登录。",
+    "newPassword": "新密码",
+    "save": "保存新密码",
+    "saving": "正在保存…",
+    "failedTitle": "该链接已失效",
+    "failedBody": "每个链接只能使用一次，有效期为一小时。请重新申请。",
+    "sendNew": "获取新链接"
   },
   "signUp": {
     "metaTitle": "创建账户",
@@ -928,7 +949,8 @@
     "close": "注销账户",
     "closing": "你的账户将于{date}注销。在此之前你可以保留账户，你的资料和房源会重新显示。",
     "closingPlan": "你的会员将于{date}结束，不会再扣款；如果也想保留会员，请在“会员订阅”中重新开启续订。",
-    "hidden": "你的资料和房源会立即隐藏，你有 {days} 天时间改变主意。之后你的个人数据将被删除。"
+    "hidden": "你的资料和房源会立即隐藏，你有 {days} 天时间改变主意。之后你的个人数据将被删除。",
+    "kept": "你写过的消息和评价会为其他会员保留，但不再显示你的名字。"
   },
   "closeAccount": {
     "close": "注销我的账户",
@@ -1239,6 +1261,7 @@
     "closeAccount": "免费账户也是一份合同。你可以随时在<link>账户的隐私与数据</link>中终止。"
   },
   "known": {
+    "swapyx_member": "Swapyx 会员",
     "something_went_wrong_try_again": "出了点问题，请重试。",
     "something_went_wrong_try_again_in_a_moment": "出了点问题，请稍后重试。",
     "check_this_and_try_again": "请检查后重试。",
