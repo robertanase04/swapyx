@@ -1,18 +1,17 @@
 "use client";
 
 import { authClient } from "@swapyx/auth/client";
-import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
 import { rememberAddress, withNext } from "@/components/auth/confirmation";
-import { FormError, PasswordField, TextField } from "@/components/auth/fields";
+import {
+  FormError,
+  NewPasswordField,
+  PASSWORD_MIN,
+  TextField,
+} from "@/components/auth/fields";
 import { TurnstileError, useTurnstile } from "@/components/auth/turnstile";
-
-// Mirrors the limits in packages/auth.
-const PASSWORD_MIN = 10;
-const PASSWORD_MAX = 128;
 
 function problemOf(error: { status: number; code?: string }) {
   if (error.status === 429) {
@@ -38,11 +37,9 @@ export function SignUpForm({
   turnstileSiteKey: string | null;
 }) {
   const t = useTranslations();
-  const [password, setPassword] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { check, getToken, reset } = useTurnstile(turnstileSiteKey);
-  const longEnough = password.length >= PASSWORD_MIN;
 
   async function signUp(form: FormData) {
     const name = String(form.get("name")).trim();
@@ -55,7 +52,7 @@ export function SignUpForm({
       const result = await authClient.signUp.email({
         name,
         email,
-        password,
+        password: String(form.get("password")),
         callbackURL: withNext("/welcome", next),
         fetchOptions: token
           ? { headers: { "x-captcha-response": token } }
@@ -105,28 +102,7 @@ export function SignUpForm({
         autoComplete="username"
         required
       />
-      <PasswordField
-        id="password"
-        name="password"
-        autoComplete="new-password"
-        minLength={PASSWORD_MIN}
-        maxLength={PASSWORD_MAX}
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        aria-describedby="password-rule"
-        required
-      >
-        <p
-          id="password-rule"
-          className={cn(
-            "mt-1.5 flex items-center gap-1.5 text-sm",
-            longEnough ? "text-success" : "text-muted-foreground",
-          )}
-        >
-          {longEnough && <Check className="size-4" aria-hidden />}
-          {t("signUp.passwordRule", { count: PASSWORD_MIN })}
-        </p>
-      </PasswordField>
+      <NewPasswordField />
       {check}
       {error && <FormError>{error}</FormError>}
       <button

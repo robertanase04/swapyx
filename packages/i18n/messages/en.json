@@ -59,7 +59,28 @@
     "notMember": "Not a member yet?",
     "createAccount": "Create an account",
     "suspended": "This account is suspended. Contact us if you think that's a mistake.",
-    "wrong": "That email and password don't match."
+    "wrong": "That email and password don't match.",
+    "forgot": "Forgot your password?",
+    "passwordChanged": "Your password is changed. Sign in with the new one."
+  },
+  "resetPassword": {
+    "metaTitle": "Forgot your password",
+    "title": "Forgot your password?",
+    "intro": "Type the email of your account and we'll send you a link to choose a new one.",
+    "submit": "Send me the link",
+    "sending": "Sending…",
+    "backToSignIn": "Back to sign in",
+    "sentTitle": "Check your inbox",
+    "sentBody": "If <address></address> has a Swapyx account, a link to choose a new password is on its way. It works for one hour.",
+    "nothingYet": "Nothing after a few minutes? Look in your spam folder, or <again>ask again</again>.",
+    "chooseTitle": "Choose a new password",
+    "chooseIntro": "You'll be signed out on all your devices, then you can sign in with the new password.",
+    "newPassword": "New password",
+    "save": "Save the new password",
+    "saving": "Saving…",
+    "failedTitle": "That link no longer works",
+    "failedBody": "Each link works once, for one hour. Ask for a new one.",
+    "sendNew": "Get a new link"
   },
   "signUp": {
     "metaTitle": "Create your account",

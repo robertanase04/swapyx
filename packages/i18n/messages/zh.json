@@ -59,7 +59,28 @@
     "notMember": "还不是会员？",
     "createAccount": "创建账户",
     "suspended": "此账户已被停用。如果你认为有误，请联系我们。",
-    "wrong": "邮箱和密码不匹配。"
+    "wrong": "邮箱和密码不匹配。",
+    "forgot": "忘记密码？",
+    "passwordChanged": "密码已更改，请使用新密码登录。"
+  },
+  "resetPassword": {
+    "metaTitle": "忘记密码",
+    "title": "忘记密码？",
+    "intro": "请输入你账户的邮箱，我们会发送链接，让你设置新密码。",
+    "submit": "发送链接",
+    "sending": "正在发送…",
+    "backToSignIn": "返回登录",
+    "sentTitle": "请查收邮件",
+    "sentBody": "如果 <address></address> 有 Swapyx 账户，设置新密码的链接即将送达，一小时内有效。",
+    "nothingYet": "几分钟后仍未收到？请查看垃圾邮件文件夹，或<again>重新申请</again>。",
+    "chooseTitle": "设置新密码",
+    "chooseIntro": "你将在所有设备上退出登录，然后可以使用新密码登录。",
+    "newPassword": "新密码",
+    "save": "保存新密码",
+    "saving": "正在保存…",
+    "failedTitle": "该链接已失效",
+    "failedBody": "每个链接只能使用一次，有效期为一小时。请重新申请。",
+    "sendNew": "获取新链接"
   },
   "signUp": {
     "metaTitle": "创建账户",
