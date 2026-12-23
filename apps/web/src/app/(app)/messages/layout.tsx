@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { getMember } from "@/modules/auth/server";
 import { getInbox } from "@/modules/messages/server";
 import { InboxList } from "./inbox-list";
 import { MessagesFrame } from "./messages-frame";
 
-export const metadata: Metadata = { title: "Messages · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("messages");
+  return { title: `${t("metaTitle")} · Swapyx` };
+}
 
 export default async function MessagesLayout({
   children,

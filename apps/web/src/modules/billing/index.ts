@@ -15,8 +15,12 @@ export type GoToStripe =
 export type BillingPage = "wallet" | "membership";
 
 /** "€19" or "€19.50", for an amount in cents. */
-export function formatPrice(amount: number, currency: string): string {
-  return new Intl.NumberFormat("en-IE", {
+export function formatPrice(
+  amount: number,
+  currency: string,
+  locale: string,
+): string {
+  return new Intl.NumberFormat(locale === "en" ? "en-IE" : locale, {
     style: "currency",
     currency,
     trailingZeroDisplay: "stripIfInteger",

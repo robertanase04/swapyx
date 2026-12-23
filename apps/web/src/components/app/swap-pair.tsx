@@ -1,4 +1,5 @@
 import { ArrowLeftRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "cn";
 import { HomeCover } from "@/components/brand/home-cover";
 import type { CoverScene } from "@/modules/listings";
@@ -20,6 +21,7 @@ export function SwapPair({
   size?: "sm" | "md";
   className?: string;
 }) {
+  const t = useTranslations("swaps");
   const label = size === "sm" ? "text-[11px]" : "text-xs";
   return (
     <div className={cn("relative grid grid-cols-2 gap-2", className)}>
@@ -27,13 +29,13 @@ export function SwapPair({
         {
           home: mine,
           ring: "ring-primary",
-          tag: "Yours",
+          tag: t("yours"),
           tagClass: "bg-primary text-white",
         },
         {
           home: theirs,
           ring: "ring-accent",
-          tag: "Theirs",
+          tag: t("theirs"),
           tagClass: "bg-accent text-ink",
         },
       ].map(({ home, ring, tag, tagClass }) => (

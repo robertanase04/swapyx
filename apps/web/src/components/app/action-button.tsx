@@ -1,8 +1,8 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import { useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/action-result";
+import { useActionFailed } from "@/lib/use-action-failed";
 
 /** Runs a server action and shows, under the button, why it was refused. */
 export function ActionButton({
@@ -17,6 +17,7 @@ export function ActionButton({
   /** For buttons that show only an icon. */
   label?: string;
 }) {
+  const actionFailed = useActionFailed();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (

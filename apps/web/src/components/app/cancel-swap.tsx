@@ -1,8 +1,9 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { actionClass } from "@/components/account/ui";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { cancelSwap } from "@/modules/swaps";
 
 /** Cancelling a confirmed swap, with the reason the other member reads. */
@@ -20,6 +21,8 @@ export function CancelSwap({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const fieldId = useId();
+  const t = useTranslations("cancelSwap");
+  const actionFailed = useActionFailed();
 
   if (!open) {
     return (
@@ -28,7 +31,7 @@ export function CancelSwap({
         onClick={() => setOpen(true)}
         className={actionClass("ghost", "py-2.5 text-muted-foreground")}
       >
-        Cancel swap
+        {t("open")}
       </button>
     );
   }
@@ -37,7 +40,7 @@ export function CancelSwap({
       className="w-full rounded-xl border p-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!reason.trim()) return setError(`Tell ${otherName} why.`);
+        if (!reason.trim()) return setError(t("tellWhy", { name: otherName }));
         setError(null);
         start(async () => {
           const result = await cancelSwap(exchangeId, reason).catch(
@@ -50,13 +53,10 @@ export function CancelSwap({
       }}
     >
       <label htmlFor={fieldId} className="text-sm font-semibold">
-        Why are you cancelling?
+        {t("why")}
       </label>
       <p className="mt-0.5 text-sm text-muted-foreground">
-        {otherName} will read this. The dates open again
-        {forPoints
-          ? ", points go back to whoever paid them, and so does any money paid for points for this stay."
-          : " in both calendars."}
+        {t(forPoints ? "hintPoints" : "hint", { name: otherName })}
       </p>
       <textarea
         id={fieldId}
@@ -77,14 +77,14 @@ export function CancelSwap({
           disabled={pending}
           className={actionClass("primary", "py-2.5")}
         >
-          {pending ? "Cancelling…" : "Cancel this swap"}
+          {t(pending ? "pending" : "confirm")}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className={actionClass("ghost", "py-2.5")}
         >
-          Keep it
+          {t("keep")}
         </button>
       </div>
     </form>

@@ -1,8 +1,9 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
+import { useActionFailed } from "@/lib/use-action-failed";
 import {
   buy,
   formatPrice,
@@ -23,25 +24,25 @@ export function PurchaseNews({
   status: string | undefined;
   paid: string;
 }) {
+  const t = useTranslations("purchase");
   const news: Record<string, string> = {
     paid,
-    processing:
-      "Your bank is still confirming the payment. We'll update this page when it does.",
-    failed: "The payment didn't go through. You haven't been charged.",
+    processing: t("processing"),
+    failed: t("failed"),
   };
   return (
     <p
       role="status"
       className="mb-6 rounded-xl bg-primary-soft p-4 text-sm font-medium"
     >
-      {news[status ?? ""] ??
-        "We're waiting for the payment to be confirmed. Reload in a minute."}
+      {news[status ?? ""] ?? t("waiting")}
     </p>
   );
 }
 
 /** Runs an action that answers with a page at Stripe, and goes there. */
 function useStripe() {
+  const actionFailed = useActionFailed();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const go = (action: () => Promise<GoToStripe>) =>
@@ -107,6 +108,8 @@ export function PayForStay({
   /** Cents. */
   amount: number;
 }) {
+  const t = useTranslations("purchase");
+  const locale = useLocale();
   const { pending, error, setError, go } = useStripe();
   const [agreed, setAgreed] = useState(false);
   return (
@@ -118,8 +121,7 @@ export function PayForStay({
           setError(null);
         }}
       >
-        Add the points right away and confirm the stay. If it is cancelled
-        before check-in I get this money back; after check-in I can&apos;t.
+        {t("agreeStay")}
       </Agreement>
       <button
         type="button"
@@ -127,11 +129,13 @@ export function PayForStay({
         onClick={() =>
           agreed
             ? go(() => payForStay(exchangeId, amount, agreed))
-            : setError("Tick the box above to continue.")
+            : setError(t("tickBox"))
         }
         className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
       >
-        Pay {formatPrice(amount, POINTS_CURRENCY)} and confirm
+        {t("payAndConfirm", {
+          price: formatPrice(amount, POINTS_CURRENCY, locale),
+        })}
       </button>
       <Problem>{error}</Problem>
     </div>
@@ -149,6 +153,9 @@ export function PayFirst({
   currency: string;
   yearly: boolean;
 }) {
+  const t = useTranslations("purchase");
+  const locale = useLocale();
+  const actionFailed = useActionFailed();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -164,11 +171,12 @@ export function PayFirst({
         }
         className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
       >
-        {pending ? "Paying…" : `Pay ${formatPrice(amount, currency)} now`}
+        {pending
+          ? t("paying")
+          : t("payNow", { price: formatPrice(amount, currency, locale) })}
       </button>
       <p className="mt-2 text-sm text-muted-foreground">
-        We charge the card you saved. Your trial ends today, and your{" "}
-        {yearly ? "year" : "month"} starts.
+        {t(yearly ? "payFirstYear" : "payFirstMonth")}
       </p>
       <Problem>{error}</Problem>
     </div>
@@ -194,6 +202,7 @@ export function PurchaseOptions({
   options: Option[];
   agreement: string;
 }) {
+  const t = useTranslations("purchase");
   const { pending, error, setError, go } = useStripe();
   const [agreed, setAgreed] = useState(false);
   return (
@@ -224,7 +233,7 @@ export function PurchaseOptions({
               onClick={() =>
                 agreed
                   ? go(() => buy(option.item, agreed))
-                  : setError("Tick the box above to continue.")
+                  : setError(t("tickBox"))
               }
               className="mt-auto rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
             >

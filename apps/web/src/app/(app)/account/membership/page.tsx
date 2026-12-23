@@ -8,6 +8,7 @@ import {
 import { getDb } from "@swapyx/db";
 import { Check, Crown } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import {
   ManageBilling,
   PayFirst,
@@ -56,6 +57,7 @@ export default async function MembershipPage({
     getWallet(id),
     getPrices(),
   ]);
+  const locale = await getLocale();
   const isRequired = membershipIsRequired();
   const [firstPayment, foundingOffer] = await Promise.all([
     plan.pro && plan.trial && isRequired ? getFirstPayment(id) : null,
@@ -168,6 +170,7 @@ export default async function MembershipPage({
                       title: formatPrice(
                         prices[item].amount,
                         prices[item].currency,
+                        locale,
                       ),
                       note: item === "pro_monthly" ? "per month" : "per year",
                       button: trialUsed ? "Subscribe" : "Try it free",

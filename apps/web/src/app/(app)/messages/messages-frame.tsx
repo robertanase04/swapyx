@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect } from "react";
 import { cn } from "cn";
@@ -19,6 +20,7 @@ export function MessagesFrame({
 }) {
   const open = useSelectedLayoutSegment() !== null;
   const router = useRouter();
+  const t = useTranslations("messages");
 
   // Keeps the list and the counts current while the window is in view.
   useEffect(() => {
@@ -36,7 +38,7 @@ export function MessagesFrame({
   return (
     <div className="mx-auto w-full max-w-[90rem] md:grid md:h-[calc(100dvh-4rem-1px)] md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">
       <aside
-        aria-label="Conversations"
+        aria-label={t("list")}
         className={cn(
           "min-h-0 md:block md:overflow-y-auto md:border-r",
           open && "hidden",

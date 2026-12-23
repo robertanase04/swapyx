@@ -34,9 +34,7 @@ export type Review = {
   author: string;
   initials: string;
   tone: string;
-  from: string;
   when: string;
-  stay: string;
   body: string;
 };
 
@@ -48,7 +46,7 @@ export type Listing = {
   country: string;
   neighborhood: string;
   title: string;
-  kind: "Apartment" | "House" | "Loft" | "Studio";
+  kind: string;
   bedrooms: number;
   beds: number;
   guests: number;
@@ -62,8 +60,8 @@ export type Listing = {
   timezone: string;
   coworking: { name: string; walkMinutes: number; count: number };
   stay: { minWeeks: number; maxWeeks: number };
-  /** Free months, in order. */
-  available: string[];
+  /** Free months, 1 to 12, in order. */
+  available: number[];
   swapTypes: SwapType[];
   pointsPerNight: number;
   wantsToVisit: string[];

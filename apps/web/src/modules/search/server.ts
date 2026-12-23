@@ -16,16 +16,14 @@ import type {
   PhotoRoom,
 } from "@swapyx/validation";
 import { eq, sql } from "drizzle-orm";
-import { ago } from "@/lib/format";
+import { getLocale, getTranslations } from "next-intl/server";
+import { datesIn } from "@/lib/dates";
 import { getMember } from "@/modules/auth/server";
-import { PHOTO_ROOM_LABELS } from "@/modules/hosting";
 import type { Listing } from "@/modules/listings";
 import {
-  AMENITY_LABELS,
   countryName,
   coverFor,
   galleryFor,
-  HOME_TYPE_LABELS,
   initialsOf,
   toneFor,
 } from "@/modules/search";
@@ -69,27 +67,14 @@ export async function findPopularCities(limit = 10): Promise<string[]> {
 
 // ── One home ────────────────────────────────────────────────────────────
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-const WORK_EXTRAS: Partial<Record<Amenity, string>> = {
-  monitor: "External monitor",
-  ergonomic_chair: "Ergonomic chair",
-  standing_desk: "Standing desk",
-  fiber_internet: "Fibre internet",
-  backup_internet: "Backup internet",
-};
+/** Amenities shown with the workspace, not in the general list. */
+const WORK_EXTRAS = new Set<string>([
+  "monitor",
+  "ergonomic_chair",
+  "standing_desk",
+  "fiber_internet",
+  "backup_internet",
+] satisfies Amenity[]);
 
 function utcOffset(timeZone: string): string {
   try {
@@ -104,11 +89,6 @@ function utcOffset(timeZone: string): string {
     return timeZone;
   }
 }
-
-const monthYear = new Intl.DateTimeFormat("en", {
-  month: "long",
-  year: "numeric",
-});
 
 /**
  * A home from the database in the shape the home page was designed with
@@ -128,7 +108,7 @@ export async function getHomeDetail(
     status: string;
     title: string;
     description: string;
-    home_type: keyof typeof HOME_TYPE_LABELS;
+    home_type: "apartment" | "house" | "studio";
     city: string;
     country_code: string;
     neighborhood: string | null;
@@ -200,45 +180,48 @@ export async function getHomeDetail(
   `);
   const available = busy
     .filter((month) => month.nights < 14)
-    .map((month) => MONTHS[Number(month.month.slice(5)) - 1]!);
+    .map((month) => Number(month.month.slice(5)));
 
-  const [{ reviews }, photos] = await Promise.all([
+  const [{ reviews }, photos, locale, t, tAll] = await Promise.all([
     listListingReviews(db, { listingId: id, limit: 6 }),
     db
       .select()
       .from(listingPhotos)
       .where(eq(listingPhotos.listingId, id))
       .orderBy(listingPhotos.position, listingPhotos.id),
+    getLocale(),
+    getTranslations("home"),
+    getTranslations(),
   ]);
-  const amenityWords = row.amenities.filter(
-    (a): a is Amenity => a in AMENITY_LABELS,
+  const dates = datesIn(locale);
+  const amenityWords = row.amenities.filter((a): a is Amenity =>
+    tAll.has(`amenities.${a as Amenity}`),
   );
+  const labelOf = (a: Amenity) => tAll(`amenities.${a}`);
   const name = row.display_name;
 
   return {
     id: row.id,
     ownerId: row.owner_id,
     city: row.city,
-    country: countryName(row.country_code),
+    country: countryName(row.country_code, locale),
     neighborhood: row.neighborhood ?? "",
     title: row.title,
-    kind: HOME_TYPE_LABELS[row.home_type],
+    kind: tAll(`homeTypes.${row.home_type}`),
     bedrooms: row.bedrooms,
     beds: row.beds ?? Math.max(1, row.bedrooms),
     guests: row.sleeps,
     sizeM2: row.size_m2 ?? 0,
     wifiMbps: row.wifi_mbps,
-    wifiTested: row.wifi_tested_at && ago(row.wifi_tested_at),
+    wifiTested: row.wifi_tested_at && dates.ago(row.wifi_tested_at),
     workspace:
       row.workspace_note ??
       (row.has_office_with_door
-        ? "Room with a door"
+        ? tAll("explore.roomWithDoor")
         : row.has_workspace
-          ? "A desk"
-          : "No dedicated desk"),
-    workExtras: amenityWords.flatMap((a) =>
-      WORK_EXTRAS[a] ? [WORK_EXTRAS[a]!] : [],
-    ),
+          ? t("aDesk")
+          : t("noDesk")),
+    workExtras: amenityWords.filter((a) => WORK_EXTRAS.has(a)).map(labelOf),
     timezone: utcOffset(row.time_zone),
     coworking: { name: "", walkMinutes: 0, count: 0 },
     stay: {
@@ -254,16 +237,14 @@ export async function getHomeDetail(
     wantsToVisit: row.wants_to_visit,
     rating: row.rating_avg === null ? 0 : Number(row.rating_avg),
     reviewCount: row.review_count,
-    amenities: amenityWords
-      .filter((a) => !WORK_EXTRAS[a])
-      .map((a) => AMENITY_LABELS[a]),
+    amenities: amenityWords.filter((a) => !WORK_EXTRAS.has(a)).map(labelOf),
     rules: row.house_rules,
     description: row.description,
     host: {
       name,
       initials: initialsOf(name),
       tone: toneFor(row.owner_id),
-      work: row.work ?? "Member",
+      work: row.work ?? t("member"),
       languages: row.languages,
       swaps: row.swaps,
       verified: row.verified,
@@ -273,9 +254,7 @@ export async function getHomeDetail(
       author: review.authorName,
       initials: initialsOf(review.authorName),
       tone: toneFor(review.authorId),
-      from: "Swapyx",
-      when: monthYear.format(review.publishedAt),
-      stay: "",
+      when: dates.month(review.publishedAt),
       body: review.body,
     })),
     cover: coverFor(row.id, photos[0]?.cardUrl),
@@ -285,7 +264,7 @@ export async function getHomeDetail(
       thumbnail: photo.cardUrl,
       width: photo.width,
       height: photo.height,
-      label: PHOTO_ROOM_LABELS[photo.room as PhotoRoom] ?? null,
+      label: photo.room ? tAll(`rooms.${photo.room as PhotoRoom}`) : null,
     })),
     isPublic: row.status === "published",
   };
