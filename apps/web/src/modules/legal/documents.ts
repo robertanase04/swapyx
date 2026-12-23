@@ -70,7 +70,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
     title: "Points Terms",
     summary: "How points are earned, spent, held and when they expire.",
     href: "/legal/points",
-    version: "2026-12-22",
+    version: "2026-12-23",
     requiresAcceptance: false,
   },
   notice: {

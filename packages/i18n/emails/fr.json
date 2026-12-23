@@ -207,6 +207,20 @@
     "ctaRetry": "Réessayer",
     "cta": "Voir votre vérification"
   },
+  "homeCheck": {
+    "subject": "Votre logement est vérifié",
+    "heading": "Votre logement est vérifié, {you}",
+    "body": "Notre équipe a comparé vos photos avec votre annonce : {home}. Les voyageurs voient maintenant que c’est un logement vérifié, et nous avons supprimé les photos.",
+    "bonus": "Nous avons ajouté {points, number} points bonus à votre portefeuille. Ils sont valables 12 mois.",
+    "bonusLater": "Vous recevrez {points, number} points bonus dès que vous le rendrez public.",
+    "cta": "Voir votre logement",
+    "failed": "Nous n’avons pas encore pu vérifier votre logement",
+    "failedBody": "Nous avons regardé les photos envoyées pour {home}, et elles ne nous ont pas permis de le vérifier. Les photos sont supprimées. Voici ce que notre équipe a écrit :",
+    "revoked": "Votre logement n’est plus vérifié",
+    "revokedBody": "Nous avons retiré la vérification de {home}. Voici ce que notre équipe a écrit :",
+    "retry": "Vous pouvez envoyer de nouvelles photos à tout moment. Si quelque chose n’est pas clair, répondez à cet e-mail.",
+    "ctaRetry": "Réessayer"
+  },
   "membershipEnding": {
     "titleFree": "Vos mois gratuits se terminent le {date}",
     "title": "Votre abonnement se termine le {date}",

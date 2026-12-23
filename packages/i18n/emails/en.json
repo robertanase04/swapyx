@@ -207,6 +207,20 @@
     "ctaRetry": "Try again",
     "cta": "See your verification"
   },
+  "homeCheck": {
+    "subject": "Your home is verified",
+    "heading": "Your home is verified, {you}",
+    "body": "Our team compared your photos with your listing: {home}. Guests now see that it's a verified home, and we've deleted the photos.",
+    "bonus": "We added {points, number} bonus points to your wallet. They last 12 months.",
+    "bonusLater": "You get {points, number} bonus points as soon as you make it public.",
+    "cta": "See your home",
+    "failed": "We couldn't verify your home yet",
+    "failedBody": "We looked at the photos you sent for {home}, and couldn't verify it with them. The photos are deleted. Here is what our team wrote:",
+    "revoked": "Your home is no longer verified",
+    "revokedBody": "We took back the verification of {home}. Here is what our team wrote:",
+    "retry": "You can send new photos any time. If something isn't clear, just reply to this e-mail.",
+    "ctaRetry": "Try again"
+  },
   "membershipEnding": {
     "titleFree": "Your free months end on {date}",
     "title": "Your membership ends on {date}",

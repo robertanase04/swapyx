@@ -108,6 +108,7 @@ async function SectionBody({
             latitude: pin?.latitude ?? town?.latitude ?? 0,
             longitude: pin?.longitude ?? town?.longitude ?? 0,
           }}
+          verified={home.verifiedAt !== null}
         />
       );
     }

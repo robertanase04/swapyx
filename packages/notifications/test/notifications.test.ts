@@ -4,16 +4,21 @@ import {
   cancelExchange,
   closeAccount,
   completeFinishedExchanges,
+  decideHomeCheck,
   decideReport,
   declineExchange,
   expireRequests,
   liftMeasure,
   markRead,
+  openCase,
   proposeDates,
   processOutbox,
   requestExchange,
   respondToReview,
+  revokeHomeCheck,
   sendMessage,
+  startHomeCheck,
+  submitHomeCheck,
   submitReport,
   submitReview,
   withdrawExchange,
@@ -24,6 +29,7 @@ import {
   emailDeliveries,
   emailSuppressions,
   exchanges,
+  homeChecks,
   subscriptions,
   userPreferences,
   users,
@@ -760,6 +766,89 @@ describe("scheduled e-mails", () => {
       "Your Swapyx account is open again",
     ]);
     expect(to(reporter).at(-1)!.text).toContain("found no threat");
+  });
+
+  it("tells us about a home to verify, then its owner what we decided", async () => {
+    const staff = await createUser("Team");
+    await db.update(users).set({ isStaff: true }).where(eq(users.id, staff.id));
+    const owner = await createUser("Lena");
+    const home = await createListing(owner.id, { title: "Flat with a view" });
+    const send = async () => {
+      const of = { ownerId: owner.id, listingId: home.id };
+      await startHomeCheck(db, of);
+      const image = Buffer.from("photo");
+      await submitHomeCheck(db, {
+        ...of,
+        photos: { inside: image, door: image },
+        position: null,
+      });
+      const [check] = await db
+        .select({ id: homeChecks.id })
+        .from(homeChecks)
+        .where(
+          sql`${homeChecks.listingId} = ${home.id} and ${homeChecks.status} = 'submitted'`,
+        );
+      return check!.id;
+    };
+
+    const first = await send();
+    await deliver();
+    const asked = to("operator@swapyx.test").at(-1)!;
+    expect(asked.subject).toBe("Lena wants a home verified");
+    expect(asked.text).toContain(`https://swapyx.test/admin/homes/${first}`);
+
+    await decideHomeCheck(db, {
+      checkId: first,
+      staffId: staff.id,
+      passed: false,
+      reason: "We can't read the code in the photo of the door.",
+    });
+    await deliver();
+    const no = to(owner.email).at(-1)!;
+    expect(no.text).toContain("We can't read the code");
+    expect(no.text).toContain(`/homes/${home.id}/edit/verify`);
+
+    await decideHomeCheck(db, {
+      checkId: await send(),
+      staffId: staff.id,
+      passed: true,
+    });
+    await deliver();
+    expect(to(owner.email).at(-1)!.text).toContain("500 bonus points");
+
+    await revokeHomeCheck(db, {
+      listingId: home.id,
+      staffId: staff.id,
+      reason: "The home is no longer at this address.",
+    });
+    await deliver();
+    const emails = to(owner.email);
+    expect(emails).toHaveLength(3);
+    expect(emails[2]!.text).toContain("no longer at this address");
+  });
+
+  it("doesn't write to the team member who opened a case", async () => {
+    const staff = await createUser("Team");
+    await db.update(users).set({ isStaff: true }).where(eq(users.id, staff.id));
+    const member = await createUser("Vlad");
+    const reportId = await openCase(db, {
+      staffId: staff.id,
+      memberId: member.id,
+      listingId: null,
+      category: "scam_or_fraud",
+      explanation: "The same photos are on another website.",
+      targetUrl: `https://swapyx.test/admin/members/${member.id}`,
+    });
+    await decideReport(db, {
+      reportId,
+      staffId: staff.id,
+      measure: "warning",
+      decision: "Your photos are of a home that isn't yours.",
+      ground: "Community Guidelines, Be honest",
+    });
+    await deliver();
+    expect(subjects(member.email)).toHaveLength(1);
+    expect(to(staff.email)).toHaveLength(0);
   });
 
   it("runs every job in one call", async () => {

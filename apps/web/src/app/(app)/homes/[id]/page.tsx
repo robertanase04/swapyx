@@ -13,6 +13,7 @@ import {
   MapPin,
   Ruler,
   Share,
+  ShieldCheck,
   Star,
   Users,
   Wifi,
@@ -141,6 +142,12 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                 .filter(Boolean)
                 .join(", ")}
             </span>
+            {listing.homeVerified && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 font-semibold text-success">
+                <ShieldCheck className="size-4" aria-hidden />
+                {t("homeVerified")}
+              </span>
+            )}
             {listing.reviewCount > 0 ? (
               <span className="inline-flex items-center gap-1">
                 <Star className="size-4 fill-ink" aria-hidden />

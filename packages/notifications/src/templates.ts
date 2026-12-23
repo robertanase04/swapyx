@@ -974,6 +974,78 @@ export const templates = {
     },
   }),
 
+  home_check_decided: define<{
+    recipientName: string;
+    listingId: string;
+    home: string;
+    result: "verified" | "rejected" | "revoked";
+    /** Why not; written by our team, in English. */
+    reason: string | null;
+    /** Points for the first verified home: given now, or once it's public. */
+    bonus: "given" | "when_public" | null;
+    points: number;
+  }>({
+    category: "security",
+    sample: {
+      recipientName: "Ana",
+      listingId: SAMPLE_ID,
+      home: "Bright flat near the park",
+      result: "verified",
+      reason: null,
+      bonus: "given",
+      points: 500,
+    },
+    render: (d, url, { t }) => {
+      const paragraphs =
+        d.result === "verified"
+          ? [
+              t("homeCheck.body", { home: d.home }),
+              ...(d.bonus === "given"
+                ? [t("homeCheck.bonus", { points: d.points })]
+                : []),
+              ...(d.bonus === "when_public"
+                ? [t("homeCheck.bonusLater", { points: d.points })]
+                : []),
+            ]
+          : [
+              t(
+                d.result === "rejected"
+                  ? "homeCheck.failedBody"
+                  : "homeCheck.revokedBody",
+                { home: d.home },
+              ),
+              ...(d.reason ? [d.reason] : []),
+              t("homeCheck.retry"),
+            ];
+      const subject = t(
+        d.result === "verified"
+          ? "homeCheck.subject"
+          : d.result === "rejected"
+            ? "homeCheck.failed"
+            : "homeCheck.revoked",
+      );
+      return {
+        subject,
+        content: {
+          preheader: paragraphs[0]!,
+          heading:
+            d.result === "verified"
+              ? t("homeCheck.heading", { you: d.recipientName })
+              : subject,
+          paragraphs,
+          cta: {
+            label: t(
+              d.result === "verified" ? "homeCheck.cta" : "homeCheck.ctaRetry",
+            ),
+            url: url(
+              `/homes/${d.listingId}/edit${d.result === "verified" ? "" : "/verify"}`,
+            ),
+          },
+        },
+      };
+    },
+  }),
+
   // Sent whatever the settings say: they are about what the member pays for.
   membership_ending: define<{
     recipientName: string;
@@ -1384,6 +1456,43 @@ export const templates = {
         },
       },
     }),
+  }),
+
+  /** To Swapyx itself: something new waits in /admin. */
+  staff_todo: define<{
+    task: "home_check" | "identity_call";
+    name: string;
+    path: string;
+  }>({
+    category: "security",
+    englishOnly: true,
+    reason: "You get this e-mail because you run Swapyx.",
+    sample: {
+      task: "home_check",
+      name: "João",
+      path: `/admin/homes/${SAMPLE_ID}`,
+    },
+    render: (d, url) => {
+      const isHome = d.task === "home_check";
+      const subject = isHome
+        ? `${d.name} wants a home verified`
+        : `${d.name} asks for a video call`;
+      const body = isHome
+        ? "Their photos wait for you to compare them with the listing."
+        : "They want to verify their identity in a call. Write to them to agree on a time.";
+      return {
+        subject,
+        content: {
+          preheader: body,
+          heading: subject,
+          paragraphs: [body],
+          cta: {
+            label: isHome ? "Look at the photos" : "Open the calls",
+            url: url(d.path),
+          },
+        },
+      };
+    },
   }),
 
   /** For @swapyx/auth, which only knows what the e-mail is for. */

@@ -21,9 +21,12 @@ export type OutboxTopic =
   | "report.received"
   | "report.decided"
   | "report.lifted"
+  | "identity.call_requested"
   | "identity.decided"
   | "contract.withdrawn"
   | "contract.withdrawal_applied"
+  | "home_check.submitted"
+  | "home_check.decided"
   | "membership.homes_hidden"
   | "account.closing";
 

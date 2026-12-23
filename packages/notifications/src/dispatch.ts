@@ -1,4 +1,5 @@
 import {
+  BONUS_POINTS,
   REVIEW_WINDOW_DAYS,
   bonusesLeft,
   endingMemberships,
@@ -499,6 +500,79 @@ export async function handleEvent(
       return;
     }
 
+    case "identity.call_requested":
+    case "home_check.submitted": {
+      const isHome = topic === "home_check.submitted";
+      const checkId = String(payload.checkId);
+      // Only while it still waits.
+      const { rows } = await ctx.db.execute<{ name: string }>(sql`
+        select coalesce(p.display_name, 'A member') as name
+        from ${
+          isHome
+            ? sql`home_checks c join listings l on l.id = c.listing_id
+              left join user_profiles p on p.user_id = l.owner_id`
+            : sql`identity_verifications c
+              left join user_profiles p on p.user_id = c.user_id`
+        }
+        where c.id = ${checkId}::uuid
+          and c.status::text = ${isHome ? "submitted" : "pending"}
+      `);
+      if (!rows[0]) return;
+      await sendTemplate(ctx, {
+        dedupeKey: key("staff_todo", "operator"),
+        to: { email: ctx.operatorEmail },
+        template: "staff_todo",
+        data: {
+          task: isHome ? "home_check" : "identity_call",
+          name: rows[0].name,
+          path: isHome ? `/admin/homes/${checkId}` : "/admin/calls",
+        },
+      });
+      return;
+    }
+
+    case "home_check.decided": {
+      const { rows } = await ctx.db.execute<{
+        owner_id: string;
+        listing_id: string;
+        title: string;
+        city: string;
+        status: string;
+        reason: string | null;
+      }>(sql`
+        select l.owner_id, l.id as listing_id, l.title, l.city, c.status, c.reason
+        from home_checks c join listings l on l.id = c.listing_id
+        where c.id = ${String(payload.checkId)}::uuid
+      `);
+      const check = rows[0];
+      // Taken back or moved since: that has its own news, or none.
+      if (
+        check?.status !== "verified" &&
+        check?.status !== "rejected" &&
+        check?.status !== "revoked"
+      ) {
+        return;
+      }
+      const result = check.status;
+      await sendToUser(ctx, check.owner_id, {
+        dedupeKey: key("home_check_decided", check.owner_id),
+        template: "home_check_decided",
+        data: (user) => ({
+          recipientName: user.name,
+          listingId: check.listing_id,
+          home: check.title || check.city,
+          result,
+          reason: check.reason,
+          bonus:
+            payload.bonus === "given" || payload.bonus === "when_public"
+              ? payload.bonus
+              : null,
+          points: BONUS_POINTS,
+        }),
+      });
+      return;
+    }
+
     case "membership.homes_hidden": {
       const userId = String(payload.userId);
       // They may have paid, or started to close their account, since.
@@ -658,8 +732,11 @@ async function reportEvent(
     measure: ReportMeasure | null;
     ground: string | null;
     decision: string | null;
+    by_team: boolean;
   }>(sql`
-    select c.reporter_email, c.category, c.reported_id, c.listing_id,
+    select exists (select 1 from users s
+             where s.id = c.reporter_id and s.is_staff) as by_team,
+           c.reporter_email, c.category, c.reported_id, c.listing_id,
            c.measure, c.ground, c.decision,
            p.display_name as reported_name, l.title as home_title
     from content_reports c
@@ -725,6 +802,8 @@ async function reportEvent(
       }),
     });
   }
+  // A case we opened ourselves has nobody else to tell.
+  if (report.by_team) return;
   await sendTemplate(ctx, {
     dedupeKey: key("report_outcome", "reporter"),
     to: reporter,

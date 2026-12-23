@@ -3,6 +3,8 @@ import {
   contentReports,
   emailDeliveries,
   exchanges,
+  homeCheckPhotos,
+  homeChecks,
   identityVerifications,
   listingPhotos,
   listings,
@@ -116,6 +118,8 @@ describe("erasing closed accounts", () => {
         "content_reports.reported_id",
         "content_reports.reporter_id",
         "conversation_participants.user_id",
+        // Of the staff member who answered.
+        "home_checks.decided_by",
         "exchange_events.actor_id",
         "exchange_offers.proposer_id",
         "exchanges.cancelled_by",
@@ -133,6 +137,7 @@ describe("erasing closed accounts", () => {
       [
         // Deleted, but the stays of an emptied home are kept.
         "calendar_entries.listing_id",
+        "home_checks.listing_id",
         "listing_photos.listing_id",
         // Kept.
         "content_reports.listing_id",
@@ -218,6 +223,19 @@ describe("erasing closed accounts", () => {
     const unused = await createListing(leaving.id);
     await addPhoto(home.id);
     await db
+      .update(listings)
+      .set({ verifiedAt: NOW })
+      .where(eq(listings.id, home.id));
+    const [check] = await db
+      .insert(homeChecks)
+      .values({ listingId: home.id, status: "verified", code: "ACDEFH" })
+      .returning({ id: homeChecks.id });
+    await db.insert(homeCheckPhotos).values({
+      checkId: check!.id,
+      kind: "door",
+      image: Buffer.from("photo"),
+    });
+    await db
       .insert(userPrivate)
       .values({ userId: leaving.id, phone: "+40700000000" });
     await db.insert(sessions).values({
@@ -267,7 +285,20 @@ describe("erasing closed accounts", () => {
       streetAddress: null,
       latitude: null,
       longitude: null,
+      verifiedAt: null,
     });
+    expect(
+      await db
+        .select()
+        .from(homeChecks)
+        .where(eq(homeChecks.listingId, home.id)),
+    ).toEqual([]);
+    expect(
+      await db
+        .select({ id: homeCheckPhotos.id })
+        .from(homeCheckPhotos)
+        .where(eq(homeCheckPhotos.checkId, check!.id)),
+    ).toEqual([]);
     for (const table of [userProfiles, userPrivate, sessions]) {
       expect(
         await db.select().from(table).where(eq(table.userId, leaving.id)),

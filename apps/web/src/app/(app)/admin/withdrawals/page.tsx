@@ -5,8 +5,8 @@ import {
 } from "@swapyx/billing";
 import { getDb } from "@swapyx/db";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Panel } from "@/components/account/ui";
+import { adminPage, adminTitle, Nothing } from "@/components/admin/ui";
 import { datesIn } from "@/lib/dates";
 import { requireStaff } from "@/modules/auth/server";
 import { formatPrice } from "@/modules/billing";
@@ -48,28 +48,14 @@ export default async function WithdrawalsPage() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 lg:pt-12">
-      <h1 className="text-3xl font-bold tracking-[-0.025em] sm:text-4xl">
-        Withdrawals
-      </h1>
+    <main className={adminPage}>
+      <h1 className={adminTitle}>Withdrawals</h1>
       <p className="mt-2 max-w-[62ch] text-muted-foreground">
         Members who withdrew from a purchase in their own words. The money has
         to go back within 14 days. Those who picked the purchase themselves are
         handled without you.
       </p>
-      <p className="mt-2 text-sm">
-        <Link
-          href="/admin/reports"
-          className="font-medium text-primary hover:underline"
-        >
-          Reports
-        </Link>
-      </p>
-      {open.length === 0 && (
-        <p className="mt-6 rounded-2xl border border-dashed bg-card px-5 py-12 text-center text-muted-foreground">
-          Nothing waits for you.
-        </p>
-      )}
+      {open.length === 0 && <Nothing>Nothing waits for you.</Nothing>}
       <div className="mt-6 space-y-6">
         {open.map((one) => (
           <Panel

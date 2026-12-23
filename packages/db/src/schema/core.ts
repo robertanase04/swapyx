@@ -57,6 +57,10 @@ const tsvector = customType<{ data: string; driverData: string }>({
   dataType: () => "tsvector",
 });
 
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
 /** Amenity words (listings.amenities) are listed in @swapyx/validation. */
 
 // ── Listings ────────────────────────────────────────────────────────────
@@ -144,6 +148,9 @@ export const listings = pgTable(
     moderationHiddenAt: timestamp("moderation_hidden_at", {
       withTimezone: true,
     }),
+    /** Since when the home is verified (see homeChecks); null once it moves
+     *  or we take it back. */
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
     /** Bumped on every edit, so two tabs editing at once can't overwrite
      *  each other: an update must name the version it started from. */
     version: integer().notNull().default(1),
@@ -230,6 +237,78 @@ export const listingPhotos = pgTable(
     check("listing_photos_position", sql`${t.position} >= 0`),
     check("listing_photos_size", sql`${t.width} > 0 and ${t.height} > 0`),
   ],
+);
+
+// ── Checks of homes ─────────────────────────────────────────────────────
+
+export const homeCheckStatus = pgEnum("home_check_status", [
+  /** The owner has a code and hasn't sent photos with it yet. */
+  "started",
+  "submitted",
+  "verified",
+  "rejected",
+  /** Withdrawn, replaced, or the home moved. */
+  "ended",
+  /** Verified once, then taken back by us. */
+  "revoked",
+]);
+
+/**
+ * A check that a home is real and its owner can get into it: they take
+ * photos there with a code we gave them, and a person at Swapyx compares
+ * those with the listing.
+ */
+export const homeChecks = pgTable(
+  "home_checks",
+  {
+    id: id(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    status: homeCheckStatus().notNull().default("started"),
+    code: text().notNull(),
+    /** From the pin to where the owner's phone said it was; null if they
+     *  didn't share it. The place itself is never stored. */
+    distanceM: integer("distance_m"),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    /** Why not, or why it was taken back; the owner reads it. */
+    reason: text(),
+    decidedBy: uuid("decided_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("home_checks_listing_idx").on(t.listingId, t.createdAt.desc()),
+    uniqueIndex("home_checks_one_open_idx")
+      .on(t.listingId)
+      .where(sql`${t.status} in ('started', 'submitted')`),
+    index("home_checks_waiting_idx")
+      .on(t.submittedAt)
+      .where(sql`${t.status} = 'submitted'`),
+  ],
+);
+
+/**
+ * The photos of a check. Here and not in the photo storage, which is public;
+ * they are deleted as soon as the check is decided or ends.
+ */
+export const homeCheckPhotos = pgTable(
+  "home_check_photos",
+  {
+    id: id(),
+    checkId: uuid("check_id")
+      .notNull()
+      .references(() => homeChecks.id, { onDelete: "cascade" }),
+    /** Word from HOME_CHECK_PHOTOS in @swapyx/validation. */
+    kind: text().notNull(),
+    /** WebP, without the metadata cameras add. */
+    image: bytea().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("home_check_photos_kind_idx").on(t.checkId, t.kind)],
 );
 
 // ── Exchanges ───────────────────────────────────────────────────────────

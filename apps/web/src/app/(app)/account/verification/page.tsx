@@ -1,22 +1,28 @@
 import {
   BadgeCheck,
   Check,
-  Lock,
   ShieldCheck,
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { getKnown } from "@/lib/known-server";
 import { cn } from "cn";
 import {
   IdentityCheck,
   type IdentityStage,
 } from "@/components/account/identity-check";
-import { AccountHeading, Panel, Pill } from "@/components/account/ui";
+import {
+  AccountHeading,
+  actionClass,
+  Panel,
+  Pill,
+} from "@/components/account/ui";
 import { getVerification, type CheckStatus } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
+import { verifyPath } from "@/modules/hosting";
 import { datesIn } from "@/lib/dates";
 import { getIdentityCheck, identityIsOn } from "@/modules/identity/server";
 
@@ -25,8 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("verification")} · Swapyx` };
 }
 
-type StepStatus =
-  "verified" | "pending" | "rejected" | "todo" | "locked" | "optional";
+type StepStatus = "verified" | "pending" | "rejected" | "todo" | "optional";
 
 const status: Record<
   StepStatus,
@@ -53,11 +58,6 @@ const status: Record<
     tone: "accent",
     dot: "bg-accent text-ink",
   },
-  locked: {
-    tone: "neutral",
-    icon: Lock,
-    dot: "bg-secondary text-muted-foreground",
-  },
   optional: {
     tone: "neutral",
     dot: "bg-secondary text-muted-foreground",
@@ -72,12 +72,14 @@ const stepStatus = (check: CheckStatus, otherwise: StepStatus): StepStatus =>
 export default async function VerificationPage() {
   const member = await requireMember("/account/verification");
   const t = await getTranslations("verification");
+  const tHome = await getTranslations("homeCheck");
+  const editor = await getTranslations("editor");
   const known = await getKnown();
   const sections = await getTranslations("account");
   // First, so that a result that just arrived shows below.
   const check = await getIdentityCheck(member.id);
   const canStart = identityIsOn();
-  const { email, phone, identity, address, linkedin } = await getVerification(
+  const { email, phone, identity, home, linkedin } = await getVerification(
     member.id,
   );
   const hasPhotos =
@@ -99,7 +101,7 @@ export default async function VerificationPage() {
               : "unfinished";
   const idChecked = identity.status === "verified";
   const current = idChecked
-    ? address.status === "verified"
+    ? home.status === "verified"
       ? 2
       : 1
     : email.verified && phone.verified
@@ -137,10 +139,10 @@ export default async function VerificationPage() {
           : stepStatus(identity.status, "todo"),
     },
     {
-      id: "address",
+      id: "home",
       label: t("address"),
       detail: t("addressBody"),
-      status: stepStatus(address.status, idChecked ? "todo" : "locked"),
+      status: stepStatus(home.status, "todo"),
     },
     {
       id: "linkedin",
@@ -231,6 +233,18 @@ export default async function VerificationPage() {
                       stage={stage}
                       photosUntil={photosUntil}
                     />
+                  )}
+                  {step.id === "home" && home.status !== "verified" && (
+                    <Link
+                      href={
+                        home.listingId
+                          ? verifyPath(home.listingId)
+                          : "/homes/new"
+                      }
+                      className={actionClass("outline", "mt-3")}
+                    >
+                      {home.listingId ? tHome("title") : editor("newTitle")}
+                    </Link>
                   )}
                 </div>
               </li>
