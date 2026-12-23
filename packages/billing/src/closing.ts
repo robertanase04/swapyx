@@ -1,18 +1,28 @@
 import { inTransaction } from "@swapyx/core";
 import { subscriptions, users } from "@swapyx/db";
-import { and, eq, isNotNull, lte, ne, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  lte,
+  ne,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import type { Billing } from "./checkout";
 import { syncSubscription } from "./sync";
 
 /**
- * Makes sure a member who closes their account isn't charged again. While
- * they can still change their mind the subscription only stops renewing;
- * once that time is over it is cancelled. One whose last payment failed is
- * cancelled at once, because Stripe would keep trying the card.
+ * Makes sure a member who closes their account, or whom we suspended, isn't
+ * charged again: a suspended one can't sign in to cancel. The subscription
+ * stops renewing, and is cancelled once the time to come back after closing
+ * is over. One whose last payment failed is cancelled at once, because
+ * Stripe would keep trying the card.
  *
  * Coming back doesn't turn renewing on again: that is the member's choice.
- * Runs when an account starts to close and again from the scheduled jobs, so
- * a failure is only a delay. Returns how many it changed.
+ * Runs when an account starts to close or is suspended, and again from the
+ * scheduled jobs, so a failure is only a delay. Returns how many it changed.
  */
 export async function stopClosedSubscriptions(
   { db, stripe }: Billing,
@@ -20,7 +30,7 @@ export async function stopClosedSubscriptions(
   now: Date = new Date(),
 ): Promise<number> {
   const live = [
-    eq(users.status, "pending_deletion"),
+    inArray(users.status, ["pending_deletion", "suspended"]),
     isNotNull(subscriptions.stripeCustomerId),
     isNotNull(subscriptions.stripeSubscriptionId),
     ne(subscriptions.status, "canceled"),
@@ -56,7 +66,8 @@ export async function stopClosedSubscriptions(
       await sync();
       const [row] = await find(found.userId);
       if (!row) continue;
-      if (row.status === "past_due" || row.deleteAfter! <= now) {
+      const over = row.deleteAfter !== null && row.deleteAfter <= now;
+      if (row.status === "past_due" || over) {
         await stripe.subscriptions.cancel(subscriptionId);
       } else {
         await stripe.subscriptions.update(subscriptionId, {

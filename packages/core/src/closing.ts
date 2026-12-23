@@ -21,21 +21,23 @@ type OpenSwap = {
   id: string;
   user_id: string;
   is_host: boolean;
+  suspended: boolean;
   status: "requested" | "confirmed";
 };
 
 /** Open requests and agreed stays nobody has started. */
 async function openSwaps(
   db: Executor,
-  /** Null for every account that is closing. */
+  /** Null for every account that is closing or suspended. */
   userId: string | null,
   today: string,
 ): Promise<OpenSwap[]> {
   const { rows } = await db.execute<OpenSwap>(sql`
-    select e.id, u.id as user_id, e.host_id = u.id as is_host, e.status
+    select e.id, u.id as user_id, e.host_id = u.id as is_host, e.status,
+           u.status = 'suspended' as suspended
     from users u
     join exchanges e on u.id in (e.host_id, e.requester_id)
-    where ${userId === null ? sql`u.status = 'pending_deletion'` : sql`u.id = ${userId}::uuid`}
+    where ${userId === null ? sql`u.status in ('pending_deletion', 'suspended')` : sql`u.id = ${userId}::uuid`}
       and (e.status = 'requested' or (e.status = 'confirmed' and not exists (
         select 1 from calendar_entries c
         where c.exchange_id = e.id and c.check_in <= ${today}::date
@@ -87,8 +89,8 @@ export async function closeAccount(
 }
 
 /**
- * Cancels agreed stays and closes requests of accounts that are closing. A
- * stay that has started goes on. Runs when an account starts to close and
+ * Cancels agreed stays and closes requests of accounts that are closing or
+ * suspended. A stay that has started goes on. Runs when that happens and
  * again from the scheduled jobs, for what was left or came in between.
  */
 export async function endSwapsOfClosingAccounts(
@@ -105,7 +107,10 @@ export async function endSwapsOfClosingAccounts(
         await cancelExchange(db, {
           exchangeId,
           actorId: swap.user_id,
-          reason: "They are closing their Swapyx account.",
+          // The other member reads this: not that they were suspended.
+          reason: swap.suspended
+            ? "Their Swapyx account is no longer active."
+            : "They are closing their Swapyx account.",
           today,
         });
       } else if (swap.is_host) {

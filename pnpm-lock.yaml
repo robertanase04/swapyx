@@ -491,6 +491,9 @@ importers:
       '@swapyx/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@swapyx/validation':
+        specifier: workspace:*
+        version: link:../validation
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@electric-sql/pglite@0.6.3)(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1)

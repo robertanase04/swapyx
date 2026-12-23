@@ -392,7 +392,8 @@
     "photoOf": "{number} de {total}",
     "closePhotos": "Cerrar las fotos",
     "previousPhoto": "Foto anterior",
-    "nextPhoto": "Foto siguiente"
+    "nextPhoto": "Foto siguiente",
+    "report": "Denunciar esta casa o a su anfitrión"
   },
   "request": {
     "title": "Pide una estancia a {name}",
@@ -961,7 +962,8 @@
     "itemTodo": ", pendiente",
     "another": "Añadir otra casa",
     "firstTitle": "Tu casa te abre las puertas de las demás",
-    "firstBody": "Añádela para intercambiar directamente con otros miembros, o recibe huéspedes a cambio de puntos y úsalos donde quieras. Empieza como borrador que solo ves tú."
+    "firstBody": "Añádela para intercambiar directamente con otros miembros, o recibe huéspedes a cambio de puntos y úsalos donde quieras. Empieza como borrador que solo ves tú.",
+    "hiddenByUs": "Oculta por Swapyx tras un aviso"
   },
   "editor": {
     "metaTitle": "Editar tu casa",
@@ -1184,7 +1186,10 @@
     "removeWarning": "Su página, sus fotos y su calendario desaparecen para siempre. Las estancias y reseñas anteriores quedan en tu historial. Si solo necesitas un descanso, ponla en pausa.",
     "keep": "Mantenerla",
     "remove": "Eliminar",
-    "removing": "Eliminando…"
+    "removing": "Eliminando…",
+    "moderatedTitle": "Hemos ocultado tu casa",
+    "moderatedText": "Alguien la denunció y hemos comprobado que incumple nuestras normas o la ley. Los motivos están en el correo que te enviamos. Puedes seguir editándola, y las estancias acordadas siguen adelante.",
+    "moderatedContact": "¿Ya lo has corregido o crees que nos equivocamos? Escribe a <link>{email}</link>."
   },
   "known": {
     "something_went_wrong_try_again": "Algo ha ido mal. Inténtalo de nuevo.",
@@ -1361,7 +1366,8 @@
     "sign_in_to_accept_the_terms": "Inicia sesión para aceptar las condiciones.",
     "tick_both_boxes_to_continue": "Marca las dos casillas para continuar.",
     "the_terms_have_changed_reload_the_page": "Las condiciones han cambiado. Recarga la página.",
-    "enter_a_number": "Indica un número."
+    "enter_a_number": "Indica un número.",
+    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "Hemos ocultado esta casa tras un aviso, así que no puede ser pública. Escríbenos si crees que es un error."
   },
   "mapControls": {
     "toggleAttribution": "Mostrar u ocultar los créditos del mapa",

@@ -124,6 +124,7 @@
     "body": "{name} ha annullato il vostro scambio confermato. Ci dispiace: sappiamo che avevi fatto dei piani.",
     "pointsBack": "{points, plural, one {# punto è tornato} many {# punti sono tornati} other {# punti sono tornati}} nel tuo portafoglio.",
     "moneyBack": "Ti restituiamo anche i {amount} pagati per i punti di questo soggiorno. Di solito le banche impiegano da 5 a 10 giorni.",
+    "inactiveReason": "Il suo account Swapyx non è più attivo.",
     "closingReason": "Sta chiudendo il suo account Swapyx.",
     "cta": "Trova un’altra casa",
     "footnote": "Se così resti senza un posto dove stare, rispondi a questa email e ti aiuteremo."

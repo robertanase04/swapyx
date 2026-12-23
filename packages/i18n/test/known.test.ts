@@ -29,7 +29,10 @@ const notForMembers = new Set([
   "This call isn't waiting.",
   "This report is already decided.",
   "The Terms need the separate acceptance of the listed clauses.",
+  // In e-mails only: packages/i18n/emails has them.
   "They are closing their Swapyx account.",
+  "Their Swapyx account is no longer active.",
+  "Only the Swapyx team can do this.",
   "Outdated version.",
   "This page link is out of date.",
   "The map needs an area (bbox).",
@@ -99,6 +102,8 @@ describe("known texts", () => {
   it("have a translation for everything written for members", () => {
     const missing = sources
       .flatMap((pattern) => globSync(pattern, { cwd: root }))
+      // Decisions on reports are made by our team, in English.
+      .filter((path) => !path.endsWith("core/src/moderation.ts"))
       .flatMap((path) => textsIn(path).map((text) => ({ path, text })))
       .filter(({ text }) => !notForMembers.has(text))
       .filter(({ text }) => !builtFromParts.test(text))

@@ -15,6 +15,7 @@
     "@swapyx/core": "workspace:*",
     "@swapyx/db": "workspace:*",
     "@swapyx/i18n": "workspace:*",
+    "@swapyx/validation": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "kysely": "0.29.10",
     "use-intl": "^4.16.2",

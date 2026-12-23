@@ -7,6 +7,7 @@ import {
   Check,
   Clock,
   Coins,
+  Flag,
   Languages,
   Laptop,
   MapPin,
@@ -539,6 +540,14 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
                 }
               }
             />
+          )}
+          {!isOwn && (
+            <Link
+              href={`/legal/report?home=${listing.id}`}
+              className="mt-4 inline-flex items-center gap-1.5 px-1 text-sm text-muted-foreground underline-offset-4 hover:underline"
+            >
+              <Flag className="size-3.5" aria-hidden /> {t("report")}
+            </Link>
           )}
         </aside>
       </div>

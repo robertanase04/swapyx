@@ -88,8 +88,11 @@ export async function sendTemplate<T extends TemplateId>(
   if (skip) return { status: "skipped", reason: skip };
 
   const url = (path: string) => new URL(path, ctx.baseUrl).toString();
+  const language = user
+    ? user.locale
+    : (input.to as { locale?: string }).locale;
   const words = wordsIn(
-    user ? user.locale : (input.to as { locale?: string }).locale,
+    "englishOnly" in template && template.englishOnly ? "en" : language,
   );
   const { subject, content } = renderTemplate(
     input.template,

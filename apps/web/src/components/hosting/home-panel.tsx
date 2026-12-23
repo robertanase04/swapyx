@@ -12,10 +12,12 @@ import { coverFor } from "@/modules/search";
 export function HomeStatusPill({
   status,
   hiddenByMembership,
+  hiddenByUs,
   className,
 }: {
   status: "draft" | "published" | "paused" | "archived";
   hiddenByMembership: boolean;
+  hiddenByUs: boolean;
   className?: string;
 }) {
   const t = useTranslations("homePanel");
@@ -24,7 +26,7 @@ export function HomeStatusPill({
       tone={status === "published" ? "good" : "neutral"}
       className={className}
     >
-      {t(hiddenByMembership ? "hidden" : status)}
+      {t(hiddenByUs ? "hiddenByUs" : hiddenByMembership ? "hidden" : status)}
     </Pill>
   );
 }
@@ -57,6 +59,7 @@ export function HomePanel({ home }: { home: Home }) {
         <HomeStatusPill
           status={home.status}
           hiddenByMembership={home.membership_paused_at !== null}
+          hiddenByUs={home.moderation_hidden_at !== null}
         />
         <h2
           id={`home-${home.id}`}

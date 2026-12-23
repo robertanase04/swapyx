@@ -38,6 +38,7 @@ export default async function EditorLayout({
             status={home.status}
             hiddenByMembership={home.membershipPausedAt !== null}
             className="mt-1.5"
+            hiddenByUs={home.moderationHiddenAt !== null}
           />
         </div>
         <Link

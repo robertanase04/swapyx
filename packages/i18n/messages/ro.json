@@ -392,7 +392,8 @@
     "photoOf": "{number} din {total}",
     "closePhotos": "Închide fotografiile",
     "previousPhoto": "Fotografia anterioară",
-    "nextPhoto": "Fotografia următoare"
+    "nextPhoto": "Fotografia următoare",
+    "report": "Raportează casa sau gazda"
   },
   "request": {
     "title": "Cere un sejur la {name}",
@@ -961,7 +962,8 @@
     "itemTodo": ", de făcut",
     "another": "Adaugă încă o casă",
     "firstTitle": "Casa ta le deschide pe celelalte",
-    "firstBody": "Adaug-o ca să faci schimb direct cu alți membri sau primește oaspeți pentru puncte și folosește-le oriunde. Începe ca ciornă, pe care o vezi doar tu."
+    "firstBody": "Adaug-o ca să faci schimb direct cu alți membri sau primește oaspeți pentru puncte și folosește-le oriunde. Începe ca ciornă, pe care o vezi doar tu.",
+    "hiddenByUs": "Ascunsă de Swapyx în urma unei sesizări"
   },
   "editor": {
     "metaTitle": "Editează-ți casa",
@@ -1184,7 +1186,10 @@
     "removeWarning": "Pagina, pozele și calendarul dispar definitiv. Sejururile și recenziile din trecut rămân în istoric. Dacă vrei doar o pauză, pune-o pe pauză.",
     "keep": "Păstreaz-o",
     "remove": "Șterge",
-    "removing": "Se șterge…"
+    "removing": "Se șterge…",
+    "moderatedTitle": "Ți-am ascuns casa",
+    "moderatedText": "Cineva a raportat-o, iar noi am constatat că încalcă regulile noastre sau legea. Motivele sunt în e-mailul pe care ți l-am trimis. O poți modifica în continuare, iar sejururile stabilite rămân valabile.",
+    "moderatedContact": "Ai corectat sau crezi că greșim? Scrie-ne la <link>{email}</link>."
   },
   "known": {
     "something_went_wrong_try_again": "Ceva nu a mers. Încearcă din nou.",
@@ -1361,7 +1366,8 @@
     "sign_in_to_accept_the_terms": "Intră în cont ca să accepți termenii.",
     "tick_both_boxes_to_continue": "Bifează ambele casete ca să continui.",
     "the_terms_have_changed_reload_the_page": "Termenii s-au schimbat. Reîncarcă pagina.",
-    "enter_a_number": "Scrie un număr."
+    "enter_a_number": "Scrie un număr.",
+    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "Am ascuns casa în urma unei sesizări, așa că nu poate fi publică. Scrie-ne dacă crezi că e o greșeală."
   },
   "mapControls": {
     "toggleAttribution": "Arată sau ascunde sursele hărții",

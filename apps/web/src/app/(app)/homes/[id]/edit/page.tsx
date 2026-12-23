@@ -23,6 +23,7 @@ import {
   photosEnabled,
   previewCard,
 } from "@/modules/hosting/server";
+import { operator } from "@/modules/legal";
 
 export default async function EditorOverview({
   params,
@@ -69,6 +70,28 @@ export default async function EditorOverview({
                 {t("findWhere")}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
+            </>
+          ) : home.moderationHiddenAt ? (
+            <>
+              <h2 className="text-3xl font-bold tracking-tight">
+                {t("moderatedTitle")}
+              </h2>
+              <p className="mt-2 max-w-[46ch] text-white/75">
+                {t("moderatedText")}
+              </p>
+              <p className="mt-3 max-w-[46ch] text-white/75">
+                {t.rich("moderatedContact", {
+                  email: operator.legalEmail,
+                  link: (words) => (
+                    <a
+                      href={`mailto:${operator.legalEmail}`}
+                      className="font-semibold text-white underline underline-offset-2"
+                    >
+                      {words}
+                    </a>
+                  ),
+                })}
+              </p>
             </>
           ) : (
             <>

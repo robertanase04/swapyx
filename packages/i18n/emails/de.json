@@ -124,6 +124,7 @@
     "body": "{name} hat euren bestätigten Tausch storniert. Das tut uns leid: Wir wissen, dass Pläne daran hingen.",
     "pointsBack": "{points, plural, one {# Punkt ist} other {# Punkte sind}} wieder in deinem Guthaben.",
     "moneyBack": "Wir erstatten dir auch die {amount}, die du für Punkte für diesen Aufenthalt bezahlt hast. Banken brauchen meist 5 bis 10 Tage.",
+    "inactiveReason": "Das Swapyx-Konto ist nicht mehr aktiv.",
     "closingReason": "Das Swapyx-Konto wird geschlossen.",
     "cta": "Andere Unterkunft finden",
     "footnote": "Wenn du dadurch keine Unterkunft hast, antworte auf diese E-Mail und wir helfen dir."

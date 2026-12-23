@@ -5,9 +5,14 @@ import {
   type OutboxEvent,
   type OutboxTopic,
 } from "@swapyx/core";
+import {
+  reportCategoryLabels,
+  type ReportCategory,
+  type ReportMeasure,
+} from "@swapyx/validation";
 import { sql } from "drizzle-orm";
 import type { Recipient } from "./preferences";
-import { sendToUser, type MailContext } from "./send";
+import { sendTemplate, sendToUser, type MailContext } from "./send";
 import type { SwapData } from "./templates";
 
 /**
@@ -513,6 +518,12 @@ export async function handleEvent(
       return;
     }
 
+    case "report.received":
+    case "report.decided":
+    case "report.lifted":
+      await reportEvent(ctx, topic, String(payload.reportId), key);
+      return;
+
     case "account.closing": {
       const userId = String(payload.userId);
       const { rows } = await ctx.db.execute<{
@@ -541,6 +552,100 @@ export async function handleEvent(
     default:
       return;
   }
+}
+
+async function reportEvent(
+  ctx: MailContext,
+  topic: "report.received" | "report.decided" | "report.lifted",
+  reportId: string,
+  key: (template: string, to: string) => string,
+) {
+  const { rows } = await ctx.db.execute<{
+    reporter_email: string;
+    category: ReportCategory;
+    reported_id: string | null;
+    reported_name: string | null;
+    listing_id: string | null;
+    home_title: string | null;
+    measure: ReportMeasure | null;
+    ground: string | null;
+    decision: string | null;
+  }>(sql`
+    select c.reporter_email, c.category, c.reported_id, c.listing_id,
+           c.measure, c.ground, c.decision,
+           p.display_name as reported_name, l.title as home_title
+    from content_reports c
+    left join user_profiles p on p.user_id = c.reported_id
+    left join listings l on l.id = c.listing_id
+    where c.id = ${reportId}::uuid
+  `);
+  const report = rows[0];
+  if (!report) return;
+  const { measure, reported_id: reportedId } = report;
+  const reporter = { email: report.reporter_email };
+
+  if (topic === "report.received") {
+    // First, so that a bad reporter address can't hold it up.
+    await sendTemplate(ctx, {
+      dedupeKey: key("report_new", "operator"),
+      to: { email: ctx.operatorEmail },
+      template: "report_new",
+      data: {
+        reportId,
+        category: reportCategoryLabels[report.category],
+        about: report.reported_name ?? "something on Swapyx",
+        urgent: report.category === "safety_risk",
+      },
+    });
+    await sendTemplate(ctx, {
+      dedupeKey: key("report_received", "reporter"),
+      to: reporter,
+      template: "report_received",
+      data: { reportId },
+    });
+    return;
+  }
+
+  if (topic === "report.lifted") {
+    if (!reportedId || !measure) return;
+    await sendToUser(ctx, reportedId, {
+      dedupeKey: key("report_lifted", reportedId),
+      template: "report_lifted",
+      data: (user) => ({
+        recipientName: user.name,
+        measure,
+        home: report.listing_id
+          ? { id: report.listing_id, title: report.home_title || "your home" }
+          : null,
+      }),
+    });
+    return;
+  }
+
+  // Our reasons go to the reported member only: the reporter doesn't learn
+  // what happened to them, nor they who reported them.
+  if (reportedId && measure) {
+    await sendToUser(ctx, reportedId, {
+      dedupeKey: key("report_measure", reportedId),
+      template: "report_measure",
+      data: (user) => ({
+        recipientName: user.name,
+        measure,
+        home: report.home_title || null,
+        ground: report.ground ?? "",
+        decision: report.decision ?? "",
+      }),
+    });
+  }
+  await sendTemplate(ctx, {
+    dedupeKey: key("report_outcome", "reporter"),
+    to: reporter,
+    template: "report_outcome",
+    data: {
+      acted: measure !== null,
+      decision: measure ? "" : (report.decision ?? ""),
+    },
+  });
 }
 
 /**

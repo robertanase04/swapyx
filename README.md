@@ -111,6 +111,18 @@ response and keeps the first answers.
 - `DATABASE_URL` is Neon's pooled connection string in production.
   `DATABASE_URL_UNPOOLED` is the direct one, used only for migrations.
 
+## Reports and the team's screens
+
+Reports from `/legal/report` wait at `/admin/reports`. Only members with staff
+access see it; to everyone else the page doesn't exist. Give access in the
+database, to an account with its own strong password:
+
+```sql
+update users set is_staff = true where email = '…';
+```
+
+Each new report also sends an e-mail to `OPERATOR_EMAIL`.
+
 ## Before the page goes public
 
 - Replace the no-op limiter in `apps/web/src/lib/rate-limit.ts` with a shared

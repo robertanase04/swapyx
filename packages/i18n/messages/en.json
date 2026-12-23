@@ -392,7 +392,8 @@
     "photoOf": "{number} of {total}",
     "closePhotos": "Close the photos",
     "previousPhoto": "Previous photo",
-    "nextPhoto": "Next photo"
+    "nextPhoto": "Next photo",
+    "report": "Report this home or its host"
   },
   "request": {
     "title": "Ask {name} for a stay",
@@ -961,7 +962,8 @@
     "itemTodo": ", to do",
     "another": "Add another home",
     "firstTitle": "Your home opens the others",
-    "firstBody": "List it to swap directly with other members, or host for points and spend them anywhere. It starts as a draft only you can see."
+    "firstBody": "List it to swap directly with other members, or host for points and spend them anywhere. It starts as a draft only you can see.",
+    "hiddenByUs": "Hidden by Swapyx after a report"
   },
   "editor": {
     "metaTitle": "Edit your home",
@@ -1184,7 +1186,10 @@
     "removeWarning": "Its page, photos and calendar go away for good. Past stays and reviews stay in your history. If you only need a break, pause it instead.",
     "keep": "Keep it",
     "remove": "Remove",
-    "removing": "Removing…"
+    "removing": "Removing…",
+    "moderatedTitle": "We hid your home",
+    "moderatedText": "Someone reported it, and we found that it breaks our rules or the law. The reasons are in the e-mail we sent you. You can still edit it, and stays you agreed to go ahead.",
+    "moderatedContact": "Fixed it, or think we're wrong? Write to <link>{email}</link>."
   },
   "known": {
     "something_went_wrong_try_again": "Something went wrong. Try again.",
@@ -1361,7 +1366,8 @@
     "sign_in_to_accept_the_terms": "Sign in to accept the terms.",
     "tick_both_boxes_to_continue": "Tick both boxes to continue.",
     "the_terms_have_changed_reload_the_page": "The terms have changed. Reload the page.",
-    "enter_a_number": "Enter a number."
+    "enter_a_number": "Enter a number.",
+    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "We hid this home after a report, so it can't be public. Write to us if you think that's a mistake."
   },
   "mapControls": {
     "toggleAttribution": "Show or hide map credits",

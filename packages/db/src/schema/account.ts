@@ -63,6 +63,8 @@ export const users = pgTable(
     image: text(),
     twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
     status: accountStatus().notNull().default("active"),
+    /** Works for Swapyx: may open /admin. Only ever set in the database. */
+    isStaff: boolean("is_staff").notNull().default(false),
     deleteAfter: timestamp("delete_after", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

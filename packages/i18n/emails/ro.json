@@ -124,6 +124,7 @@
     "body": "{name} a anulat schimbul vostru confirmat. Ne pare rău: știm că ți-ai făcut planuri în jurul lui.",
     "pointsBack": "{points, plural, one {# punct s-a întors} few {# puncte s-au întors} other {# de puncte s-au întors}} în portofelul tău.",
     "moneyBack": "Îți returnăm și suma de {amount} plătită pentru punctele acestui sejur. De obicei băncile au nevoie de 5 până la 10 zile.",
+    "inactiveReason": "Contul Swapyx nu mai este activ.",
     "closingReason": "Își închide contul Swapyx.",
     "cta": "Găsește altă casă",
     "footnote": "Dacă rămâi fără un loc unde să stai, răspunde la acest e-mail și te ajutăm."

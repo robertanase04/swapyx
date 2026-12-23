@@ -1,9 +1,7 @@
-import { contentReports, legalAcceptances, type Database } from "@swapyx/db";
-import type { ContentReport } from "@swapyx/validation";
+import { legalAcceptances, type Database } from "@swapyx/db";
 import { and, eq, sql } from "drizzle-orm";
 import { DomainError } from "./errors";
-import { enqueue } from "./outbox";
-import { inTransaction, type Executor } from "./tx";
+import type { Executor } from "./tx";
 
 /**
  * Records that a member accepted a document version. Accepting the same
@@ -64,70 +62,6 @@ export async function hasAccepted(
     ) as ok
   `);
   return Boolean(rows[0]?.ok);
-}
-
-/** Stores a DSA notice and queues the acknowledgement to the reporter. */
-export async function submitReport(
-  db: Database,
-  report: ContentReport & { reporterId?: string | null; ip?: string | null },
-): Promise<{ id: string }> {
-  return inTransaction(db, async (tx) => {
-    const [row] = await tx
-      .insert(contentReports)
-      .values({
-        reporterId: report.reporterId ?? null,
-        reporterName: report.reporterName,
-        reporterEmail: report.reporterEmail,
-        category: report.category,
-        targetUrl: report.targetUrl,
-        explanation: report.explanation,
-        goodFaith: report.goodFaith,
-        ip: report.ip ?? null,
-      })
-      .returning({ id: contentReports.id });
-    await enqueue(tx, "report.received", { reportId: row!.id });
-    return { id: row!.id };
-  });
-}
-
-/**
- * Records our decision on a report. The reporter is told, and so is the
- * member whose content it was if we acted (the statement of reasons).
- */
-export async function decideReport(
-  db: Database,
-  input: {
-    reportId: string;
-    outcome: "actioned" | "no_action";
-    decision: string;
-  },
-): Promise<void> {
-  if (input.decision.trim().length < 10) {
-    throw new DomainError("INVALID", "Explain the decision.");
-  }
-  await inTransaction(db, async (tx) => {
-    const updated = await tx
-      .update(contentReports)
-      .set({
-        status: input.outcome,
-        decision: input.decision.trim(),
-        decidedAt: sql`now()`,
-      })
-      .where(
-        and(
-          eq(contentReports.id, input.reportId),
-          sql`${contentReports.status} in ('received', 'reviewing')`,
-        ),
-      )
-      .returning({ id: contentReports.id });
-    if (updated.length === 0) {
-      throw new DomainError("STATE_CHANGED", "This report is already decided.");
-    }
-    await enqueue(tx, "report.decided", {
-      reportId: input.reportId,
-      outcome: input.outcome,
-    });
-  });
 }
 
 /**

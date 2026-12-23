@@ -169,8 +169,8 @@ const sections: LegalSection[] = [
       <p>
         If you see something that breaks these guidelines or the law, use the{" "}
         <Link href="/legal/report">report form</Link> or the report link on a
-        profile, listing or message. Reports are confidential: we do not tell
-        the reported member who reported them, unless the law requires it.
+        home or in a conversation. Reports are confidential: we do not tell the
+        reported member who reported them, unless the law requires it.
       </p>
     ),
   },

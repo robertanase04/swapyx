@@ -20,6 +20,7 @@ export type OutboxTopic =
   | "review.responded"
   | "report.received"
   | "report.decided"
+  | "report.lifted"
   | "identity.decided"
   | "membership.homes_hidden"
   | "account.closing";

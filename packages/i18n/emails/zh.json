@@ -124,6 +124,7 @@
     "body": "{name} 取消了你们已确认的换房。很抱歉，我们知道你已为此做了安排。",
     "pointsBack": "{points, plural, other {# 积分已}}退回你的钱包。",
     "moneyBack": "我们也会退还你为此次住宿购买积分所付的 {amount}。银行通常需要 5 至 10 天。",
+    "inactiveReason": "对方的 Swapyx 账户已不再有效。",
     "closingReason": "对方正在注销 Swapyx 账户。",
     "cta": "寻找其他房源",
     "footnote": "如果你因此没有住处，请回复此邮件，我们会提供帮助。"

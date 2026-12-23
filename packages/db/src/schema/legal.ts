@@ -10,9 +10,10 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { REPORT_CATEGORIES } from "@swapyx/validation";
+import { REPORT_CATEGORIES, REPORT_MEASURES } from "@swapyx/validation";
 import { v7 as uuidv7 } from "uuid";
 import { users } from "./account";
+import { conversations, listings } from "./core";
 
 /**
  * Proof of what each member agreed to, and reports about content (DSA
@@ -57,6 +58,9 @@ export const reportStatus = pgEnum("report_status", [
   "no_action",
 ]);
 
+/** What we did about it, from the mildest to the hardest. */
+export const reportMeasure = pgEnum("report_measure", REPORT_MEASURES);
+
 export const contentReports = pgTable(
   "content_reports",
   {
@@ -69,12 +73,33 @@ export const contentReports = pgTable(
     reporterEmail: text("reporter_email").notNull(),
     category: reportCategory().notNull(),
     targetUrl: text("target_url").notNull(),
+    /** Read from targetUrl; null when it points to nothing we know. The
+     *  conversation only if the reporter takes part in it. */
+    reportedId: uuid("reported_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    listingId: uuid("listing_id").references(() => listings.id, {
+      onDelete: "set null",
+    }),
+    conversationId: uuid("conversation_id").references(() => conversations.id, {
+      onDelete: "set null",
+    }),
     explanation: text().notNull(),
     goodFaith: boolean("good_faith").notNull(),
     status: reportStatus().notNull().default("received"),
-    /** Sent to the reporter, and as a statement of reasons if we acted. */
+    /** Null unless we acted. */
+    measure: reportMeasure(),
+    /** The rule or law broken, if we acted. */
+    ground: text(),
+    /** Our reasons. If we acted they go to the reported member (DSA art.
+     *  17), and otherwise to the reporter: never to both. */
     decision: text(),
+    decidedBy: uuid("decided_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
     decidedAt: timestamp("decided_at", { withTimezone: true }),
+    /** When we took the measure back, such as after a complaint. */
+    liftedAt: timestamp("lifted_at", { withTimezone: true }),
     ip: text(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -84,6 +109,11 @@ export const contentReports = pgTable(
     index("content_reports_open_idx")
       .on(t.createdAt)
       .where(sql`${t.status} in ('received', 'reviewing')`),
+    index("content_reports_reported_idx").on(t.reportedId, t.createdAt.desc()),
+    check(
+      "content_reports_measure",
+      sql`(${t.status} = 'actioned') = (${t.measure} is not null)`,
+    ),
     check("content_reports_good_faith", sql`${t.goodFaith}`),
     check(
       "content_reports_decided",

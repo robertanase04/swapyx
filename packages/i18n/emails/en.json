@@ -124,6 +124,7 @@
     "body": "{name} cancelled your confirmed swap. We're sorry: we know plans were made around it.",
     "pointsBack": "{points, plural, one {# point is} other {# points are}} back in your wallet.",
     "moneyBack": "We're also returning the {amount} you paid for points for this stay. Banks usually take 5 to 10 days.",
+    "inactiveReason": "Their Swapyx account is no longer active.",
     "closingReason": "They are closing their Swapyx account.",
     "cta": "Find another home",
     "footnote": "If this leaves you without a place to stay, reply to this e-mail and we'll help."

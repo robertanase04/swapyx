@@ -37,7 +37,15 @@ export async function generateMetadata(): Promise<Metadata> {
 type Contacts = Awaited<ReturnType<typeof getContactsFor>>;
 
 /** The swap the conversation is about, with everything to do about it. */
-function SwapPanel({ swap, contacts }: { swap: Swap; contacts: Contacts }) {
+function SwapPanel({
+  swap,
+  contacts,
+  conversationId,
+}: {
+  swap: Swap;
+  contacts: Contacts;
+  conversationId: string;
+}) {
   const { myStay, theirStay } = swap;
   const only = myStay ?? theirStay;
   const t = useTranslations("messages");
@@ -117,7 +125,7 @@ function SwapPanel({ swap, contacts }: { swap: Swap; contacts: Contacts }) {
         </dl>
       )}
       <Link
-        href="/legal/report"
+        href={`/legal/report?conversation=${conversationId}`}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline"
       >
         <Flag className="size-3.5" aria-hidden />{" "}
@@ -186,7 +194,7 @@ export default async function ConversationPage({
           </summary>
           <div className="max-h-[60dvh] overflow-y-auto px-5 pt-3 pb-5">
             <div className="mx-auto max-w-md">
-              <SwapPanel swap={swap} contacts={contacts} />
+              <SwapPanel swap={swap} contacts={contacts} conversationId={id} />
             </div>
           </div>
         </details>
@@ -204,7 +212,7 @@ export default async function ConversationPage({
         aria-label={t("aboutSwap")}
         className="hidden min-h-0 overflow-y-auto border-l p-5 xl:block"
       >
-        <SwapPanel swap={swap} contacts={contacts} />
+        <SwapPanel swap={swap} contacts={contacts} conversationId={id} />
       </aside>
     </main>
   );

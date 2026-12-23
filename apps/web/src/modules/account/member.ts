@@ -22,6 +22,10 @@ export type Member = {
   status: "active" | "suspended" | "pending_deletion";
   deleteAfter: string | null;
   joinedAt: string;
+  /** Works for Swapyx: may open /admin. */
+  isStaff: boolean;
+  /** Reports waiting for a decision; always 0 for anyone but staff. */
+  openReports: number;
   /** Has accepted the Terms now in force. */
   acceptedTerms: boolean;
   name: string;
@@ -49,6 +53,8 @@ export async function loadMember(
     status: Member["status"];
     delete_after: string | null;
     created_at: string;
+    is_staff: boolean;
+    open_reports: number;
     accepted_terms: boolean;
     display_name: string | null;
     locale: string | null;
@@ -58,7 +64,9 @@ export async function loadMember(
     waiting: number;
     unread: number;
   }>(sql`
-    select u.id, u.email, u.status, u.delete_after, u.created_at,
+    select u.id, u.email, u.status, u.delete_after, u.created_at, u.is_staff,
+           case when u.is_staff then (select count(*)::int from content_reports c
+             where c.status in ('received', 'reviewing')) else 0 end as open_reports,
            p.display_name, pref.locale, a.available, a.held,
            exists (select 1 from legal_acceptances t
              where t.user_id = u.id and t.document = 'terms'
@@ -98,6 +106,8 @@ export async function loadMember(
     status: row.status,
     deleteAfter: row.delete_after,
     joinedAt: row.created_at,
+    isStaff: row.is_staff,
+    openReports: row.open_reports,
     acceptedTerms: row.accepted_terms,
     name,
     initials: initialsOf(name),

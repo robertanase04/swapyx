@@ -124,6 +124,7 @@
     "body": "{name} ha cancelado vuestro intercambio confirmado. Lo sentimos: sabemos que había planes hechos.",
     "pointsBack": "{points, plural, one {# punto ha vuelto} many {# puntos han vuelto} other {# puntos han vuelto}} a tu monedero.",
     "moneyBack": "También te devolvemos los {amount} que pagaste por los puntos de esta estancia. Los bancos suelen tardar de 5 a 10 días.",
+    "inactiveReason": "Su cuenta de Swapyx ya no está activa.",
     "closingReason": "Está cerrando su cuenta de Swapyx.",
     "cta": "Buscar otra casa",
     "footnote": "Si te quedas sin alojamiento, responde a este correo y te ayudaremos."
