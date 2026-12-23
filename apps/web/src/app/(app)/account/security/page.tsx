@@ -59,8 +59,15 @@ export default async function SecurityPage() {
 
       <Panel>
         <div className="flex flex-wrap items-center gap-5">
-          <div className="relative flex size-16 items-center justify-center rounded-2xl bg-warning-soft">
-            <ShieldCheck className="size-8 text-warning" aria-hidden />
+          <div
+            className={cn(
+              "relative flex size-16 shrink-0 items-center justify-center rounded-2xl",
+              score === checks.length
+                ? "bg-success-soft text-success"
+                : "bg-warning-soft text-warning",
+            )}
+          >
+            <ShieldCheck className="size-8" aria-hidden />
           </div>
           <div className="flex-1">
             <p className="font-display text-xl font-semibold">
