@@ -38,7 +38,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
     title: "Privacy Policy",
     summary: "What we collect, why, who we share it with and your rights.",
     href: "/legal/privacy",
-    version: "2026-12-22",
+    version: "2026-12-23",
     requiresAcceptance: false,
   },
   cookies: {

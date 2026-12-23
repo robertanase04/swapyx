@@ -1,6 +1,7 @@
 export {
   logTransport,
   memoryTransport,
+  resendTransport,
   transportFromEnv,
   type EmailMessage,
   type EmailTransport,
@@ -42,5 +43,6 @@ export {
   sendReviewReminders,
   sendTripReminders,
 } from "./dispatch";
+export { sendPointsAlarm } from "./points-alarm";
 export { runSteps, scheduledJobs, type JobsResult } from "./jobs";
 export { wordsIn, type Words } from "./words";

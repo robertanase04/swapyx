@@ -15,6 +15,7 @@ import {
   sendReviewReminders,
   sendTripReminders,
 } from "./dispatch";
+import { sendPointsAlarm } from "./points-alarm";
 import { pruneEmailDeliveries, type MailContext } from "./send";
 
 /** What a run did, and the steps that broke and have to be looked at. */
@@ -84,6 +85,7 @@ export function scheduledJobs(
     expiryReminders: () => sendExpiryReminders(ctx, now),
     membershipReminders: async () =>
       membershipRequired ? sendMembershipReminders(ctx, now) : 0,
+    pointsAlarm: () => sendPointsAlarm(ctx, now),
     // Once a day is enough; it's cheap to run every time.
     pruned: () => pruneEmailDeliveries(ctx.db),
   };
