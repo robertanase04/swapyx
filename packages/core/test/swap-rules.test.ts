@@ -6,6 +6,19 @@ import { createListing, createUser, day, db, NOTE, NOW } from "./helpers";
 
 type Rules = Partial<typeof userPreferences.$inferInsert>;
 
+/** One for each home. Search forgives typos, so names made from ids, which
+ *  start alike when made at the same moment, would match each other. */
+const TOWNS = [
+  "Quellmarsch",
+  "Vintorpe",
+  "Ostrabykh",
+  "Zelgouda",
+  "Fjurwick",
+  "Hamblecott",
+  "Pruzdany",
+  "Isquilla",
+];
+
 /** A home whose owner has these rules, in a city of its own. */
 async function hostWith(
   rules: Rules,
@@ -13,7 +26,7 @@ async function hostWith(
 ) {
   const host = await createUser("Host");
   await db.insert(userPreferences).values({ ...rules, userId: host.id });
-  const city = `Town ${host.id}`;
+  const city = TOWNS.pop()!;
   return {
     host,
     city,
@@ -114,7 +127,7 @@ describe("verified members in search", () => {
     const checked = await createUser("Checked");
     const loved = await createUser("Loved");
     await verify(checked.id);
-    const city = `Town ${plain.id}`;
+    const city = TOWNS.pop()!;
     const ids = {
       // The newest of equals would otherwise win.
       checked: (await createListing(checked.id, { city })).id,
