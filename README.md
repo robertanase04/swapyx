@@ -87,12 +87,17 @@ response and keeps the first answers.
 - `DATABASE_URL` is Neon's pooled connection string in production.
   `DATABASE_URL_UNPOOLED` is the direct one, used only for migrations.
 
-## Before the page goes public
+## Limits on the waitlist
 
-- Replace the no-op limiter in `apps/web/src/lib/rate-limit.ts` with a shared
-  store. Nothing is rate limited today.
-- Publish a privacy policy and link it from the form, which collects personal
-  data.
+Production has no migrations beyond the waitlist table, so the limits need none:
+
+- 5 attempts per IP address in 10 minutes, counted in each server instance's
+  memory (`apps/web/src/lib/rate-limit.ts`).
+- 300 new signups in 10 minutes from everyone together, counted in the database
+  (`apps/web/src/modules/waitlist/service.ts`).
+
+The app on `dev` counts in Postgres. Its version replaces these when it goes
+live.
 
 ## Version notes
 

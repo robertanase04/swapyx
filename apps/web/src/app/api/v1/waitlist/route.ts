@@ -1,11 +1,11 @@
 import { waitlistSignupSchema } from "@swapyx/validation";
 import { z } from "zod";
 import { apiError } from "@/lib/api-response";
-import { rateLimiter, rateLimitKey } from "@/lib/rate-limit";
+import { checkRateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { joinWaitlist } from "@/modules/waitlist/server";
 
 export async function POST(request: Request) {
-  const limit = await rateLimiter.check(rateLimitKey(request, "waitlist"));
+  const limit = checkRateLimit(rateLimitKey(request, "waitlist"));
   if (!limit.allowed) {
     return apiError(
       429,
@@ -30,8 +30,22 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { created } = await joinWaitlist(parsed.data);
-    console.info(JSON.stringify({ event: "waitlist.joined", created }));
+    const result = await joinWaitlist(parsed.data);
+    if (result === "too_busy") {
+      console.error(JSON.stringify({ event: "waitlist.too_busy" }));
+      return apiError(
+        429,
+        "rate_limited",
+        "Many people are joining right now. Try again in ten minutes.",
+        { headers: { "Retry-After": "600" } },
+      );
+    }
+    console.info(
+      JSON.stringify({
+        event: "waitlist.joined",
+        created: result === "created",
+      }),
+    );
   } catch (error) {
     // Log the database error code only: the full error contains the signup's
     // personal data as query parameters.

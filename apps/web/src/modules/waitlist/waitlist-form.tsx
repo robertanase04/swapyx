@@ -6,6 +6,7 @@ import {
   type StayLength,
   waitlistSignupSchema,
 } from "@swapyx/validation";
+import Link from "next/link";
 import {
   type ReactNode,
   type SubmitEvent,
@@ -394,13 +395,14 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
                 </Button>
                 <p className="mt-3 text-sm text-muted-foreground">
                   We’ll use your answers to plan the launch and email you about
-                  Swapyx. Nothing else. To be removed, write to{" "}
-                  <a
-                    href="mailto:privacy@swapyx.com"
+                  Swapyx. Nothing else. You can leave the list at any time. See
+                  our{" "}
+                  <Link
+                    href="/legal/privacy"
                     className="font-medium text-primary underline-offset-2 hover:underline"
                   >
-                    privacy@swapyx.com
-                  </a>
+                    Privacy Policy
+                  </Link>
                   .
                 </p>
               </div>

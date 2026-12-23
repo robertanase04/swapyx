@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DeskFacts } from "@/components/landing/desk-facts";
 import { SwapScene } from "@/components/landing/swap-scene";
 import { Wordmark } from "@/components/landing/wordmark";
@@ -131,8 +132,16 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className={`${container} py-8 text-sm text-muted-foreground`}>
-        Swapyx: swap homes, live anywhere
+      <footer
+        className={`${container} flex flex-wrap justify-between gap-x-8 gap-y-2 py-8 text-sm text-muted-foreground`}
+      >
+        <p>Swapyx: swap homes, live anywhere</p>
+        <Link
+          href="/legal/privacy"
+          className="underline-offset-2 hover:text-foreground hover:underline"
+        >
+          Privacy Policy
+        </Link>
       </footer>
     </>
   );
