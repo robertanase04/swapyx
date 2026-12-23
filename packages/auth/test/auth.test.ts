@@ -1,4 +1,10 @@
-import { schema, securityEvents, userProfiles, users } from "@swapyx/db";
+import {
+  schema,
+  securityEvents,
+  userProfiles,
+  users,
+  verifications,
+} from "@swapyx/db";
 import { base32 } from "@better-auth/utils/base32";
 import { createOTP } from "@better-auth/utils/otp";
 import { eq } from "drizzle-orm";
@@ -14,7 +20,7 @@ import {
   vi,
 } from "vitest";
 import { inject } from "vitest";
-import { createAuth, type Mail } from "../src";
+import { createAuth, resetLinkWorks, type Mail } from "../src";
 
 /**
  * Sign-in flows end to end, through the same HTTP handler the site uses,
@@ -107,6 +113,22 @@ async function verifiedMember() {
   await b(`/verify-email?token=${token}`);
   return { address: address.toLowerCase(), b };
 }
+
+/** Asks for a reset and returns the secret from the e-mail. */
+async function askForReset(address: string) {
+  outbox.length = 0;
+  await browser()("/request-password-reset", { email: address });
+  expect(lastMail()).toMatchObject({
+    kind: "reset_password",
+    to: address.toLowerCase(),
+  });
+  const url = new URL(linkIn(lastMail()));
+  expect(url.origin + url.pathname).toBe(`${ORIGIN}/reset-password`);
+  return url.searchParams.get("token")!;
+}
+
+const useReset = (token: string, newPassword: string) =>
+  browser()("/reset-password", { token, newPassword });
 
 describe("e-mail and password", () => {
   it("keeps suspended members out, and says so only with the right password", async () => {
@@ -210,12 +232,7 @@ describe("e-mail and password", () => {
     const { address, b } = await verifiedMember();
     expect((await b("/get-session")).json).not.toBeNull();
 
-    await browser()("/request-password-reset", {
-      email: address,
-      redirectTo: "/reset",
-    });
-    const url = new URL(linkIn(lastMail()));
-    const token = url.pathname.split("/").at(-1)!;
+    const token = await askForReset(address);
     const reset = await browser()("/reset-password", {
       token,
       newPassword: "a brand new passphrase",
@@ -239,6 +256,132 @@ describe("e-mail and password", () => {
         })
       ).status,
     ).toBe(200);
+  });
+
+  it("tells the member that the password changed", async () => {
+    const { address } = await verifiedMember();
+    await useReset(await askForReset(address), "a brand new passphrase");
+    expect(lastMail()).toEqual({
+      kind: "password_changed",
+      to: address,
+      link: `${ORIGIN}/forgot-password`,
+    });
+    const events = await db
+      .select({
+        type: securityEvents.type,
+        userAgent: securityEvents.userAgent,
+      })
+      .from(securityEvents)
+      .innerJoin(users, eq(users.id, securityEvents.userId))
+      .where(eq(users.email, address));
+    expect(events).toContainEqual({
+      type: "password_changed",
+      userAgent: "vitest",
+    });
+  });
+
+  it("lets a reset link work once, and ends the others with it", async () => {
+    const { address } = await verifiedMember();
+    const first = await askForReset(address);
+    const second = await askForReset(address);
+    expect(await resetLinkWorks(db, first)).toBe(true);
+
+    // A refused password doesn't spend the link.
+    expect((await useReset(first, "short")).json?.code).toBe(
+      "PASSWORD_TOO_SHORT",
+    );
+    expect((await useReset(first, "a brand new passphrase")).status).toBe(200);
+    for (const token of [first, second]) {
+      expect(await resetLinkWorks(db, token)).toBe(false);
+      expect((await useReset(token, "someone else's idea")).json?.code).toBe(
+        "INVALID_TOKEN",
+      );
+    }
+  });
+
+  it("refuses a reset link after an hour", async () => {
+    const { address } = await verifiedMember();
+    const token = await askForReset(address);
+    const link = eq(verifications.identifier, `reset-password:${token}`);
+    const [row] = await db.select().from(verifications).where(link);
+    const minutes = (row!.expiresAt.getTime() - Date.now()) / 60_000;
+    expect(minutes).toBeGreaterThan(59);
+    expect(minutes).toBeLessThanOrEqual(60);
+
+    await db
+      .update(verifications)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(link);
+    expect(await resetLinkWorks(db, token)).toBe(false);
+    expect((await useReset(token, "a brand new passphrase")).json?.code).toBe(
+      "INVALID_TOKEN",
+    );
+  });
+
+  it("answers the same for an address without an account", async () => {
+    const { address } = await verifiedMember();
+    const known = await browser()("/request-password-reset", {
+      email: address,
+    });
+    outbox.length = 0;
+    const unknown = await browser()("/request-password-reset", {
+      email: email(),
+    });
+    expect(unknown).toEqual(known);
+    expect(outbox).toHaveLength(0);
+  });
+
+  it("doesn't wait for the reset e-mail, or show that it failed", async () => {
+    const { address } = await verifiedMember();
+    const work: Promise<void>[] = [];
+    let fail = () => {};
+    const slow = createAuth({
+      ...baseConfig,
+      rateLimit: false,
+      sendMail: () =>
+        new Promise((_, reject) => {
+          fail = () => reject(new Error("Provider unavailable (test)"));
+        }),
+      afterResponse: (promise) => work.push(promise),
+    });
+    const answer = await browser(slow)("/request-password-reset", {
+      email: address,
+    });
+    expect(answer.status).toBe(200);
+    expect(work).toHaveLength(1);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fail();
+    await work[0];
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
+  });
+
+  it("sends at most three reset links an hour to one address", async () => {
+    const { address } = await verifiedMember();
+    outbox.length = 0;
+    for (let i = 0; i < 5; i++) {
+      const answer = await browser(auth, `198.51.100.${i}`)(
+        "/request-password-reset",
+        { email: address },
+      );
+      expect(answer.status).toBe(200);
+    }
+    expect(outbox).toHaveLength(3);
+  });
+
+  it("confirms the address of someone who never did", async () => {
+    const address = email();
+    await browser()("/sign-up/email", {
+      email: address,
+      password: PASSWORD,
+      name: "Ana Pop",
+    });
+    await useReset(await askForReset(address), "a brand new passphrase");
+    const signIn = await browser()("/sign-in/email", {
+      email: address,
+      password: "a brand new passphrase",
+    });
+    expect(signIn.status).toBe(200);
   });
 });
 
@@ -419,6 +562,21 @@ describe("the check for bots", () => {
     expect(seen[0]).toMatchObject({ secret: "turnstile-secret" });
   });
 
+  it("covers password resets, which send e-mail to any member", async () => {
+    const { address } = await verifiedMember();
+    outbox.length = 0;
+    const ask = (token?: string) =>
+      browser(
+        guarded,
+        undefined,
+        token ? { "x-captcha-response": token } : {},
+      )("/request-password-reset", { email: address });
+    expect((await ask()).status).toBe(400);
+    expect(outbox).toHaveLength(0);
+    expect((await ask("a-passed-check")).status).toBe(200);
+    expect(outbox).toHaveLength(1);
+  });
+
   it("covers sign-in codes, which open accounts too, but not passwords", async () => {
     const { address } = await verifiedMember();
     const b = browser(guarded);
@@ -525,6 +683,18 @@ describe("sessions", () => {
 });
 
 describe("rate limits", () => {
+  it("slows down asking for password resets from one address", async () => {
+    const limited = createAuth({ ...baseConfig, rateLimit: true });
+    const b = browser(limited, "192.0.2.77");
+    const statuses: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      statuses.push(
+        (await b("/request-password-reset", { email: email() })).status,
+      );
+    }
+    expect(statuses).toEqual([200, 200, 200, 429]);
+  });
+
   it("slows down password guessing from one address", async () => {
     const limited = createAuth({ ...baseConfig, rateLimit: true });
     const { address } = await verifiedMember();

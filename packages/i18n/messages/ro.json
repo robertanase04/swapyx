@@ -59,7 +59,28 @@
     "notMember": "Nu ai cont încă?",
     "createAccount": "Creează un cont",
     "suspended": "Acest cont este suspendat. Scrie-ne dacă ești de părere că e o greșeală.",
-    "wrong": "E-mailul și parola nu se potrivesc."
+    "wrong": "E-mailul și parola nu se potrivesc.",
+    "forgot": "Ai uitat parola?",
+    "passwordChanged": "Parola a fost schimbată. Intră în cont cu cea nouă."
+  },
+  "resetPassword": {
+    "metaTitle": "Ai uitat parola",
+    "title": "Ai uitat parola?",
+    "intro": "Scrie e-mailul contului tău și îți trimitem un link ca să alegi una nouă.",
+    "submit": "Trimite-mi linkul",
+    "sending": "Se trimite…",
+    "backToSignIn": "Înapoi la intrarea în cont",
+    "sentTitle": "Verifică-ți e-mailul",
+    "sentBody": "Dacă <address></address> are un cont Swapyx, primești imediat un link ca să alegi o parolă nouă. E valabil o oră.",
+    "nothingYet": "Nu a venit nimic după câteva minute? Caută în dosarul de spam sau <again>cere din nou</again>.",
+    "chooseTitle": "Alege o parolă nouă",
+    "chooseIntro": "Vei ieși din cont pe toate dispozitivele tale, apoi poți intra cu parola nouă.",
+    "newPassword": "Parolă nouă",
+    "save": "Salvează parola nouă",
+    "saving": "Se salvează…",
+    "failedTitle": "Linkul nu mai este valabil",
+    "failedBody": "Fiecare link merge o singură dată, timp de o oră. Cere unul nou.",
+    "sendNew": "Cere un link nou"
   },
   "signUp": {
     "metaTitle": "Creează-ți contul",

@@ -59,7 +59,28 @@
     "notMember": "Pas encore membre ?",
     "createAccount": "Créer un compte",
     "suspended": "Ce compte est suspendu. Contactez-nous si vous pensez qu’il s’agit d’une erreur.",
-    "wrong": "L’e-mail et le mot de passe ne correspondent pas."
+    "wrong": "L’e-mail et le mot de passe ne correspondent pas.",
+    "forgot": "Mot de passe oublié ?",
+    "passwordChanged": "Votre mot de passe a été modifié. Connectez-vous avec le nouveau."
+  },
+  "resetPassword": {
+    "metaTitle": "Mot de passe oublié",
+    "title": "Mot de passe oublié ?",
+    "intro": "Saisissez l’e-mail de votre compte et nous vous enverrons un lien pour en choisir un nouveau.",
+    "submit": "M’envoyer le lien",
+    "sending": "Envoi…",
+    "backToSignIn": "Retour à la connexion",
+    "sentTitle": "Consultez votre boîte mail",
+    "sentBody": "Si <address></address> a un compte Swapyx, un lien pour choisir un nouveau mot de passe est en route. Il est valable une heure.",
+    "nothingYet": "Rien après quelques minutes ? Regardez dans vos spams ou <again>refaites la demande</again>.",
+    "chooseTitle": "Choisissez un nouveau mot de passe",
+    "chooseIntro": "Votre compte sera déconnecté sur tous vos appareils, puis vous pourrez vous connecter avec le nouveau mot de passe.",
+    "newPassword": "Nouveau mot de passe",
+    "save": "Enregistrer le mot de passe",
+    "saving": "Enregistrement…",
+    "failedTitle": "Ce lien ne fonctionne plus",
+    "failedBody": "Chaque lien fonctionne une seule fois, pendant une heure. Demandez-en un nouveau.",
+    "sendNew": "Recevoir un nouveau lien"
   },
   "signUp": {
     "metaTitle": "Créer votre compte",

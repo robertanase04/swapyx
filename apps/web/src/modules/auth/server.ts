@@ -7,6 +7,7 @@ import { nextCookies } from "better-auth/next-js";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
 import { cache } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import { signUpIsOpen } from "@/lib/email-mode";
@@ -39,6 +40,7 @@ export function getAuth(): Auth {
     secret,
     baseURL: siteUrl(),
     sendMail: sendAccountMail,
+    afterResponse: (work) => after(work),
     signUp: signUpIsOpen(),
     turnstileSecret: turnstileKeys()?.secretKey,
     social: {

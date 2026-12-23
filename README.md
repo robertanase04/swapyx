@@ -167,8 +167,8 @@ Each new report also sends an e-mail to `OPERATOR_EMAIL`.
   published with their drawn cover. `cities.json` holds towns from
   [GeoNames](https://www.geonames.org) (CC BY 4.0, credited in the editor).
 - `packages/auth`: sign-in on Better Auth (e-mail and password, e-mail code,
-  Google, Apple, LinkedIn, passkeys, two-step verification). Sign-up asks
-  for a Cloudflare Turnstile check once its keys are set.
+  Google, Apple, LinkedIn, passkeys, two-step verification). Sign-up and
+  password resets ask for a Cloudflare Turnstile check once its keys are set.
 
 ## Tests
 

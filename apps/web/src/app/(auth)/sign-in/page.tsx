@@ -21,7 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SignInPage({
   searchParams,
 }: PageProps<"/sign-in">) {
-  const next = safeNext((await searchParams).next, "") || null;
+  const query = await searchParams;
+  const next = safeNext(query.next, "") || null;
   if (await getMember()) redirect(next ?? "/explore");
 
   const t = await getTranslations("signIn");
@@ -29,6 +30,14 @@ export default async function SignInPage({
   return (
     <AuthShell scene={listings[0]!.cover}>
       <AuthHeading title={t("title")}>{t("intro")}</AuthHeading>
+      {query.password === "changed" && (
+        <p
+          role="status"
+          className="mt-6 rounded-xl bg-success-soft px-4 py-3 text-sm text-success"
+        >
+          {t("passwordChanged")}
+        </p>
+      )}
       <SignInForm next={next} />
       <p className="mt-8 text-sm text-muted-foreground">
         {t("notMember")}{" "}
