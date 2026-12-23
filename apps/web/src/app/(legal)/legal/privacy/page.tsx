@@ -330,9 +330,12 @@ const sections: LegalSection[] = [
               </td>
             </tr>
             <tr>
-              <td>E-mail delivery provider</td>
-              <td>Sending account and service e-mails</td>
-              <td>Named here before we start using it</td>
+              <td>Resend (Plus Five Five, Inc.)</td>
+              <td>
+                Sending account and service e-mails: your address and what the
+                e-mail says
+              </td>
+              <td>Sent from Ireland; kept in the USA (see section 6)</td>
             </tr>
             <tr>
               <td>Stripe Payments Europe, Limited</td>

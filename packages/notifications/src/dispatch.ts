@@ -585,12 +585,7 @@ async function reportEvent(
   const reporter = { email: report.reporter_email };
 
   if (topic === "report.received") {
-    await sendTemplate(ctx, {
-      dedupeKey: key("report_received", "reporter"),
-      to: reporter,
-      template: "report_received",
-      data: { reportId },
-    });
+    // First, so that a bad reporter address can't hold it up.
     await sendTemplate(ctx, {
       dedupeKey: key("report_new", "operator"),
       to: { email: ctx.operatorEmail },
@@ -601,6 +596,12 @@ async function reportEvent(
         about: report.reported_name ?? "something on Swapyx",
         urgent: report.category === "safety_risk",
       },
+    });
+    await sendTemplate(ctx, {
+      dedupeKey: key("report_received", "reporter"),
+      to: reporter,
+      template: "report_received",
+      data: { reportId },
     });
     return;
   }
@@ -623,6 +624,19 @@ async function reportEvent(
 
   // Our reasons go to the reported member only: the reporter doesn't learn
   // what happened to them, nor they who reported them.
+  if (reportedId && measure) {
+    await sendToUser(ctx, reportedId, {
+      dedupeKey: key("report_measure", reportedId),
+      template: "report_measure",
+      data: (user) => ({
+        recipientName: user.name,
+        measure,
+        home: report.home_title || null,
+        ground: report.ground ?? "",
+        decision: report.decision ?? "",
+      }),
+    });
+  }
   await sendTemplate(ctx, {
     dedupeKey: key("report_outcome", "reporter"),
     to: reporter,
@@ -631,18 +645,6 @@ async function reportEvent(
       acted: measure !== null,
       decision: measure ? "" : (report.decision ?? ""),
     },
-  });
-  if (!reportedId || !measure) return;
-  await sendToUser(ctx, reportedId, {
-    dedupeKey: key("report_measure", reportedId),
-    template: "report_measure",
-    data: (user) => ({
-      recipientName: user.name,
-      measure,
-      home: report.home_title || null,
-      ground: report.ground ?? "",
-      decision: report.decision ?? "",
-    }),
   });
 }
 

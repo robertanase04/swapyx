@@ -39,6 +39,7 @@ import {
   scheduledJobs,
   sendExpiryReminders,
   sendMembershipReminders,
+  sendPointsAlarm,
   sendReviewReminders,
   sendTemplate,
   sendTripReminders,
@@ -642,6 +643,34 @@ describe("scheduled e-mails", () => {
     ]);
   });
 
+  it("warns the operator about too many points, once a month", async () => {
+    // Far more than the homes of the other tests can take.
+    const member = await createUser("Mira", 500_000_000);
+    const operator = "operator@swapyx.test";
+
+    transport.failNext();
+    await expect(sendPointsAlarm(ctx, NOW)).rejects.toThrow("unavailable");
+    expect(await sendPointsAlarm(ctx, NOW)).toBe(1);
+    expect(await sendPointsAlarm(ctx, NOW)).toBe(0);
+    expect(subjects(operator)).toEqual([
+      "Members hold more points than the homes can honour",
+    ]);
+    expect(to(operator)[0]!.text).toContain("because you run Swapyx");
+    expect(await sendPointsAlarm(ctx, new Date("2027-02-01T10:00:00Z"))).toBe(
+      1,
+    );
+
+    // Back within the limit: nothing more is sent.
+    await db
+      .update(users)
+      .set({ status: "suspended" })
+      .where(eq(users.id, member.id));
+    expect(await sendPointsAlarm(ctx, new Date("2027-03-01T10:00:00Z"))).toBe(
+      0,
+    );
+    expect(to(operator)).toHaveLength(2);
+  });
+
   it("tells each side of a report only what is theirs to know", async () => {
     const staff = await createUser("Team");
     await db.update(users).set({ isStaff: true }).where(eq(users.id, staff.id));
@@ -718,6 +747,7 @@ describe("scheduled e-mails", () => {
       "reviewReminders",
       "expiryReminders",
       "membershipReminders",
+      "pointsAlarm",
       "pruned",
     ]);
     const pending = await db.execute<{ n: number }>(

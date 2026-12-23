@@ -2,8 +2,13 @@ export * from "./errors";
 export { inTransaction, type Executor, type Tx } from "./tx";
 export { nightsBetween, toDateString } from "./dates";
 export { HIDDEN, redactContactInfo } from "./contact-filter";
-export { stayPoints, type StayPoints } from "@swapyx/validation";
+export {
+  SERVICE_FEE_PERCENT,
+  stayPoints,
+  type StayPoints,
+} from "@swapyx/validation";
 export * from "./points";
+export * from "./points-coverage";
 export * from "./bonuses";
 export * from "./bookings";
 export * from "./membership";

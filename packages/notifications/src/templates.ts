@@ -135,6 +135,9 @@ const sampleSwap: SwapData = {
   youPay: false,
 };
 
+const POINTS = new Intl.NumberFormat("en-GB");
+const MONTHS = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+
 function define<D>(template: Template<D>): Template<D> {
   return template;
 }
@@ -885,6 +888,57 @@ export const templates = {
         cta: { label: "Keep my account", url: url("/account/privacy") },
       },
     }),
+  }),
+
+  /** To whoever runs Swapyx, not to a member. */
+  points_alarm: define<{
+    points: number;
+    homes: number;
+    monthlyCapacity: number;
+    /** Null when no home has a night to offer for points. */
+    months: number | null;
+    limitMonths: number;
+    feePercent: number;
+  }>({
+    category: "security",
+    reason: "You get this e-mail because you run Swapyx.",
+    sample: {
+      points: 412_000,
+      homes: 24,
+      monthlyCapacity: 98_000,
+      months: 4.2,
+      limitMonths: 3,
+      feePercent: 10,
+    },
+    render: (d) => {
+      const months = d.months === null ? null : MONTHS.format(d.months);
+      return {
+        subject: "Members hold more points than the homes can honour",
+        content: {
+          preheader: months
+            ? `It would take ${months} months of offered nights.`
+            : "No home has a night to offer for points.",
+          heading: "Too many points for the nights on offer",
+          paragraphs: [
+            months
+              ? `Honouring every point would take ${months} months of offered nights. The limit is ${d.limitMonths}.`
+              : "Members hold points, and no public home has a night to offer for them.",
+            `What to do, in this order: raise the service fee from ${d.feePercent}% to 15%, so more points disappear with every stay; then bring in more homes that take points. Members see the fee in the points terms, so those change with it.`,
+            "While this lasts, you get this e-mail once a month.",
+          ],
+          details: [
+            { label: "Points members hold", value: POINTS.format(d.points) },
+            {
+              label: "Points the homes can take in a month",
+              value: POINTS.format(d.monthlyCapacity),
+            },
+            { label: "Homes that take points", value: String(d.homes) },
+          ],
+          footnote:
+            "Each home counts for at most 6 nights a month: most calendars look emptier than they are.",
+        },
+      };
+    },
   }),
 
   // ── Reports ────────────────────────────────────────────────────────

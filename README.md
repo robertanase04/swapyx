@@ -61,6 +61,10 @@ calls it every 20 minutes, as set in `apps/web/vercel.json`.
   to 4,464. On Pro it can run every 5 minutes.
 - A run that failed isn't repeated; the next one picks up what is left. The
   history is on the same page, and the log line is `cron.tick`.
+- **Points alarm:** when honouring all points would take 3 months of offered
+  nights or more, `OPERATOR_EMAIL` gets an e-mail, at most once a calendar
+  month, and the log shows `points.alarm`. The measure is in
+  `packages/core/src/points-coverage.ts`.
 
 ## Layout
 
