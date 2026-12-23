@@ -20,8 +20,9 @@ For anything about your data, write to {privacyEmail}. We have not appointed a d
 | Homes | Description, photos, approximate and exact location, amenities, Wi-Fi speed, calendar, house rules | You |
 | Exchanges | Requests, dates, status history, cancellations and reasons | You and the other Member |
 | Messages | Conversations with other Members, read status | You and the other Member |
-| Points and payments | Points balance and history; your plan; for purchases, what you bought, the amount, date and payment reference, and the name and billing address on the invoice (never your full card number); a code from Stripe that stands for your card, so that a bonus is given once per card | The Platform; you and Stripe, when you pay |
+| Points and payments | Points balance and history; your plan; for purchases, what you bought, the amount, date and payment reference, and the name and billing address on the invoice (never your full card number); a code from Stripe that stands for your card, so that a bonus is given once per card; if you withdraw from a purchase, the name, e-mail and details you gave, and when | The Platform; you and Stripe, when you pay |
 | Verification | The result of an identity check (passed or not, why not, the date, and whether it was done with a selfie or in a video call), and your consent to the selfie check; not the images. See section 7 | You, and Stripe if you do the selfie check |
+| Checks of homes | If you ask us to verify your Home: two photos you take there, how far your phone was from the place on the map (not where it was), and our answer. See section 8 | You |
 | Tax reporting (hosts only, where required) | Full name, date of birth, address, tax identification number, number of stays hosted | You |
 | Security and device | IP address, approximate location derived from it, browser and device type, sign-in times, security events | Your device |
 | Error reports | When something on Swapyx breaks: what went wrong, the page, the browser and device type, the country and the time. Not your name, e-mail or IP address, and not what you typed | Your device and our servers |
@@ -35,6 +36,7 @@ For anything about your data, write to {privacyEmail}. We have not appointed a d
 | Create and run your account, show your profile and Listings, let you request, confirm and manage Exchanges, deliver messages, keep your Points balance | Performing our contract with you (6(1)(b)) |
 | Charge for paid features and keep accounting records | Contract (6(1)(b)); legal obligation under accounting and tax law (6(1)(c)) |
 | Keep the Platform safe: hide contact details in messages before confirmation, detect fraud, spam and account takeover, rate-limit sign-in attempts, verify identity where offered or required | Our and Members' legitimate interest in a safe platform (6(1)(f)) |
+| Check that a Home is real, when its host asks us to | Our and Members' legitimate interest in a safe platform (6(1)(f)) |
 | Find out when something breaks, and fix it | Our and Members' legitimate interest in a site that works (6(1)(f)) |
 | Compare your face in a selfie with the photo on your ID (biometric data) | Your explicit consent (6(1)(a) and 9(2)(a)), asked separately. A video call is the alternative |
 | Handle reports, moderate Content, explain decisions and handle appeals | Legal obligation under the Digital Services Act (6(1)(c)); legitimate interest (6(1)(f)) |
@@ -62,6 +64,8 @@ We also use automated signals to spot spam, fake accounts and fraud. These signa
 ### Our team
 
 When a Member reports a conversation they take part in, the people who handle reports can read that conversation. For any report they see who sent it, who it is about and earlier reports about them. We never tell the reported Member who reported them, unless the law requires it.
+
+The people who verify homes and identities see what that takes: the photos of the check, the Listing with its address, and the name and e-mail of the Member. Those who run Swapyx can also open a Member's account details, homes, Points history and reports, to help them or to keep the Platform safe.
 
 ### Companies that work for us (processors)
 
@@ -113,6 +117,17 @@ You show your ID to a person at Swapyx, who compares it with you by eye. No soft
 
 You can withdraw your consent at any time by deleting the photos in Account › Verification or by writing to us. A check that has already passed stays valid. If the software doesn't accept your photos, you can always ask for the video call, where a person decides.
 
+## Checking your home {#home-check}
+
+You can ask us to verify a Home. It is optional. We give you a code, you write it on paper and take two photos with it, one in a room and one at the front door. A person at Swapyx compares them with your Listing. No software decides.
+
+- Only the people at Swapyx who verify homes see these photos. They are never shown on your Listing. Please keep people and personal papers out of them.
+- We remove the hidden details that cameras add to a photo, such as the place and time.
+- You can let your phone share its location when you send the photos. We work out how far it is from the place on the map, keep that distance and do not store the location.
+- We delete the photos as soon as we answer, or when you take your request back, move the Home or ask to close your account. We keep the answer, its date and, if it is no, the reason.
+
+Members see only that the Home is verified. The legal basis is our and Members' legitimate interest in a safe platform (6(1)(f)).
+
 ## How long we keep it {#retention}
 
 | Data | Kept for |
@@ -120,7 +135,7 @@ You can withdraw your consent at any time by deleting the photos in Account › 
 | Account, profile, Listings, preferences | While your account is open. After you ask to delete it, 30 days in which you can change your mind, then deleted or anonymised within a further 30 days. If a stay of yours has started or a report about you is open, we wait until that ends |
 | Messages | While the conversation is useful to both Members, at most 3 years after the related Exchange ends. If you delete your account, the other Member keeps the conversation, with your name replaced |
 | Exchange records, Points history, reviews | 5 years after the Exchange ends, to handle claims (the general limitation period in Romania is 3 years). If you delete your account, without your name, and with only the type and city of your Homes |
-| Payments and invoices | As Romanian accounting law requires, currently up to 10 years |
+| Payments, invoices and withdrawals from a purchase | As Romanian accounting law requires, currently up to 10 years |
 | Card code for membership bonuses | 3 years after the bonus, also if you delete your account |
 | Tax reporting data (DAC7) | As tax law requires, at least 5 and at most 10 years |
 | Security events and sign-in history | 12 months |
@@ -128,6 +143,8 @@ You can withdraw your consent at any time by deleting the photos in Account › 
 | Reports and moderation decisions | 3 years after the decision |
 | Verification results, and your consent to a selfie check | While your account is open |
 | Photos of your ID and selfie, at Stripe for us | 30 days after the check ends, plus up to 7 days for the deletion. Sooner if you ask or delete your account |
+| Photos for the check of a home | Until we answer, or you take your request back |
+| Our answer to the check of a home, and the distance | As long as the Listing |
 | Sign-in attempt counters | A few minutes |
 | Waitlist | Until you unsubscribe, or 12 months after we launch if you do not create an account |
 | Backups | Overwritten within 30 days |

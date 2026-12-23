@@ -36,7 +36,7 @@ Go to Account, then Privacy and data. Your profile and homes are hidden at once,
 
 ### Can I get my money back?
 
-Yes, within 14 days of buying, without giving a reason. For Pro we keep only the price of the days you used; points bought for a stay are refunded in full if it is cancelled before check-in, whenever you bought them. See [section 10 of the Terms](/legal/terms#fees).
+Yes, within 14 days of buying, without giving a reason: [withdraw from the contract here](/withdraw). For Pro we keep only the price of the days you used; points bought for a stay are refunded in full if it is cancelled before check-in, whenever you bought them. See [section 10 of the Terms](/legal/terms#fees).
 
 ### Who runs Swapyx?
 
@@ -99,6 +99,10 @@ Look for verification badges, reviews from completed stays, a complete profile a
 ### How do I verify my identity?
 
 In Account › Verification. Take a photo of your ID and a selfie on Stripe's page, or show your ID to a person at Swapyx in a short video call if you don't want a selfie. Both give the same badge. The [Privacy Policy](/legal/privacy#identity) says what happens with the photos.
+
+### How do I verify my home?
+
+Open your home's editor and choose to verify it. We give you a code: write it on paper and take two photos with it, one in a room and one at the front door. A person at Swapyx compares them with your listing, then the photos are deleted. The badge means that the home is real and that you can get into it; it doesn't prove who owns it. See the [Privacy Policy](/legal/privacy#home-check).
 
 ### Someone asked me to pay a deposit. Is that normal?
 

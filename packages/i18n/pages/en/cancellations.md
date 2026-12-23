@@ -21,6 +21,10 @@ Either member can cancel a confirmed swap in the app at any time before the firs
 
 A cancellation hurts the other member, who may have booked travel or arranged their life around it. Please cancel only when you really must, and as early as possible.
 
+## Withdrawing from bought points {#withdrawal}
+
+If you bought points for a stay, you can [withdraw from that purchase](/withdraw) within 14 days, before check-in, without giving a reason. This also cancels the stay, and you get the full price back. It is your right as a consumer, so it never counts as a late or repeated cancellation.
+
 ## Late and repeated cancellations {#consequences}
 
 The cancellation is shown on the profile of the member who cancelled for 12 months (“cancelled a confirmed swap”). For cancellations less than 14 days before check-in, or more than two in 12 months, we may, as described in section 17 of the [Terms of Service](/legal/terms):

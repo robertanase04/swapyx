@@ -132,14 +132,14 @@ Putem modifica prețurile abonamentelor pentru perioada următoare cu un preaviz
 
 Dacă ești consumator, te poți retrage dintr-o cumpărare în 14 zile de la data la care ai făcut-o, fără să dai un motiv, conform Ordonanței de urgență a Guvernului 34/2014 și legislației UE privind consumatorii. Dacă un abonament începe cu o perioadă de probă gratuită, acceptăm retragerea și în 14 zile de la prima plată.
 
-Ca să te retragi, spune-ne clar acest lucru înainte să treacă cele 14 zile, de exemplu prin e-mail la {supportEmail}. Poți folosi acest text, dar nu ești obligat:
+Ca să te retragi online, folosește [Retrageți-vă din contract aici](/withdraw), linkul din josul fiecărei pagini: alege cumpărarea, apoi apasă „Confirmați retragerea”. Nu trebuie să te autentifici. Ne poți spune și în orice alt mod clar înainte să treacă cele 14 zile, de exemplu prin e-mail la {supportEmail}. Poți folosi acest text, dar nu ești obligat:
 
 > Către {legalName}{office}, {supportEmail}: Mă retrag din contractul privind următorul serviciu: [Swapyx Pro sau Punctele pentru Sejurul meu]. Comandat la: [data]. Numele, adresa și e-mailul contului meu: [detalii]. Data: [data].
 
-Confirmăm prin e-mail că am primit retragerea și îți returnăm banii în 14 zile de la primirea ei, prin aceeași metodă de plată, fără niciun cost pentru tine.
+Îți confirmăm prin e-mail, fără întârziere, ce ne-ai trimis și când, și îți returnăm banii în 14 zile de la primire, prin aceeași metodă de plată, fără niciun cost pentru tine. Dacă cele 14 zile pentru retragere se termină în weekend sau într-o sărbătoare legală din România, ai timp până la sfârșitul următoarei zile lucrătoare.
 
-- Dacă ne-ai cerut să începem imediat un abonament, reținem partea din preț pentru zilele pe care le-ai folosit deja.
-- Punctele se vând doar pentru un Sejur cu care Gazda a fost de acord, iar cumpărarea lor îl confirmă. Dacă te retragi înainte de check-in sau dacă oricare dintre Membri anulează Sejurul înainte de check-in, rambursăm integral prețul Punctelor cumpărate pentru el. La check-in, Punctele trec la Gazdă: din acel moment sunt folosite și nu mai pot fi returnate.
+- Un abonament din care te retragi se încheie imediat. Dacă ne-ai cerut să îl începem imediat, reținem partea din preț pentru zilele pe care le-ai folosit deja. Punctele bonus primite odată cu plata se retrag.
+- Punctele se vând doar pentru un Sejur cu care Gazda a fost de acord, iar cumpărarea lor îl confirmă. Dacă te retragi înainte de check-in, ceea ce anulează și Sejurul, sau dacă oricare dintre Membri anulează Sejurul înainte de check-in, rambursăm integral prețul Punctelor cumpărate pentru el. La check-in, Punctele trec la Gazdă: din acel moment sunt folosite și nu mai pot fi returnate.
 
 Când cumperi, îți cerem să confirmi că dorești acces imediat și că înțelegi aceste consecințe.
 

@@ -36,7 +36,7 @@ Intră în Cont, apoi Confidențialitate și date. Profilul și casele tale sunt
 
 ### Pot primi banii înapoi?
 
-Da, în 14 zile de la cumpărare, fără să dai un motiv. Pentru Pro păstrăm doar prețul zilelor folosite; punctele cumpărate pentru un sejur se rambursează integral dacă acesta este anulat înainte de check-in, oricând le-ai fi cumpărat. Vezi [secțiunea 10 din Termeni](/legal/terms#fees).
+Da, în 14 zile de la cumpărare, fără să dai un motiv: [retrage-te din contract aici](/withdraw). Pentru Pro păstrăm doar prețul zilelor folosite; punctele cumpărate pentru un sejur se rambursează integral dacă acesta este anulat înainte de check-in, oricând le-ai fi cumpărat. Vezi [secțiunea 10 din Termeni](/legal/terms#fees).
 
 ### Cine administrează Swapyx?
 
@@ -99,6 +99,10 @@ Uită-te după insigne de verificare, recenzii de la sejururi încheiate, un pro
 ### Cum îmi verific identitatea?
 
 În Cont › Verificare. Fă o poză actului de identitate și un selfie pe pagina Stripe sau arată-ți actul unei persoane de la Swapyx, într-un scurt apel video, dacă nu vrei să faci selfie. Ambele îți dau aceeași insignă. [Politica de confidențialitate](/legal/privacy#identity) spune ce se întâmplă cu pozele.
+
+### Cum îmi verific casa?
+
+Deschide editorul casei tale și alege să o verifici. Îți dăm un cod: scrie-l pe hârtie și fă două poze cu el, una într-o cameră și una la ușa de la intrare. O persoană de la Swapyx le compară cu anunțul tău, apoi pozele se șterg. Insigna înseamnă că locuința este reală și că poți intra în ea; nu dovedește cui îi aparține. Vezi [Politica de confidențialitate](/legal/privacy#home-check).
 
 ### Cineva mi-a cerut o garanție. Este normal?
 

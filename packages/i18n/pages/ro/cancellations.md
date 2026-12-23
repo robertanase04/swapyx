@@ -21,6 +21,10 @@ Oricare dintre membri poate anula în aplicație un schimb confirmat, oricând �
 
 O anulare îl afectează pe celălalt membru, care poate și-a cumpărat bilete sau și-a organizat viața în jurul acestui plan. Te rugăm să anulezi doar când chiar trebuie și cât mai devreme posibil.
 
+## Retragerea din cumpărarea de puncte {#withdrawal}
+
+Dacă ai cumpărat puncte pentru un sejur, te poți [retrage din acea cumpărare](/withdraw) în 14 zile, înainte de check-in, fără să dai un motiv. Astfel se anulează și sejurul, iar tu primești înapoi prețul întreg. Este dreptul tău de consumator, așa că nu se consideră niciodată anulare târzie sau repetată.
+
 ## Anulări târzii și repetate {#consequences}
 
 Anularea apare timp de 12 luni pe profilul membrului care a anulat („a anulat un schimb confirmat”). Pentru anulările făcute cu mai puțin de 14 zile înainte de check-in sau pentru mai mult de două în 12 luni, putem, așa cum descrie secțiunea 17 din [Termeni și condiții](/legal/terms):

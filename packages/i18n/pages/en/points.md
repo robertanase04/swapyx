@@ -14,7 +14,7 @@ Points have **no cash value**. They are not money, electronic money, a deposit, 
 
 - **Hosting**: when a guest checks in for a points stay at your home, the points for that stay move to you, without the service fee the guest paid.
 - **Swapping**: when you and another member settle the difference between two stays and theirs is worth more, the difference moves to you when the first stay begins.
-- **Bonuses**: for example with your first membership payment, or your first payment for a yearly plan. Those two are given once per member and once per card, and are taken back if the payment is refunded. Each bonus's conditions are shown where it is offered.
+- **Bonuses**: for example with your first membership payment, or your first payment for a yearly plan. Those two are given once per member and once per card, and are taken back if the payment is refunded. Another is for the first home you have both verified and published, once per member. Each bonus's conditions are shown where it is offered.
 - **Buying**: where offered, you can buy the points you are missing for a stay, after the host has agreed to it. Points are not sold for any other purpose. You can buy points for at most {maxBoughtNights} nights in 12 months. The final price is shown before you pay, and the payment confirms the stay. For your right to withdraw, see section 10 of the Terms.
 
 ## How you spend points {#spending}

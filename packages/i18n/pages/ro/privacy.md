@@ -20,8 +20,9 @@ Pentru orice ține de datele tale, scrie la {privacyEmail}. Nu am numit un respo
 | Case | Descriere, poze, locația aproximativă și exactă, dotări, viteza Wi-Fi, calendar, regulile casei | De la tine |
 | Schimburi | Cereri, date, istoricul stării, anulări și motivele lor | De la tine și de la celălalt Membru |
 | Mesaje | Conversații cu alți Membri, starea de citire | De la tine și de la celălalt Membru |
-| Puncte și plăți | Soldul și istoricul punctelor; planul tău; la cumpărări, ce ai cumpărat, suma, data și referința plății, numele și adresa de facturare de pe factură (niciodată numărul complet al cardului); un cod de la Stripe care reprezintă cardul tău, ca un bonus să se acorde o singură dată de card | De la Platformă; de la tine și de la Stripe, când plătești |
+| Puncte și plăți | Soldul și istoricul punctelor; planul tău; la cumpărări, ce ai cumpărat, suma, data și referința plății, numele și adresa de facturare de pe factură (niciodată numărul complet al cardului); un cod de la Stripe care reprezintă cardul tău, ca un bonus să se acorde o singură dată de card; dacă te retragi dintr-o cumpărare, numele, e-mailul și detaliile pe care le-ai dat și când | De la Platformă; de la tine și de la Stripe, când plătești |
 | Verificare | Rezultatul unei verificări de identitate (trecută sau nu, de ce nu, data și dacă s-a făcut cu selfie sau prin apel video) și consimțământul tău pentru verificarea cu selfie; nu și imaginile. Vezi secțiunea 7 | De la tine și de la Stripe, dacă faci verificarea cu selfie |
+| Verificări ale caselor | Dacă ne ceri să îți verificăm Casa: două poze pe care le faci acolo, cât de departe era telefonul tău de locul de pe hartă (nu unde era) și răspunsul nostru. Vezi secțiunea 8 | De la tine |
 | Raportare fiscală (doar gazde, unde este obligatorie) | Numele complet, data nașterii, adresa, codul de identificare fiscală, numărul de sejururi găzduite | De la tine |
 | Securitate și dispozitiv | Adresa IP, locația aproximativă dedusă din ea, tipul de browser și de dispozitiv, orele de autentificare, evenimentele de securitate | De la dispozitivul tău |
 | Rapoarte de eroare | Când ceva se strică pe Swapyx: ce nu a mers, pagina, tipul de browser și de dispozitiv, țara și ora. Nu și numele, e-mailul sau adresa IP și nici ce ai scris | De la dispozitivul tău și de la serverele noastre |
@@ -35,6 +36,7 @@ Pentru orice ține de datele tale, scrie la {privacyEmail}. Nu am numit un respo
 | Să îți creăm și să îți administrăm contul, să îți arătăm profilul și Anunțurile, să poți cere, confirma și gestiona Schimburi, să livrăm mesaje, să îți ținem soldul de Puncte | Executarea contractului cu tine (6(1)(b)) |
 | Să încasăm funcțiile plătite și să ținem evidența contabilă | Contract (6(1)(b)); obligație legală conform legislației contabile și fiscale (6(1)(c)) |
 | Să păstrăm Platforma sigură: să ascundem datele de contact din mesaje înainte de confirmare, să detectăm fraudele, spamul și preluarea conturilor, să limităm încercările de autentificare, să verificăm identitatea acolo unde se oferă sau se cere | Interesul nostru legitim și al Membrilor pentru o platformă sigură (6(1)(f)) |
+| Să verificăm că o Casă este reală, când gazda ei ne cere asta | Interesul nostru legitim și al Membrilor pentru o platformă sigură (6(1)(f)) |
 | Să aflăm când ceva se strică și să reparăm | Interesul nostru legitim și al Membrilor pentru un site care funcționează (6(1)(f)) |
 | Să comparăm fața ta dintr-un selfie cu poza din actul de identitate (date biometrice) | Consimțământul tău explicit (6(1)(a) și 9(2)(a)), cerut separat. Alternativa este un apel video |
 | Să tratăm raportările, să moderăm Conținutul, să explicăm deciziile și să tratăm contestațiile | Obligație legală conform Regulamentului privind serviciile digitale (6(1)(c)); interes legitim (6(1)(f)) |
@@ -62,6 +64,8 @@ Folosim și semnale automate ca să observăm spamul, conturile false și fraude
 ### Echipa noastră
 
 Când un Membru raportează o conversație la care participă, cei care se ocupă de raportări pot citi acea conversație. La orice raportare, ei văd cine a trimis-o, despre cine este și raportările anterioare despre acea persoană. Nu îi spunem niciodată Membrului raportat cine l-a raportat, decât dacă legea o cere.
+
+Cei care verifică locuințe și identități văd ce este necesar pentru asta: pozele verificării, Anunțul cu adresa lui, numele și e-mailul Membrului. Cei care administrează Swapyx pot deschide și datele contului unui Membru, casele, istoricul Punctelor și raportările lui, ca să îl ajute sau ca să păstreze Platforma sigură.
 
 ### Companii care lucrează pentru noi (persoane împuternicite)
 
@@ -113,6 +117,17 @@ Membrii își deschid casele unii altora, așa că oferim o verificare a identit
 
 Îți poți retrage consimțământul oricând, ștergând pozele din Cont › Verificare sau scriindu-ne. O verificare deja trecută rămâne valabilă. Dacă programul nu îți acceptă pozele, poți cere oricând apelul video, unde hotărăște o persoană.
 
+## Verificarea casei tale {#home-check}
+
+Ne poți cere să verificăm o Casă. Este opțional. Îți dăm un cod, îl scrii pe hârtie și faci două poze cu el, una într-o cameră și una la ușa de la intrare. O persoană de la Swapyx le compară cu Anunțul tău. Niciun program nu decide.
+
+- Doar persoanele de la Swapyx care verifică locuințe văd aceste poze. Ele nu apar niciodată în Anunțul tău. Te rugăm să nu apară în ele persoane sau acte personale.
+- Eliminăm detaliile ascunse pe care camerele le adaugă la o poză, cum ar fi locul și ora.
+- Poți lăsa telefonul să își transmită locația când trimiți pozele. Calculăm cât de departe este de locul de pe hartă, păstrăm acea distanță și nu stocăm locația.
+- Ștergem pozele imediat ce răspundem sau când îți retragi cererea, muți Casa sau ceri închiderea contului. Păstrăm răspunsul, data lui și, dacă este nu, motivul.
+
+Membrii văd doar că acea Casă este verificată. Temeiul legal este interesul nostru legitim și al Membrilor pentru o platformă sigură (6(1)(f)).
+
 ## Cât timp le păstrăm {#retention}
 
 | Date | Păstrate |
@@ -120,7 +135,7 @@ Membrii își deschid casele unii altora, așa că oferim o verificare a identit
 | Cont, profil, Anunțuri, preferințe | Cât timp contul tău este deschis. După ce ceri ștergerea lui, 30 de zile în care te poți răzgândi, apoi sunt șterse sau anonimizate în alte 30 de zile. Dacă un sejur al tău a început sau dacă există o raportare deschisă despre tine, așteptăm până se încheie |
 | Mesaje | Cât timp conversația le este utilă ambilor Membri, cel mult 3 ani după încheierea Schimbului respectiv. Dacă îți ștergi contul, celălalt Membru păstrează conversația, cu numele tău înlocuit |
 | Evidența Schimburilor, istoricul Punctelor, recenziile | 5 ani după încheierea Schimbului, pentru tratarea pretențiilor (termenul general de prescripție în România este de 3 ani). Dacă îți ștergi contul, fără numele tău și doar cu tipul și orașul Caselor tale |
-| Plăți și facturi | Atât cât cere legislația contabilă română, în prezent până la 10 ani |
+| Plăți, facturi și retrageri dintr-o cumpărare | Atât cât cere legislația contabilă română, în prezent până la 10 ani |
 | Codul cardului pentru bonusurile de abonament | 3 ani după bonus, chiar dacă îți ștergi contul |
 | Date de raportare fiscală (DAC7) | Atât cât cere legislația fiscală, cel puțin 5 și cel mult 10 ani |
 | Evenimente de securitate și istoricul autentificărilor | 12 luni |
@@ -128,6 +143,8 @@ Membrii își deschid casele unii altora, așa că oferim o verificare a identit
 | Raportări și decizii de moderare | 3 ani după decizie |
 | Rezultatele verificărilor și consimțământul tău pentru verificarea cu selfie | Cât timp contul tău este deschis |
 | Pozele actului tău de identitate și selfie-ul, păstrate de Stripe pentru noi | 30 de zile după încheierea verificării, plus până la 7 zile pentru ștergere. Mai devreme, dacă ne ceri sau dacă îți ștergi contul |
+| Poze pentru verificarea unei case | Până răspundem sau până îți retragi cererea |
+| Răspunsul nostru la verificarea unei case și distanța | Cât timp există Anunțul |
 | Contoarele încercărilor de autentificare | Câteva minute |
 | Lista de așteptare | Până te dezabonezi sau 12 luni după lansare, dacă nu îți creezi un cont |
 | Copii de rezervă | Suprascrise în 30 de zile |

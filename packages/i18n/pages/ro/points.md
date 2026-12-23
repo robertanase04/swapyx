@@ -14,7 +14,7 @@ Punctele **nu au valoare în bani**. Nu sunt bani, monedă electronică, depozit
 
 - **Găzduind**: când un oaspete face check-in la tine pentru un sejur cu puncte, punctele pentru acel sejur trec la tine, fără taxa de serviciu plătită de oaspete.
 - **Făcând schimb**: când tu și alt membru acoperiți diferența dintre două sejururi și al lui valorează mai mult, diferența trece la tine când începe primul sejur.
-- **Bonusuri**: de exemplu, la prima plată a abonamentului sau la prima plată pentru un plan anual. Acestea două se acordă o singură dată de membru și o singură dată de card și se retrag dacă plata este rambursată. Condițiile fiecărui bonus apar acolo unde este oferit.
+- **Bonusuri**: de exemplu, la prima plată a abonamentului sau la prima plată pentru un plan anual. Acestea două se acordă o singură dată de membru și o singură dată de card și se retrag dacă plata este rambursată. Un altul este pentru prima casă pe care ai și verificat-o, și publicat-o, o singură dată de membru. Condițiile fiecărui bonus apar acolo unde este oferit.
 - **Cumpărând**: acolo unde se oferă, poți cumpăra punctele care îți lipsesc pentru un sejur, după ce gazda a fost de acord cu el. Punctele nu se vând în niciun alt scop. Poți cumpăra puncte pentru cel mult {maxBoughtNights} de nopți în 12 luni. Prețul final este afișat înainte să plătești, iar plata confirmă sejurul. Pentru dreptul tău de retragere, vezi secțiunea 10 din Termeni.
 
 ## Cum cheltui puncte {#spending}

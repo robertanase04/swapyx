@@ -52,13 +52,13 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
   cancellations: {
     id: "cancellations",
     href: "/legal/cancellations",
-    version: "2026-12-21",
+    version: "2026-12-23",
     requiresAcceptance: false,
   },
   points: {
     id: "points",
     href: "/legal/points",
-    version: "2026-12-22",
+    version: "2026-12-23",
     requiresAcceptance: false,
   },
   notice: {

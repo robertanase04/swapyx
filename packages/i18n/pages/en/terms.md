@@ -132,14 +132,14 @@ We may change subscription prices for the next period with at least 30 days' not
 
 If you are a consumer, you may withdraw from a purchase within 14 days of the day you made it, without giving a reason, under Government Emergency Ordinance 34/2014 and EU consumer law. If a subscription starts with a free trial, we also accept a withdrawal within 14 days of your first payment.
 
-To withdraw, tell us so clearly before the 14 days end, for example by e-mail to {supportEmail}. You can use this text, but you do not have to:
+To withdraw online, use [Withdraw from contract here](/withdraw), linked at the bottom of every page: choose the purchase, then press “Confirm withdrawal”. You do not need to sign in. You can also tell us in any other clear way before the 14 days end, for example by e-mail to {supportEmail}. You can use this text, but you do not have to:
 
 > To {legalName}{office}, {supportEmail}: I withdraw from my contract for the following service: [Swapyx Pro or the Points for my Stay]. Ordered on: [date]. My name, address and account e-mail: [details]. Date: [date].
 
-We confirm by e-mail that we received it, and refund you within 14 days of receiving it, using the same payment method, at no cost to you.
+We confirm by e-mail, without delay, what you sent us and when, and refund you within 14 days of receiving it, using the same payment method, at no cost to you. If the 14 days to withdraw end on a weekend or a public holiday in Romania, you have until the end of the next working day.
 
-- If you asked us to start a subscription straight away, we deduct the part of the price for the days you already used.
-- Points are sold only for a Stay the Host has agreed to, and buying them confirms it. If you withdraw before check-in, or the Stay is cancelled before check-in by either Member, we refund the full price of the Points bought for it. At check-in the Points pass to the Host: they are then used, and can no longer be returned.
+- A subscription you withdraw from ends at once. If you asked us to start it straight away, we deduct the part of the price for the days you already used. Bonus Points that came with the payment are taken back.
+- Points are sold only for a Stay the Host has agreed to, and buying them confirms it. If you withdraw before check-in, which also cancels the Stay, or the Stay is cancelled before check-in by either Member, we refund the full price of the Points bought for it. At check-in the Points pass to the Host: they are then used, and can no longer be returned.
 
 When you buy, we ask you to confirm that you request immediate access and understand these consequences.
 
