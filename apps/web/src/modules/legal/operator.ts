@@ -19,8 +19,6 @@ const professionalOffice = null as string | null;
  */
 export const operator = {
   legalName: "Tănase Robert-Eduard Persoană Fizică Autorizată",
-  /** Follows the name in a sentence. */
-  legalForm: "a sole trader (PFA) registered in Romania",
   professionalOffice,
   tradeRegisterNumber: "F2026031259000",
   taxId: vatRegistered ? `RO${fiscalCode}` : fiscalCode,
@@ -33,8 +31,6 @@ export const operator = {
   safetyEmail: "safety@swapyx.com",
   /** DSA art. 11: the single point of contact for authorities. */
   authoritiesEmail: "authorities@swapyx.com",
-  /** Languages we answer authorities and members in (DSA arts. 11-12). */
-  languages: ["English", "Romanian"],
   /** False while a detail the law requires is missing. */
   isComplete: professionalOffice !== null,
   /** False until a lawyer has read these pages: shows a "draft" notice. */
@@ -46,5 +42,5 @@ export const supervisoryAuthority = {
   name: "Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP)",
   address:
     "B-dul G-ral. Gheorghe Magheru 28-30, Sector 1, 010336 București, Romania",
-  website: "https://www.dataprotection.ro",
+  website: "www.dataprotection.ro",
 } as const;

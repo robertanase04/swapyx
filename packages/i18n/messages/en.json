@@ -1350,6 +1350,219 @@
     "changesEnd": "This home is verified. If you change its address, you'll have to verify it again.",
     "open": "Open"
   },
+  "site": {
+    "title": "Swapyx: swap homes, live anywhere",
+    "description": "Swap homes with people around the world. Stay for weeks or months, with a desk and Wi-Fi you can rely on. Join the waitlist.",
+    "imageAlt": "Swapyx: where would you like to wake up? Six illustrated windows looking out on cities around the world."
+  },
+  "landing": {
+    "join": "Join the waitlist",
+    "title": "Your place for theirs. Work from both.",
+    "intro": "Swap homes and live anywhere for a few weeks or a few months. You’ll arrive to a real desk and Wi-Fi that has been tested.",
+    "offer": "We’re building it now. The first 100 homes listed get 6 months of membership free.",
+    "wakeUp": "Where would you like to wake up?",
+    "windows": "Pick your windows. Each one is a vote for the cities we open first, and shows the time there right now.",
+    "how": "How a swap will work",
+    "steps": {
+      "list": {
+        "title": "List your home",
+        "body": "Add photos, your desk setup, a Wi-Fi speed test and the dates you’ll be away."
+      },
+      "match": {
+        "title": "Find a match",
+        "body": "Search by city with loose dates, like “any four weeks between March and May”."
+      },
+      "go": {
+        "title": "Agree and go",
+        "body": "Chat, settle the dates and confirm. Exact addresses are shared only once you both say yes."
+      }
+    },
+    "monday": "Ready for Monday morning",
+    "mondayBody": "A nice sofa doesn’t help on a deadline. Each listing will show a photo of the desk and chair, a Wi-Fi speed measured on the spot, the time zone, and coworking spaces nearby.",
+    "noHome": "No home to offer? Join anyway",
+    "noHomeBody": "Not everyone has a place to swap. We’re planning a points system, so a stay won’t always need a direct swap. Tell us where you want to go and you’ll help shape it.",
+    "pickCities": "Pick your cities",
+    "scene": {
+      "lisbon": "Lisbon",
+      "whose": "{owner}’s home, {guest}’s for six weeks",
+      "caption": "An example swap. Neither of them pays rent to the other."
+    },
+    "facts": {
+      "wifi": {
+        "term": "Wi-Fi, measured there",
+        "detail": "240 Mbps down, 95 up"
+      },
+      "desk": {
+        "term": "Desk",
+        "detail": "140 cm, by the window"
+      },
+      "chair": {
+        "term": "Chair",
+        "detail": "Adjustable, with armrests"
+      },
+      "timeZone": {
+        "term": "Time zone",
+        "detail": "2 hours behind Cluj-Napoca"
+      },
+      "coworking": {
+        "term": "Nearest coworking",
+        "detail": "6 minutes on foot"
+      },
+      "caption": "An example listing in Lisbon."
+    }
+  },
+  "waitlist": {
+    "cities": {
+      "lisbon": "Lisbon",
+      "newYork": "New York",
+      "tokyo": "Tokyo",
+      "paris": "Paris",
+      "capeTown": "Cape Town",
+      "barcelona": "Barcelona",
+      "sydney": "Sydney",
+      "mexicoCity": "Mexico City",
+      "berlin": "Berlin",
+      "bangkok": "Bangkok",
+      "athens": "Athens",
+      "rioDeJaneiro": "Rio de Janeiro"
+    },
+    "citiesLabel": "Cities you’d like to stay in",
+    "sentence": "My place in <home></home> for one in <cities></cities>, for <stay></stay>.",
+    "sentenceOpen": "My place for one in <cities></cities>, for <stay></stay>.",
+    "sentenceGuest": "A stay in <cities></cities>, for <stay></stay>.",
+    "moreCities": "{count, number} more",
+    "notChosen": "not chosen yet",
+    "otherCities": "Somewhere else in mind?",
+    "otherCitiesHint": "Any city works. Separate them with commas.",
+    "full": "That’s {count, number} cities, the most you can add.",
+    "stayLength": "How long do you usually stay?",
+    "stays": {
+      "under_2_weeks": "Under 2 weeks",
+      "2_to_4_weeks": "2–4 weeks",
+      "1_to_3_months": "1–3 months",
+      "over_3_months": "Over 3 months"
+    },
+    "hasHome": "Do you have a home you could offer?",
+    "yes": "Yes",
+    "no": "Not right now",
+    "homeLocation": "Where is it?",
+    "homeLocationExample": "Cluj-Napoca, Romania",
+    "homeLocationHint": "City and country only, no street address.",
+    "name": "Name",
+    "email": "Email",
+    "join": "Join the waitlist",
+    "joining": "Joining…",
+    "notSaved": "We couldn’t save your signup. Check your connection and try again.",
+    "consent": "We’ll use your answers to plan the launch and email you about Swapyx. Nothing else. You can leave the list at any time. See our <policy>Privacy Policy</policy>.",
+    "joined": "You’re on the list, {name}",
+    "joinedBody": "We’ll email you when Swapyx opens. Know someone with a home in one of your cities? Send them this page, because a swap needs two.",
+    "share": "Send to a friend",
+    "shareText": "Swap homes for a few weeks or a few months.",
+    "linkCopied": "Link copied",
+    "copyLink": "Copy this link: {url}"
+  },
+  "help": {
+    "title": "Help and FAQ",
+    "description": "Answers about swapping homes on Swapyx.",
+    "intro": "Answers to common questions. Can’t find yours? Write to <mail>{email}</mail>.",
+    "topics": "Topics"
+  },
+  "legal": {
+    "title": "Legal",
+    "description": "Swapyx terms, privacy, cookies and policies.",
+    "intro": "The rules of Swapyx, in plain language. Each document starts with a short summary.",
+    "home": "Swapyx home",
+    "help": "Help",
+    "open": "Open Swapyx",
+    "documents": {
+      "terms": {
+        "title": "Terms of Service",
+        "summary": "The agreement between you and Swapyx, and between members."
+      },
+      "privacy": {
+        "title": "Privacy Policy",
+        "summary": "What we collect, why, who we share it with and your rights."
+      },
+      "cookies": {
+        "title": "Cookie Policy",
+        "summary": "The cookies we use and how to control them."
+      },
+      "community": {
+        "title": "Community Guidelines",
+        "summary": "How we treat each other and each other’s homes."
+      },
+      "cancellations": {
+        "title": "Cancellation Policy",
+        "summary": "What happens when plans change before or during a stay."
+      },
+      "points": {
+        "title": "Points Terms",
+        "summary": "How points are earned, spent, held and when they expire."
+      },
+      "notice": {
+        "title": "Legal Notice",
+        "summary": "Who runs Swapyx and how to contact us, including authorities."
+      },
+      "report": {
+        "title": "Report content or a member",
+        "summary": "Tell us about something illegal or against our rules."
+      }
+    },
+    "documentsLabel": "Legal documents",
+    "onThisPage": "On this page",
+    "inShort": "In short",
+    "since": "Since {date}",
+    "inEffect": "In effect from {date} · Version {version}",
+    "print": "Print or save as PDF",
+    "draft": "Draft. A lawyer reviews this text before launch.",
+    "draftOffice": "The office address is added before then.",
+    "officeClause": ", with its professional office at {office}",
+    "officeMissing": "Added here before launch",
+    "vatRegistered": "Registered for VAT in Romania",
+    "vatNotRegistered": "Not registered for VAT"
+  },
+  "consent": {
+    "pageTitle": "Accept the terms",
+    "title": "Before you start",
+    "intro": "Swapyx works because members trust each other. Please read and accept our terms, in effect from {date}.",
+    "terms": "I accept the <terms>Terms of Service</terms>, including the Community Guidelines, Cancellation Policy and Points Terms, and I have read the <privacy>Privacy Policy</privacy>. I am 18 or older.",
+    "clauses": "I expressly accept these clauses of the Terms, as article 1203 of the Romanian Civil Code requires: the limits of Swapyx’s liability (sections 3, 8, 13, 20); suspension and closing of accounts, cancelling swaps, holding or removing points (9, 16, 17, 22); expiry and correction of points (9); changes to the Platform and the Terms (19, 23); my obligation to compensate Swapyx (21); applicable law and courts (24). <read>Read them</read>.",
+    "agree": "Agree and continue",
+    "saving": "Saving…"
+  },
+  "report": {
+    "intro": "Tell us about a listing, profile, review or message that is illegal or breaks our <guidelines>Community Guidelines</guidelines>. You don’t need an account. We review every report, tell you what we decided, and never tell the member who reported them.",
+    "danger": "<strong>If someone is in danger, call 112 first.</strong> For an urgent problem during a stay, also write to <mail>{email}</mail>.",
+    "about": "You’re reporting <strong>{what}</strong>.",
+    "aboutHome": "{name}, “{title}” in {city}",
+    "aboutConversation": "{name} and your conversation",
+    "somethingElse": "Something else?",
+    "category": "What is it about?",
+    "categories": {
+      "scam_or_fraud": "Scam, fraud or a request for money",
+      "fake_listing": "Fake or misleading listing or profile",
+      "safety_risk": "Safety risk",
+      "harassment_or_hate": "Harassment, threats or hate",
+      "discrimination": "Discrimination",
+      "illegal_content": "Other illegal content",
+      "intellectual_property": "Copyright or trademark infringement",
+      "privacy_violation": "Someone’s personal data shared without consent",
+      "other_rules_breach": "Breaks the Community Guidelines in another way"
+    },
+    "link": "Link to the content",
+    "linkHint": "The listing, profile or review. For a message, link the conversation and say which message.",
+    "explanation": "What is wrong?",
+    "explanationHint": "Explain why it is illegal or breaks our rules. If it is about the law, say which law if you can.",
+    "name": "Your name",
+    "email": "Your e-mail",
+    "goodFaith": "I believe, in good faith, that the information in this report is accurate and complete.",
+    "send": "Send report",
+    "sending": "Sending…",
+    "failed": "Something went wrong.",
+    "notSent": "We couldn’t send your report. Check your connection, or e-mail it to {email}.",
+    "received": "Report received",
+    "thanks": "Thank you. We will look at it and e-mail you what we decided. If someone is in danger, call 112 now."
+  },
   "known": {
     "swapyx_member": "Swapyx member",
     "something_went_wrong_try_again": "Something went wrong. Try again.",
@@ -1535,7 +1748,35 @@
     "this_code_is_no_longer_valid_get_a_new_one_and_take_the_photos_again": "This code is no longer valid. Get a new one and take the photos again.",
     "bonus_for_your_verified_home": "Bonus for your verified home",
     "take_both_photos_first": "Take both photos first.",
-    "finish_your_listing_first": "Finish your listing first."
+    "finish_your_listing_first": "Finish your listing first.",
+    "choose_what_this_is_about": "Choose what this is about.",
+    "paste_the_link_to_the_listing_profile_or_message": "Paste the link to the listing, profile or message.",
+    "that_link_is_too_long": "That link is too long.",
+    "paste_a_full_link_starting_with_https": "Paste a full link, starting with https://.",
+    "tell_us_what_is_wrong": "Tell us what is wrong.",
+    "please_explain_in_at_least_n_characters": "Please explain in at least {n, number} characters.",
+    "keep_it_under_n_characters": "Keep it under {n, number} characters.",
+    "enter_your_name": "Enter your name.",
+    "keep_your_name_under_n_characters": "Keep your name under {n, number} characters.",
+    "enter_your_email_address": "Enter your email address.",
+    "enter_a_valid_email_address": "Enter a valid email address.",
+    "confirm_that_the_report_is_accurate_and_made_in_good_faith": "Confirm that the report is accurate and made in good faith.",
+    "accept_the_terms_of_service_to_continue": "Accept the Terms of Service to continue.",
+    "accept_the_clauses_listed_to_continue": "Accept the clauses listed to continue.",
+    "that_email_address_is_too_long": "That email address is too long.",
+    "enter_a_valid_email_address_like_ana_example_com": "Enter a valid email address, like ana@example.com.",
+    "keep_each_city_under_n_characters": "Keep each city under {n, number} characters.",
+    "choose_whether_you_have_a_home_you_could_offer": "Choose whether you have a home you could offer.",
+    "keep_the_location_under_n_characters": "Keep the location under {n, number} characters.",
+    "add_at_least_one_city": "Add at least one city.",
+    "add_up_to_n_cities": "Add up to {n, number} cities.",
+    "choose_how_long_you_usually_stay": "Choose how long you usually stay.",
+    "enter_the_city_and_country_of_your_home": "Enter the city and country of your home.",
+    "too_many_attempts_wait_a_little_and_try_again": "Too many attempts. Wait a little and try again.",
+    "some_answers_need_fixing": "Some answers need fixing.",
+    "we_couldnt_save_your_signup_try_again_in_a_moment": "We couldn’t save your signup. Try again in a moment.",
+    "you_have_sent_several_reports_in_a_short_time_try_again_later": "You have sent several reports in a short time. Try again later.",
+    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "We couldn't save your report. Try again, or e-mail it to us."
   },
   "mapControls": {
     "toggleAttribution": "Show or hide map credits",

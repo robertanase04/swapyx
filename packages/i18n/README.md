@@ -19,6 +19,28 @@ Never build a sentence from pieces: word order changes between languages.
 Put values inside the text, and use `{count, plural, …}` for amounts.
 Numbers, dates and country names come from `useFormatter` and `Intl`.
 
+## Help and legal pages
+
+Their texts are Markdown in `pages/<language>/`, one file per page. To
+change one, edit `pages/en/` and make the same change in the other six
+files: `test/pages.test.ts` fails when a language has other sections,
+links, values or numbers than English. For a legal document, also change
+its `version` in `apps/web/src/modules/legal/documents.ts`.
+
+- `## Title {#id}` starts a section. Links use the id: never translate it.
+- `### Question?` is a question in `help.md`, a smaller heading elsewhere.
+- `:::callout` … `:::` is a highlighted box. `:::membership` and `:::free`
+  show only while members need, or don't need, a paid membership.
+- `{supportEmail}` and other values come from `modules/legal/pages.ts`.
+- A new cookie goes in the table of `cookies.md`.
+- In Chinese, close `**bold**` before the punctuation, or it stays plain.
+
+The pages anyone can read have an address per language (`/help` is English,
+`/fr/help` French), which search engines find in `/sitemap.xml`. They are
+listed in `apps/web/src/i18n/public-pages.ts`; link to them with `SiteLink`.
+Their link previews are the pictures in `apps/web/public/og/`: when
+`landing.wakeUp` changes, draw them again.
+
 ## Texts written in the packages
 
 Rules (`DomainError`), form checks, automatic messages in conversations and
@@ -49,6 +71,8 @@ language may say it is "for digital nomads".
 
 ## Adding a language
 
-Add its code and name in `src/locales.ts` and its files in `messages/`
-and `emails/`. The
-menu, the search for countries and the language links pick it up.
+Add its code and name in `src/locales.ts` and its files in `messages/`,
+`emails/` and `pages/`, its import in `apps/web/src/modules/legal/pages.ts`,
+its code in the `matcher` of `apps/web/src/proxy.ts` and its picture in
+`apps/web/public/og/`. The menu, the search for countries, the language
+links and the sitemap pick it up.

@@ -146,13 +146,6 @@ them (`packages/core/src/home-checks.ts`). The photos are kept in the database,
 not in the photo storage, which is public, and are deleted with the answer. The
 first verified and published home brings its owner 500 points, once.
 
-## Before the page goes public
-
-- Replace the no-op limiter in `apps/web/src/lib/rate-limit.ts` with a shared
-  store. Nothing is rate limited today.
-- Publish a privacy policy and link it from the form, which collects personal
-  data.
-
 ## Flight suggestions
 
 `/home` pairs cheap return flights with homes that are free between them.

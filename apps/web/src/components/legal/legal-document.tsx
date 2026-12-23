@@ -1,33 +1,38 @@
 import { CircleAlert, Printer } from "lucide-react";
-import Link from "next/link";
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/i18n/page-metadata";
+import { SiteLink } from "@/i18n/site-link";
+import { datesIn } from "@/lib/dates";
 import {
   documentOrder,
-  formatLegalDate,
   legalDocuments,
   operator,
   type LegalDocumentId,
 } from "@/modules/legal";
+import { getPage } from "@/modules/legal/server";
+import { PageText } from "./page-text";
 import { PrintButton } from "./print-button";
 
-export type LegalSection = {
-  id: string;
-  title: string;
-  body: React.ReactNode;
-};
+export async function legalMetadata(id: LegalDocumentId): Promise<Metadata> {
+  const t = await getTranslations("legal");
+  return pageMetadata(legalDocuments[id].href, {
+    title: `${t(`documents.${id}.title`)} · Swapyx`,
+    description: t(`documents.${id}.summary`),
+  });
+}
 
 /**
  * A legal page: plain-language summary on top, numbered sections with a
  * table of contents beside them, and the version and date it took effect.
  */
-export function LegalDocument({
-  id,
-  intro,
-  sections,
-}: {
-  id: LegalDocumentId;
-  intro: React.ReactNode;
-  sections: LegalSection[];
-}) {
+export async function LegalDocument({ id }: { id: LegalDocumentId }) {
+  const [t, footer, locale, { intro, sections }] = await Promise.all([
+    getTranslations("legal"),
+    getTranslations("footer"),
+    getLocale(),
+    getPage(id),
+  ]);
   const meta = legalDocuments[id];
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
@@ -35,18 +40,16 @@ export function LegalDocument({
         <p className="mb-8 flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning print:hidden">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            Draft. A lawyer reviews this text before launch.
-            {!operator.isComplete &&
-              " The office address is added before then."}
+            {t("draft")} {!operator.isComplete && t("draftOffice")}
           </span>
         </p>
       )}
 
       <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-14">
         <aside className="hidden lg:block print:hidden">
-          <nav aria-label="Legal documents" className="sticky top-8">
+          <nav aria-label={t("documentsLabel")} className="sticky top-8">
             <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Legal
+              {t("title")}
             </p>
             <ul className="mb-8 space-y-1 text-sm">
               {documentOrder.map((docId) => {
@@ -54,7 +57,7 @@ export function LegalDocument({
                 const current = docId === id;
                 return (
                   <li key={docId}>
-                    <Link
+                    <SiteLink
                       href={doc.href}
                       aria-current={current ? "page" : undefined}
                       className={
@@ -63,22 +66,22 @@ export function LegalDocument({
                           : "block rounded-md px-2 py-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
                       }
                     >
-                      {doc.title}
-                    </Link>
+                      {t(`documents.${docId}.title`)}
+                    </SiteLink>
                   </li>
                 );
               })}
               <li>
-                <Link
+                <SiteLink
                   href="/help"
                   className="block rounded-md px-2 py-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
-                  Help and FAQ
-                </Link>
+                  {footer("help")}
+                </SiteLink>
               </li>
             </ul>
             <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              On this page
+              {t("onThisPage")}
             </p>
             <ol className="max-h-[50vh] space-y-1 overflow-y-auto pr-2 text-sm">
               {sections.map((section, index) => (
@@ -101,22 +104,26 @@ export function LegalDocument({
         <article className="min-w-0">
           <header className="mb-8 border-b pb-8">
             <h1 className="text-4xl font-bold tracking-[-0.03em] sm:text-5xl">
-              {meta.title}
+              {t(`documents.${id}.title`)}
             </h1>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <span>
-                In effect from {formatLegalDate(meta.version)} · Version{" "}
-                {meta.version}
+                {t("inEffect", {
+                  date: datesIn(locale).fullDate(meta.version),
+                  version: meta.version,
+                })}
               </span>
               <PrintButton>
-                <Printer className="size-4" aria-hidden /> Print or save as PDF
+                <Printer className="size-4" aria-hidden /> {t("print")}
               </PrintButton>
             </div>
             <div className="mt-6 rounded-2xl bg-card p-5 text-[0.95rem] leading-relaxed shadow-card sm:p-6">
               <p className="mb-2 text-xs font-semibold tracking-wide text-primary uppercase">
-                In short
+                {t("inShort")}
               </p>
-              {intro}
+              <div className="[&_li]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-5">
+                <PageText markdown={intro} />
+              </div>
             </div>
           </header>
 
@@ -133,7 +140,7 @@ export function LegalDocument({
                   </span>
                   {section.title}
                 </h2>
-                {section.body}
+                <PageText markdown={section.markdown} />
               </section>
             ))}
           </div>

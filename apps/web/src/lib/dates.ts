@@ -21,6 +21,11 @@ function build(locale: string) {
   const monthYear = format({ month: "long", year: "numeric" });
   const month = format({ month: "short" });
   const weekday = format({ weekday: "short" });
+  const dayMonthYear = format({
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const longDate = format({
     weekday: "long",
     day: "numeric",
@@ -48,6 +53,8 @@ function build(locale: string) {
     weekdays: Array.from({ length: 7 }, (_, day) =>
       weekday.format(new Date(Date.UTC(2027, 0, 4 + day))),
     ),
+    /** "5 February 2027" */
+    fullDate: (value: DateLike) => dayMonthYear.format(new Date(value)),
     /** "Friday, 5 February 2027" */
     longDay: (value: DateLike) => longDate.format(new Date(value)),
     /** "5 Feb – 5 Mar 2027", or with both years when they differ. */

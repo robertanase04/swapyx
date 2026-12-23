@@ -4,10 +4,9 @@ import {
   apiErrorSchema,
   contentReportSchema,
   REPORT_CATEGORIES,
-  reportCategoryLabels,
 } from "@swapyx/validation";
 import { CircleCheck } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type SubmitEvent, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -19,6 +18,8 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SiteLink } from "@/i18n/site-link";
+import { useKnown } from "@/lib/known";
 
 type Errors = Partial<Record<string, string[]>>;
 
@@ -37,6 +38,8 @@ export function ReportForm({
   /** Filled in for a signed-in member. */
   reporter?: { name: string; email: string };
 }) {
+  const t = useTranslations("report");
+  const known = useKnown();
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [formError, setFormError] = useState<string | null>(null);
@@ -73,12 +76,10 @@ export function ReportForm({
       const failure = apiErrorSchema.safeParse(await response.json());
       setErrors(failure.success ? (failure.data.error.fields ?? {}) : {});
       setFormError(
-        failure.success ? failure.data.error.message : "Something went wrong.",
+        failure.success ? known(failure.data.error.message) : t("failed"),
       );
     } catch {
-      setFormError(
-        `We couldn't send your report. Check your connection, or e-mail it to ${fallbackEmail}.`,
-      );
+      setFormError(t("notSent", { email: fallbackEmail }));
     }
     setStatus("idle");
   }
@@ -90,19 +91,16 @@ export function ReportForm({
         className="rounded-2xl bg-success-soft p-6 text-success"
       >
         <p className="flex items-center gap-2 font-display text-lg font-semibold">
-          <CircleCheck className="size-5" aria-hidden /> Report received
+          <CircleCheck className="size-5" aria-hidden /> {t("received")}
         </p>
-        <p className="mt-2 text-foreground">
-          Thank you. We will look at it and e-mail you what we decided. If
-          someone is in danger, call 112 now.
-        </p>
+        <p className="mt-2 text-foreground">{t("thanks")}</p>
       </div>
     );
   }
 
   const fieldError = (name: string) =>
     errors[name]?.length ? (
-      <FieldError id={`${name}-error`}>{errors[name]![0]}</FieldError>
+      <FieldError id={`${name}-error`}>{known(errors[name]![0]!)}</FieldError>
     ) : null;
   const invalid = (name: string) => ({
     "aria-invalid": errors[name]?.length ? true : undefined,
@@ -114,17 +112,20 @@ export function ReportForm({
       <FieldGroup className="gap-6">
         {about && (
           <p className="rounded-xl border bg-card px-4 py-3">
-            You&apos;re reporting <strong>{about.label}</strong>.{" "}
-            <Link
+            {t.rich("about", {
+              what: about.label,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}{" "}
+            <SiteLink
               href="/legal/report"
               className="text-sm font-medium text-primary hover:underline"
             >
-              Something else?
-            </Link>
+              {t("somethingElse")}
+            </SiteLink>
           </p>
         )}
         <fieldset>
-          <legend className="mb-3 font-medium">What is it about?</legend>
+          <legend className="mb-3 font-medium">{t("category")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {REPORT_CATEGORIES.map((category) => (
               <label
@@ -137,7 +138,7 @@ export function ReportForm({
                   value={category}
                   className="mt-0.5 accent-[var(--primary)]"
                 />
-                {reportCategoryLabels[category]}
+                {t(`categories.${category}`)}
               </label>
             ))}
           </div>
@@ -146,7 +147,7 @@ export function ReportForm({
 
         {!about && (
           <Field>
-            <FieldLabel htmlFor="targetUrl">Link to the content</FieldLabel>
+            <FieldLabel htmlFor="targetUrl">{t("link")}</FieldLabel>
             <Input
               id="targetUrl"
               name="targetUrl"
@@ -155,32 +156,26 @@ export function ReportForm({
               placeholder="https://swapyx.com/homes/…"
               {...invalid("targetUrl")}
             />
-            <FieldDescription>
-              The listing, profile or review. For a message, link the
-              conversation and say which message.
-            </FieldDescription>
+            <FieldDescription>{t("linkHint")}</FieldDescription>
             {fieldError("targetUrl")}
           </Field>
         )}
 
         <Field>
-          <FieldLabel htmlFor="explanation">What is wrong?</FieldLabel>
+          <FieldLabel htmlFor="explanation">{t("explanation")}</FieldLabel>
           <textarea
             id="explanation"
             name="explanation"
             className={textareaClass}
             {...invalid("explanation")}
           />
-          <FieldDescription>
-            Explain why it is illegal or breaks our rules. If it is about the
-            law, say which law if you can.
-          </FieldDescription>
+          <FieldDescription>{t("explanationHint")}</FieldDescription>
           {fieldError("explanation")}
         </Field>
 
         <div className="grid gap-6 sm:grid-cols-2">
           <Field>
-            <FieldLabel htmlFor="reporterName">Your name</FieldLabel>
+            <FieldLabel htmlFor="reporterName">{t("name")}</FieldLabel>
             <Input
               id="reporterName"
               name="reporterName"
@@ -191,7 +186,7 @@ export function ReportForm({
             {fieldError("reporterName")}
           </Field>
           <Field>
-            <FieldLabel htmlFor="reporterEmail">Your e-mail</FieldLabel>
+            <FieldLabel htmlFor="reporterEmail">{t("email")}</FieldLabel>
             <Input
               id="reporterEmail"
               name="reporterEmail"
@@ -212,8 +207,7 @@ export function ReportForm({
               className="mt-0.5 size-4 accent-[var(--primary)]"
               {...invalid("goodFaith")}
             />
-            I believe, in good faith, that the information in this report is
-            accurate and complete.
+            {t("goodFaith")}
           </label>
           {fieldError("goodFaith")}
         </div>
@@ -225,7 +219,7 @@ export function ReportForm({
         )}
 
         <Button type="submit" size="lg" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Send report"}
+          {status === "sending" ? t("sending") : t("send")}
         </Button>
       </FieldGroup>
     </form>

@@ -1,12 +1,21 @@
 "use client";
 
-import { localeNames, locales } from "@swapyx/i18n";
+import { localeNames, locales, type Locale } from "@swapyx/i18n";
 import { ChevronDown, Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { cn } from "cn";
 import { saveLocale } from "@/i18n/actions";
+import { localizedPath } from "@/i18n/public-pages";
+import { useUrlLocale } from "@/i18n/site-link";
 import { useActionFailed } from "@/lib/use-action-failed";
+
+/** This page's address in another language: /fr/help → /de/help. */
+function pathIn(locale: Locale) {
+  const { pathname, search, hash } = window.location;
+  const page = pathname.replace(/^\/[a-z]+/, "") || "/";
+  return localizedPath(locale, page + search + hash);
+}
 
 /** The language menu for places outside the account settings. */
 export function LanguageSelect({
@@ -19,6 +28,7 @@ export function LanguageSelect({
 }) {
   const t = useTranslations("language");
   const locale = useLocale();
+  const urlLocale = useUrlLocale();
   const actionFailed = useActionFailed();
   const [wanted, setWanted] = useState(locale);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +61,8 @@ export function LanguageSelect({
             start(async () => {
               const result = await saveLocale(next).catch(actionFailed);
               if (!result.ok) setError(result.error);
+              // Here the address names the language: go to the new one's.
+              else if (urlLocale) window.location.assign(pathIn(next));
             });
           }}
           className="absolute inset-0 w-full cursor-pointer text-base text-foreground opacity-0"
