@@ -7,11 +7,9 @@ export const authClient = createAuthClient({
   basePath: "/api/auth",
   plugins: [
     emailOTPClient(),
-    twoFactorClient({
-      onTwoFactorRedirect() {
-        window.location.href = "/sign-in/two-factor";
-      },
-    }),
+    // The sign-in form sends members on to /sign-in/two-factor itself, so
+    // that the page they were heading for isn't lost.
+    twoFactorClient(),
     passkeyClient(),
   ],
 });

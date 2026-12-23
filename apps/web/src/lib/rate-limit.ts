@@ -16,7 +16,10 @@ const limits = {
   search: { max: 120, windowSeconds: 60 },
   map: { max: 240, windowSeconds: 60 },
   places: { max: 240, windowSeconds: 60 },
-  // Per member. An open conversation asks for news every few seconds.
+  // Per member.
+  avatar: { max: 20, windowSeconds: 600 },
+  // Reads everything there is about a member.
+  dataExport: { max: 5, windowSeconds: 3600 },
   sendMessage: { max: 30, windowSeconds: 60 },
 } as const;
 

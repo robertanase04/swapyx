@@ -147,9 +147,16 @@ async function dataElsewhere(
     .from(listingPhotos)
     .innerJoin(listings, eq(listings.id, listingPhotos.listingId))
     .where(eq(listings.ownerId, userId));
+  const [profile] = await db
+    .select({ avatar: userProfiles.avatarUrl })
+    .from(userProfiles)
+    .where(eq(userProfiles.userId, userId));
   return {
     stripeCustomerId: subscription?.customerId ?? null,
-    files: photos.flatMap(({ large, card }) => [large, card]),
+    files: [
+      ...photos.flatMap(({ large, card }) => [large, card]),
+      ...(profile?.avatar ? [profile.avatar] : []),
+    ],
   };
 }
 

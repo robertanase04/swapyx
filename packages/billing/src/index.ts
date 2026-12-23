@@ -4,6 +4,7 @@ export {
   openPortal,
   startBookingCheckout,
   startCheckout,
+  updateCustomerEmail,
   type Billing,
 } from "./checkout";
 export { deleteCustomer, stopClosedSubscriptions } from "./closing";

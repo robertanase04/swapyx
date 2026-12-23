@@ -21,7 +21,7 @@ import {
 } from "@swapyx/validation";
 import { and, asc, eq, lt, ne, sql, type SQL } from "drizzle-orm";
 import { lockListings, rethrowOverlap } from "./calendar";
-import { redactContactInfo } from "./contact-filter";
+import { refuseContactInfo } from "./contact-filter";
 import { membershipForPublishing } from "./membership";
 import { nightsBetween, toDateString } from "./dates";
 import { DomainError } from "./errors";
@@ -93,16 +93,6 @@ export async function getOwnHome(
 // ── Writing ─────────────────────────────────────────────────────────────
 
 const e5 = (degrees: number) => Math.round(degrees * 1e5);
-
-/** Contact details in a public text would take members off Swapyx. */
-function refuseContactInfo(texts: (string | null | undefined)[]) {
-  if (texts.some((text) => text && redactContactInfo(text).redacted)) {
-    throw new DomainError(
-      "INVALID",
-      "Leave out e-mail addresses, phone numbers, links and social names. You can share them once a swap is confirmed.",
-    );
-  }
-}
 
 export async function createHome(
   db: Database,

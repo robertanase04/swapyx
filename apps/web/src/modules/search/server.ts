@@ -5,6 +5,7 @@ import {
   searchListings,
   searchMap,
   suggestPlaces,
+  shortestStaySql,
   takenSql,
   type SearchViewer,
 } from "@swapyx/core";
@@ -132,7 +133,10 @@ export async function getHomeDetail(
     max_nights: number;
     rating_avg: number | null;
     review_count: number;
+    verified_only: boolean | null;
+    in_search_engines: boolean | null;
     display_name: string;
+    avatar_url: string | null;
     work: string | null;
     languages: string[];
     wants_to_visit: string[];
@@ -141,7 +145,10 @@ export async function getHomeDetail(
     verified: boolean;
     swaps: number;
   }>(sql`
-    select l.*, p.display_name, p.work, p.languages, p.wants_to_visit,
+    select l.*, ${shortestStaySql("l")} as min_nights,
+           pref.verified_only_requests as verified_only,
+           pref.profile_in_search_engines as in_search_engines,
+           p.display_name, p.avatar_url, p.work, p.languages, p.wants_to_visit,
            u.created_at as member_since,
            exists (select 1 from identity_verifications v where v.user_id = l.owner_id
                    and v.kind = 'identity' and v.status = 'verified') as verified,
@@ -150,6 +157,7 @@ export async function getHomeDetail(
     from listings l
     join users u on u.id = l.owner_id
     join user_profiles p on p.user_id = l.owner_id
+    left join user_preferences pref on pref.user_id = l.owner_id
     where l.id = ${id}::uuid
       and ((l.status = 'published' and u.status = 'active')
            or (l.owner_id = ${viewerId}::uuid and l.status <> 'archived')
@@ -208,6 +216,8 @@ export async function getHomeDetail(
     id: row.id,
     ownerId: row.owner_id,
     homeVerified: row.verified_at !== null,
+    verifiedOnly: row.verified_only ?? false,
+    inSearchEngines: row.in_search_engines ?? true,
     city: row.city,
     country: countryName(row.country_code, locale),
     neighborhood: row.neighborhood ?? "",
@@ -249,6 +259,7 @@ export async function getHomeDetail(
       name,
       initials: initialsOf(name),
       tone: toneFor(row.owner_id),
+      photo: row.avatar_url,
       work: row.work ?? t("member"),
       languages: row.languages,
       swaps: row.swaps,
@@ -259,6 +270,7 @@ export async function getHomeDetail(
       author: known(review.authorName),
       initials: initialsOf(known(review.authorName)),
       tone: toneFor(review.authorId),
+      photo: review.authorAvatarUrl,
       when: dates.month(review.publishedAt),
       body: review.body,
     })),

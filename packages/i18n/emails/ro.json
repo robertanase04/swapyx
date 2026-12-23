@@ -292,6 +292,34 @@
     "confirmNote": "Dacă nu te-ai înscris tu, ignoră acest e-mail.",
     "confirmCta": "Confirmă e-mailul",
     "codeSubject": "{code} este codul tău Swapyx",
-    "codeBody": "Codul tău de intrare este {code}. E valabil 10 minute. Dacă nu l-ai cerut tu, ignoră acest e-mail."
+    "codeBody": "Codul tău de intrare este {code}. E valabil 10 minute. Dacă nu l-ai cerut tu, ignoră acest e-mail.",
+    "newEmailSubject": "Confirmă noul tău e-mail pentru Swapyx",
+    "newEmailBody": "Ai cerut să folosești această adresă pentru contul tău Swapyx. Confirmă că este a ta; linkul e valabil 24 de ore:",
+    "newEmailNote": "Dacă nu ai cerut tu asta, ignoră acest e-mail; nu se schimbă nimic.",
+    "newEmailCta": "Confirmă noul e-mail",
+    "movedSubject": "E-mailul contului tău Swapyx a fost schimbat",
+    "movedBody": "Contul tău Swapyx folosește acum altă adresă de e-mail, iar cu aceasta nu mai poți intra. Dacă ai schimbat-o tu, nu mai ai nimic de făcut. Dacă nu, răspunde imediat la acest e-mail și te ajutăm să-ți recuperezi contul.",
+    "movedNote": "Am trimis intenționat acest e-mail la vechea adresă, ca să afli.",
+    "movedCta": "Deschide pagina de ajutor",
+    "newDeviceSubject": "Conectare nouă la contul tău Swapyx",
+    "newDeviceBody": "Cineva tocmai a intrat în contul tău dintr-un browser pe care nu l-am mai văzut: {device}. Dacă ai fost tu, nu ai nimic de făcut.",
+    "securityCta": "Verifică-ți contul",
+    "notYouNote": "Dacă nu ai fost tu, schimbă-ți parola de acolo, ieși din cont pe celelalte dispozitive și răspunde la acest e-mail.",
+    "twoStepOnSubject": "Autentificarea în doi pași este pornită",
+    "twoStepOnBody": "De acum, după parolă, îți cerem un cod din aplicație. Păstrează codurile de rezervă într-un loc sigur, pentru când nu ai telefonul la tine.",
+    "twoStepOffSubject": "Autentificarea în doi pași a fost oprită",
+    "twoStepOffBody": "Acum parola singură e de ajuns ca să intri în Swapyx. Poți porni din nou al doilea pas oricând.",
+    "passkeyAddedSubject": "Un passkey a fost adăugat la contul tău",
+    "passkeyAddedBody": "Acum poți intra în Swapyx cu amprenta, fața sau codul dispozitivului, fără parolă.",
+    "passkeyRemovedSubject": "Un passkey a fost șters din contul tău",
+    "passkeyRemovedBody": "Cu acel passkey nu se mai poate intra în Swapyx. Poți adăuga altul oricând."
+  },
+  "newMatches": {
+    "subject": "{count, plural, one {O casă nouă pentru tine în {city}} few {# case noi pentru tine, prima în {city}} other {# de case noi pentru tine, prima în {city}}}",
+    "preheader": "Publicate săptămâna aceasta și potrivite cu locurile din profilul tău.",
+    "body": "Bună, {you}! {count, plural, one {Casa aceasta e nouă pe Swapyx. Este într-un oraș unde ai vrea să mergi sau gazda ar vrea să vină în al tău.} few {Casele acestea sunt noi pe Swapyx. Sunt în orașe unde ai vrea să mergi sau gazdele ar vrea să vină în al tău.} other {Casele acestea sunt noi pe Swapyx. Sunt în orașe unde ai vrea să mergi sau gazdele ar vrea să vină în al tău.}}",
+    "home": "{title}, gazdă: {name}",
+    "twoWay": "{title}, gazdă: {name}, care ar vrea să vină în orașul tău",
+    "cta": "Vezi cele mai noi case"
   }
 }

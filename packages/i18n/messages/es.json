@@ -73,7 +73,9 @@
     "suspended": "Esta cuenta está suspendida. Escríbenos si crees que es un error.",
     "wrong": "El correo y la contraseña no coinciden.",
     "forgot": "¿Has olvidado tu contraseña?",
-    "passwordChanged": "Tu contraseña ha cambiado. Inicia sesión con la nueva."
+    "passwordChanged": "Tu contraseña ha cambiado. Inicia sesión con la nueva.",
+    "withPasskey": "Entrar con una llave de acceso",
+    "passkeyFailed": "Esa llave de acceso no ha funcionado. Inténtalo de nuevo o usa tu contraseña."
   },
   "resetPassword": {
     "metaTitle": "Contraseña olvidada",
@@ -390,7 +392,10 @@
     "minStay": "Estancia más corta que aceptas",
     "weeks": "{count, plural, one {# semana} many {# semanas} other {# semanas}}",
     "verifiedOnly": "Solo los miembros verificados pueden enviar solicitudes",
-    "verifiedOnlyHint": "Menos solicitudes, todas de miembros con la identidad verificada"
+    "verifiedOnlyHint": "Menos solicitudes, todas de miembros con la identidad verificada",
+    "minStayHint": "Para todas tus casas. Nadie puede pedirte menos.",
+    "eachHome": "Según cada casa",
+    "timeZoneHint": "Para las horas que ves, como en los mensajes"
   },
   "rooms": {
     "living_room": "Salón",
@@ -503,7 +508,9 @@
     "sentBody": "{name} tiene 3 días para responder.",
     "seeSwaps": "Ver tus intercambios",
     "chooseDates": "Elige cuándo llegas y cuándo te vas.",
-    "tooShort": "Cuéntale a {name} algo sobre tu viaje (al menos {count} caracteres)."
+    "tooShort": "Cuéntale a {name} algo sobre tu viaje (al menos {count} caracteres).",
+    "verifiedOnly": "{name} solo acepta solicitudes de miembros con la identidad verificada.",
+    "verifyId": "Verifica tu identidad"
   },
   "difference": {
     "same": "Ambas estancias valen lo mismo, así que no se pagan puntos.",
@@ -837,9 +844,9 @@
     "intro": "Tu perfil público ayuda a los anfitriones a aceptar. Los datos personales son privados y solo se usan para que los intercambios sean seguros.",
     "view": "Ver perfil público",
     "public": "Perfil público",
-    "publicHint": "Lo ven todos los miembros.",
+    "publicHint": "Lo puede ver cualquiera.",
     "photo": "Foto",
-    "initials": "Hasta entonces, los demás ven tus iniciales.",
+    "initials": "Una foto clara de tu cara ayuda a que te digan que sí. Sin ella, los demás ven tus iniciales.",
     "displayName": "Nombre visible",
     "displayNameHint": "Basta con tu nombre de pila.",
     "work": "A qué te dedicas",
@@ -863,7 +870,18 @@
     "verified": "Identidad verificada",
     "empty": "Tu perfil aún está vacío",
     "recent": "Recientes",
-    "openWallet": "Abrir tu monedero"
+    "openWallet": "Abrir tu monedero",
+    "photoHint": "Los demás la ven en tu perfil, en tus casas y en los mensajes.",
+    "choosePhoto": "Elegir una foto",
+    "changePhoto": "Cambiar la foto",
+    "removePhoto": "Quitar",
+    "sameEmail": "Este ya es tu correo.",
+    "emailSent": "Hemos enviado un enlace a {email}. Ábrelo para confirmar el cambio; hasta entonces tu correo sigue igual. Si no llega nada, mira en el spam o comprueba que la dirección no tenga ya una cuenta.",
+    "newEmail": "Correo nuevo",
+    "newEmailHint": "Enviamos un enlace allí, para asegurarnos de que es tuyo.",
+    "sendLink": "Enviar el enlace",
+    "emailLinkDead": "Este enlace ya no funciona. Cambia tu correo otra vez para recibir otro.",
+    "emailChanged": "Tu correo es ahora {email}. Úsalo para entrar a partir de ahora."
   },
   "security": {
     "intro": "Cómo entras y dónde tienes la sesión abierta ahora.",
@@ -895,7 +913,40 @@
     "nothing": "Nada todavía.",
     "worthALook": "Conviene revisarlo",
     "deviceOn": "{browser} en {system}",
-    "unknownBrowser": "Navegador desconocido"
+    "unknownBrowser": "Navegador desconocido",
+    "needsPassword": "Entras sin contraseña y aquí hace falta una. <link>Define una por correo</link> y vuelve aquí.",
+    "passwordChanged": "Cambiada ahora mismo",
+    "currentPassword": "Tu contraseña actual",
+    "passwordSignsOut": "Aquí la sesión sigue abierta; en tus otros dispositivos se cierra.",
+    "twoStepIntro": "Después de tu contraseña te pedimos un código de una aplicación de tu móvil, como Google Authenticator o 1Password. Quien descubra tu contraseña seguirá sin poder entrar. Escribe tu contraseña para empezar.",
+    "continue": "Continuar",
+    "scan": "Escanea esto con tu aplicación de autenticación y escribe el código que muestre.",
+    "qrCode": "Código QR para tu aplicación de autenticación",
+    "orType": "¿No puedes escanearlo? Escribe esta clave en la aplicación:",
+    "appCode": "Código de tu aplicación",
+    "turnOn": "Activar",
+    "turnOff": "Desactivar",
+    "turnOffHint": "Bastará tu contraseña para entrar. Escríbela para confirmar.",
+    "manage": "Gestionar",
+    "newCodes": "Nuevos códigos de respaldo",
+    "newCodesHint": "Los códigos de respaldo anteriores dejarán de funcionar. Escribe tu contraseña para recibir otros.",
+    "backupTitle": "Guarda tus códigos de respaldo",
+    "backupHint": "Sin tu móvil, uno de estos te deja entrar. Cada uno sirve una vez. Guárdalos en un lugar seguro: no podremos volver a mostrarlos.",
+    "copy": "Copiar",
+    "copied": "Copiados",
+    "downloadCodes": "Descargar",
+    "savedThem": "Los he guardado",
+    "addPasskey": "Añadir una llave de acceso",
+    "addPasskeyShort": "Añadir",
+    "removePasskey": "Quitar la llave de acceso {name}",
+    "passkeyExists": "Este dispositivo ya tiene una llave de acceso para tu cuenta.",
+    "noPasskeysHere": "Este navegador no puede crear llaves de acceso. Prueba con otro navegador o con tu móvil.",
+    "addedOn": "Añadida el {date}",
+    "wrongPassword": "Esa no es tu contraseña actual.",
+    "wrongCode": "Este código no es correcto. Compruébalo e inténtalo de nuevo.",
+    "locked": "Demasiados códigos incorrectos. Espera un rato e inténtalo de nuevo.",
+    "stepExpired": "Ha pasado demasiado tiempo. Empieza de nuevo con tu contraseña.",
+    "signInAgain": "Por tu seguridad, cierra la sesión, entra de nuevo e inténtalo otra vez."
   },
   "securityEvents": {
     "sign_in": "Inicio de sesión",
@@ -970,7 +1021,7 @@
     "trip_reminders": "Recordatorios de viaje",
     "trip_remindersHint": "Detalles de llegada y entrega de llaves",
     "matches": "Nuevas coincidencias",
-    "matchesHint": "Casas que buscan tu ciudad y búsquedas guardadas",
+    "matchesHint": "Casas nuevas que buscan tu ciudad, o en ciudades que quieres visitar. Una vez por semana como mucho.",
     "reviews": "Reseñas",
     "reviewsHint": "Recordatorios para escribir reseñas y reseñas nuevas sobre ti",
     "points": "Puntos",
@@ -995,7 +1046,9 @@
     "closing": "Tu cuenta se cierra el {date}. Hasta entonces puedes mantenerla: tu perfil y tus casas volverán a verse.",
     "closingPlan": "Tu suscripción termina el {date} y no se vuelve a cobrar; para mantenerla también, reactiva la renovación en Suscripción.",
     "hidden": "Tu perfil y tus casas se ocultan al momento y tienes {days} días para cambiar de idea. Después se eliminan tus datos personales.",
-    "kept": "Los mensajes y las reseñas que escribiste se conservan para los demás miembros, sin tu nombre."
+    "kept": "Los mensajes y las reseñas que escribiste se conservan para los demás miembros, sin tu nombre.",
+    "downloadFile": "Descargar mis datos",
+    "preparing": "Preparando el archivo…"
   },
   "closeAccount": {
     "close": "Cerrar mi cuenta",
@@ -1561,7 +1614,8 @@
     "failed": "Algo ha salido mal.",
     "notSent": "No hemos podido enviar tu denuncia. Comprueba tu conexión o envíala por correo a {email}.",
     "received": "Denuncia recibida",
-    "thanks": "Gracias. La revisaremos y te escribiremos lo que hayamos decidido. Si alguien está en peligro, llama ahora al 112."
+    "thanks": "Gracias. La revisaremos y te escribiremos lo que hayamos decidido. Si alguien está en peligro, llama ahora al 112.",
+    "aboutMember": "el perfil de {name}"
   },
   "known": {
     "swapyx_member": "Miembro de Swapyx",
@@ -1776,7 +1830,9 @@
     "some_answers_need_fixing": "Hay que corregir algunas respuestas.",
     "we_couldnt_save_your_signup_try_again_in_a_moment": "No hemos podido guardar tu inscripción. Inténtalo de nuevo en un momento.",
     "you_have_sent_several_reports_in_a_short_time_try_again_later": "Has enviado varias denuncias en poco tiempo. Inténtalo más tarde.",
-    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "No hemos podido guardar tu denuncia. Inténtalo de nuevo o envíanosla por correo."
+    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "No hemos podido guardar tu denuncia. Inténtalo de nuevo o envíanosla por correo.",
+    "you_have_downloaded_your_data_several_times_try_again_later": "Has descargado tus datos varias veces. Inténtalo más tarde.",
+    "this_member_only_takes_requests_from_members_with_a_verified_id_verify_yours_und": "Este miembro solo acepta solicitudes de miembros con la identidad verificada. Verifica la tuya en Cuenta › Verificación."
   },
   "mapControls": {
     "toggleAttribution": "Mostrar u ocultar los créditos del mapa",
@@ -1788,5 +1844,22 @@
     "scrollWindows": "Usa Ctrl + desplazamiento para acercar el mapa",
     "scrollMac": "Usa ⌘ + desplazamiento para acercar el mapa",
     "twoFingers": "Usa dos dedos para mover el mapa"
+  },
+  "twoFactor": {
+    "title": "Un paso más",
+    "intro": "Escribe el código que tu aplicación de autenticación muestra para Swapyx.",
+    "backupIntro": "Escribe uno de los códigos de respaldo que guardaste. Sirve una vez.",
+    "backupCode": "Código de respaldo",
+    "trust": "No pedir un código en este dispositivo durante 30 días",
+    "useApp": "Usar un código de tu aplicación",
+    "useBackup": "¿No tienes el móvil contigo? Usa un código de respaldo",
+    "startOver": "Entrar con otra cuenta"
+  },
+  "memberPage": {
+    "own": "Así te ven los demás.",
+    "edit": "Editar perfil",
+    "homes": "{count, plural, one {Casa} many {Casas} other {Casas}}",
+    "noReviews": "Aún no hay reseñas.",
+    "report": "Denunciar a este miembro"
   }
 }

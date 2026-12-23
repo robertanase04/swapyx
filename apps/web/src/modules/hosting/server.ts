@@ -18,8 +18,8 @@ import type { EditorPhoto, EditorSection, HomeProgress } from "./sections";
 import { photoStorage } from "./storage";
 
 export { cityFor, largestCity, searchCities } from "./cities";
-export { cleanCheckPhoto, storePhoto } from "./photos";
-export { localPhotoPath, photoStorage } from "./storage";
+export { cleanCheckPhoto, squarePhoto, storePhoto } from "./photos";
+export { localPhotoPath, photoStorage, removeFiles } from "./storage";
 
 export const photosEnabled = () => photoStorage() !== null;
 
@@ -89,7 +89,7 @@ export function previewCard(
     host: {
       id: member.id,
       displayName: member.name,
-      avatarUrl: null,
+      avatarUrl: member.photo,
       verified: false,
       wantsToVisit: [],
     },

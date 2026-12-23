@@ -5,14 +5,18 @@ import path from "node:path";
 import { r2Bucket, r2Settings } from "./r2";
 
 /**
- * Where home photos live. Online: a public Cloudflare R2 bucket, on once
+ * Where photos of homes and members live. Online: a public Cloudflare R2 bucket, on once
  * all the R2_ variables are set. On a developer's machine without them:
  * files in .data/photos, served by /dev/photos.
  * Anywhere else photos are off, and homes keep their illustrated cover.
  */
 
 type Storage = {
-  save(name: string, body: Buffer): Promise<string>;
+  save(
+    name: string,
+    body: Buffer,
+    folder?: "homes" | "members",
+  ): Promise<string>;
   remove(urls: string[]): Promise<void>;
 };
 
@@ -20,8 +24,8 @@ const YEAR = 365 * 24 * 60 * 60;
 
 function r2(bucket: ReturnType<typeof r2Bucket>): Storage {
   return {
-    save: (name, body) =>
-      bucket.put(`homes/${name}`, new Uint8Array(body), {
+    save: (name, body, folder = "homes") =>
+      bucket.put(`${folder}/${name}`, new Uint8Array(body), {
         "Content-Type": "image/webp",
         // Names are random and files never change.
         "Cache-Control": `public, max-age=${YEAR}, immutable`,

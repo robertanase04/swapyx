@@ -73,7 +73,9 @@
     "suspended": "Dieses Konto ist gesperrt. Schreib uns, wenn du das für einen Fehler hältst.",
     "wrong": "E-Mail und Passwort passen nicht zusammen.",
     "forgot": "Passwort vergessen?",
-    "passwordChanged": "Dein Passwort ist geändert. Melde dich mit dem neuen an."
+    "passwordChanged": "Dein Passwort ist geändert. Melde dich mit dem neuen an.",
+    "withPasskey": "Mit einem Passkey anmelden",
+    "passkeyFailed": "Dieser Passkey hat nicht funktioniert. Versuch es noch einmal oder nimm dein Passwort."
   },
   "resetPassword": {
     "metaTitle": "Passwort vergessen",
@@ -390,7 +392,10 @@
     "minStay": "Kürzester Aufenthalt, den du annimmst",
     "weeks": "{count, plural, one {# Woche} other {# Wochen}}",
     "verifiedOnly": "Nur verifizierte Mitglieder dürfen anfragen",
-    "verifiedOnlyHint": "Weniger Anfragen, alle von Mitgliedern mit geprüftem Ausweis"
+    "verifiedOnlyHint": "Weniger Anfragen, alle von Mitgliedern mit geprüftem Ausweis",
+    "minStayHint": "Für alle deine Unterkünfte. Kürzere Anfragen sind dann nicht möglich.",
+    "eachHome": "Wie bei jeder Unterkunft festgelegt",
+    "timeZoneHint": "Für angezeigte Uhrzeiten, etwa in Nachrichten"
   },
   "rooms": {
     "living_room": "Wohnzimmer",
@@ -503,7 +508,9 @@
     "sentBody": "{name} hat 3 Tage Zeit zu antworten.",
     "seeSwaps": "Deine Tausche ansehen",
     "chooseDates": "Wähle, wann du an- und abreist.",
-    "tooShort": "Erzähl {name} etwas über deine Reise (mindestens {count} Zeichen)."
+    "tooShort": "Erzähl {name} etwas über deine Reise (mindestens {count} Zeichen).",
+    "verifiedOnly": "{name} nimmt nur Anfragen von Mitgliedern mit geprüftem Ausweis an.",
+    "verifyId": "Ausweis prüfen lassen"
   },
   "difference": {
     "same": "Beide Aufenthalte sind gleich viel wert, es fließen also keine Punkte.",
@@ -837,9 +844,9 @@
     "intro": "Dein öffentliches Profil hilft Gastgebern, zuzusagen. Persönliche Daten bleiben privat und dienen nur der Sicherheit beim Tauschen.",
     "view": "Öffentliches Profil ansehen",
     "public": "Öffentliches Profil",
-    "publicHint": "Für alle Mitglieder sichtbar.",
+    "publicHint": "Für alle sichtbar.",
     "photo": "Foto",
-    "initials": "Bis dahin sehen andere deine Initialen.",
+    "initials": "Ein klares Foto von deinem Gesicht hilft Gastgebern, Ja zu sagen. Ohne Foto sehen andere deine Initialen.",
     "displayName": "Angezeigter Name",
     "displayNameHint": "Dein Vorname genügt.",
     "work": "Was du machst",
@@ -863,7 +870,18 @@
     "verified": "Ausweis geprüft",
     "empty": "Dein Profil ist noch leer",
     "recent": "Zuletzt",
-    "openWallet": "Guthaben öffnen"
+    "openWallet": "Guthaben öffnen",
+    "photoHint": "Andere sehen es in deinem Profil, bei deinen Unterkünften und in Nachrichten.",
+    "choosePhoto": "Foto auswählen",
+    "changePhoto": "Foto ändern",
+    "removePhoto": "Entfernen",
+    "sameEmail": "Das ist schon deine E-Mail-Adresse.",
+    "emailSent": "Wir haben einen Link an {email} geschickt. Öffne ihn, um die Änderung zu bestätigen; bis dahin bleibt alles beim Alten. Kommt nichts an, sieh im Spam-Ordner nach oder prüfe, ob die Adresse schon ein Konto hat.",
+    "newEmail": "Neue E-Mail-Adresse",
+    "newEmailHint": "Wir schicken einen Link dorthin, um sicherzugehen, dass sie dir gehört.",
+    "sendLink": "Link senden",
+    "emailLinkDead": "Dieser Link funktioniert nicht mehr. Ändere deine E-Mail noch einmal, um einen neuen zu bekommen.",
+    "emailChanged": "Deine E-Mail-Adresse ist jetzt {email}. Melde dich ab jetzt damit an."
   },
   "security": {
     "intro": "Wie du dich anmeldest und wo du gerade angemeldet bist.",
@@ -895,7 +913,40 @@
     "nothing": "Noch nichts.",
     "worthALook": "Einen Blick wert",
     "deviceOn": "{browser} auf {system}",
-    "unknownBrowser": "Unbekannter Browser"
+    "unknownBrowser": "Unbekannter Browser",
+    "needsPassword": "Du meldest dich ohne Passwort an, hier brauchst du aber eines. <link>Lege per E-Mail ein Passwort fest</link> und komm dann zurück.",
+    "passwordChanged": "Gerade geändert",
+    "currentPassword": "Dein aktuelles Passwort",
+    "passwordSignsOut": "Hier bleibst du angemeldet, auf deinen anderen Geräten wirst du abgemeldet.",
+    "twoStepIntro": "Nach deinem Passwort fragen wir nach einem Code aus einer App auf deinem Handy, etwa Google Authenticator oder 1Password. Wer dein Passwort kennt, kommt trotzdem nicht hinein. Gib zum Start dein Passwort ein.",
+    "continue": "Weiter",
+    "scan": "Scanne das mit deiner Authenticator-App und gib dann den angezeigten Code ein.",
+    "qrCode": "QR-Code für deine Authenticator-App",
+    "orType": "Scannen geht nicht? Gib diesen Schlüssel in der App ein:",
+    "appCode": "Code aus deiner App",
+    "turnOn": "Einschalten",
+    "turnOff": "Ausschalten",
+    "turnOffHint": "Zum Anmelden reicht dann dein Passwort allein. Gib es zur Bestätigung ein.",
+    "manage": "Verwalten",
+    "newCodes": "Neue Ersatzcodes",
+    "newCodesHint": "Die alten Ersatzcodes gelten dann nicht mehr. Gib dein Passwort ein, um neue zu bekommen.",
+    "backupTitle": "Speichere deine Ersatzcodes",
+    "backupHint": "Ohne dein Handy kommst du mit einem davon hinein. Jeder gilt einmal. Bewahre sie sicher auf: Wir können sie nicht noch einmal anzeigen.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "downloadCodes": "Herunterladen",
+    "savedThem": "Ich habe sie gespeichert",
+    "addPasskey": "Passkey hinzufügen",
+    "addPasskeyShort": "Hinzufügen",
+    "removePasskey": "Passkey {name} entfernen",
+    "passkeyExists": "Dieses Gerät hat schon einen Passkey für dein Konto.",
+    "noPasskeysHere": "Dieser Browser kann keine Passkeys erstellen. Versuch es in einem anderen Browser oder auf dem Handy.",
+    "addedOn": "Hinzugefügt am {date}",
+    "wrongPassword": "Das ist nicht dein aktuelles Passwort.",
+    "wrongCode": "Dieser Code stimmt nicht. Prüfe ihn und versuch es noch einmal.",
+    "locked": "Zu viele falsche Codes. Warte eine Weile und versuch es dann noch einmal.",
+    "stepExpired": "Das hat zu lange gedauert. Beginne noch einmal mit deinem Passwort.",
+    "signInAgain": "Melde dich zu deiner Sicherheit ab und wieder an und versuch es dann noch einmal."
   },
   "securityEvents": {
     "sign_in": "Angemeldet",
@@ -970,7 +1021,7 @@
     "trip_reminders": "Reiseerinnerungen",
     "trip_remindersHint": "Infos zur Anreise und Schlüsselübergabe",
     "matches": "Neue Treffer",
-    "matchesHint": "Unterkünfte, die deine Stadt suchen, und gespeicherte Suchen",
+    "matchesHint": "Neue Unterkünfte, die deine Stadt suchen oder in deinen Wunschstädten liegen. Höchstens einmal pro Woche.",
     "reviews": "Bewertungen",
     "reviewsHint": "Erinnerungen an Bewertungen und neue Bewertungen über dich",
     "points": "Punkte",
@@ -995,7 +1046,9 @@
     "closing": "Dein Konto wird am {date} geschlossen. Bis dahin kannst du es behalten: Dein Profil und deine Unterkünfte sind dann wieder sichtbar.",
     "closingPlan": "Deine Mitgliedschaft endet am {date} und wird nicht mehr berechnet. Um auch sie zu behalten, schalte die Verlängerung unter Mitgliedschaft wieder ein.",
     "hidden": "Dein Profil und deine Unterkünfte werden sofort ausgeblendet, und du hast {days} Tage, um es dir anders zu überlegen. Danach werden deine persönlichen Daten gelöscht.",
-    "kept": "Nachrichten und Bewertungen, die du geschrieben hast, bleiben für die anderen Mitglieder erhalten, ohne deinen Namen."
+    "kept": "Nachrichten und Bewertungen, die du geschrieben hast, bleiben für die anderen Mitglieder erhalten, ohne deinen Namen.",
+    "downloadFile": "Meine Daten herunterladen",
+    "preparing": "Datei wird vorbereitet…"
   },
   "closeAccount": {
     "close": "Mein Konto schließen",
@@ -1561,7 +1614,8 @@
     "failed": "Etwas ist schiefgelaufen.",
     "notSent": "Wir konnten deine Meldung nicht senden. Prüf deine Verbindung oder schick sie per E-Mail an {email}.",
     "received": "Meldung erhalten",
-    "thanks": "Danke. Wir sehen sie uns an und schreiben dir, wie wir entschieden haben. Ist jemand in Gefahr, ruf jetzt die 112 an."
+    "thanks": "Danke. Wir sehen sie uns an und schreiben dir, wie wir entschieden haben. Ist jemand in Gefahr, ruf jetzt die 112 an.",
+    "aboutMember": "das Profil von {name}"
   },
   "known": {
     "swapyx_member": "Swapyx-Mitglied",
@@ -1776,7 +1830,9 @@
     "some_answers_need_fixing": "Einige Antworten müssen korrigiert werden.",
     "we_couldnt_save_your_signup_try_again_in_a_moment": "Wir konnten deine Anmeldung nicht speichern. Versuch es gleich noch einmal.",
     "you_have_sent_several_reports_in_a_short_time_try_again_later": "Du hast in kurzer Zeit mehrere Meldungen gesendet. Versuch es später noch einmal.",
-    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "Wir konnten deine Meldung nicht speichern. Versuch es noch einmal oder schick sie uns per E-Mail."
+    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "Wir konnten deine Meldung nicht speichern. Versuch es noch einmal oder schick sie uns per E-Mail.",
+    "you_have_downloaded_your_data_several_times_try_again_later": "Du hast deine Daten mehrmals heruntergeladen. Versuch es später noch einmal.",
+    "this_member_only_takes_requests_from_members_with_a_verified_id_verify_yours_und": "Dieses Mitglied nimmt nur Anfragen von Mitgliedern mit geprüftem Ausweis an. Lass deinen unter Konto › Verifizierung prüfen."
   },
   "mapControls": {
     "toggleAttribution": "Kartenquellen ein- oder ausblenden",
@@ -1788,5 +1844,22 @@
     "scrollWindows": "Strg + Scrollen, um die Karte zu zoomen",
     "scrollMac": "⌘ + Scrollen, um die Karte zu zoomen",
     "twoFingers": "Verschiebe die Karte mit zwei Fingern"
+  },
+  "twoFactor": {
+    "title": "Noch ein Schritt",
+    "intro": "Gib den Code ein, den deine Authenticator-App für Swapyx anzeigt.",
+    "backupIntro": "Gib einen deiner gespeicherten Ersatzcodes ein. Er gilt einmal.",
+    "backupCode": "Ersatzcode",
+    "trust": "Auf diesem Gerät 30 Tage lang nicht nach einem Code fragen",
+    "useApp": "Code aus deiner App verwenden",
+    "useBackup": "Handy nicht dabei? Nimm einen Ersatzcode",
+    "startOver": "Mit einem anderen Konto anmelden"
+  },
+  "memberPage": {
+    "own": "So sehen dich andere.",
+    "edit": "Profil bearbeiten",
+    "homes": "{count, plural, one {Unterkunft} other {Unterkünfte}}",
+    "noReviews": "Noch keine Bewertungen.",
+    "report": "Mitglied melden"
   }
 }

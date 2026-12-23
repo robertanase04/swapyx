@@ -73,7 +73,9 @@
     "suspended": "Acest cont este suspendat. Scrie-ne dacă ești de părere că e o greșeală.",
     "wrong": "E-mailul și parola nu se potrivesc.",
     "forgot": "Ai uitat parola?",
-    "passwordChanged": "Parola a fost schimbată. Intră în cont cu cea nouă."
+    "passwordChanged": "Parola a fost schimbată. Intră în cont cu cea nouă.",
+    "withPasskey": "Intră cu un passkey",
+    "passkeyFailed": "Passkey-ul nu a mers. Încearcă din nou sau folosește parola."
   },
   "resetPassword": {
     "metaTitle": "Ai uitat parola",
@@ -390,7 +392,10 @@
     "minStay": "Cel mai scurt sejur acceptat",
     "weeks": "{count, plural, one {# săptămână} few {# săptămâni} other {# de săptămâni}}",
     "verifiedOnly": "Doar membrii verificați pot trimite cereri",
-    "verifiedOnlyHint": "Mai puține cereri, toate de la membri cu identitatea verificată"
+    "verifiedOnlyHint": "Mai puține cereri, toate de la membri cu identitatea verificată",
+    "minStayHint": "Pentru toate casele tale. Nimeni nu îți poate cere mai puțin.",
+    "eachHome": "Cum e setat la fiecare casă",
+    "timeZoneHint": "Pentru orele pe care le vezi, de exemplu în mesaje"
   },
   "rooms": {
     "living_room": "Living",
@@ -503,7 +508,9 @@
     "sentBody": "{name} are 3 zile ca să răspundă.",
     "seeSwaps": "Vezi schimburile tale",
     "chooseDates": "Alege când sosești și când pleci.",
-    "tooShort": "Spune-i lui {name} câte ceva despre călătoria ta (cel puțin {count} de caractere)."
+    "tooShort": "Spune-i lui {name} câte ceva despre călătoria ta (cel puțin {count} de caractere).",
+    "verifiedOnly": "{name} primește cereri doar de la membri cu identitatea verificată.",
+    "verifyId": "Verifică-ți identitatea"
   },
   "difference": {
     "same": "Ambele sejururi valorează la fel, deci nu se plătesc puncte.",
@@ -837,9 +844,9 @@
     "intro": "Profilul public ajută gazdele să accepte. Datele personale rămân private și servesc doar la siguranța schimburilor.",
     "view": "Vezi profilul public",
     "public": "Profil public",
-    "publicHint": "Îl văd toți membrii.",
+    "publicHint": "Îl poate vedea oricine.",
     "photo": "Poză",
-    "initials": "Până atunci, ceilalți îți văd inițialele.",
+    "initials": "O poză clară cu fața ta îi ajută pe ceilalți să accepte. Fără ea, îți văd inițialele.",
     "displayName": "Nume afișat",
     "displayNameHint": "Prenumele e suficient.",
     "work": "Ce lucrezi",
@@ -863,7 +870,18 @@
     "verified": "Identitate verificată",
     "empty": "Profilul tău e încă gol",
     "recent": "Recente",
-    "openWallet": "Deschide portofelul"
+    "openWallet": "Deschide portofelul",
+    "photoHint": "Ceilalți o văd pe profilul tău, la casele tale și în mesaje.",
+    "choosePhoto": "Alege o poză",
+    "changePhoto": "Schimbă poza",
+    "removePhoto": "Șterge",
+    "sameEmail": "Acesta este deja e-mailul tău.",
+    "emailSent": "Am trimis un link la {email}. Deschide-l ca să confirmi schimbarea; până atunci, e-mailul rămâne același. Dacă nu vine nimic, uită-te în spam sau verifică dacă adresa nu are deja un cont.",
+    "newEmail": "E-mail nou",
+    "newEmailHint": "Trimitem acolo un link, ca să fim siguri că este al tău.",
+    "sendLink": "Trimite linkul",
+    "emailLinkDead": "Linkul nu mai este valabil. Schimbă-ți din nou e-mailul ca să primești altul.",
+    "emailChanged": "E-mailul tău este acum {email}. De acum intri în cont cu el."
   },
   "security": {
     "intro": "Cum intri în cont și pe ce dispozitive e deschis acum.",
@@ -895,7 +913,40 @@
     "nothing": "Încă nimic.",
     "worthALook": "Merită verificat",
     "deviceOn": "{browser} pe {system}",
-    "unknownBrowser": "Browser necunoscut"
+    "unknownBrowser": "Browser necunoscut",
+    "needsPassword": "Intri în cont fără parolă, iar aici ai nevoie de una. <link>Alege-ți o parolă prin e-mail</link>, apoi revino aici.",
+    "passwordChanged": "Schimbată chiar acum",
+    "currentPassword": "Parola ta actuală",
+    "passwordSignsOut": "Rămâi în cont aici și ieși din cont pe celelalte dispozitive.",
+    "twoStepIntro": "După parolă îți cerem un cod dintr-o aplicație de pe telefon, cum ar fi Google Authenticator sau 1Password. Cine îți află parola tot nu poate intra. Scrie-ți parola ca să începi.",
+    "continue": "Continuă",
+    "scan": "Scanează codul cu aplicația de autentificare, apoi scrie cifrele pe care ți le arată.",
+    "qrCode": "Cod QR pentru aplicația de autentificare",
+    "orType": "Nu îl poți scana? Scrie cheia aceasta în aplicație:",
+    "appCode": "Codul din aplicație",
+    "turnOn": "Pornește",
+    "turnOff": "Oprește",
+    "turnOffHint": "Parola singură va fi de ajuns ca să intri în cont. Scrie-o ca să confirmi.",
+    "manage": "Administrează",
+    "newCodes": "Coduri de rezervă noi",
+    "newCodesHint": "Codurile de rezervă vechi nu mai merg. Scrie-ți parola ca să primești altele.",
+    "backupTitle": "Salvează codurile de rezervă",
+    "backupHint": "Dacă nu ai telefonul la tine, intri cu unul dintre ele. Fiecare merge o singură dată. Păstrează-le într-un loc sigur: nu ți le mai putem arăta.",
+    "copy": "Copiază",
+    "copied": "Copiate",
+    "downloadCodes": "Descarcă",
+    "savedThem": "Le-am salvat",
+    "addPasskey": "Adaugă un passkey",
+    "addPasskeyShort": "Adaugă",
+    "removePasskey": "Șterge passkey-ul {name}",
+    "passkeyExists": "Dispozitivul acesta are deja un passkey pentru contul tău.",
+    "noPasskeysHere": "Browserul acesta nu poate crea passkey-uri. Încearcă din alt browser sau de pe telefon.",
+    "addedOn": "Adăugat pe {date}",
+    "wrongPassword": "Aceasta nu este parola ta actuală.",
+    "wrongCode": "Codul nu este corect. Verifică-l și încearcă din nou.",
+    "locked": "Prea multe coduri greșite. Așteaptă o vreme, apoi încearcă din nou.",
+    "stepExpired": "A durat prea mult. Ia-o de la capăt, cu parola.",
+    "signInAgain": "Pentru siguranța ta, ieși din cont, intră din nou și mai încearcă o dată."
   },
   "securityEvents": {
     "sign_in": "Intrare în cont",
@@ -970,7 +1021,7 @@
     "trip_reminders": "Mementouri de călătorie",
     "trip_remindersHint": "Detalii despre sosire și predarea cheilor",
     "matches": "Potriviri noi",
-    "matchesHint": "Case care caută orașul tău și căutări salvate",
+    "matchesHint": "Case noi care caută orașul tău sau din orașe unde ai vrea să mergi. Cel mult o dată pe săptămână.",
     "reviews": "Recenzii",
     "reviewsHint": "Mementouri să scrii și recenzii noi despre tine",
     "points": "Puncte",
@@ -995,7 +1046,9 @@
     "closing": "Contul tău se închide pe {date}. Până atunci îl poți păstra: profilul și casele apar din nou.",
     "closingPlan": "Abonamentul se încheie pe {date} și nu se mai încasează nimic; ca să-l păstrezi și pe el, repornește reînnoirea la Abonament.",
     "hidden": "Profilul și casele tale se ascund imediat și ai {days} de zile să te răzgândești. După aceea datele personale sunt șterse.",
-    "kept": "Mesajele și recenziile scrise de tine rămân pentru ceilalți membri, fără numele tău."
+    "kept": "Mesajele și recenziile scrise de tine rămân pentru ceilalți membri, fără numele tău.",
+    "downloadFile": "Descarcă datele mele",
+    "preparing": "Se pregătește fișierul…"
   },
   "closeAccount": {
     "close": "Închide contul",
@@ -1561,7 +1614,8 @@
     "failed": "Ceva nu a mers.",
     "notSent": "Nu am putut trimite raportarea. Verifică-ți conexiunea sau trimite-o prin e-mail la {email}.",
     "received": "Am primit raportarea",
-    "thanks": "Îți mulțumim. O verificăm și îți scriem pe e-mail ce am hotărât. Dacă cineva este în pericol, sună acum la 112."
+    "thanks": "Îți mulțumim. O verificăm și îți scriem pe e-mail ce am hotărât. Dacă cineva este în pericol, sună acum la 112.",
+    "aboutMember": "profilul lui {name}"
   },
   "known": {
     "swapyx_member": "Membru Swapyx",
@@ -1776,7 +1830,9 @@
     "some_answers_need_fixing": "Unele răspunsuri trebuie corectate.",
     "we_couldnt_save_your_signup_try_again_in_a_moment": "Nu am putut salva înscrierea. Încearcă din nou în câteva clipe.",
     "you_have_sent_several_reports_in_a_short_time_try_again_later": "Ai trimis mai multe raportări într-un timp scurt. Încearcă din nou mai târziu.",
-    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "Nu am putut salva raportarea. Încearcă din nou sau trimite-ne-o prin e-mail."
+    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "Nu am putut salva raportarea. Încearcă din nou sau trimite-ne-o prin e-mail.",
+    "you_have_downloaded_your_data_several_times_try_again_later": "Ți-ai descărcat datele de mai multe ori. Încearcă din nou mai târziu.",
+    "this_member_only_takes_requests_from_members_with_a_verified_id_verify_yours_und": "Acest membru primește cereri doar de la membri cu identitatea verificată. Verifică-ți-o din Cont › Verificare."
   },
   "mapControls": {
     "toggleAttribution": "Arată sau ascunde sursele hărții",
@@ -1788,5 +1844,22 @@
     "scrollWindows": "Ține apăsat Ctrl și derulează ca să mărești harta",
     "scrollMac": "Ține apăsat ⌘ și derulează ca să mărești harta",
     "twoFingers": "Folosește două degete ca să muți harta"
+  },
+  "twoFactor": {
+    "title": "Încă un pas",
+    "intro": "Scrie codul pe care aplicația de autentificare îl arată pentru Swapyx.",
+    "backupIntro": "Scrie unul dintre codurile de rezervă pe care le-ai salvat. Merge o singură dată.",
+    "backupCode": "Cod de rezervă",
+    "trust": "Nu îmi mai cere codul pe acest dispozitiv timp de 30 de zile",
+    "useApp": "Folosește un cod din aplicație",
+    "useBackup": "Nu ai telefonul la tine? Folosește un cod de rezervă",
+    "startOver": "Intră cu alt cont"
+  },
+  "memberPage": {
+    "own": "Așa te văd ceilalți.",
+    "edit": "Modifică profilul",
+    "homes": "{count, plural, one {Casă} few {Case} other {Case}}",
+    "noReviews": "Încă nu are recenzii.",
+    "report": "Raportează acest membru"
   }
 }

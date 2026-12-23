@@ -13,6 +13,8 @@ We use **only strictly necessary cookies**: without them you could not sign in o
 | `swapyx.session_token` | Keeps you signed in. Holds a random token, not your password. | 30 days, renewed while you use Swapyx |
 | `swapyx.dont_remember` | Set when you sign in without “remember me”, so the session ends when you close the browser. | Until you close the browser |
 | `swapyx.two_factor` | Remembers, for a few minutes, that you entered your password and still need your two-step code. | 10 minutes |
+| `swapyx.trust_device` | Set only if you ask us not to ask for a code on this device again. Remembers that choice. | 30 days |
+| `swapyx.known_device` | Remembers which accounts signed in from this browser, so that we can warn you by e-mail about a sign-in from a new one. | 1 year |
 | `swapyx.state`, `swapyx.oauth_state` | Protects sign-in with Google, Apple or LinkedIn from forged requests. | 10 minutes |
 | `swapyx.better-auth-passkey` | Holds the one-time challenge while you use a passkey. | 5 minutes |
 | `swapyx.locale` | Remembers the language you picked for the site. | 1 year |

@@ -1,3 +1,5 @@
+import { DomainError } from "./errors";
+
 /**
  * Hides ways to reach someone outside Swapyx until an exchange is
  * confirmed: e-mail addresses, phone numbers, links and social handles.
@@ -70,4 +72,14 @@ export function redactContactInfo(
   );
 
   return { text: result, redacted };
+}
+
+/** For texts every member can read, or anyone on the web. */
+export function refuseContactInfo(texts: (string | null | undefined)[]) {
+  if (texts.some((text) => text && redactContactInfo(text).redacted)) {
+    throw new DomainError(
+      "INVALID",
+      "Leave out e-mail addresses, phone numbers, links and social names. You can share them once a swap is confirmed.",
+    );
+  }
 }

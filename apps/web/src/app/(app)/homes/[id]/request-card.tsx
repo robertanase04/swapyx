@@ -31,6 +31,7 @@ export function RequestCard({
   member,
   canBuyPoints,
   needsMembership,
+  needsVerifiedId,
   dates,
 }: {
   listing: Listing;
@@ -38,6 +39,8 @@ export function RequestCard({
   canBuyPoints: boolean;
   /** Asking takes a membership and they have none. */
   needsMembership: boolean;
+  /** The host only takes verified members and theirs isn't checked. */
+  needsVerifiedId: boolean;
   /** Already chosen, such as those of a cheap flight. */
   dates: { checkIn: string; checkOut: string } | null;
   /** Null when signed out. */
@@ -201,6 +204,18 @@ export function RequestCard({
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
             {t("seeMembership")}
+          </Link>
+        </>
+      ) : needsVerifiedId ? (
+        <>
+          <p className="mt-4 text-muted-foreground">
+            {t("verifiedOnly", { name: host })}
+          </p>
+          <Link
+            href="/account/verification"
+            className={actionClass("primary", "mt-4 h-12 w-full text-base")}
+          >
+            {t("verifyId")}
           </Link>
         </>
       ) : noHome ? (

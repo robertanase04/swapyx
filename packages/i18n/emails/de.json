@@ -292,6 +292,34 @@
     "confirmNote": "Wenn du dich nicht registriert hast, ignoriere diese E-Mail.",
     "confirmCta": "E-Mail-Adresse bestätigen",
     "codeSubject": "{code} ist dein Swapyx-Code",
-    "codeBody": "Dein Anmeldecode ist {code}. Er gilt 10 Minuten. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail."
+    "codeBody": "Dein Anmeldecode ist {code}. Er gilt 10 Minuten. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail.",
+    "newEmailSubject": "Bestätige deine neue E-Mail-Adresse für Swapyx",
+    "newEmailBody": "Du möchtest diese Adresse für dein Swapyx-Konto verwenden. Bestätige, dass sie dir gehört; der Link gilt 24 Stunden:",
+    "newEmailNote": "Wenn du das nicht warst, ignoriere diese E-Mail; es ändert sich nichts.",
+    "newEmailCta": "Neue Adresse bestätigen",
+    "movedSubject": "Die E-Mail-Adresse deines Swapyx-Kontos wurde geändert",
+    "movedBody": "Dein Swapyx-Konto verwendet jetzt eine andere E-Mail-Adresse, mit dieser kannst du dich nicht mehr anmelden. Wenn du das warst, musst du nichts weiter tun. Wenn nicht, antworte sofort auf diese E-Mail und wir helfen dir, dein Konto zurückzubekommen.",
+    "movedNote": "Wir schreiben absichtlich an deine alte Adresse, damit du Bescheid weißt.",
+    "movedCta": "Hilfeseite öffnen",
+    "newDeviceSubject": "Neue Anmeldung in deinem Swapyx-Konto",
+    "newDeviceBody": "Gerade hat sich jemand über einen uns unbekannten Browser in deinem Konto angemeldet: {device}. Wenn du das warst, musst du nichts tun.",
+    "securityCta": "Konto prüfen",
+    "notYouNote": "Wenn du das nicht warst, ändere dort dein Passwort, melde alle anderen Geräte ab und antworte auf diese E-Mail.",
+    "twoStepOnSubject": "Anmeldung in zwei Schritten ist eingeschaltet",
+    "twoStepOnBody": "Ab jetzt fragen wir nach deinem Passwort auch nach einem Code aus deiner App. Bewahre deine Ersatzcodes sicher auf, falls du dein Handy nicht dabeihast.",
+    "twoStepOffSubject": "Anmeldung in zwei Schritten wurde ausgeschaltet",
+    "twoStepOffBody": "Zum Anmelden bei Swapyx reicht jetzt dein Passwort allein. Den zweiten Schritt kannst du jederzeit wieder einschalten.",
+    "passkeyAddedSubject": "Deinem Konto wurde ein Passkey hinzugefügt",
+    "passkeyAddedBody": "Du kannst dich jetzt mit Fingerabdruck, Gesicht oder Geräte-PIN bei Swapyx anmelden, ganz ohne Passwort.",
+    "passkeyRemovedSubject": "Ein Passkey wurde aus deinem Konto entfernt",
+    "passkeyRemovedBody": "Mit diesem Passkey kann man sich nicht mehr bei Swapyx anmelden. Du kannst jederzeit einen neuen hinzufügen."
+  },
+  "newMatches": {
+    "subject": "{count, plural, one {Eine neue Unterkunft für dich in {city}} other {# neue Unterkünfte für dich, eine davon in {city}}}",
+    "preheader": "Diese Woche veröffentlicht und passend zu den Orten in deinem Profil.",
+    "body": "Hallo {you}, {count, plural, one {diese Unterkunft ist neu auf Swapyx. Sie liegt in einer Stadt, die du besuchen möchtest, oder ihr Gastgeber möchte in deine kommen.} other {diese Unterkünfte sind neu auf Swapyx. Sie liegen in Städten, die du besuchen möchtest, oder ihre Gastgeber möchten in deine kommen.}}",
+    "home": "{title}, Gastgeber: {name}",
+    "twoWay": "{title}, Gastgeber: {name}, mit Interesse an deiner Stadt",
+    "cta": "Neueste Unterkünfte ansehen"
   }
 }

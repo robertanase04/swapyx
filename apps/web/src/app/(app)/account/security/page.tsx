@@ -16,6 +16,11 @@ import {
   Row,
   actionClass,
 } from "@/components/account/ui";
+import {
+  PasskeysRow,
+  PasswordRow,
+  TwoStepRow,
+} from "@/components/account/security-controls";
 import { ActionButton } from "@/components/app/action-button";
 import { datesIn } from "@/lib/dates";
 import { signOutDevice, signOutOtherDevices } from "@/modules/account";
@@ -37,13 +42,13 @@ export default async function SecurityPage() {
   const member = await requireMember("/account/security");
   const t = await getTranslations("security");
   const sections = await getTranslations("account");
-  const { ago } = datesIn(await getLocale());
+  const { ago, date } = datesIn(await getLocale());
   const session = await getSession();
   const security = await getSecurity(member.id, session?.session.token ?? null);
   const checks = [
     { label: t("password"), done: security.hasPassword },
     { label: t("twoStep"), done: security.twoFactor },
-    { label: t("aPasskey"), done: security.passkeys > 0 },
+    { label: t("aPasskey"), done: security.passkeys.length > 0 },
     { label: t("verifiedEmail"), done: security.emailVerified },
   ];
   const score = checks.filter((check) => check.done).length;
@@ -73,28 +78,23 @@ export default async function SecurityPage() {
       </Panel>
 
       <Panel className="mt-6" title={t("signingIn")}>
-        <Row
-          label={t("password")}
-          value={t(security.hasPassword ? "set" : "notSet")}
-          muted
-          action={<ComingSoon />}
-        />
-        <Row
-          label={t("passkeys")}
-          value={
-            security.passkeys
-              ? t("passkeysSaved", { count: security.passkeys })
-              : t("passkeysHint")
+        <PasswordRow hasPassword={security.hasPassword} />
+        <PasskeysRow
+          passkeys={security.passkeys.map((passkey) => ({
+            id: passkey.id,
+            name: passkey.name ?? t("aPasskey"),
+            added: passkey.createdAt
+              ? t("addedOn", { date: date(passkey.createdAt) })
+              : "",
+          }))}
+          deviceName={
+            security.sessions.find((open) => open.current)?.device.name ??
+            t("aPasskey")
           }
-          muted
-          action={<ComingSoon />}
         />
-        <Row
-          id="two-factor"
-          label={t("twoStep")}
-          value={t(security.twoFactor ? "on" : "off")}
-          muted
-          action={<ComingSoon />}
+        <TwoStepRow
+          on={security.twoFactor}
+          hasPassword={security.hasPassword}
         />
       </Panel>
 

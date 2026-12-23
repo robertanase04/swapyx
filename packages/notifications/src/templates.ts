@@ -153,8 +153,17 @@ const ACCOUNT_LINKS = {
   account_exists: "exists",
   reset_password: "reset",
   password_changed: "changed",
+  confirm_new_email: "newEmail",
+  email_changed: "moved",
 } as const;
-type AccountLink = keyof typeof ACCOUNT_LINKS;
+/** These share their button and closing line. */
+const SECURITY_CHANGES = {
+  two_factor_enabled: "twoStepOn",
+  two_factor_disabled: "twoStepOff",
+  passkey_added: "passkeyAdded",
+  passkey_removed: "passkeyRemoved",
+} as const;
+type AccountLink = keyof typeof ACCOUNT_LINKS | keyof typeof SECURITY_CHANGES;
 
 const POINTS = new Intl.NumberFormat("en-GB");
 const MONTHS = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
@@ -803,6 +812,66 @@ export const templates = {
             t("pointsExpiring.body", { you: d.recipientName, points, date }),
           ],
           cta: { label: t("pointsExpiring.cta"), url: url("/explore") },
+        },
+      };
+    },
+  }),
+
+  // ── Matches ────────────────────────────────────────────────────────
+  new_matches: define<{
+    recipientName: string;
+    /** The best first; at least one. */
+    homes: {
+      id: string;
+      title: string;
+      city: string;
+      hostName: string;
+      /** The host wants the reader's city, and the reader theirs. */
+      twoWay: boolean;
+    }[];
+  }>({
+    category: "matches",
+    sample: {
+      recipientName: "Ana",
+      homes: [
+        {
+          id: SAMPLE_ID,
+          title: "Bright flat with a desk",
+          city: "Lisbon",
+          hostName: "João",
+          twoWay: true,
+        },
+        {
+          id: SAMPLE_ID,
+          title: "Garden studio near the park",
+          city: "Berlin",
+          hostName: "Mira",
+          twoWay: false,
+        },
+      ],
+    },
+    render: (d, url, { t }) => {
+      const count = d.homes.length;
+      const city = d.homes[0]!.city;
+      const subject = t("newMatches.subject", { count, city });
+      return {
+        subject,
+        content: {
+          preheader: t("newMatches.preheader"),
+          heading: subject,
+          paragraphs: [t("newMatches.body", { you: d.recipientName, count })],
+          details: d.homes.map((home) => ({
+            label: home.city,
+            value: t(home.twoWay ? "newMatches.twoWay" : "newMatches.home", {
+              title: home.title,
+              name: home.hostName,
+            }),
+            url: url(`/homes/${home.id}`),
+          })),
+          cta: {
+            label: t("newMatches.cta"),
+            url: url("/explore?sort=newest"),
+          },
         },
       };
     },
@@ -1497,7 +1566,9 @@ export const templates = {
 
   /** For @swapyx/auth, which only knows what the e-mail is for. */
   account_email: define<
-    { kind: "sign_in_code"; code: string } | { kind: AccountLink; link: string }
+    | { kind: "sign_in_code"; code: string }
+    | { kind: AccountLink; link: string }
+    | { kind: "new_device"; link: string; device: string }
   >({
     category: "security",
     sensitive: true,
@@ -1509,6 +1580,40 @@ export const templates = {
         return {
           subject,
           content: { preheader: body, heading: subject, paragraphs: [body] },
+        };
+      }
+      if (d.kind === "new_device") {
+        const subject = t("account.newDeviceSubject");
+        const body = t("account.newDeviceBody", { device: d.device });
+        return {
+          subject,
+          content: {
+            preheader: body,
+            heading: subject,
+            paragraphs: [body],
+            cta: { label: t("account.securityCta"), url: d.link },
+            footnote: t("account.notYouNote"),
+          },
+        };
+      }
+      if (
+        d.kind === "two_factor_enabled" ||
+        d.kind === "two_factor_disabled" ||
+        d.kind === "passkey_added" ||
+        d.kind === "passkey_removed"
+      ) {
+        const text = SECURITY_CHANGES[d.kind];
+        const subject = t(`account.${text}Subject`);
+        const body = t(`account.${text}Body`);
+        return {
+          subject,
+          content: {
+            preheader: body,
+            heading: subject,
+            paragraphs: [body],
+            cta: { label: t("account.securityCta"), url: d.link },
+            footnote: t("account.notYouNote"),
+          },
         };
       }
       const text = ACCOUNT_LINKS[d.kind];

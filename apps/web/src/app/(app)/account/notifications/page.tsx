@@ -31,7 +31,7 @@ export default async function NotificationsPage() {
 
       <Panel>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left">
+          <table className="w-full text-left">
             <thead>
               <tr className="text-sm text-muted-foreground">
                 <th scope="col" className="pb-3 font-medium">
@@ -41,7 +41,7 @@ export default async function NotificationsPage() {
                   <th
                     key={channel}
                     scope="col"
-                    className="w-20 pb-3 text-center font-medium"
+                    className="w-14 pb-3 text-center text-xs font-medium sm:w-20 sm:text-sm"
                   >
                     {t(channel)}
                   </th>
@@ -51,7 +51,7 @@ export default async function NotificationsPage() {
             <tbody>
               {notificationCategories.map((category) => (
                 <tr key={category} className="border-t">
-                  <th scope="row" className="py-4 pr-4 font-normal">
+                  <th scope="row" className="py-4 pr-2 font-normal sm:pr-4">
                     <span className="block font-medium">{t(category)}</span>
                     <span className="block text-sm text-muted-foreground">
                       {t(`${category}Hint`)}
@@ -73,7 +73,7 @@ export default async function NotificationsPage() {
                 </tr>
               ))}
               <tr className="border-t">
-                <th scope="row" className="py-4 pr-4 font-normal">
+                <th scope="row" className="py-4 pr-2 font-normal sm:pr-4">
                   <span className="flex items-center gap-1.5 font-medium">
                     <ShieldCheck className="size-4 text-success" aria-hidden />{" "}
                     {t("security")}

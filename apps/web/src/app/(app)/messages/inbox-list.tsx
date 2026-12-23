@@ -18,6 +18,7 @@ function Entry({ entry }: { entry: InboxEntry }) {
   return (
     <InboxLink conversationId={entry.conversationId}>
       <Avatar
+        photo={swap.other.photo}
         initials={swap.other.initials}
         tone={swap.other.tone}
         className="size-11"

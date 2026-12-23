@@ -3,6 +3,7 @@ import "server-only";
 import { coverPhotoSql } from "@swapyx/core";
 import type { Database } from "@swapyx/db";
 import { sql } from "drizzle-orm";
+import type { Units } from "@/lib/units";
 import { currentTermsVersion } from "@/modules/legal";
 import { initialsOf, toneFor } from "@/modules/search";
 
@@ -34,6 +35,11 @@ export type Member = {
   name: string;
   initials: string;
   tone: string;
+  /** Their picture, or null for initials. */
+  photo: string | null;
+  units: Units;
+  /** Null until a preference is saved: then the browser's counts. */
+  timeZone: string | null;
   /** The language saved in their account; null until something is saved. */
   locale: string | null;
   points: { available: number; held: number };
@@ -63,7 +69,10 @@ export async function loadMember(
     open_withdrawals: number;
     accepted_terms: boolean;
     display_name: string | null;
+    avatar_url: string | null;
     locale: string | null;
+    units: string | null;
+    time_zone: string | null;
     available: number | null;
     held: number | null;
     homes: MemberHome[];
@@ -80,7 +89,8 @@ export async function loadMember(
                and v.user_id is not null) else 0 end as open_calls,
            case when u.is_staff then (select count(*)::int from contract_withdrawals w
              where w.settled_at is null and w.checkout_id is null) else 0 end as open_withdrawals,
-           p.display_name, pref.locale, a.available, a.held,
+           p.display_name, p.avatar_url, pref.locale,
+           pref.units, pref.time_zone, a.available, a.held,
            exists (select 1 from legal_acceptances t
              where t.user_id = u.id and t.document = 'terms'
                and t.version = ${currentTermsVersion}) as accepted_terms,
@@ -128,6 +138,9 @@ export async function loadMember(
     name,
     initials: initialsOf(name),
     tone: toneFor(row.id),
+    photo: row.avatar_url,
+    units: row.units === "imperial" ? "imperial" : "metric",
+    timeZone: row.time_zone,
     locale: row.locale,
     points: { available: row.available ?? 0, held: row.held ?? 0 },
     homes: row.homes,

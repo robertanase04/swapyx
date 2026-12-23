@@ -65,6 +65,7 @@ export function AppHeader({ member }: { member: Member | null }) {
               className="rounded-full"
             >
               <Avatar
+                photo={member.photo}
                 initials={member.initials}
                 tone={member.tone}
                 className="size-9"

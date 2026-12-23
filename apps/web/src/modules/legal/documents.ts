@@ -40,7 +40,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
   cookies: {
     id: "cookies",
     href: "/legal/cookies",
-    version: "2026-12-22",
+    version: "2026-12-23",
     requiresAcceptance: false,
   },
   community: {

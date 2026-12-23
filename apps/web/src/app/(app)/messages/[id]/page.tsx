@@ -161,9 +161,18 @@ export default async function ConversationPage({
           >
             <ArrowLeft className="size-5" aria-hidden />
           </Link>
-          <Avatar initials={swap.other.initials} tone={swap.other.tone} />
-          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">
-            {swap.other.name}
+          <h1 className="min-w-0 flex-1 text-lg font-semibold">
+            <Link
+              href={`/members/${swap.other.id}`}
+              className="flex items-center gap-3 underline-offset-4 hover:underline"
+            >
+              <Avatar
+                photo={swap.other.photo}
+                initials={swap.other.initials}
+                tone={swap.other.tone}
+              />
+              <span className="min-w-0 truncate">{swap.other.name}</span>
+            </Link>
           </h1>
           <SwapChip swap={swap} />
         </header>

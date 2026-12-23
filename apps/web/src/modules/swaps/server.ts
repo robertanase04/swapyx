@@ -4,6 +4,7 @@ import {
   busyRanges,
   coverPhotoSql,
   nightsBetween,
+  shortestStaySql,
   toDateString,
 } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
@@ -58,7 +59,13 @@ export type Swap = {
   needsMembership: "start" | "pay" | null;
   /** True when the viewer sent the request. */
   sent: boolean;
-  other: { id: string; name: string; initials: string; tone: string };
+  other: {
+    id: string;
+    name: string;
+    initials: string;
+    tone: string;
+    photo: string | null;
+  };
   /** Where the viewer stays; null when they only host. */
   myStay: Stay | null;
   /** Where the other member stays; null when they only host. */
@@ -105,6 +112,7 @@ type Row = {
   available: number;
   other_id: string;
   other_name: string | null;
+  other_photo: string | null;
   host_listing_id: string;
   host_title: string;
   host_city: string;
@@ -181,8 +189,11 @@ async function loadSwaps(
              as awaiting_payment,
            coalesce((select available from points_accounts where user_id = ${userId}::uuid), 0)::int
              as available,
-           hl.min_nights as host_min, hl.max_nights as host_max,
-           ol.min_nights as own_min, ol.max_nights as own_max,
+           -- Each member may offer their own home for less than they accept.
+           case when e.host_id = ${userId}::uuid then hl.min_nights
+                else ${shortestStaySql("hl")} end as host_min, hl.max_nights as host_max,
+           case when e.requester_id = ${userId}::uuid then ol.min_nights
+                when ol.id is not null then ${shortestStaySql("ol")} end as own_min, ol.max_nights as own_max,
            before.check_in as host_before_in, before.check_out as host_before_out,
            before.host_check_in as own_before_in, before.host_check_out as own_before_out,
            e.points_total, e.points_fee, e.points_from_host,
@@ -191,7 +202,7 @@ async function loadSwaps(
            coalesce(e.host_home_points, hl.points_per_night) as host_points,
            coalesce(e.requester_home_points, ol.points_per_night) as own_points,
            e.expires_at, e.updated_at, e.completed_at,
-           other.id as other_id, p.display_name as other_name,
+           other.id as other_id, p.display_name as other_name, p.avatar_url as other_photo,
            hl.id as host_listing_id, hl.title as host_title, hl.city as host_city,
            ${coverPhotoSql("hl")} as host_photo,
            hs.check_in as host_check_in, hs.check_out as host_check_out,
@@ -298,6 +309,7 @@ async function loadSwaps(
         name,
         initials: initialsOf(name),
         tone: toneFor(row.other_id),
+        photo: row.other_photo,
       },
       myStay: row.sent ? atHost : atRequester,
       theirStay: row.sent ? atRequester : atHost,

@@ -13,6 +13,8 @@ Cookie 是网站保存在你浏览器中的小文件。本地存储等类似技�
 | `swapyx.session_token` | 让你保持登录。其中是随机令牌，不是你的密码。 | 30 天，使用 Swapyx 期间会续期 |
 | `swapyx.dont_remember` | 你登录时未选择“记住我”时设置，使会话在关闭浏览器时结束。 | 直到你关闭浏览器 |
 | `swapyx.two_factor` | 在几分钟内记住你已输入密码、还需要输入两步登录的验证码。 | 10 分钟 |
+| `swapyx.trust_device` | 仅当你选择在此设备上不再输入验证码时设置，用于记住该选择。 | 30 天 |
+| `swapyx.known_device` | 记住哪些账户曾从此浏览器登录，以便在有新浏览器登录时通过邮件提醒你。 | 1 年 |
 | `swapyx.state`、`swapyx.oauth_state` | 保护通过 Google、Apple 或 LinkedIn 登录的过程，防止伪造请求。 | 10 分钟 |
 | `swapyx.better-auth-passkey` | 在你使用通行密钥时保存一次性质询。 | 5 分钟 |
 | `swapyx.locale` | 记住你为网站选择的语言。 | 1 年 |

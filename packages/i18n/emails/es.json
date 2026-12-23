@@ -292,6 +292,34 @@
     "confirmNote": "Si no te has registrado, ignora este correo.",
     "confirmCta": "Confirmar mi correo",
     "codeSubject": "{code} es tu código de Swapyx",
-    "codeBody": "Tu código de acceso es {code}. Funciona durante 10 minutos. Si no lo has pedido, ignora este correo."
+    "codeBody": "Tu código de acceso es {code}. Funciona durante 10 minutos. Si no lo has pedido, ignora este correo.",
+    "newEmailSubject": "Confirma tu nuevo correo para Swapyx",
+    "newEmailBody": "Has pedido usar esta dirección para tu cuenta de Swapyx. Confirma que es tuya; el enlace funciona durante 24 horas:",
+    "newEmailNote": "Si no lo has pedido, ignora este correo; no cambia nada.",
+    "newEmailCta": "Confirmar mi nuevo correo",
+    "movedSubject": "El correo de tu cuenta de Swapyx ha cambiado",
+    "movedBody": "Tu cuenta de Swapyx usa ahora otra dirección de correo, y con esta ya no puedes entrar. Si fuiste tú, no tienes que hacer nada más. Si no, responde enseguida a este correo y te ayudaremos a recuperar la cuenta.",
+    "movedNote": "Hemos escrito a propósito a tu dirección anterior, para avisarte.",
+    "movedCta": "Abrir la página de ayuda",
+    "newDeviceSubject": "Nuevo inicio de sesión en tu cuenta de Swapyx",
+    "newDeviceBody": "Alguien acaba de entrar en tu cuenta desde un navegador que no conocíamos: {device}. Si fuiste tú, no tienes que hacer nada.",
+    "securityCta": "Revisar tu cuenta",
+    "notYouNote": "Si no fuiste tú, cambia allí tu contraseña, cierra la sesión en los demás dispositivos y responde a este correo.",
+    "twoStepOnSubject": "El acceso en dos pasos está activado",
+    "twoStepOnBody": "Desde ahora te pedimos un código de tu aplicación después de la contraseña. Guarda tus códigos de respaldo en un lugar seguro, por si no tienes el móvil.",
+    "twoStepOffSubject": "Se ha desactivado el acceso en dos pasos",
+    "twoStepOffBody": "Ahora basta tu contraseña para entrar en Swapyx. Puedes volver a activar el segundo paso cuando quieras.",
+    "passkeyAddedSubject": "Se ha añadido una llave de acceso a tu cuenta",
+    "passkeyAddedBody": "Ya puedes entrar en Swapyx con tu huella, tu cara o el PIN del dispositivo, sin contraseña.",
+    "passkeyRemovedSubject": "Se ha quitado una llave de acceso de tu cuenta",
+    "passkeyRemovedBody": "Esa llave de acceso ya no sirve para entrar en Swapyx. Puedes añadir otra cuando quieras."
+  },
+  "newMatches": {
+    "subject": "{count, plural, one {Una casa nueva para ti en {city}} many {# casas nuevas para ti, una en {city}} other {# casas nuevas para ti, una en {city}}}",
+    "preheader": "Publicadas esta semana y acordes con los lugares de tu perfil.",
+    "body": "Hola, {you}: {count, plural, one {esta casa es nueva en Swapyx. Está en una ciudad que quieres visitar, o su anfitrión quiere venir a la tuya.} many {estas casas son nuevas en Swapyx. Están en ciudades que quieres visitar, o sus anfitriones quieren venir a la tuya.} other {estas casas son nuevas en Swapyx. Están en ciudades que quieres visitar, o sus anfitriones quieren venir a la tuya.}}",
+    "home": "{title}, anfitrión: {name}",
+    "twoWay": "{title}, anfitrión: {name}, que quiere venir a tu ciudad",
+    "cta": "Ver las casas más nuevas"
   }
 }

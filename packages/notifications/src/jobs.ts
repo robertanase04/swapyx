@@ -15,6 +15,7 @@ import {
   sendReviewReminders,
   sendTripReminders,
 } from "./dispatch";
+import { sendNewMatches } from "./matches";
 import { sendPointsAlarm } from "./points-alarm";
 import { pruneEmailDeliveries, type MailContext } from "./send";
 
@@ -85,6 +86,7 @@ export function scheduledJobs(
     expiryReminders: () => sendExpiryReminders(ctx, now),
     membershipReminders: async () =>
       membershipRequired ? sendMembershipReminders(ctx, now) : 0,
+    newMatches: () => sendNewMatches(ctx, now),
     pointsAlarm: () => sendPointsAlarm(ctx, now),
     // Once a day is enough; it's cheap to run every time.
     pruned: () => pruneEmailDeliveries(ctx.db),

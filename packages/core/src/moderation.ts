@@ -37,8 +37,8 @@ const NO_TARGET: ReportTarget = {
 };
 
 /**
- * Who and what a page of the site is about: a home, or a conversation the
- * reporter takes part in. Anyone else's conversation counts as unknown, so
+ * Who and what a page of the site is about: a home, a member's profile, or
+ * a conversation the reporter takes part in. Anyone else's conversation counts as unknown, so
  * that a report never opens messages its sender couldn't read.
  */
 async function findTarget(
@@ -47,12 +47,20 @@ async function findTarget(
   reporterId: string | null,
 ): Promise<ReportTarget> {
   const match =
-    /^\/(homes|messages)\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/|$)/i.exec(
+    /^\/(homes|messages|members)\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/|$)/i.exec(
       path ?? "",
     );
   if (!match) return NO_TARGET;
   const id = match[2]!;
-  if (match[1]!.toLowerCase() === "homes") {
+  const kind = match[1]!.toLowerCase();
+  if (kind === "members") {
+    const [member] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, id));
+    return member ? { ...NO_TARGET, reportedId: member.id } : NO_TARGET;
+  }
+  if (kind === "homes") {
     const [home] = await db
       .select({ ownerId: listings.ownerId })
       .from(listings)

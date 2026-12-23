@@ -13,6 +13,8 @@ Usamos **solo cookies estrictamente necesarias**: sin ellas no podrías iniciar 
 | `swapyx.session_token` | Mantiene tu sesión iniciada. Contiene un token aleatorio, no tu contraseña. | 30 días, renovados mientras uses Swapyx |
 | `swapyx.dont_remember` | Se crea cuando inicias sesión sin «recordarme», para que la sesión termine al cerrar el navegador. | Hasta que cierres el navegador |
 | `swapyx.two_factor` | Recuerda, durante unos minutos, que has escrito tu contraseña y aún falta tu código del acceso en dos pasos. | 10 minutos |
+| `swapyx.trust_device` | Se guarda solo si eliges que no te pidamos más un código en este dispositivo. Recuerda esa elección. | 30 días |
+| `swapyx.known_device` | Recuerda qué cuentas han entrado desde este navegador, para avisarte por correo de un inicio de sesión desde uno nuevo. | 1 año |
 | `swapyx.state`, `swapyx.oauth_state` | Protege el acceso con Google, Apple o LinkedIn frente a solicitudes falsificadas. | 10 minutos |
 | `swapyx.better-auth-passkey` | Contiene el reto de un solo uso mientras usas una llave de acceso. | 5 minutos |
 | `swapyx.locale` | Recuerda el idioma que has elegido para el sitio. | 1 año |

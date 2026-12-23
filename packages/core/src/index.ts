@@ -14,6 +14,7 @@ export * from "./bookings";
 export * from "./membership";
 export * from "./closing";
 export * from "./erasing";
+export * from "./data-export";
 export * from "./calendar";
 export * from "./exchanges";
 export {
@@ -35,6 +36,8 @@ export {
 } from "./outbox";
 export * from "./reviews";
 export * from "./search";
+export { shortestStaySql } from "./swap-rules";
+export { refuseContactInfo } from "./contact-filter";
 export { hasAccepted, hitRateLimit, recordAcceptance } from "./legal";
 export * from "./moderation";
 export * from "./hosting";

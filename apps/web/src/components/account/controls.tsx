@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import type { ActionResult } from "@/lib/action-result";
-import { actionClass } from "./ui";
+import { actionClass, Pill } from "./ui";
 
 /** An on/off switch that saves as it moves, and moves back if it can't. */
 export function Toggle({
@@ -81,12 +81,15 @@ export function Toggle({
 /** A setting picked from a list, saved on change. */
 export function ChoiceRow({
   label,
+  note,
   hint,
   value,
   options,
   action,
 }: {
   label: string;
+  /** A small mark after the label. */
+  note?: string;
   hint?: string;
   value: string;
   options: readonly { value: string; label: string }[];
@@ -100,7 +103,10 @@ export function ChoiceRow({
     <label className="block border-t py-4 first:border-t-0 first:pt-0 last:pb-0">
       <span className="flex flex-wrap items-center justify-between gap-3">
         <span>
-          <span className="block font-medium">{label}</span>
+          <span className="flex flex-wrap items-center gap-2 font-medium">
+            {label}
+            {note && <Pill tone="neutral">{note}</Pill>}
+          </span>
           {hint && (
             <span className="block text-sm text-muted-foreground">{hint}</span>
           )}

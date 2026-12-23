@@ -14,6 +14,7 @@ import {
 } from "react";
 import { cn } from "cn";
 import { Avatar } from "@/components/app/avatar";
+import { useRegion } from "@/components/app/region";
 import {
   MESSAGE_MAX,
   type ThreadMessage,
@@ -72,13 +73,16 @@ function merge(current: ThreadMessage[], incoming: ThreadMessage[]) {
   return [...current, ...added].sort((a, b) => a.seq - b.seq);
 }
 
-/** UTC until the page runs in the browser, then the member's own zone. */
+/** The zone saved in the account, else the browser's; UTC until the page
+ *  runs there. */
 function useTimeZone(): string | undefined {
-  return useSyncExternalStore(
+  const { timeZone } = useRegion();
+  const local = useSyncExternalStore(
     () => () => {},
     () => undefined,
     () => "UTC",
   );
+  return timeZone ?? local;
 }
 
 function dayLabel(
@@ -158,7 +162,13 @@ export function Conversation({
 }: {
   conversationId: string;
   initial: ThreadPage;
-  other: { name: string; initials: string; tone: string };
+  other: {
+    id: string;
+    name: string;
+    initials: string;
+    tone: string;
+    photo: string | null;
+  };
   /** The swap is confirmed: phone numbers and links are let through. */
   contactsOpen: boolean;
 }) {
@@ -413,6 +423,7 @@ export function Conversation({
                     {!mine &&
                       (last ? (
                         <Avatar
+                          photo={other.photo}
                           initials={other.initials}
                           tone={other.tone}
                           className="mb-5 size-8 text-xs"

@@ -154,6 +154,7 @@ function SwapCard({ swap }: { swap: Swap }) {
           >
             {!swap.lastMessage.mine && (
               <Avatar
+                photo={other.photo}
                 initials={other.initials}
                 tone={other.tone}
                 className="size-8 text-xs"
@@ -293,6 +294,7 @@ export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
               return (
                 <li key={swap.id} className="flex items-center gap-3 py-3.5">
                   <Avatar
+                    photo={swap.other.photo}
                     initials={swap.other.initials}
                     tone={swap.other.tone}
                     className="size-9 text-xs"

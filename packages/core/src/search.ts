@@ -5,6 +5,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { takenSql } from "./calendar";
 import { DomainError } from "./errors";
 import { coverPhotoSql } from "./hosting";
+import { shortestStaySql } from "./swap-rules";
 
 /**
  * Finding homes: the explore list, the map and the place suggestions.
@@ -196,7 +197,7 @@ function conditions(filters: Filters, viewer: SearchViewer): SQL[] {
       (Date.parse(filters.checkOut) - Date.parse(filters.checkIn)) / 86_400_000,
     );
     where.push(
-      sql`l.min_nights <= ${nights}::int and l.max_nights >= ${nights}::int`,
+      sql`${shortestStaySql("l")} <= ${nights}::int and l.max_nights >= ${nights}::int`,
     );
     where.push(sql`not exists (
       select 1 from calendar_entries c
@@ -205,7 +206,7 @@ function conditions(filters: Filters, viewer: SearchViewer): SQL[] {
     )`);
   } else if (filters.nights) {
     where.push(
-      sql`l.min_nights <= ${filters.nights}::int and l.max_nights >= ${filters.nights}::int`,
+      sql`${shortestStaySql("l")} <= ${filters.nights}::int and l.max_nights >= ${filters.nights}::int`,
     );
   }
 
@@ -305,6 +306,8 @@ function sortKey(
           + least(coalesce(l.wifi_mbps, 0), 500) / 50.0
           + case when l.has_office_with_door then 6 when l.has_workspace then 4 else 0 end
           + case when l.accepts_swaps and l.accepts_points then 2 else 0 end
+          -- A nudge: a quarter of a star. The Terms name it as a criterion.
+          + case when ${hostVerified} then 5 else 0 end
           + ${viewer ? sql`case when ${wantsViewerCity(viewer)} then 15 else 0 end` : sql`0`}
         )::float8`,
         dir: "desc",
@@ -388,7 +391,8 @@ function columns(filters: Filters, viewer: SearchViewer, sortExpr: SQL): SQL {
     l.id, l.title, l.city, l.country_code, l.neighborhood, l.home_type,
     l.bedrooms, l.beds, l.sleeps, l.size_m2, l.wifi_mbps, l.has_workspace,
     l.has_office_with_door, l.accepts_swaps, l.accepts_points,
-    l.points_per_night, l.min_nights, l.max_nights, l.rating_avg,
+    l.points_per_night, ${shortestStaySql("l")} as min_nights, l.max_nights,
+    l.rating_avg,
     l.review_count, l.amenities,
     -- About 100 m of precision: enough for a map, not for a doorstep.
     round(l.latitude_e5 / 100.0) / 1000.0 as lat,
@@ -538,7 +542,7 @@ export async function matchStays(
           st_setsrid(st_makepoint(stay.lng, stay.lat), 4326)::geography,
           ${radiusKm * 1000}::float8
         )
-        and stay.check_out - stay.check_in between l.min_nights and l.max_nights
+        and stay.check_out - stay.check_in between ${shortestStaySql("l")} and l.max_nights
         and not exists (
           select 1 from calendar_entries c
           where c.listing_id = l.id and ${takenSql("c")}
