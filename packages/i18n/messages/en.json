@@ -927,7 +927,8 @@
     "close": "Close your account",
     "closing": "Your account closes on {date}. Until then you can keep it: your profile and homes show again.",
     "closingPlan": "Your membership ends on {date} and isn't charged again; to keep that too, turn renewing back on under Membership.",
-    "hidden": "Your profile and homes are hidden at once, and you have {days} days to change your mind. After that your personal data is deleted."
+    "hidden": "Your profile and homes are hidden at once, and you have {days} days to change your mind. After that your personal data is deleted.",
+    "kept": "Messages and reviews you wrote stay for the other members, without your name."
   },
   "closeAccount": {
     "close": "Close my account",

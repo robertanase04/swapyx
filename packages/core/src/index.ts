@@ -13,6 +13,7 @@ export * from "./bonuses";
 export * from "./bookings";
 export * from "./membership";
 export * from "./closing";
+export * from "./erasing";
 export * from "./calendar";
 export * from "./exchanges";
 export {

@@ -81,7 +81,7 @@ export default async function PrivacyPage() {
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              {t("hidden", { days: CLOSING_DAYS })}
+              {t("hidden", { days: CLOSING_DAYS })} {t("kept")}
             </p>
             <div className="mt-4">
               <CloseAccount

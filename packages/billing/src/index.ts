@@ -6,7 +6,7 @@ export {
   startCheckout,
   type Billing,
 } from "./checkout";
-export { stopClosedSubscriptions } from "./closing";
+export { deleteCustomer, stopClosedSubscriptions } from "./closing";
 export { sendDueRefunds } from "./refunds";
 export {
   endTrial,

@@ -927,7 +927,8 @@
     "close": "Chiudi il tuo account",
     "closing": "Il tuo account verrà chiuso il {date}. Fino ad allora puoi mantenerlo: il profilo e le case torneranno visibili.",
     "closingPlan": "Il tuo abbonamento termina il {date} e non verrà più addebitato; per mantenere anche quello, riattiva il rinnovo in Abbonamento.",
-    "hidden": "Il profilo e le case vengono nascosti subito e hai {days} giorni per ripensarci. Dopo, i tuoi dati personali vengono eliminati."
+    "hidden": "Il profilo e le case vengono nascosti subito e hai {days} giorni per ripensarci. Dopo, i tuoi dati personali vengono eliminati.",
+    "kept": "I messaggi e le recensioni che hai scritto restano per gli altri membri, senza il tuo nome."
   },
   "closeAccount": {
     "close": "Chiudi il mio account",

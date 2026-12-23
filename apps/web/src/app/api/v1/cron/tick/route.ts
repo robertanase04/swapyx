@@ -7,14 +7,16 @@ import {
   settleClosedSubscriptions,
   settleRefunds,
 } from "@/modules/billing/server";
+import { eraseAccountsThatAreDue } from "@/modules/erasing/server";
 import { deletePhotosThatAreDue } from "@/modules/identity/server";
 import { getMailContext } from "@/modules/notifications/server";
 
 // Has photos of identity documents deleted, ends the swaps and subscriptions
 // of accounts that are closing, returns money that is due, expires requests,
 // completes stays, hides homes whose owner's membership ended, publishes
-// reviews, sends the queued e-mails and the reminders. The schedule is in apps/web/vercel.json; any
-// other scheduler works too, with the header below. Safe to call twice.
+// reviews, sends the queued e-mails and the reminders, and erases the data of
+// closed accounts. The schedule is in apps/web/vercel.json; any other
+// scheduler works too, with the header below. Safe to call twice.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -35,6 +37,8 @@ export async function GET(request: Request) {
     closingSubscriptions: () => settleClosedSubscriptions(),
     refunds: settleRefunds,
     ...scheduledJobs(getMailContext(), new Date(), membershipIsRequired()),
+    // After closingSubscriptions: it needs the record of the subscription.
+    accountsErased: eraseAccountsThatAreDue,
   });
   console.info(
     JSON.stringify({
