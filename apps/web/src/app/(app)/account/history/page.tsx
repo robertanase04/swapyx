@@ -42,8 +42,8 @@ export default async function HistoryPage() {
             `${other.name} at your home in ${theirStay.city}, ${formatStay(theirStay.checkIn, theirStay.checkOut)} · ${theirStay.nights} nights`,
         ].filter((line): line is string => Boolean(line)),
         points:
-          swap.kind === "points"
-            ? myStay
+          swap.pointsTotal > 0
+            ? swap.paying
               ? -swap.pointsTotal
               : swap.pointsTotal
             : null,

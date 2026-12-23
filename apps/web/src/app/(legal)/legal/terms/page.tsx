@@ -338,7 +338,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Points let a Member stay without a reciprocal swap. The{" "}
+          Points let a Member stay without a reciprocal swap, or settle the
+          difference between the two Stays of one. The{" "}
           <Link href="/legal/points">Points Terms</Link> set out how they work.
           In particular:
         </p>

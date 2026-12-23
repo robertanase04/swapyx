@@ -132,7 +132,7 @@ export async function holdPoints(
   if (moved.length === 0) {
     throw new DomainError(
       "INSUFFICIENT_POINTS",
-      "The guest no longer has enough points for this stay.",
+      "There aren't enough points for this stay any more.",
     );
   }
   await tx.insert(pointsHolds).values(hold);
@@ -164,7 +164,7 @@ export async function releaseHold(tx: Tx, exchangeId: string): Promise<number> {
 }
 
 /**
- * Pays the host from the guest's hold, at check-in, less the service fee,
+ * Pays the receiver from the other member's hold, at check-in, less the fee,
  * which nobody receives. Safe to call twice: only a hold still "held" is
  * captured, and the ledger keys are fixed.
  */
@@ -172,7 +172,8 @@ export async function captureHold(
   tx: Tx,
   capture: {
     exchangeId: string;
-    hostId: string;
+    /** The host, or in a swap whoever gets the lesser stay. */
+    receiverId: string;
     /** The part of the hold that is the service fee. */
     fee: number;
     description: string;
@@ -190,7 +191,7 @@ export async function captureHold(
     .returning({ userId: pointsHolds.userId, amount: pointsHolds.amount });
   if (!hold) return 0;
 
-  // The guest's points leave their hold and the ledger records the spend.
+  // The payer's points leave their hold and the ledger records the spend.
   await tx
     .update(pointsAccounts)
     .set({ held: sql`${pointsAccounts.held} - ${hold.amount}` })
@@ -205,7 +206,7 @@ export async function captureHold(
   });
   const earned = hold.amount - capture.fee;
   await postEntry(tx, {
-    userId: capture.hostId,
+    userId: capture.receiverId,
     kind: "hosting_earned",
     amount: earned,
     exchangeId: capture.exchangeId,
@@ -214,7 +215,7 @@ export async function captureHold(
   });
   await enqueue(tx, "points.captured", {
     exchangeId: capture.exchangeId,
-    hostId: capture.hostId,
+    hostId: capture.receiverId,
     guestId: hold.userId,
     amount: earned,
   });

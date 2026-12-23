@@ -12,6 +12,7 @@ export type MemberHome = {
   city: string;
   minNights: number;
   maxNights: number;
+  pointsPerNight: number;
   photoUrl: string | null;
 };
 
@@ -62,6 +63,7 @@ export async function loadMember(
            (select coalesce(json_agg(json_build_object(
                      'id', l.id, 'title', l.title, 'city', l.city,
                      'minNights', l.min_nights, 'maxNights', l.max_nights,
+                     'pointsPerNight', l.points_per_night,
                      'photoUrl', ${coverPhotoSql("l")})
                      order by l.published_at, l.id), '[]'::json)
               from listings l

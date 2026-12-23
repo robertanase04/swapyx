@@ -52,12 +52,12 @@ const sections: LegalSection[] = [
         <ul>
           <li>the dates open again in both calendars;</li>
           <li>
-            points held for a points stay go back to the guest in full, straight
-            away;
+            points held for the swap go back in full, straight away, to the
+            member who paid them;
           </li>
           <li>
-            money the guest paid for points missing for that stay is refunded in
-            full, the way they paid; banks usually take 5 to 10 days;
+            money paid for points missing for that stay is refunded in full, the
+            way they paid; banks usually take 5 to 10 days;
           </li>
           <li>the other member is told at once, by e-mail and in the app.</li>
         </ul>
@@ -168,7 +168,7 @@ export default function CancellationsPage() {
           <li>Requests can be withdrawn or declined freely.</li>
           <li>
             A confirmed swap can be cancelled by either member before check-in;
-            held points go back to the guest in full.
+            held points go back in full to whoever paid them.
           </li>
           <li>
             Late or repeated cancellations show on your profile and can limit

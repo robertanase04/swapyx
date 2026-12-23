@@ -64,10 +64,16 @@ export type Swap = {
   theirStay: Stay | null;
   /** True from the first check-in on. */
   started: boolean;
-  /** What the viewer pays or earns. */
+  /** What the viewer pays or gets; in a swap the difference, 0 if waived. */
   pointsTotal: number;
-  /** The service fee inside pointsTotal; 0 for the host, who earns net. */
+  /** The service fee inside pointsTotal; 0 for whoever gets the points. */
   pointsFee: number;
+  /** The viewer is the one who pays them. */
+  paying: boolean;
+  /** Open swaps: the offer before this one, if its points were different. */
+  pointsBefore: { paying: boolean; points: number } | null;
+  /** Swaps: points a night of each home, to price other dates. */
+  homePoints: { atHost: number; atRequester: number } | null;
   expiresAt: string;
   updatedAt: string;
   completedAt: string | null;
@@ -82,6 +88,12 @@ type Row = {
   sent: boolean;
   points_total: number;
   points_fee: number;
+  points_from_host: boolean;
+  before_total: number | null;
+  before_fee: number | null;
+  before_from_host: boolean | null;
+  host_points: number;
+  own_points: number | null;
   expires_at: string;
   updated_at: string;
   completed_at: string | null;
@@ -172,7 +184,12 @@ async function loadSwaps(
            ol.min_nights as own_min, ol.max_nights as own_max,
            before.check_in as host_before_in, before.check_out as host_before_out,
            before.host_check_in as own_before_in, before.host_check_out as own_before_out,
-           e.points_total, e.points_fee, e.expires_at, e.updated_at, e.completed_at,
+           e.points_total, e.points_fee, e.points_from_host,
+           before.points_total as before_total, before.points_fee as before_fee,
+           before.points_from_host as before_from_host,
+           coalesce(e.host_home_points, hl.points_per_night) as host_points,
+           coalesce(e.requester_home_points, ol.points_per_night) as own_points,
+           e.expires_at, e.updated_at, e.completed_at,
            other.id as other_id, p.display_name as other_name,
            hl.id as host_listing_id, hl.title as host_title, hl.city as host_city,
            ${coverPhotoSql("hl")} as host_photo,
@@ -245,8 +262,13 @@ async function loadSwaps(
       row.own_before_out,
     );
     const open = row.status === "requested";
+    // In a swap the host pays when the host gets the better stay.
+    const paying = row.points_total > 0 && row.sent !== row.points_from_host;
+    const beforePaying = row.sent !== row.before_from_host;
+    const beforePoints =
+      (row.before_total ?? 0) - (beforePaying ? 0 : (row.before_fee ?? 0));
     const missing =
-      open && row.my_turn && row.sent && row.kind === "points"
+      open && row.my_turn && paying
         ? Math.max(0, row.points_total - row.available)
         : 0;
     const name = row.other_name ?? "Swapyx member";
@@ -278,10 +300,23 @@ async function loadSwaps(
       myStay: row.sent ? atHost : atRequester,
       theirStay: row.sent ? atRequester : atHost,
       started: [atHost, atRequester].some((s) => s && s.checkIn <= today),
-      pointsTotal: row.sent
+      pointsTotal: paying
         ? row.points_total
         : row.points_total - row.points_fee,
-      pointsFee: row.sent ? row.points_fee : 0,
+      pointsFee: paying ? row.points_fee : 0,
+      paying,
+      pointsBefore:
+        open &&
+        row.kind === "reciprocal" &&
+        row.before_total !== null &&
+        (row.before_total !== row.points_total ||
+          row.before_from_host !== row.points_from_host)
+          ? { paying: beforePaying, points: beforePoints }
+          : null,
+      homePoints:
+        row.own_points === null
+          ? null
+          : { atHost: row.host_points, atRequester: row.own_points },
       expiresAt: row.expires_at,
       updatedAt: row.updated_at,
       completedAt: row.completed_at,

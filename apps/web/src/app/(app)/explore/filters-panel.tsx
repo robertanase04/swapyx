@@ -285,6 +285,7 @@ export function FiltersPanel({
                   type="number"
                   inputMode="numeric"
                   min={1}
+                  step={50}
                   placeholder="No limit"
                   value={draft.maxPoints ?? ""}
                   onChange={(event) => set("maxPoints", event.target.value)}

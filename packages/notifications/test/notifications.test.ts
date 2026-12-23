@@ -644,6 +644,7 @@ describe("scheduled e-mails", () => {
     expect(Object.keys(report)).toEqual([
       "expired",
       "completed",
+      "homesRepriced",
       "pointsExpired",
       "homesMatched",
       "reviewsPublished",

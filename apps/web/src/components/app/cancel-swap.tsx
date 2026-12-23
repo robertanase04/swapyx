@@ -55,7 +55,7 @@ export function CancelSwap({
       <p className="mt-0.5 text-sm text-muted-foreground">
         {otherName} will read this. The dates open again
         {forPoints
-          ? ", points go back to the guest, and so does any money paid for points for this stay."
+          ? ", points go back to whoever paid them, and so does any money paid for points for this stay."
           : " in both calendars."}
       </p>
       <textarea

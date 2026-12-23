@@ -89,6 +89,12 @@ function StayLine({
   );
 }
 
+/** Such as "you pay 2,200 points". */
+const pointsText = (paying: boolean, points: number) =>
+  points === 0
+    ? "no points"
+    : `you ${paying ? "pay" : "get"} ${points.toLocaleString("en")} points`;
+
 /** Who stays where and when, and what it costs. */
 export function SwapFacts({ swap }: { swap: Swap }) {
   const { myStay, theirStay, other } = swap;
@@ -100,7 +106,20 @@ export function SwapFacts({ swap }: { swap: Swap }) {
       <li className="flex items-center gap-1.5">
         {swap.kind === "reciprocal" ? (
           <>
-            <ArrowLeftRight className="size-4" aria-hidden /> Direct swap
+            <ArrowLeftRight className="size-4 shrink-0" aria-hidden />
+            <span>
+              {swap.pointsTotal === 0 ? "Straight swap, " : "Swap, "}
+              {pointsText(swap.paying, swap.pointsTotal)}
+              {swap.pointsBefore && (
+                <span className="block text-xs">
+                  Before:{" "}
+                  {pointsText(
+                    swap.pointsBefore.paying,
+                    swap.pointsBefore.points,
+                  )}
+                </span>
+              )}
+            </span>
           </>
         ) : (
           <>
@@ -146,7 +165,9 @@ function ToPay({ swap }: { swap: Swap }) {
       <p className="font-semibold text-ink">
         {swap.awaitingPayment
           ? `${swap.other.name} said yes. `
-          : `${swap.other.name} is happy with these dates. `}
+          : swap.sent
+            ? `${swap.other.name} is happy with these dates. `
+            : "Your stay is worth more than theirs. "}
         You need {points.toLocaleString("en")} more points to confirm.
         {swap.awaitingPayment && " The dates are kept for you until then."}
       </p>
@@ -168,7 +189,7 @@ export function SwapActions({ swap }: { swap: Swap }) {
       <CancelSwap
         exchangeId={swap.id}
         otherName={swap.other.name}
-        forPoints={swap.kind === "points"}
+        forPoints={swap.pointsTotal > 0}
       />
     );
   }
@@ -187,7 +208,11 @@ export function SwapActions({ swap }: { swap: Swap }) {
           action={acceptSwap.bind(null, swap.id, swap.offerNumber)}
           className={actionClass("primary", "py-2.5")}
         >
-          {swap.awaitingPayment ? "Confirm the stay" : "Accept these dates"}
+          {swap.awaitingPayment
+            ? "Confirm the stay"
+            : swap.kind === "reciprocal"
+              ? "Accept this swap"
+              : "Accept these dates"}
         </ActionButton>
       )}
       {guestStay && (
@@ -201,6 +226,7 @@ export function SwapActions({ swap }: { swap: Swap }) {
           viewerIsGuest={swap.sent}
           pointsTotal={swap.pointsTotal}
           pointsFee={swap.pointsFee}
+          homePoints={swap.homePoints}
         />
       )}
       <ActionButton

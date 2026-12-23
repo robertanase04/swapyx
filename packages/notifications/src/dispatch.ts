@@ -28,6 +28,7 @@ type ExchangeRow = {
   requester_id: string;
   host_id: string;
   points_total: number;
+  points_from_host: boolean;
   points_fee: number;
   offer_number: number;
   /** Bought for this stay and returned as money: points and cents. */
@@ -52,7 +53,7 @@ type ExchangeRow = {
 
 async function loadExchange(ctx: MailContext, exchangeId: string) {
   const { rows } = await ctx.db.execute<ExchangeRow>(sql`
-    select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total, e.points_fee,
+    select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total, e.points_fee, e.points_from_host,
            e.offer_number, coalesce(o.proposer_id, e.requester_id) as proposer_id,
            r.points::int as refunded_points, r.amount::int as refunded_amount,
            e.close_reason, e.expires_at, e.created_at, e.completed_at,
@@ -88,6 +89,11 @@ async function loadExchange(ctx: MailContext, exchangeId: string) {
   return rows[0];
 }
 
+/** The guest pays, or in a swap whoever gets the better stay. */
+const paysPoints = (e: ExchangeRow, userId: string) =>
+  e.points_total > 0 &&
+  userId === (e.points_from_host ? e.host_id : e.requester_id);
+
 function swapData(e: ExchangeRow, recipient: Recipient): SwapData {
   const recipientIsHost = recipient.userId === e.host_id;
   return {
@@ -102,9 +108,10 @@ function swapData(e: ExchangeRow, recipient: Recipient): SwapData {
     otherHomeCity: e.requester_city,
     otherCheckIn: e.host_check_in,
     otherCheckOut: e.host_check_out,
-    pointsTotal: recipientIsHost
-      ? e.points_total - e.points_fee
-      : e.points_total,
+    pointsTotal: paysPoints(e, recipient.userId)
+      ? e.points_total
+      : e.points_total - e.points_fee,
+    youPay: paysPoints(e, recipient.userId),
   };
 }
 
@@ -206,13 +213,17 @@ export async function handleEvent(
         return;
       }
       case "exchange.payment_returned": {
-        const { rows } = await ctx.db.execute<{ amount: number }>(sql`
-          select amount from billing_checkouts
+        const { rows } = await ctx.db.execute<{
+          amount: number;
+          user_id: string | null;
+        }>(sql`
+          select amount, user_id from billing_checkouts
           where id = ${String(payload.checkoutId)}::uuid
         `);
-        if (!rows[0]) return;
-        await sendToUser(ctx, requester, {
-          dedupeKey: key("exchange_payment_returned", requester),
+        const buyer = rows[0]?.user_id;
+        if (!buyer) return;
+        await sendToUser(ctx, buyer, {
+          dedupeKey: key("exchange_payment_returned", buyer),
           template: "exchange_payment_returned",
           data: (user) => ({
             ...swapData(exchange, user),
@@ -298,7 +309,7 @@ export async function handleEvent(
       case "exchange.cancelled": {
         for (const userId of [requester, host]) {
           if (userId === actor) continue;
-          const payer = exchange.kind === "points" && userId === requester;
+          const payer = paysPoints(exchange, userId);
           await sendToUser(ctx, userId, {
             dedupeKey: key("exchange_cancelled", userId),
             template: "exchange_cancelled",

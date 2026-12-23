@@ -15,8 +15,6 @@ export const DESCRIPTION_MIN = 80;
 export const DESCRIPTION_MAX = 3000;
 export const PHOTOS_MIN = 5;
 export const PHOTOS_MAX = 20;
-export const POINTS_MIN = 5;
-export const POINTS_MAX = 200;
 export const RULES_MAX = 10;
 
 export const PHOTO_ROOMS = [
@@ -110,7 +108,6 @@ export const homeTermsSchema = z
   .object({
     acceptsSwaps: z.boolean(),
     acceptsPoints: z.boolean(),
-    pointsPerNight: count(POINTS_MIN, POINTS_MAX, "points per night"),
     minNights: count(1, 365, "the shortest stay"),
     maxNights: count(1, 365, "the longest stay"),
   })

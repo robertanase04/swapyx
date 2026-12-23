@@ -5,6 +5,7 @@ import {
   matchHomesToMemberships,
   processOutbox,
   publishDueReviews,
+  repriceHomes,
   toDateString,
 } from "@swapyx/core";
 import {
@@ -59,6 +60,7 @@ export function scheduledJobs(
   return {
     expired: () => expireRequests(ctx.db, now),
     completed: () => completeFinishedExchanges(ctx.db, today),
+    homesRepriced: () => repriceHomes(ctx.db),
     pointsExpired: () => expireBonuses(ctx.db, now),
     homesMatched: () =>
       matchHomesToMemberships(ctx.db, membershipRequired, now),
