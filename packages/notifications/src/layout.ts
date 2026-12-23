@@ -1,3 +1,5 @@
+import type { Words } from "./words";
+
 /**
  * One look for every e-mail: a white card on the app's pale blue, the
  * wordmark, a heading, a few paragraphs, one button. Tables and inline
@@ -59,6 +61,7 @@ export function renderHtml(
   subject: string,
   content: EmailContent,
   footer: Footer,
+  { t, lang }: Words,
 ): string {
   const details = content.details?.length
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;border-collapse:collapse;background:${COLORS.page};border-radius:12px">
@@ -90,15 +93,15 @@ ${content.details
 
   const links = [
     footer.unsubscribeUrl
-      ? `<a href="${escapeHtml(footer.unsubscribeUrl)}" style="color:${COLORS.muted}">Unsubscribe</a>`
+      ? `<a href="${escapeHtml(footer.unsubscribeUrl)}" style="color:${COLORS.muted}">${escapeHtml(t("layout.unsubscribe"))}</a>`
       : null,
-    `<a href="${escapeHtml(footer.preferencesUrl)}" style="color:${COLORS.muted}">E-mail settings</a>`,
+    `<a href="${escapeHtml(footer.preferencesUrl)}" style="color:${COLORS.muted}">${escapeHtml(t("layout.settings"))}</a>`,
   ]
     .filter(Boolean)
     .join(" · ");
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -122,7 +125,7 @@ ${footnote}
 <tr><td style="padding:20px 8px;font-size:12px;line-height:1.6;color:${COLORS.muted}">
 ${escapeHtml(footer.reason)}<br>
 ${links}<br>
-Swapyx · Live anywhere, swap homes.
+Swapyx · ${escapeHtml(t("layout.tagline"))}
 </td></tr>
 </table>
 </td></tr>
@@ -131,7 +134,11 @@ Swapyx · Live anywhere, swap homes.
 </html>`;
 }
 
-export function renderText(content: EmailContent, footer: Footer): string {
+export function renderText(
+  content: EmailContent,
+  footer: Footer,
+  { t }: Words,
+): string {
   const lines: string[] = [content.heading, ""];
   for (const text of content.paragraphs) lines.push(text, "");
   if (content.details?.length) {
@@ -149,7 +156,7 @@ export function renderText(content: EmailContent, footer: Footer): string {
   if (content.footnote) lines.push(content.footnote, "");
   lines.push("--", footer.reason);
   if (footer.unsubscribeUrl)
-    lines.push(`Unsubscribe: ${footer.unsubscribeUrl}`);
-  lines.push(`E-mail settings: ${footer.preferencesUrl}`);
+    lines.push(`${t("layout.unsubscribe")}: ${footer.unsubscribeUrl}`);
+  lines.push(`${t("layout.settings")}: ${footer.preferencesUrl}`);
   return lines.join("\n");
 }

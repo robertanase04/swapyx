@@ -2,7 +2,9 @@ packages:
   - apps/*
   - packages/*
 
-# Install scripts run only for packages listed as true. esbuild ships its
-# binary as an optional dependency, so it works without its script.
+# Install scripts run only for packages listed as true. These ship their
+# binaries as optional dependencies, so they work without their scripts.
 allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
   esbuild: false

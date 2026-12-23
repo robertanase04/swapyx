@@ -1,4 +1,5 @@
 import { ChevronLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { cn } from "cn";
 
@@ -12,13 +13,14 @@ export function AccountHeading({
   description?: string;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("account");
   return (
     <div className="mb-8">
       <Link
         href="/account"
         className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground md:hidden"
       >
-        <ChevronLeft className="size-4" aria-hidden /> Account
+        <ChevronLeft className="size-4" aria-hidden /> {t("navLabel")}
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -152,22 +154,26 @@ export function PlanPill({
 }: {
   plan: { pro: boolean; trial?: boolean; freeUntil: Date | null };
 }) {
+  const t = useTranslations("controls");
   return (
     <Pill tone={plan.pro || plan.freeUntil ? "brand" : "neutral"}>
-      {plan.pro
-        ? plan.trial
-          ? "Pro trial"
-          : "Pro"
-        : plan.freeUntil
-          ? "Pro, free months"
-          : "Free"}
+      {t(
+        plan.pro
+          ? plan.trial
+            ? "planTrial"
+            : "planPro"
+          : plan.freeUntil
+            ? "planFreeMonths"
+            : "planFree",
+      )}
     </Pill>
   );
 }
 
 /** Marks a part of the page that is designed but doesn't work yet. */
 export function ComingSoon() {
-  return <Pill tone="neutral">Coming soon</Pill>;
+  const t = useTranslations("controls");
+  return <Pill tone="neutral">{t("comingSoon")}</Pill>;
 }
 
 const buttonTones = {

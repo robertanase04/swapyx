@@ -26,13 +26,17 @@ import { v7 as uuidv7 } from "uuid";
  *  - two-step verification with an app (TOTP) and backup codes
  */
 
-export type Mail = {
-  /** What it is for, so that a sender can treat them differently. */
-  kind: "confirm_email" | "account_exists" | "reset_password" | "sign_in_code";
-  to: string;
-  subject: string;
-  text: string;
-};
+/**
+ * What an e-mail is for and the secret in it. The words belong to whoever
+ * sends it, in the reader's language (@swapyx/notifications).
+ */
+export type Mail = { to: string } & (
+  | { kind: "sign_in_code"; code: string }
+  | {
+      kind: "confirm_email" | "account_exists" | "reset_password";
+      link: string;
+    }
+);
 
 export type AuthConfig = {
   db: Database;
@@ -131,8 +135,7 @@ export function createAuth(config: AuthConfig) {
         await config.sendMail({
           kind: "reset_password",
           to: user.email,
-          subject: "Reset your Swapyx password",
-          text: `Someone asked to reset your password. If it was you, open this link within an hour:\n\n${url}\n\nIf not, ignore this e-mail; your password stays the same.`,
+          link: url,
         });
       },
       // The sign-up form answers the same whether or not the address has an
@@ -141,8 +144,7 @@ export function createAuth(config: AuthConfig) {
         await config.sendMail({
           kind: "account_exists",
           to: user.email,
-          subject: "You already have a Swapyx account",
-          text: `Someone, probably you, tried to join Swapyx with this address, which already has an account. Sign in instead:\n\n${config.baseURL}/sign-in\n\nIf it wasn't you, ignore this e-mail; nothing has changed.`,
+          link: `${config.baseURL}/sign-in`,
         });
       },
     },
@@ -155,8 +157,7 @@ export function createAuth(config: AuthConfig) {
         await config.sendMail({
           kind: "confirm_email",
           to: user.email,
-          subject: "Confirm your e-mail for Swapyx",
-          text: `Welcome to Swapyx! Confirm your e-mail address to finish joining. The link works for 24 hours:\n\n${url}\n\nIf you didn't sign up, ignore this e-mail.`,
+          link: url,
         });
       },
     },
@@ -237,8 +238,7 @@ export function createAuth(config: AuthConfig) {
           await config.sendMail({
             kind: "sign_in_code",
             to: email,
-            subject: `${otp} is your Swapyx code`,
-            text: `Your sign-in code is ${otp}. It works for 10 minutes. If you didn't ask for it, ignore this e-mail.`,
+            code: otp,
           });
         },
       }),

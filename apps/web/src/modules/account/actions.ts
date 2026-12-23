@@ -11,6 +11,7 @@ import {
   userProfiles,
 } from "@swapyx/db";
 import { and, eq } from "drizzle-orm";
+import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { z } from "zod";
@@ -118,7 +119,11 @@ export async function saveIntroduction(
     if (zone.success) {
       await getDb()
         .insert(userPreferences)
-        .values({ userId: member.id, timeZone: zone.data })
+        .values({
+          userId: member.id,
+          timeZone: zone.data,
+          locale: await getLocale(),
+        })
         .onConflictDoNothing();
     }
   });
@@ -160,7 +165,8 @@ async function savePreference(
 ) {
   await getDb()
     .insert(userPreferences)
-    .values({ ...change, userId })
+    // A first row keeps the language they are reading, not the default.
+    .values({ locale: await getLocale(), ...change, userId })
     .onConflictDoUpdate({ target: userPreferences.userId, set: change });
 }
 
@@ -212,11 +218,8 @@ export async function saveNotification(
       .insert(notificationPreferences)
       .values({
         userId: member.id,
-        category: check(
-          z.enum(notificationCategories.map((c) => c.id)),
-          category,
-        ),
-        channel: check(z.enum(channels.map((c) => c.id)), channel),
+        category: check(z.enum(notificationCategories), category),
+        channel: check(z.enum(channels), channel),
         enabled,
       })
       .onConflictDoUpdate({

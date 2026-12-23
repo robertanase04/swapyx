@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp, RotateCcw, ShieldCheck } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import {
   Fragment,
@@ -35,6 +36,10 @@ type Outgoing = {
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
+/**
+ * `error` is a text to show, or "offline" or "general" when the server gave
+ * none.
+ */
 async function call<T>(url: string, body?: unknown): Promise<Result<T>> {
   try {
     const response = await fetch(url, {
@@ -53,9 +58,9 @@ async function call<T>(url: string, body?: unknown): Promise<Result<T>> {
     };
     return response.ok
       ? { ok: true, data: json.data }
-      : { ok: false, error: json.error?.message ?? "Something went wrong." };
+      : { ok: false, error: json.error?.message ?? "general" };
   } catch {
-    return { ok: false, error: "Check your connection." };
+    return { ok: false, error: "offline" };
   }
 }
 
@@ -76,15 +81,23 @@ function useTimeZone(): string | undefined {
   );
 }
 
-function dayLabel(sentAt: string, timeZone: string | undefined): string {
+function dayLabel(
+  sentAt: string,
+  timeZone: string | undefined,
+  locale: string,
+): string {
   const day = (date: Date) => date.toLocaleDateString("en-CA", { timeZone });
   const date = new Date(sentAt);
   const now = new Date();
-  if (day(date) === day(now)) return "Today";
-  if (day(date) === day(new Date(now.getTime() - 86_400_000))) {
-    return "Yesterday";
-  }
-  return date.toLocaleDateString("en-GB", {
+  // "today" and "yesterday" in the member's language.
+  const near = (days: number) =>
+    new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
+      days,
+      "day",
+    );
+  if (day(date) === day(now)) return near(0);
+  if (day(date) === day(new Date(now.getTime() - 86_400_000))) return near(-1);
+  return date.toLocaleDateString(locale === "en" ? "en-GB" : locale, {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -93,8 +106,12 @@ function dayLabel(sentAt: string, timeZone: string | undefined): string {
   });
 }
 
-const timeLabel = (sentAt: string, timeZone: string | undefined) =>
-  new Date(sentAt).toLocaleTimeString("en-GB", {
+const timeLabel = (
+  sentAt: string,
+  timeZone: string | undefined,
+  locale: string,
+) =>
+  new Date(sentAt).toLocaleTimeString(locale === "en" ? "en-GB" : locale, {
     hour: "2-digit",
     minute: "2-digit",
     timeZone,
@@ -147,6 +164,10 @@ export function Conversation({
 }) {
   const router = useRouter();
   const timeZone = useTimeZone();
+  const locale = useLocale();
+  const t = useTranslations("messages");
+  const tErrors = useTranslations("errors");
+  const tSwaps = useTranslations("swaps");
   const api = `/api/v1/conversations/${conversationId}`;
 
   const [messages, setMessages] = useState(initial.messages);
@@ -341,7 +362,7 @@ export function Conversation({
         }}
         tabIndex={0}
         role="log"
-        aria-label={`Conversation with ${other.name}`}
+        aria-label={t("with", { name: other.name })}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:px-6"
       >
         <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-end">
@@ -352,26 +373,28 @@ export function Conversation({
               disabled={loadingOlder}
               className="mx-auto mb-4 rounded-full border bg-card px-4 py-1.5 text-sm font-semibold hover:bg-secondary disabled:opacity-50"
             >
-              {loadingOlder ? "Loading…" : "Earlier messages"}
+              {t(loadingOlder ? "loading" : "earlier")}
             </button>
           )}
 
           {messages.map((message, index) => {
             const before = messages[index - 1];
             const after = messages[index + 1];
-            const day = dayLabel(message.sentAt, timeZone);
-            const newDay = !before || dayLabel(before.sentAt, timeZone) !== day;
+            const day = dayLabel(message.sentAt, timeZone, locale);
+            const newDay =
+              !before || dayLabel(before.sentAt, timeZone, locale) !== day;
             const joins = (a: ThreadMessage, b: ThreadMessage) =>
               a.from === b.from &&
               Date.parse(b.sentAt) - Date.parse(a.sentAt) < GROUP_MS &&
-              dayLabel(a.sentAt, timeZone) === dayLabel(b.sentAt, timeZone);
+              dayLabel(a.sentAt, timeZone, locale) ===
+                dayLabel(b.sentAt, timeZone, locale);
             const first = !before || !joins(before, message);
             const last = !after || !joins(message, after);
             const mine = message.from === "mine";
             return (
               <Fragment key={message.id}>
                 {newDay && (
-                  <p className="my-4 text-center text-xs font-semibold text-muted-foreground first:mt-0">
+                  <p className="my-4 text-center text-xs font-semibold text-muted-foreground first-letter:uppercase first:mt-0">
                     {day}
                   </p>
                 )}
@@ -399,15 +422,16 @@ export function Conversation({
                       ))}
                     <div className="min-w-0">
                       <span className="sr-only">
-                        {mine ? "You" : other.name}:
+                        {t("from", {
+                          name: mine ? tSwaps("you") : other.name,
+                        })}
                       </span>
                       <Bubble mine={mine} first={first} last={last}>
                         {message.body}
                       </Bubble>
                       {message.redacted && mine && (
                         <p className="mt-1 text-right text-xs text-muted-foreground">
-                          Contact details stay hidden until the swap is
-                          confirmed.
+                          {t("hidden")}
                         </p>
                       )}
                       {last && (
@@ -417,8 +441,15 @@ export function Conversation({
                             mine && "text-right",
                           )}
                         >
-                          {timeLabel(message.sentAt, timeZone)}
-                          {seen === message.seq && " · Seen"}
+                          {seen === message.seq
+                            ? t("seen", {
+                                time: timeLabel(
+                                  message.sentAt,
+                                  timeZone,
+                                  locale,
+                                ),
+                              })
+                            : timeLabel(message.sentAt, timeZone, locale)}
                         </p>
                       )}
                     </div>
@@ -438,18 +469,25 @@ export function Conversation({
                   role="alert"
                   className="mt-1 flex flex-wrap items-center justify-end gap-x-2 text-xs text-destructive"
                 >
-                  Not sent. {message.error}
+                  {t("notSent", {
+                    reason:
+                      message.error === "offline"
+                        ? tErrors("connection")
+                        : message.error === "general"
+                          ? tErrors("general")
+                          : message.error,
+                  })}
                   <button
                     type="button"
                     onClick={() => retry(message)}
                     className="inline-flex items-center gap-1 font-semibold underline underline-offset-2"
                   >
-                    <RotateCcw className="size-3" aria-hidden /> Try again
+                    <RotateCcw className="size-3" aria-hidden /> {t("tryAgain")}
                   </button>
                 </p>
               ) : (
                 <p className="mt-1 px-1 text-right text-xs text-muted-foreground">
-                  Sending…
+                  {t("sending")}
                 </p>
               )}
             </div>
@@ -460,7 +498,7 @@ export function Conversation({
       <div className="border-t bg-card px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
         {blocked ? (
           <p className="mx-auto max-w-2xl py-2 text-center text-sm text-muted-foreground">
-            You and {other.name} can&apos;t write to each other any more.
+            {t("blocked", { name: other.name })}
           </p>
         ) : (
           <form
@@ -490,13 +528,13 @@ export function Conversation({
                 }}
                 rows={1}
                 maxLength={MESSAGE_MAX}
-                aria-label={`Message to ${other.name}`}
-                placeholder={`Write to ${other.name}`}
+                aria-label={t("messageTo", { name: other.name })}
+                placeholder={t("writeTo", { name: other.name })}
                 className="field-sizing-content max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-base leading-6 outline-none placeholder:text-muted-foreground"
               />
               <button
                 type="submit"
-                aria-label="Send"
+                aria-label={t("send")}
                 disabled={!draft.trim()}
                 className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:bg-secondary disabled:text-muted-foreground"
               >
@@ -509,8 +547,7 @@ export function Conversation({
                   className="size-4 shrink-0 text-success"
                   aria-hidden
                 />
-                Phone numbers, e-mails and links stay hidden until the swap is
-                confirmed.
+                {t("hiddenHint")}
               </p>
             )}
           </form>

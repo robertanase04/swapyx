@@ -2,6 +2,7 @@
 
 import { authClient } from "@swapyx/auth/client";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
@@ -13,20 +14,20 @@ import { TurnstileError, useTurnstile } from "@/components/auth/turnstile";
 const PASSWORD_MIN = 10;
 const PASSWORD_MAX = 128;
 
-function messageFor(error: { status: number; code?: string }): string {
+function problemOf(error: { status: number; code?: string }) {
   if (error.status === 429) {
-    return "Too many attempts. Wait a minute, then try again.";
+    return "errors.tooMany" as const;
   }
   if (error.code === "INVALID_EMAIL") {
-    return "Check the email address: it doesn't look complete.";
+    return "signUp.badEmail" as const;
   }
   if (error.code === "PASSWORD_TOO_SHORT") {
-    return `Use at least ${PASSWORD_MIN} characters for your password.`;
+    return "signUp.passwordTooShort" as const;
   }
   if (error.code === "VERIFICATION_FAILED") {
-    return "The check that you're a person didn't pass. Try again.";
+    return "signUp.checkFailed" as const;
   }
-  return "Something went wrong. Try again.";
+  return "errors.general" as const;
 }
 
 export function SignUpForm({
@@ -36,6 +37,7 @@ export function SignUpForm({
   next: string | null;
   turnstileSiteKey: string | null;
 }) {
+  const t = useTranslations();
   const [password, setPassword] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export function SignUpForm({
 
   async function signUp(form: FormData) {
     const name = String(form.get("name")).trim();
-    if (!name) return setError("Enter your first name.");
+    if (!name) return setError(t("signUp.firstNameMissing"));
     setSending(true);
     setError(null);
     try {
@@ -64,12 +66,12 @@ export function SignUpForm({
         window.location.assign(withNext("/verify-email", next));
         return;
       }
-      setError(messageFor(result.error));
+      setError(t(problemOf(result.error), { count: PASSWORD_MIN }));
     } catch (problem) {
       setError(
         problem instanceof TurnstileError
-          ? "We couldn't check that you're a person. Turn off any ad blocker for this page, reload it and try again."
-          : "Check your connection and try again.",
+          ? t("signUp.checkBlocked")
+          : t("errors.connection"),
       );
     }
     reset();
@@ -88,8 +90,8 @@ export function SignUpForm({
       <TextField
         id="name"
         name="name"
-        label="First name"
-        hint="Other members see this name."
+        label={t("signUp.firstName")}
+        hint={t("signUp.firstNameHint")}
         autoComplete="given-name"
         maxLength={50}
         autoFocus
@@ -98,7 +100,7 @@ export function SignUpForm({
       <TextField
         id="email"
         name="email"
-        label="Email"
+        label={t("auth.email")}
         type="email"
         autoComplete="username"
         required
@@ -122,7 +124,7 @@ export function SignUpForm({
           )}
         >
           {longEnough && <Check className="size-4" aria-hidden />}
-          At least {PASSWORD_MIN} characters
+          {t("signUp.passwordRule", { count: PASSWORD_MIN })}
         </p>
       </PasswordField>
       {check}
@@ -132,7 +134,7 @@ export function SignUpForm({
         disabled={sending}
         className={actionClass("primary", "h-12 w-full text-base")}
       >
-        {sending ? "Creating your account…" : "Create account"}
+        {sending ? t("signUp.sending") : t("signUp.submit")}
       </button>
     </form>
   );

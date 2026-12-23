@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftRight, Coins } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import type { SwapPoints } from "@swapyx/validation";
 import { SERVICE_FEE_PERCENT } from "@swapyx/validation";
 import { useId } from "react";
@@ -23,6 +24,8 @@ export function DifferenceChoice({
   className?: string;
 }) {
   const name = useId();
+  const t = useTranslations("difference");
+  const format = useFormatter();
   if (difference.total === 0) {
     return (
       <p
@@ -31,31 +34,31 @@ export function DifferenceChoice({
           className,
         )}
       >
-        Both stays are worth the same, so no points change hands.
+        {t("same")}
       </p>
     );
   }
-  const total = difference.total.toLocaleString("en");
-  const net = difference.difference.toLocaleString("en");
+  const total = format.number(difference.total);
+  const net = format.number(difference.difference);
   const options = [
     {
       value: true,
       icon: Coins,
-      label: "Settle the difference",
+      label: t("settle"),
       hint: viewerPays
-        ? `Your stay is worth ${net} points more. You pay ${total}, with the ${SERVICE_FEE_PERCENT}% service fee.`
-        : `${otherName}'s stay is worth ${net} points more. ${otherName} pays, and you get ${net} points.`,
+        ? t("youPay", { net, total, percent: SERVICE_FEE_PERCENT })
+        : t("theyPay", { name: otherName, net }),
     },
     {
       value: false,
       icon: ArrowLeftRight,
-      label: "Straight swap",
-      hint: "No points change hands, whatever the difference.",
+      label: t("straight"),
+      hint: t("straightHint"),
     },
   ];
   return (
     <fieldset className={className}>
-      <legend className="text-xs font-semibold">Points</legend>
+      <legend className="text-xs font-semibold">{t("legend")}</legend>
       <div className="mt-1 space-y-2">
         {options.map(({ value, icon: Icon, label, hint }) => (
           <label

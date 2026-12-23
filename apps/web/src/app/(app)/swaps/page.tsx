@@ -1,5 +1,7 @@
 import { Check, Clock, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
@@ -8,7 +10,7 @@ import { Avatar } from "@/components/app/avatar";
 import { SwapPair } from "@/components/app/swap-pair";
 import { SwapActions, SwapChip, SwapFacts } from "@/components/app/swap-parts";
 import { HomeCover } from "@/components/brand/home-cover";
-import { ago, formatDate, formatStay, timeLeft } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { requireMember } from "@/modules/auth/server";
 import { getPurchase } from "@/modules/billing/server";
 import { coverFor } from "@/modules/search";
@@ -18,14 +20,17 @@ import {
   type Swap,
 } from "@/modules/swaps/server";
 
-export const metadata: Metadata = { title: "Your swaps · Swapyx" };
-
-const steps = ["Requested", "Confirmed", "Stay"];
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("swaps");
+  return { title: `${t("metaTitle")} · Swapyx` };
+}
 
 function Stepper({ swap }: { swap: Swap }) {
+  const t = useTranslations("swaps");
+  const steps = [t("stepRequested"), t("stepConfirmed"), t("stepStay")];
   const current = swap.status === "requested" ? 0 : swap.started ? 2 : 1;
   return (
-    <ol className="flex items-center gap-2" aria-label="Progress">
+    <ol className="flex items-center gap-2" aria-label={t("progress")}>
       {steps.map((step, index) => {
         const done = index <= current;
         return (
@@ -51,7 +56,7 @@ function Stepper({ swap }: { swap: Swap }) {
               )}
             >
               {step}
-              {done && <span className="sr-only">, done</span>}
+              {done && <span className="sr-only">, {t("done")}</span>}
             </span>
             {index < steps.length - 1 && (
               <span
@@ -69,20 +74,23 @@ function Stepper({ swap }: { swap: Swap }) {
   );
 }
 
-function titleOf({ status, myStay, theirStay, other, started }: Swap): string {
+function titleOf(
+  { status, myStay, theirStay, other: { name }, started }: Swap,
+  t: ReturnType<typeof useTranslations<"swaps">>,
+): string {
   if (status === "requested" && theirStay && !myStay) {
-    return `${other.name} wants to stay in ${theirStay.city}`;
+    return t("wantsToStay", { name, city: theirStay.city });
   }
-  if (myStay && theirStay) return `Swap with ${other.name}, ${myStay.city}`;
-  if (myStay) return `Your stay in ${myStay.city}`;
-  return started
-    ? `${other.name} is staying at your home`
-    : `${other.name} stays at your home`;
+  if (myStay && theirStay) return t("swapWith", { name, city: myStay.city });
+  if (myStay) return t("yourStay", { city: myStay.city });
+  return t(started ? "isStaying" : "willStay", { name });
 }
 
 function SwapCard({ swap }: { swap: Swap }) {
   const { myStay, theirStay, other } = swap;
   const only = myStay ?? theirStay;
+  const t = useTranslations("swaps");
+  const dates = datesIn(useLocale());
 
   return (
     <article className="grid gap-5 rounded-2xl bg-card p-4 shadow-card sm:p-5 md:grid-cols-[minmax(0,300px)_1fr]">
@@ -119,7 +127,7 @@ function SwapCard({ swap }: { swap: Swap }) {
               myStay ? "bg-accent text-ink" : "bg-primary text-white",
             )}
           >
-            {myStay ? "Theirs" : "Yours"} · {only.city.split("-")[0]}
+            {t(myStay ? "theirs" : "yours")} · {only.city.split("-")[0]}
           </span>
         </Link>
       ) : null}
@@ -129,12 +137,12 @@ function SwapCard({ swap }: { swap: Swap }) {
           {swap.status === "requested" && (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="size-3.5" aria-hidden />
-              Expires {timeLeft(swap.expiresAt)}
+              {t("expires", { when: dates.timeLeft(swap.expiresAt) })}
             </span>
           )}
         </div>
         <h3 className="mt-2 font-display text-xl font-semibold">
-          {titleOf(swap)}
+          {titleOf(swap, t)}
         </h3>
         <div className="mt-2">
           <SwapFacts swap={swap} />
@@ -153,8 +161,8 @@ function SwapCard({ swap }: { swap: Swap }) {
             )}
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">
-                {swap.lastMessage.mine ? "You" : other.name},{" "}
-                {ago(swap.lastMessage.sentAt)}
+                {swap.lastMessage.mine ? t("you") : other.name} ·{" "}
+                {dates.ago(swap.lastMessage.sentAt)}
               </p>
               <p className="mt-0.5 line-clamp-3 text-sm leading-relaxed break-words">
                 {swap.lastMessage.body}
@@ -175,7 +183,7 @@ function SwapCard({ swap }: { swap: Swap }) {
             )}
           >
             <MessageCircle className="size-4" aria-hidden />
-            Message {other.name}
+            {t("message", { name: other.name })}
           </Link>
         </div>
       </div>
@@ -183,16 +191,11 @@ function SwapCard({ swap }: { swap: Swap }) {
   );
 }
 
-const closedLabels: Partial<Record<Swap["status"], string>> = {
-  declined: "Declined",
-  withdrawn: "Withdrawn",
-  expired: "Expired",
-  cancelled: "Cancelled",
-};
-
 export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
   const member = await requireMember("/swaps");
   const { checkout } = await searchParams;
+  const t = await getTranslations("swaps");
+  const dates = datesIn(await getLocale());
   // First, so that a stay just paid for shows as confirmed below.
   const purchase =
     typeof checkout === "string"
@@ -204,19 +207,19 @@ export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
   ]);
   const groups = [
     {
-      title: "Needs your answer",
+      title: t("needsAnswer"),
       items: current.filter((s) => s.myTurn),
     },
     {
-      title: "Happening now",
+      title: t("happeningNow"),
       items: current.filter((s) => s.status === "confirmed" && s.started),
     },
     {
-      title: "Coming up",
+      title: t("comingUp"),
       items: current.filter((s) => s.status === "confirmed" && !s.started),
     },
     {
-      title: "Waiting for an answer",
+      title: t("waitingAnswer"),
       items: current.filter((s) => s.status === "requested" && !s.myTurn),
     },
   ].filter((group) => group.items.length > 0);
@@ -224,28 +227,26 @@ export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
   return (
     <main className="mx-auto w-full max-w-5xl px-5 pt-8 pb-16 sm:px-8 lg:pt-12">
       <h1 className="text-4xl font-bold tracking-[-0.03em] sm:text-5xl">
-        Your swaps
+        {t("metaTitle")}
       </h1>
       <p className="mt-2 text-lg text-muted-foreground">
-        Requests, plans and stays, in one place. Finished stays are in{" "}
-        <Link
-          href="/account/history"
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          your history
-        </Link>
-        .
+        {t.rich("intro", {
+          link: (words) => (
+            <Link
+              href="/account/history"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {words}
+            </Link>
+          ),
+        })}
       </p>
 
       {typeof checkout === "string" && (
         <div className="mt-6">
           <PurchaseNews
             status={purchase?.status}
-            paid={
-              purchase?.refundDueAt
-                ? "This stay isn't going ahead, so we're sending back all the money you paid for it. Banks usually take 5 to 10 days."
-                : "Payment received, and your stay is confirmed. Your invoice is in your wallet, under Cards and invoices."
-            }
+            paid={t(purchase?.refundDueAt ? "refunded" : "paid")}
           />
         </div>
       )}
@@ -253,16 +254,14 @@ export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
       {groups.length === 0 && (
         <div className="mt-10 rounded-2xl border border-dashed bg-card px-5 py-12 text-center">
           <p className="font-display text-xl font-semibold">
-            Nothing planned yet
+            {t("emptyTitle")}
           </p>
-          <p className="mt-1 text-muted-foreground">
-            Find a home you like and ask for the dates that suit you.
-          </p>
+          <p className="mt-1 text-muted-foreground">{t("emptyBody")}</p>
           <Link
             href="/explore"
             className={actionClass("primary", "mt-5 px-5 py-2.5")}
           >
-            Explore homes
+            {t("explore")}
           </Link>
         </div>
       )}
@@ -287,9 +286,7 @@ export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
 
       {closed.length > 0 && (
         <section className="mt-10">
-          <h2 className="text-xl font-bold tracking-tight">
-            Didn&apos;t go ahead
-          </h2>
+          <h2 className="text-xl font-bold tracking-tight">{t("notAhead")}</h2>
           <ul className="mt-4 divide-y rounded-2xl bg-card px-4 shadow-card sm:px-5">
             {closed.map((swap) => {
               const stay = swap.myStay ?? swap.theirStay;
@@ -306,13 +303,17 @@ export default async function SwapsPage({ searchParams }: PageProps<"/swaps">) {
                       {stay && `, ${stay.city}`}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {stay && formatStay(stay.checkIn, stay.checkOut)}
+                      {stay && dates.stay(stay.checkIn, stay.checkOut)}
                     </p>
                   </div>
                   <div className="text-right text-sm">
-                    <p className="font-semibold">{closedLabels[swap.status]}</p>
+                    <p className="font-semibold">
+                      {swap.status !== "requested" &&
+                        swap.status !== "confirmed" &&
+                        t(swap.status)}
+                    </p>
                     <p className="text-muted-foreground">
-                      {formatDate(
+                      {dates.date(
                         swap.status === "expired"
                           ? swap.expiresAt
                           : swap.updatedAt,

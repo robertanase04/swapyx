@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
@@ -10,8 +11,9 @@ import { inputClass } from "@/components/auth/fields";
 const MAX_ITEMS = 20;
 const MAX_LENGTH = 60;
 
+// In English rules, so that "germana" finds "germană".
 const same = (a: string, b: string) =>
-  a.localeCompare(b, undefined, { sensitivity: "base" }) === 0;
+  a.localeCompare(b, "en", { sensitivity: "base" }) === 0;
 
 /**
  * A list of words: tap a suggestion or type your own. A comma or Enter adds
@@ -25,6 +27,7 @@ export function ChipPicker({
   suggestions,
   suggestionsTitle,
   search,
+  labels,
 }: {
   label: string;
   placeholder: string;
@@ -34,7 +37,11 @@ export function ChipPicker({
   suggestionsTitle?: string;
   /** Looks up suggestions for what is being typed. */
   search?: (text: string, signal: AbortSignal) => Promise<string[]>;
+  /** What to show for a value that is stored in other words. */
+  labels?: ReadonlyMap<string, string>;
 }) {
+  const t = useTranslations("welcome");
+  const labelOf = (value: string) => labels?.get(value) ?? value;
   const id = useId();
   const [text, setText] = useState("");
   const [found, setFound] = useState<{ for: string; items: string[] }>();
@@ -62,11 +69,12 @@ export function ChipPicker({
     const all = [...chosen];
     for (const item of items) {
       // Keep the suggestion's spelling: matching compares city names.
-      const known = [...suggestions, ...(found?.items ?? [])].find((option) =>
-        same(option, item),
+      const known = [...suggestions, ...(found?.items ?? [])].find(
+        (option) => same(option, item) || same(labelOf(option), item),
       );
-      if (all.length < MAX_ITEMS && !all.some((one) => same(one, item))) {
-        all.push(known ?? item);
+      const value = known ?? item;
+      if (all.length < MAX_ITEMS && !all.some((one) => same(one, value))) {
+        all.push(value);
       }
     }
     if (all.length !== chosen.length) onChange(all);
@@ -90,10 +98,10 @@ export function ChipPicker({
               <button
                 type="button"
                 onClick={() => onChange(chosen.filter((one) => one !== item))}
-                aria-label={`Remove ${item}`}
+                aria-label={t("remove", { item: labelOf(item) })}
                 className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary pr-3 pl-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                {item}
+                {labelOf(item)}
                 <X className="size-4 opacity-80" aria-hidden />
               </button>
             </li>
@@ -134,7 +142,7 @@ export function ChipPicker({
             onClick={() => add(text)}
             className={actionClass("outline", "h-12 px-5 text-base")}
           >
-            Add
+            {t("add")}
           </button>
         )}
       </div>
@@ -157,7 +165,7 @@ export function ChipPicker({
                   className="inline-flex h-10 items-center gap-1.5 rounded-full border border-input/60 bg-card pr-4 pl-3 text-sm font-medium transition hover:border-primary hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <Plus className="size-4" aria-hidden />
-                  {option}
+                  {labelOf(option)}
                 </button>
               </li>
             ))}

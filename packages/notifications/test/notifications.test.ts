@@ -24,8 +24,10 @@ import {
   emailSuppressions,
   exchanges,
   subscriptions,
+  userPreferences,
   users,
 } from "@swapyx/db";
+import { locales } from "@swapyx/i18n";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -35,6 +37,7 @@ import {
   memoryTransport,
   readUnsubscribeToken,
   renderTemplate,
+  renderText,
   runSteps,
   scheduledJobs,
   sendExpiryReminders,
@@ -46,6 +49,7 @@ import {
   setEmailEnabled,
   templates,
   unsubscribeToken,
+  wordsIn,
   type MailContext,
   type TemplateId,
 } from "../src";
@@ -117,14 +121,40 @@ describe("templates", () => {
   it("all render from their samples, in HTML and text", () => {
     const url = (path: string) => `https://swapyx.test${path}`;
     for (const id of Object.keys(templates) as TemplateId[]) {
-      const { subject, content } = renderTemplate(
-        id,
-        templates[id].sample as never,
-        url,
-      );
-      expect(subject.length, id).toBeGreaterThan(5);
-      expect(content.heading.length, id).toBeGreaterThan(3);
+      for (const locale of locales) {
+        const words = wordsIn(locale);
+        const { subject, content } = renderTemplate(
+          id,
+          templates[id].sample as never,
+          url,
+          words,
+        );
+        const footer = { reason: "-", preferencesUrl: url("/settings") };
+        const text = subject + renderText(content, footer, words);
+        expect(subject.length, id).toBeGreaterThan(3);
+        // A text or value that is missing shows as its key or its name.
+        expect(text, `${id} ${locale}`).not.toMatch(/undefined|[{}]/);
+        expect(text, `${id} ${locale}`).not.toMatch(/\b[a-z]+\.[a-z]+[A-Z]/);
+      }
     }
+  });
+
+  it("are written in the member's language", async () => {
+    const { host, guest, hostHome } = await pair(5000);
+    await db
+      .insert(userPreferences)
+      .values({ userId: host.id, locale: "ro" })
+      .onConflictDoUpdate({
+        target: userPreferences.userId,
+        set: { locale: "ro" },
+      });
+    await request(guest.id, hostHome.id);
+    await deliver();
+    const [mail] = to(host.email);
+    expect(mail!.subject).toBe("Mira vrea să stea în casa ta");
+    expect(mail!.html).toContain('<html lang="ro">');
+    expect(mail!.text).toContain("14 nopți");
+    expect(mail!.text).toContain("Setări e-mail: ");
   });
 
   it("escapes what members wrote", async () => {
@@ -395,8 +425,8 @@ describe("who gets e-mail", () => {
       to: { email: user.email },
       template: "account_email",
       data: {
-        subject: "Reset your Swapyx password",
-        text: "Someone asked to reset your password:\n\nhttps://swapyx.test/reset?token=SECRET\n\nIf not, ignore this.",
+        kind: "reset_password",
+        link: "https://swapyx.test/reset?token=SECRET",
       },
     });
     expect(result.status).toBe("sent");
@@ -590,7 +620,7 @@ describe("scheduled e-mails", () => {
     await sendExpiryReminders(ctx, new Date("2029-05-31T10:00:00Z"));
     await sendExpiryReminders(ctx, new Date("2029-06-10T10:00:00Z"));
     expect(subjects(member.email)).toEqual([
-      "500 points expire on Sat, 30 Jun 2029",
+      "500 points expire on 30 June 2029",
     ]);
   });
 
@@ -606,7 +636,7 @@ describe("scheduled e-mails", () => {
     for (const now of ["06-10", "06-17", "06-18", "06-28", "06-29"]) {
       await sendMembershipReminders(ctx, new Date(`2031-${now}T10:00:00Z`));
     }
-    const reminder = "Your free months end on Mon, 30 Jun 2031";
+    const reminder = "Your free months end on 30 June 2031";
     expect(subjects(owner.email)).toEqual([reminder, reminder]);
     expect(to(owner.email)[0]!.text).toContain("your home is hidden");
 
@@ -629,7 +659,7 @@ describe("scheduled e-mails", () => {
     await sendMembershipReminders(ctx, new Date("2031-09-28T10:00:00Z"));
     await sendMembershipReminders(ctx, new Date("2031-09-29T10:00:00Z"));
     expect(subjects(member.email)).toEqual([
-      "Your membership ends on Tue, 30 Sept 2031",
+      "Your membership ends on 30 September 2031",
     ]);
     expect(to(member.email)[0]!.text).not.toContain("hidden");
   });
@@ -639,7 +669,7 @@ describe("scheduled e-mails", () => {
     await closeAccount(db, { userId: member.id, now: NOW });
     await deliver();
     expect(subjects(member.email)).toEqual([
-      "Your Swapyx account closes on Tue, 9 Feb 2027",
+      "Your Swapyx account closes on 9 February 2027",
     ]);
   });
 

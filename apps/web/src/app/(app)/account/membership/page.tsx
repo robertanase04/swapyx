@@ -8,6 +8,7 @@ import {
 import { getDb } from "@swapyx/db";
 import { Check, Crown } from "lucide-react";
 import type { Metadata } from "next";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import {
   ManageBilling,
   PayFirst,
@@ -20,7 +21,7 @@ import {
   Panel,
   PlanPill,
 } from "@/components/account/ui";
-import { formatDate } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { getWallet } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 import { PRO_TRIAL_DAYS, formatPrice } from "@/modules/billing";
@@ -31,18 +32,13 @@ import {
   membershipIsRequired,
 } from "@/modules/billing/server";
 
-export const metadata: Metadata = { title: "Membership · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account");
+  return { title: `${t("membership")} · Swapyx` };
+}
 
-const benefits = [
-  "Stays with points, not only direct swaps",
-  "Flexible-date search and city alerts",
-  "Priority in search and a Pro badge",
-];
-
-const required = [
-  "Publish your home and ask for stays, also during the trial",
-  "Confirm swaps and stays, once you've paid",
-];
+const benefits = ["benefitPoints", "benefitSearch", "benefitBadge"] as const;
+const required = ["requiredPublish", "requiredConfirm"] as const;
 
 export default async function MembershipPage({
   searchParams,
@@ -56,6 +52,11 @@ export default async function MembershipPage({
     getWallet(id),
     getPrices(),
   ]);
+  const locale = await getLocale();
+  const dates = datesIn(locale);
+  const format = await getFormatter();
+  const t = await getTranslations("membership");
+  const sections = await getTranslations("account");
   const isRequired = membershipIsRequired();
   const [firstPayment, foundingOffer] = await Promise.all([
     plan.pro && plan.trial && isRequired ? getFirstPayment(id) : null,
@@ -64,60 +65,53 @@ export default async function MembershipPage({
 
   return (
     <>
-      <AccountHeading
-        title="Membership"
-        description="Your plan, and what Swapyx Pro adds."
-      />
+      <AccountHeading title={sections("membership")} description={t("intro")} />
 
       {typeof checkout === "string" && (
-        <PurchaseNews
-          status={purchase?.status}
-          paid="Welcome to Swapyx Pro! Your plan is active."
-        />
+        <PurchaseNews status={purchase?.status} paid={t("paid")} />
       )}
 
-      <Panel title="Your plan" action={<PlanPill plan={plan} />}>
+      <Panel title={t("plan")} action={<PlanPill plan={plan} />}>
         <p className="text-muted-foreground">
           {!plan.pro
             ? plan.freeUntil
-              ? `You have everything in Pro for free until ${formatDate(plan.freeUntil)}, because your home was one of the first ${FOUNDING_HOMES}. Nothing renews by itself.`
-              : "You're on the free plan."
+              ? t("founding", {
+                  date: dates.date(plan.freeUntil),
+                  homes: FOUNDING_HOMES,
+                })
+              : t("free")
             : plan.until
-              ? `${plan.ends ? "Pro ends" : plan.trial ? "Your trial ends" : "Pro renews"} on ${formatDate(plan.until)}.`
-              : "You're on Pro."}
+              ? t(plan.ends ? "ends" : plan.trial ? "trialEnds" : "renews", {
+                  date: dates.date(plan.until),
+                })
+              : t("onPro")}
         </p>
         {isRequired && (plan.pro ? plan.ends : plan.freeUntil) && (
-          <p className="mt-2 text-muted-foreground">
-            After that your public homes are hidden until you have a membership
-            again. Confirmed swaps go ahead.
-          </p>
+          <p className="mt-2 text-muted-foreground">{t("afterwards")}</p>
         )}
         {plan.pastDue && (
           <p role="alert" className="mt-3 text-sm text-destructive">
-            The last payment didn&apos;t go through. Update your card to keep
-            Pro.
+            {t("pastDue")}
           </p>
         )}
         {firstPayment && (
           <div className="mt-4 rounded-xl bg-accent-soft p-4">
-            <p className="mb-3 text-sm font-medium">
-              Confirming takes your first payment. You don&apos;t have to wait
-              for the trial to end.
-            </p>
+            <p className="mb-3 text-sm font-medium">{t("payFirst")}</p>
             <PayFirst {...firstPayment} />
           </div>
         )}
         {foundingOffer && (
           <p className="mt-4 rounded-xl bg-accent-soft p-4 text-sm font-medium">
-            The first {FOUNDING_HOMES} homes get {FOUNDING_MONTHS} months of
-            membership for free. Publish yours before you subscribe: no card
-            needed.
+            {t("foundingOffer", {
+              homes: FOUNDING_HOMES,
+              months: FOUNDING_MONTHS,
+            })}
           </p>
         )}
         {prices && hasPaid && (
           <div className="mt-4">
             <ManageBilling from="membership">
-              {plan.pro ? "Manage or cancel plan" : "Manage cards and invoices"}
+              {t(plan.pro ? "manage" : "manageCards")}
             </ManageBilling>
           </div>
         )}
@@ -141,7 +135,7 @@ export default async function MembershipPage({
                   className="mt-0.5 size-5 shrink-0 text-accent"
                   aria-hidden
                 />
-                {benefit}
+                {t(benefit)}
               </li>
             ))}
           </ul>
@@ -152,25 +146,27 @@ export default async function MembershipPage({
               <>
                 <p className="mb-4 font-medium">
                   {trialUsed
-                    ? "Renews at the price below until you cancel, which you can do here at any time."
-                    : `The first ${PRO_TRIAL_DAYS} days are free. Then it renews at the price below until you cancel, which you can do here at any time.`}
+                    ? t("renewsUntil")
+                    : t("trialThen", { days: PRO_TRIAL_DAYS })}
                 </p>
                 <p className="mb-4 text-sm text-muted-foreground">
-                  Your first payment brings {BONUS_POINTS} points, and the
-                  yearly plan {BONUS_POINTS} more, once per member and per card.
-                  They last {BONUS_MONTHS} months.
+                  {t("bonus", {
+                    points: format.number(BONUS_POINTS),
+                    months: BONUS_MONTHS,
+                  })}
                 </p>
                 <PurchaseOptions
-                  agreement="Start Pro right away. I can still withdraw within 14 days of paying, and then pay only for the days I used."
+                  agreement={t("agreement")}
                   options={(["pro_monthly", "pro_yearly"] as const).map(
                     (item) => ({
                       item,
                       title: formatPrice(
                         prices[item].amount,
                         prices[item].currency,
+                        locale,
                       ),
-                      note: item === "pro_monthly" ? "per month" : "per year",
-                      button: trialUsed ? "Subscribe" : "Try it free",
+                      note: t(item === "pro_monthly" ? "perMonth" : "perYear"),
+                      button: t(trialUsed ? "subscribe" : "tryFree"),
                     }),
                   )}
                 />

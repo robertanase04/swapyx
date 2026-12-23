@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
@@ -15,10 +16,14 @@ export function PhotoGallery({
   photos: ListingPhoto[];
   city: string;
 }) {
+  const t = useTranslations("home");
   const [open, setOpen] = useState<number | null>(null);
   const current = open === null ? null : photos[open]!;
   const describe = (index: number) =>
-    `${photos[index]!.label ?? `Photo ${index + 1}`}, home in ${city}`;
+    t("photoAlt", {
+      label: photos[index]!.label ?? t("photo", { number: index + 1 }),
+      city,
+    });
   const step = (by: number) =>
     setOpen((now) =>
       now === null ? now : (now + by + photos.length) % photos.length,
@@ -45,7 +50,7 @@ export function PhotoGallery({
             key={photo.url}
             type="button"
             onClick={() => setOpen(index)}
-            aria-label={`Open ${describe(index)}`}
+            aria-label={t("openPhoto", { photo: describe(index) })}
             className={cn(
               "group overflow-hidden bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset",
               index === 0 ? "sm:row-span-2" : "hidden sm:block",
@@ -70,7 +75,7 @@ export function PhotoGallery({
             className="absolute right-3 bottom-3 inline-flex h-10 items-center gap-2 rounded-full bg-white/95 px-4 text-sm font-semibold text-ink shadow-lift transition hover:bg-white"
           >
             <Images className="size-4" aria-hidden />
-            All {photos.length} photos
+            {t("allPhotos", { count: photos.length })}
           </button>
         )}
       </div>
@@ -85,12 +90,15 @@ export function PhotoGallery({
         >
           <div className="flex items-center justify-between p-4">
             <Dialog.Title className="text-sm font-medium" aria-live="polite">
-              {current?.label ?? "Photo"}{" "}
+              {current?.label}{" "}
               <span className="text-white/60 tabular-nums">
-                {(open ?? 0) + 1} of {photos.length}
+                {t("photoOf", {
+                  number: (open ?? 0) + 1,
+                  total: photos.length,
+                })}
               </span>
             </Dialog.Title>
-            <Dialog.Close aria-label="Close the photos" className={round}>
+            <Dialog.Close aria-label={t("closePhotos")} className={round}>
               <X className="size-5" aria-hidden />
             </Dialog.Close>
           </div>
@@ -111,7 +119,7 @@ export function PhotoGallery({
                 <button
                   type="button"
                   onClick={() => step(-1)}
-                  aria-label="Previous photo"
+                  aria-label={t("previousPhoto")}
                   className={cn(round, "absolute bottom-8 left-4 sm:top-1/2")}
                 >
                   <ChevronLeft className="size-6" aria-hidden />
@@ -119,7 +127,7 @@ export function PhotoGallery({
                 <button
                   type="button"
                   onClick={() => step(1)}
-                  aria-label="Next photo"
+                  aria-label={t("nextPhoto")}
                   className={cn(round, "absolute right-4 bottom-8 sm:top-1/2")}
                 >
                   <ChevronRight className="size-6" aria-hidden />

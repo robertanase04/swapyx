@@ -14,90 +14,82 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
 import { SignOutButton } from "./sign-out-button";
 
+/** `name` is also the key of its texts: "wallet" and "walletHint". */
 export const accountSections = [
   {
     href: "/account",
-    label: "Overview",
+    name: "overview",
     icon: LayoutGrid,
-    hint: "Your account at a glance",
   },
   {
     href: "/account/homes",
-    label: "Your homes",
+    name: "homes",
     icon: House,
-    hint: "Details, photos, calendar",
   },
   {
     href: "/account/profile",
-    label: "Profile and personal info",
+    name: "profile",
     icon: UserRound,
-    hint: "What others see, and what stays private",
   },
   {
     href: "/account/verification",
-    label: "Verification",
+    name: "verification",
     icon: BadgeCheck,
-    hint: "Email, phone, ID and address",
   },
   {
     href: "/account/security",
-    label: "Login and security",
+    name: "security",
     icon: ShieldCheck,
-    hint: "Password, passkeys, 2FA, devices",
   },
   {
     href: "/account/membership",
-    label: "Membership",
+    name: "membership",
     icon: Crown,
-    hint: "Your plan, and what Swapyx Pro adds",
   },
   {
     href: "/account/wallet",
-    label: "Wallet",
+    name: "wallet",
     icon: Wallet,
-    hint: "Points, payments, invoices",
   },
   {
     href: "/account/history",
-    label: "History",
+    name: "history",
     icon: History,
-    hint: "Past swaps, stays and reviews",
   },
   {
     href: "/account/notifications",
-    label: "Notifications",
+    name: "notifications",
     icon: Bell,
-    hint: "What we send, and where",
   },
   {
     href: "/account/preferences",
-    label: "Preferences",
+    name: "preferences",
     icon: SlidersHorizontal,
-    hint: "Language, currency, swap rules",
   },
   {
     href: "/account/privacy",
-    label: "Privacy and data",
+    name: "privacy",
     icon: Lock,
-    hint: "Visibility, your data, closing your account",
   },
 ] as const;
 
 /** Sidebar on wide screens. */
 export function AccountSidebar() {
+  const t = useTranslations("account");
   const pathname = usePathname();
   return (
     <nav
-      aria-label="Account"
+      aria-label={t("navLabel")}
       className="sticky top-24 hidden self-start md:block"
     >
       <ul className="space-y-0.5">
-        {accountSections.map(({ href, label, icon: Icon }) => {
+        {accountSections.map(({ href, name, icon: Icon }) => {
           const active = pathname === href;
           return (
             <li key={href}>
@@ -115,7 +107,7 @@ export function AccountSidebar() {
                   className={cn("size-[18px]", active && "text-primary")}
                   aria-hidden
                 />
-                {label}
+                {t(name)}
               </Link>
             </li>
           );
@@ -130,10 +122,11 @@ export function AccountSidebar() {
 
 /** Settings list for phones, shown on the overview, like a native app. */
 export function AccountList() {
+  const t = useTranslations("account");
   return (
-    <nav aria-label="Account" className="md:hidden">
+    <nav aria-label={t("navLabel")} className="md:hidden">
       <ul className="divide-y overflow-hidden rounded-2xl bg-card shadow-card">
-        {accountSections.slice(1).map(({ href, label, hint, icon: Icon }) => (
+        {accountSections.slice(1).map(({ href, name, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}
@@ -143,9 +136,9 @@ export function AccountList() {
                 <Icon className="size-[18px]" aria-hidden />
               </span>
               <span className="flex-1">
-                <span className="block font-medium">{label}</span>
+                <span className="block font-medium">{t(name)}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {hint}
+                  {t(`${name}Hint`)}
                 </span>
               </span>
               <ChevronRight

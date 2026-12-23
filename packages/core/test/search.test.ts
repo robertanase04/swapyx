@@ -47,11 +47,18 @@ describe("text helpers", () => {
     expect(prefixQuery("  ")).toBeNull();
   });
 
-  it("knows country names in English and Romanian", () => {
+  it("knows country names in every language of the site", () => {
     expect(countryCodeFor("Portugal")).toBe("PT");
     expect(countryCodeFor("portugalia")).toBe("PT");
     expect(countryCodeFor("germania")).toBe("DE");
+    expect(countryCodeFor("Allemagne")).toBe("DE");
+    expect(countryCodeFor("Rumänien")).toBe("RO");
+    expect(countryCodeFor("葡萄牙")).toBe("PT");
+    expect(countryCodeFor("United Kingdom")).toBe("GB");
+    expect(countryCodeFor("Frankreich")).toBe("FR");
+    expect(countryCodeFor("Serbia")).toBe("RS");
     expect(countryCodeFor("ro")).toBe("RO");
+    expect(countryCodeFor("uk")).toBe("GB");
     expect(countryCodeFor("Lisbon")).toBeNull();
   });
 });

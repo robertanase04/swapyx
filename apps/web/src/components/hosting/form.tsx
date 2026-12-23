@@ -1,16 +1,16 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import { homeSectionSchemas, type HomeSection } from "@swapyx/validation";
 import { Check, Minus, Plus, type LucideIcon } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import type { z } from "zod";
 import { actionClass } from "@/components/account/ui";
+import { useActionFailed } from "@/lib/use-action-failed";
+import { useKnown } from "@/lib/known";
 import { nextPath, saveSection } from "@/modules/hosting";
-
-export const OFFLINE = "Check your connection and try again.";
 
 export const fieldClass =
   "w-full rounded-xl border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive";
@@ -41,6 +41,7 @@ export function useSection<S extends HomeSection>(
   initial: z.input<(typeof homeSectionSchemas)[S]>,
 ) {
   type Values = z.input<(typeof homeSectionSchemas)[S]>;
+  const actionFailed = useActionFailed();
   const router = useRouter();
   const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -111,6 +112,8 @@ export function SectionForm({
   >;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("editor");
+  const controls = useTranslations("controls");
   const wrong = Object.values(form.errors).some(Boolean);
   return (
     <form
@@ -130,15 +133,13 @@ export function SectionForm({
               {form.failure}
             </span>
           ) : wrong ? (
-            <span className="text-destructive">
-              Check the fields marked in red.
-            </span>
+            <span className="text-destructive">{t("checkRed")}</span>
           ) : form.status === "saved" && !home.isDraft ? (
             <span className="inline-flex items-center gap-1.5 font-medium text-success">
-              <Check className="size-4" aria-hidden /> Saved
+              <Check className="size-4" aria-hidden /> {t("saved")}
             </span>
           ) : form.status === "changed" ? (
-            <span className="text-muted-foreground">Not saved yet</span>
+            <span className="text-muted-foreground">{t("notSaved")}</span>
           ) : null}
         </p>
         <button
@@ -147,10 +148,8 @@ export function SectionForm({
           className={actionClass("primary", "h-11 px-5")}
         >
           {form.saving
-            ? "Saving…"
-            : home.isDraft
-              ? "Save and continue"
-              : "Save changes"}
+            ? controls("saving")
+            : t(home.isDraft ? "saveContinue" : "saveChanges")}
         </button>
       </SaveBar>
     </form>
@@ -166,11 +165,13 @@ export function SaveBar({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** In the member's language: the checks that write these are English. */
 export function FieldError({ children }: { children?: string }) {
+  const known = useKnown();
   if (!children) return null;
   return (
     <p role="alert" className="mt-1.5 text-sm text-destructive">
-      {children}
+      {known(children)}
     </p>
   );
 }
@@ -204,6 +205,7 @@ export function TextField({
   autoComplete?: string;
   autoFocus?: boolean;
 }) {
+  const t = useTranslations("editor");
   const id = useId();
   const length = value.trim().length;
   const shared = {
@@ -219,7 +221,10 @@ export function TextField({
       <label htmlFor={id} className="font-medium">
         {label}
         {optional && (
-          <span className="font-normal text-muted-foreground"> (optional)</span>
+          <span className="font-normal text-muted-foreground">
+            {" "}
+            {t("optionalNote")}
+          </span>
         )}
       </label>
       {multiline ? (
@@ -245,7 +250,7 @@ export function TextField({
         {max && (
           <span className="shrink-0 tabular-nums">
             {min && length < min
-              ? `${min - length} more to go`
+              ? t("moreToGo", { count: min - length })
               : `${value.length} / ${max}`}
           </span>
         )}
@@ -277,6 +282,8 @@ export function Stepper({
   zero?: string;
   error?: string;
 }) {
+  const t = useTranslations("editor");
+  const format = useFormatter();
   const button =
     "flex size-10 items-center justify-center rounded-full border bg-card transition hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-35";
   return (
@@ -294,7 +301,7 @@ export function Stepper({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          aria-label={`Fewer: ${label.toLowerCase()}`}
+          aria-label={t("fewer", { label })}
           disabled={value <= min}
           onClick={() => onChange(value - 1)}
           className={button}
@@ -302,11 +309,11 @@ export function Stepper({
           <Minus className="size-4" aria-hidden />
         </button>
         <output className="min-w-10 text-center font-display text-lg font-semibold tabular-nums">
-          {value === 0 && zero ? zero : value}
+          {value === 0 && zero ? zero : format.number(value)}
         </output>
         <button
           type="button"
-          aria-label={`More: ${label.toLowerCase()}`}
+          aria-label={t("more", { label })}
           disabled={value >= max}
           onClick={() => onChange(value + 1)}
           className={button}

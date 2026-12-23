@@ -1,4 +1,3 @@
-import type { Amenity } from "@swapyx/validation";
 import { listings as sampleHomes, type CoverScene } from "@/modules/listings";
 
 export type {
@@ -56,52 +55,23 @@ export function initialsOf(name: string): string {
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
 }
 
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-export function countryName(code: string): string {
+const regionNames = new Map<string, Intl.DisplayNames>();
+/** The country's name, in English unless a language is given. */
+export function countryName(code: string, locale = "en"): string {
+  let names = regionNames.get(locale);
+  if (!names) {
+    names = new Intl.DisplayNames([locale], { type: "region" });
+    regionNames.set(locale, names);
+  }
   try {
-    return regionNames.of(code) ?? code;
+    return names.of(code) ?? code;
   } catch {
     return code;
   }
 }
 
-export const AMENITY_LABELS: Record<Amenity, string> = {
-  washing_machine: "Washing machine",
-  dryer: "Dryer",
-  dishwasher: "Dishwasher",
-  air_conditioning: "Air conditioning",
-  heating: "Heating",
-  balcony: "Balcony",
-  terrace: "Terrace",
-  garden: "Garden",
-  pool: "Pool",
-  parking: "Parking",
-  ev_charger: "EV charger",
-  elevator: "Lift",
-  bikes: "Bikes",
-  gym: "Gym",
-  fireplace: "Fireplace",
-  full_kitchen: "Full kitchen",
-  pets_allowed: "Pets welcome",
-  kid_friendly: "Kid friendly",
-  step_free_access: "Step-free access",
-  monitor: "External monitor",
-  ergonomic_chair: "Ergonomic chair",
-  standing_desk: "Standing desk",
-  fiber_internet: "Fibre internet",
-  backup_internet: "Backup internet",
-  sea_view: "Sea view",
-  mountain_view: "Mountain view",
-};
-
-export const HOME_TYPE_LABELS = {
-  apartment: "Apartment",
-  house: "House",
-  studio: "Studio",
+/** Ratings with two decimals, for `format.number`. */
+export const RATING = {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 } as const;
-
-export function formatWeeks(minNights: number, maxNights: number): string {
-  const weeks = (n: number) => Math.max(1, Math.round(n / 7));
-  if (maxNights >= 180) return `${weeks(minNights)}+ weeks`;
-  return `${weeks(minNights)}–${weeks(maxNights)} weeks`;
-}

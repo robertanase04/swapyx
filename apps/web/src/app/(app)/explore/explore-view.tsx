@@ -15,6 +15,7 @@ import {
   Wifi,
   X,
 } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
 import { ListingCard } from "@/components/app/listing-card";
@@ -31,34 +32,46 @@ import { SearchMap, type Bounds } from "./search-map";
 const WORLD: Bounds = [-180, -75, 180, 80];
 
 /** Quick filters above the results; each is one URL key. */
-const QUICK: {
-  key: string;
-  value: string;
-  label: string;
-  icon: typeof Wifi;
-  signedIn?: boolean;
-}[] = [
+const QUICK = [
   {
     key: "wantsMyCity",
     value: "1",
-    label: "Wants your city",
+    label: "wantsYourCity",
     icon: ArrowLeftRight,
     signedIn: true,
   },
-  { key: "wifi", value: "100", label: "Wi-Fi 100+", icon: Wifi },
-  { key: "office", value: "1", label: "Room with a door", icon: DoorClosed },
-  { key: "swap", value: "points", label: "Points", icon: Coins },
-  { key: "swap", value: "swap", label: "Two-way swap", icon: ArrowLeftRight },
-];
+  { key: "wifi", value: "100", label: "wifiFast", icon: Wifi, signedIn: false },
+  {
+    key: "office",
+    value: "1",
+    label: "roomWithDoor",
+    icon: DoorClosed,
+    signedIn: false,
+  },
+  {
+    key: "swap",
+    value: "points",
+    label: "points",
+    icon: Coins,
+    signedIn: false,
+  },
+  {
+    key: "swap",
+    value: "swap",
+    label: "twoWaySwap",
+    icon: ArrowLeftRight,
+    signedIn: false,
+  },
+] as const;
 
 const SORTS = [
-  { value: "recommended", label: "Recommended" },
-  { value: "rating", label: "Best rated" },
-  { value: "newest", label: "Newest" },
-  { value: "points_asc", label: "Fewest points" },
-  { value: "points_desc", label: "Most points" },
-  { value: "wifi", label: "Fastest Wi-Fi" },
-];
+  { value: "recommended", label: "sortRecommended" },
+  { value: "rating", label: "sortRating" },
+  { value: "newest", label: "sortNewest" },
+  { value: "points_asc", label: "sortPointsAsc" },
+  { value: "points_desc", label: "sortPointsDesc" },
+  { value: "wifi", label: "sortWifi" },
+] as const;
 
 function clean(query: Query): Query {
   return Object.fromEntries(
@@ -95,13 +108,14 @@ export function ExploreView({
   initialQuery,
   initialPage,
   signedIn,
-  greeting,
 }: {
   initialQuery: Query;
   initialPage: SearchPage | null;
   signedIn: boolean;
-  greeting: string | null;
 }) {
+  const t = useTranslations("explore");
+  const locale = useLocale();
+  const format = useFormatter();
   const [query, setQuery] = useState<Query>(initialQuery);
   const [page, setPage] = useState<SearchPage | null>(initialPage);
   const [items, setItems] = useState<ListingSummary[]>(
@@ -165,22 +179,20 @@ export function ExploreView({
         const response = await fetch(`/api/v1/listings?${toSearch(next)}`, {
           signal: controller.signal,
         });
-        const body = await response.json();
         if (!response.ok) {
-          setError(body?.error?.message ?? "Search failed.");
+          setError(t("searchFailed"));
           return;
         }
-        const data = body.data as SearchPage;
+        const { data } = (await response.json()) as { data: SearchPage };
         setPage(data);
         setItems(data.items);
       } catch (cause) {
-        if ((cause as Error).name !== "AbortError")
-          setError("You seem to be offline. Try again.");
+        if ((cause as Error).name !== "AbortError") setError(t("offline"));
       } finally {
         if (listAbort.current === controller) setLoading(false);
       }
     },
-    [fetchMap],
+    [fetchMap, t],
   );
 
   const queryRef = useRef(query);
@@ -287,7 +299,7 @@ export function ExploreView({
   const submitWhere = (place?: PlaceSuggestion) => {
     const q = place
       ? place.kind === "country"
-        ? countryName(place.countryCode)
+        ? countryName(place.countryCode, locale)
         : place.label
       : where.trim();
     setWhere(q);
@@ -300,11 +312,12 @@ export function ExploreView({
   const filtered = Object.keys(clean(query)).some((key) => key !== "sort");
   const total = page?.total ?? null;
   const heading = useMemo(() => {
-    if (total === null) return "Homes";
-    const count = total >= 1000 ? "1,000+" : total.toLocaleString("en");
-    const area = query.q ? ` in ${query.q}` : query.bbox ? " in this area" : "";
-    return `${count} home${total === 1 ? "" : "s"}${area}`;
-  }, [total, query.q, query.bbox]);
+    if (total === null) return t("homesTitle");
+    // The search stops counting at 1,000.
+    const count = format.number(total) + (total >= 1000 ? "+" : "");
+    if (query.q) return t("homesInPlace", { total, count, place: query.q });
+    return t(query.bbox ? "homesInArea" : "homes", { total, count });
+  }, [t, format, total, query.q, query.bbox]);
 
   if (!initialPage) {
     return (
@@ -323,9 +336,7 @@ export function ExploreView({
     <main className="w-full">
       {/* Search bar */}
       <section className="mx-auto w-full max-w-[1600px] px-5 pt-6 sm:px-8">
-        {greeting && (
-          <p className="text-sm font-semibold text-primary">{greeting}</p>
-        )}
+        <p className="text-sm font-semibold text-primary">{t("greeting")}</p>
         <form
           role="search"
           onSubmit={(event) => {
@@ -338,7 +349,9 @@ export function ExploreView({
             <label className="flex items-center gap-3 rounded-xl px-4 py-2.5 transition focus-within:bg-secondary hover:bg-secondary/60">
               <MapPin className="size-5 shrink-0 text-primary" aria-hidden />
               <span className="flex-1">
-                <span className="block text-xs font-semibold">Where</span>
+                <span className="block text-xs font-semibold">
+                  {t("where")}
+                </span>
                 <input
                   value={where}
                   onChange={(event) => {
@@ -348,7 +361,7 @@ export function ExploreView({
                   onFocus={() => setPlacesOpen(true)}
                   onBlur={() => setTimeout(() => setPlacesOpen(false), 150)}
                   placeholder={
-                    query.bbox ? "Map area" : "City, country or neighbourhood"
+                    query.bbox ? t("mapArea") : t("wherePlaceholder")
                   }
                   aria-autocomplete="list"
                   className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
@@ -361,7 +374,7 @@ export function ExploreView({
                     setWhere("");
                     update({ q: "", bbox: "", near: "" }, { fitMap: true });
                   }}
-                  aria-label="Clear place"
+                  aria-label={t("clearPlace")}
                   className="rounded-full p-1 text-muted-foreground hover:bg-muted"
                 >
                   <X className="size-4" aria-hidden />
@@ -387,13 +400,20 @@ export function ExploreView({
                         <MapPin className="size-4" aria-hidden />
                       </span>
                       <span className="flex-1">
-                        <span className="block font-medium">{place.label}</span>
+                        <span className="block font-medium">
+                          {place.kind === "country"
+                            ? countryName(place.countryCode, locale)
+                            : place.label}
+                        </span>
                         <span className="block text-sm text-muted-foreground">
                           {place.kind === "city"
-                            ? countryName(place.countryCode)
-                            : "Country"}{" "}
-                          · {place.homes} home
-                          {place.homes === 1 ? "" : "s"}
+                            ? countryName(place.countryCode, locale)
+                            : t("country")}{" "}
+                          ·{" "}
+                          {t("homes", {
+                            total: place.homes,
+                            count: format.number(place.homes),
+                          })}
                         </span>
                       </span>
                     </button>
@@ -410,7 +430,9 @@ export function ExploreView({
             />
             <span className="grid flex-1 grid-cols-2 gap-2">
               <label>
-                <span className="block text-xs font-semibold">Check-in</span>
+                <span className="block text-xs font-semibold">
+                  {t("checkIn")}
+                </span>
                 <input
                   type="date"
                   value={query.checkIn ?? ""}
@@ -431,7 +453,9 @@ export function ExploreView({
                 />
               </label>
               <label>
-                <span className="block text-xs font-semibold">Check-out</span>
+                <span className="block text-xs font-semibold">
+                  {t("checkOut")}
+                </span>
                 <input
                   type="date"
                   value={query.checkOut ?? ""}
@@ -455,7 +479,7 @@ export function ExploreView({
           <label className="flex items-center gap-3 rounded-xl px-4 py-2.5 md:border-l">
             <Users className="size-5 shrink-0 text-primary" aria-hidden />
             <span className="flex-1">
-              <span className="block text-xs font-semibold">Guests</span>
+              <span className="block text-xs font-semibold">{t("guests")}</span>
               <select
                 value={query.guests ?? ""}
                 onChange={(event) =>
@@ -463,10 +487,10 @@ export function ExploreView({
                 }
                 className="w-full bg-transparent text-base outline-none"
               >
-                <option value="">Any</option>
+                <option value="">{t("any")}</option>
                 {[1, 2, 3, 4, 5, 6, 8].map((n) => (
                   <option key={n} value={n}>
-                    {n}+ guest{n === 1 ? "" : "s"}
+                    {t("guestCount", { count: n })}
                   </option>
                 ))}
               </select>
@@ -478,7 +502,7 @@ export function ExploreView({
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-primary/90"
           >
             <Search className="size-5" aria-hidden />
-            Search
+            {t("search")}
           </button>
         </form>
 
@@ -495,7 +519,8 @@ export function ExploreView({
             )}
           >
             <SlidersHorizontal className="size-4" aria-hidden />
-            Filters{panelCount ? ` · ${panelCount}` : ""}
+            {t("filters")}
+            {panelCount ? ` · ${panelCount}` : ""}
           </button>
           {QUICK.filter((chip) => !chip.signedIn || signedIn).map((chip) => {
             const on = query[chip.key] === chip.value;
@@ -519,7 +544,7 @@ export function ExploreView({
                 )}
               >
                 <Icon className="size-4" aria-hidden />
-                {chip.label}
+                {t(chip.label)}
               </button>
             );
           })}
@@ -529,7 +554,7 @@ export function ExploreView({
               onClick={reset}
               className="px-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
-              Clear all
+              {t("clearAll")}
             </button>
           )}
         </div>
@@ -544,12 +569,12 @@ export function ExploreView({
               {loading && (
                 <Loader2
                   className="size-5 animate-spin text-muted-foreground"
-                  aria-label="Loading"
+                  aria-label={t("loading")}
                 />
               )}
             </h1>
             <label className="inline-flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Sort</span>
+              <span className="text-muted-foreground">{t("sort")}</span>
               <select
                 value={query.sort ?? "recommended"}
                 onChange={(event) =>
@@ -567,7 +592,7 @@ export function ExploreView({
               >
                 {SORTS.map((sort) => (
                   <option key={sort.value} value={sort.value}>
-                    {sort.label}
+                    {t(sort.label)}
                   </option>
                 ))}
               </select>
@@ -612,7 +637,7 @@ export function ExploreView({
                     {loadingMore && (
                       <Loader2 className="size-4 animate-spin" aria-hidden />
                     )}
-                    Show more homes
+                    {t("showMore")}
                   </button>
                 </div>
               )}
@@ -621,18 +646,17 @@ export function ExploreView({
             !loading && (
               <div className="mt-8 rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
                 <p className="font-display text-xl font-semibold">
-                  No homes match yet
+                  {t("noneTitle")}
                 </p>
                 <p className="mx-auto mt-2 max-w-sm text-muted-foreground">
-                  Try other dates, zoom the map out or loosen a filter. New
-                  homes join every week.
+                  {t("noneBody")}
                 </p>
                 <button
                   type="button"
                   onClick={reset}
                   className="mt-5 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white"
                 >
-                  Clear filters
+                  {t("clearFilters")}
                 </button>
               </div>
             )
@@ -647,7 +671,9 @@ export function ExploreView({
           )}
         >
           <div className="sticky top-20 h-[calc(100dvh-7rem)] overflow-hidden rounded-2xl bg-secondary shadow-card">
+            {/* A new map in a new language: its pins are drawn once. */}
             <SearchMap
+              key={locale}
               result={mapResult}
               activeId={activeId}
               onHover={setActiveId}
@@ -663,7 +689,7 @@ export function ExploreView({
                 onChange={(event) => setMoveSearch(event.target.checked)}
                 className="size-4 accent-primary"
               />
-              Search as I move the map
+              {t("moveSearch")}
             </label>
           </div>
         </div>
@@ -688,7 +714,7 @@ export function ExploreView({
         ) : (
           <MapIcon className="size-4" aria-hidden />
         )}
-        {mobileMap ? "List" : "Map"}
+        {mobileMap ? t("list") : t("map")}
       </button>
 
       <FiltersPanel

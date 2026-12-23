@@ -14,6 +14,7 @@ import {
   Sofa,
   type LucideIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
@@ -24,72 +25,37 @@ import {
   type HomeProgress,
 } from "@/modules/hosting";
 
-export const SECTION_INFO: Record<
-  EditorSection,
-  { label: string; icon: LucideIcon; title: string; description: string }
-> = {
-  about: {
-    label: "About",
-    icon: BookOpenText,
-    title: "Tell us about your home",
-    description: "What people read first. Write it the way you'd say it.",
-  },
-  place: {
-    label: "Location",
-    icon: MapPin,
-    title: "Where it is",
-    description: "The area is public. The exact address stays private.",
-  },
-  photos: {
-    label: "Photos",
-    icon: Images,
-    title: "Show it as it is",
-    description:
-      "Honest photos bring guests who already like your home before they arrive.",
-  },
-  work: {
-    label: "Wi-Fi and desk",
-    icon: Laptop,
-    title: "Wi-Fi and a place to work",
-    description: "The first thing many guests check for a stay of weeks.",
-  },
-  comforts: {
-    label: "Comforts and rules",
-    icon: Sofa,
-    title: "Comforts and house rules",
-    description: "What they'll find there, and what you'd like them to do.",
-  },
-  terms: {
-    label: "Swaps and points",
-    icon: Repeat,
-    title: "Swaps, points and length of stay",
-    description: "What you're open to. You can change it any time.",
-  },
-  calendar: {
-    label: "Calendar",
-    icon: CalendarDays,
-    title: "When it's free",
-    description:
-      "Every night is free until you close it. Choose the first and the last night.",
-  },
+/** Their texts are "aboutLabel", "aboutTitle" and "aboutBody". */
+const ICONS: Record<EditorSection, LucideIcon> = {
+  about: BookOpenText,
+  place: MapPin,
+  photos: Images,
+  work: Laptop,
+  comforts: Sofa,
+  terms: Repeat,
+  calendar: CalendarDays,
 };
 
 /** Moving on with unsaved text asks first; the forms mark themselves. */
-function keepUnsaved(event: React.MouseEvent) {
-  if (
-    document.querySelector("form[data-unsaved]") &&
-    !window.confirm("Leave without saving your changes?")
-  ) {
-    event.preventDefault();
-  }
+function useKeepUnsaved() {
+  const t = useTranslations("editor");
+  return (event: React.MouseEvent) => {
+    if (
+      document.querySelector("form[data-unsaved]") &&
+      !window.confirm(t("leave"))
+    ) {
+      event.preventDefault();
+    }
+  };
 }
 
 function StateMark({ state }: { state: "done" | "todo" | "optional" }) {
+  const t = useTranslations("editor");
   if (state === "done") {
     return (
       <span className="flex size-5 items-center justify-center rounded-full bg-success-soft text-success">
         <Check className="size-3.5" aria-hidden strokeWidth={3} />
-        <span className="sr-only">, done</span>
+        <span className="sr-only">{t("done")}</span>
       </span>
     );
   }
@@ -100,9 +66,7 @@ function StateMark({ state }: { state: "done" | "todo" | "optional" }) {
         state === "todo" ? "border-accent" : "border-dashed border-input/60",
       )}
     >
-      <span className="sr-only">
-        {state === "todo" ? ", needed" : ", optional"}
-      </span>
+      <span className="sr-only">{t(state)}</span>
     </span>
   );
 }
@@ -115,18 +79,21 @@ export function EditorSidebar({
   listingId: string;
   progress: HomeProgress;
 }) {
+  const t = useTranslations("editor");
+  const keepUnsaved = useKeepUnsaved();
   const pathname = usePathname();
   const items = [
-    { href: editorPath(listingId), label: "Overview", icon: LayoutGrid },
+    { href: editorPath(listingId), label: t("overview"), icon: LayoutGrid },
     ...EDITOR_SECTIONS.map((section) => ({
       href: editorPath(listingId, section),
-      ...SECTION_INFO[section],
+      label: t(`${section}Label`),
+      icon: ICONS[section],
       state: progress[section],
     })),
   ];
   return (
     <nav
-      aria-label="Your home"
+      aria-label={t("nav")}
       className="sticky top-24 hidden self-start md:block"
     >
       <ul className="space-y-0.5">
@@ -168,11 +135,12 @@ export function EditorList({
   listingId: string;
   progress: HomeProgress;
 }) {
+  const t = useTranslations("editor");
   return (
-    <nav aria-label="Your home" className="md:hidden">
+    <nav aria-label={t("nav")} className="md:hidden">
       <ul className="divide-y overflow-hidden rounded-2xl bg-card shadow-card">
         {EDITOR_SECTIONS.map((section) => {
-          const { icon: Icon, label } = SECTION_INFO[section];
+          const Icon = ICONS[section];
           return (
             <li key={section}>
               <Link
@@ -182,7 +150,9 @@ export function EditorList({
                 <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <Icon className="size-[18px]" aria-hidden />
                 </span>
-                <span className="flex-1 font-medium">{label}</span>
+                <span className="flex-1 font-medium">
+                  {t(`${section}Label`)}
+                </span>
                 <StateMark state={progress[section]} />
                 <ChevronRight
                   className="size-4 text-muted-foreground"
@@ -207,7 +177,8 @@ export function SectionHeading({
   section: EditorSection;
   isDraft: boolean;
 }) {
-  const { title, description } = SECTION_INFO[section];
+  const t = useTranslations("editor");
+  const keepUnsaved = useKeepUnsaved();
   const step = EDITOR_SECTIONS.indexOf(section) + 1;
   return (
     <div className="mb-6">
@@ -216,7 +187,7 @@ export function SectionHeading({
         onClick={keepUnsaved}
         className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground md:hidden"
       >
-        <ChevronLeft className="size-4" aria-hidden /> Overview
+        <ChevronLeft className="size-4" aria-hidden /> {t("overview")}
       </Link>
       {isDraft && (
         <div className="mb-4 flex items-center gap-3">
@@ -232,12 +203,16 @@ export function SectionHeading({
             ))}
           </span>
           <span className="text-sm font-medium text-muted-foreground tabular-nums">
-            Step {step} of {EDITOR_SECTIONS.length}
+            {t("step", { step, total: EDITOR_SECTIONS.length })}
           </span>
         </div>
       )}
-      <h2 className="text-3xl font-bold tracking-[-0.025em]">{title}</h2>
-      <p className="mt-2 max-w-[60ch] text-muted-foreground">{description}</p>
+      <h2 className="text-3xl font-bold tracking-[-0.025em]">
+        {t(`${section}Title`)}
+      </h2>
+      <p className="mt-2 max-w-[60ch] text-muted-foreground">
+        {t(`${section}Body`)}
+      </p>
     </div>
   );
 }

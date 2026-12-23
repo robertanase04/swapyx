@@ -1,17 +1,20 @@
 import { MessageCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
 import { Avatar } from "@/components/app/avatar";
 import { chipOf } from "@/components/app/swap-parts";
-import { agoShort, formatStay } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import type { InboxEntry } from "@/modules/messages/server";
 import { InboxLink } from "./inbox-link";
 
 function Entry({ entry }: { entry: InboxEntry }) {
   const { swap, unread } = entry;
   const stay = swap.myStay ?? swap.theirStay;
-  const chip = chipOf(swap);
+  const t = useTranslations("messages");
+  const dates = datesIn(useLocale());
+  const chip = chipOf(swap, useTranslations("swaps"));
   return (
     <InboxLink conversationId={entry.conversationId}>
       <Avatar
@@ -31,13 +34,13 @@ function Entry({ entry }: { entry: InboxEntry }) {
           </span>
           {entry.lastAt && (
             <span className="shrink-0 text-xs text-muted-foreground">
-              {agoShort(entry.lastAt)}
+              {dates.agoShort(entry.lastAt)}
             </span>
           )}
         </span>
         {stay && (
           <span className="block truncate text-xs text-muted-foreground">
-            {stay.city}, {formatStay(stay.checkIn, stay.checkOut)}
+            {stay.city}, {dates.stay(stay.checkIn, stay.checkOut)}
           </span>
         )}
         <span className="mt-1 flex items-center gap-2">
@@ -49,13 +52,14 @@ function Entry({ entry }: { entry: InboxEntry }) {
                 : "text-muted-foreground",
             )}
           >
-            {entry.previewMine && "You: "}
-            {entry.preview}
+            {entry.previewMine
+              ? t("you", { text: entry.preview })
+              : entry.preview}
           </span>
           {unread > 0 && (
             <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-ink tabular-nums">
               {unread}
-              <span className="sr-only"> unread</span>
+              <span className="sr-only"> {t("unread")}</span>
             </span>
           )}
         </span>
@@ -75,26 +79,27 @@ function Entry({ entry }: { entry: InboxEntry }) {
 }
 
 export function InboxList({ entries }: { entries: InboxEntry[] }) {
+  const t = useTranslations("messages");
+  const tSwaps = useTranslations("swaps");
   return (
     <div className="px-3 pt-6 pb-6">
-      <h1 className="px-3 text-3xl font-bold tracking-[-0.03em]">Messages</h1>
+      <h1 className="px-3 text-3xl font-bold tracking-[-0.03em]">
+        {t("metaTitle")}
+      </h1>
       {entries.length === 0 ? (
         <div className="mx-3 mt-6 rounded-2xl border border-dashed bg-card px-5 py-10 text-center">
           <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
             <MessageCircle className="size-6" aria-hidden />
           </span>
           <p className="mt-3 font-display text-xl font-semibold">
-            No conversations yet
+            {t("emptyTitle")}
           </p>
-          <p className="mt-1 text-muted-foreground">
-            Ask for a stay at a home you like, and the conversation with its
-            host opens here.
-          </p>
+          <p className="mt-1 text-muted-foreground">{t("emptyBody")}</p>
           <Link
             href="/explore"
             className={actionClass("primary", "mt-5 px-5 py-2.5")}
           >
-            Explore homes
+            {tSwaps("explore")}
           </Link>
         </div>
       ) : (

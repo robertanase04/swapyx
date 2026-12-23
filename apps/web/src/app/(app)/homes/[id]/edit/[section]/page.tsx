@@ -1,5 +1,6 @@
 import { nightPoints, type Amenity } from "@swapyx/validation";
 import { ArrowRight, ImageOff } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { actionClass } from "@/components/account/ui";
@@ -11,7 +12,7 @@ import { PhotoManager } from "@/components/hosting/photo-manager";
 import { PlaceForm } from "@/components/hosting/place-form";
 import { TermsForm } from "@/components/hosting/terms-form";
 import { WorkForm } from "@/components/hosting/work-form";
-import { ago } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import {
   EDITOR_SECTIONS,
   nextPath,
@@ -32,6 +33,7 @@ export default async function EditorSectionPage({
   if (!section) notFound();
   const { home } = await getEditor(id);
   const isDraft = home.status === "draft";
+  const t = await getTranslations("editor");
 
   return (
     <>
@@ -44,7 +46,7 @@ export default async function EditorSectionPage({
             href={nextPath(home.id, section)}
             className={actionClass("primary", "h-11 px-5")}
           >
-            {section === "calendar" ? "Review and publish" : "Continue"}
+            {t(section === "calendar" ? "reviewPublish" : "continue")}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
@@ -67,6 +69,8 @@ async function SectionBody({
     isDraft: home.status === "draft",
   };
   const amenities = home.amenities as Amenity[];
+  const t = await getTranslations("editor");
+  const { ago } = datesIn(await getLocale());
 
   switch (section) {
     case "about":
@@ -117,11 +121,10 @@ async function SectionBody({
             aria-hidden
           />
           <h3 className="mt-3 font-display text-xl font-semibold">
-            Photos open soon
+            {t("photosSoon")}
           </h3>
           <p className="mx-auto mt-1 max-w-[44ch] text-muted-foreground">
-            Until then your home has a drawn cover, and you can publish it
-            without photos.
+            {t("photosSoonBody")}
           </p>
         </div>
       );

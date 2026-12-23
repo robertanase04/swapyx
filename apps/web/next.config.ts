@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   // Workspace packages ship TypeScript source, so Next compiles them.
@@ -7,6 +8,7 @@ const nextConfig: NextConfig = {
     "@swapyx/billing",
     "@swapyx/core",
     "@swapyx/db",
+    "@swapyx/i18n",
     "@swapyx/identity",
     "@swapyx/notifications",
     "@swapyx/validation",
@@ -25,4 +27,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin()(nextConfig);

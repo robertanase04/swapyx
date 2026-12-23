@@ -1,10 +1,11 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import { homeStartSchema, type HomeStart } from "@swapyx/validation";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { actionClass } from "@/components/account/ui";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { editorPath, startHome } from "@/modules/hosting";
 import { CityPicker, type ChosenCity } from "./city-picker";
 import { errorsOf, SaveBar, type FieldErrors } from "./form";
@@ -12,6 +13,9 @@ import { HomeTypePicker, RoomSteppers, withType } from "./home-basics";
 
 /** The three questions that make a draft; the rest waits in the editor. */
 export function StartForm() {
+  const t = useTranslations("editor");
+  const controls = useTranslations("controls");
+  const actionFailed = useActionFailed();
   const router = useRouter();
   const [rooms, setRooms] = useState<
     Pick<HomeStart, "homeType" | "bedrooms" | "sleeps">
@@ -23,7 +27,7 @@ export function StartForm() {
 
   function submit() {
     if (!city) {
-      setErrors({ city: "Choose your town or city from the list." });
+      setErrors({ city: t("chooseTown") });
       return;
     }
     const { name, ...place } = city;
@@ -55,7 +59,7 @@ export function StartForm() {
     >
       <section>
         <h2 className="mb-4 font-display text-xl font-semibold">
-          What kind of home is it?
+          {t("whatKind")}
         </h2>
         <HomeTypePicker
           value={rooms.homeType}
@@ -66,7 +70,7 @@ export function StartForm() {
       </section>
       <section>
         <h2 className="mb-4 font-display text-xl font-semibold">
-          Where is it?
+          {t("whereIs")}
         </h2>
         <CityPicker
           value={city}
@@ -79,7 +83,7 @@ export function StartForm() {
       </section>
       <section>
         <h2 className="mb-4 font-display text-xl font-semibold">
-          Who fits in it?
+          {t("whoFits")}
         </h2>
         <div className="rounded-2xl bg-card p-5 shadow-card">
           <RoomSteppers
@@ -96,7 +100,7 @@ export function StartForm() {
               {failure}
             </span>
           ) : (
-            "Saved as a draft. Only you can see it."
+            t("draftSaved")
           )}
         </p>
         <button
@@ -104,7 +108,7 @@ export function StartForm() {
           disabled={saving}
           className={actionClass("primary", "h-11 px-5")}
         >
-          {saving ? "Saving…" : "Continue"}
+          {saving ? controls("saving") : t("continue")}
         </button>
       </SaveBar>
     </form>

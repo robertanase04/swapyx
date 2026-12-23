@@ -1,7 +1,9 @@
 import { httpStatusFor, isDomainError } from "@swapyx/core";
 import type { ApiError, ApiErrorCode } from "@swapyx/validation";
+import { getKnown } from "./known-server";
 
-export function apiError(
+/** `message` is written in English and sent in the reader's language. */
+export async function apiError(
   status: number,
   code: ApiErrorCode,
   message: string,
@@ -10,12 +12,18 @@ export function apiError(
     headers?: HeadersInit;
   } = {},
 ) {
-  const body: ApiError = { error: { code, message, fields: options.fields } };
+  const body: ApiError = {
+    error: {
+      code,
+      message: (await getKnown())(message),
+      fields: options.fields,
+    },
+  };
   return Response.json(body, { status, headers: options.headers });
 }
 
 /** A rule the member ran into, as an API answer. Anything else is a bug. */
-export function domainApiError(error: unknown): Response {
+export async function domainApiError(error: unknown): Promise<Response> {
   if (!isDomainError(error)) {
     console.error("API request failed", error);
     return apiError(

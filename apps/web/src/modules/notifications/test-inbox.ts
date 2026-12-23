@@ -16,7 +16,6 @@ const COOKIE = "swapyx.test_inbox";
 const testMail = z.object({
   kind: z.enum(["confirm_email", "account_exists"]),
   to: z.string(),
-  subject: z.string(),
   link: z.string(),
 });
 export type TestMail = z.infer<typeof testMail>;
@@ -27,10 +26,7 @@ export type TestMail = z.infer<typeof testMail>;
  */
 export async function keepInTestInbox(mail: Mail): Promise<void> {
   if (!emailIsSimulated()) return;
-  const kept = testMail.safeParse({
-    ...mail,
-    link: mail.text.match(/https?:\/\/\S+/)?.[0],
-  });
+  const kept = testMail.safeParse(mail);
   if (!kept.success) return;
   (await cookies()).set(COOKIE, JSON.stringify(kept.data), {
     httpOnly: true,

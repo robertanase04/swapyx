@@ -3,8 +3,10 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { LocateFixed } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
+import { useMapLabels } from "@/lib/use-map-labels";
 import { actionClass } from "@/components/account/ui";
 
 // The same free tiles as the explore map (see search-map.tsx).
@@ -25,13 +27,17 @@ export function PinMap({
   onChange: (pin: Pin) => void;
   invalid?: boolean;
 }) {
+  const t = useTranslations("editor");
+  const labels = useMapLabels();
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const marker = useRef<Marker | null>(null);
   const onChangeRef = useRef(onChange);
   const start = useRef(pin ?? center);
   const [ready, setReady] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<"mapFailed" | "noPosition" | null>(
+    null,
+  );
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -48,6 +54,7 @@ export function PinMap({
         const view = new maplibre.Map({
           container: container.current,
           style: STYLE,
+          locale: labels,
           center: [start.current.longitude, start.current.latitude],
           zoom: 12,
           attributionControl: { compact: true },
@@ -83,14 +90,14 @@ export function PinMap({
         created = view;
         setReady(true);
       })
-      .catch(() => setProblem("The map couldn't load. Try again later."));
+      .catch(() => setProblem("mapFailed"));
     return () => {
       cancelled = true;
       created?.remove();
       map.current = null;
       marker.current = null;
     };
-  }, []);
+  }, [labels]);
 
   // Another town: look there.
   useEffect(() => {
@@ -127,10 +134,7 @@ export function PinMap({
           zoom: 16,
         });
       },
-      () =>
-        setProblem(
-          "Your browser didn't share your position. Tap the map instead.",
-        ),
+      () => setProblem("noPosition"),
       { enableHighAccuracy: true, timeout: 10_000 },
     );
   }
@@ -146,24 +150,21 @@ export function PinMap({
         <div
           ref={container}
           role="application"
-          aria-label="Map: tap where your home is"
+          aria-label={t("mapLabel")}
           className="size-full"
         />
         {!pin && (
           <p className="pointer-events-none absolute top-3 left-3 rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-white shadow-lift">
-            Tap where your home is
+            {t("tapMap")}
           </p>
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button type="button" onClick={locate} className={actionClass()}>
-          <LocateFixed className="size-4" aria-hidden /> I&apos;m there now
+          <LocateFixed className="size-4" aria-hidden /> {t("thereNow")}
         </button>
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          {problem ??
-            (pin
-              ? "Drag the pin to correct it."
-              : "Or use your position, if you're at home.")}
+          {t(problem ?? (pin ? "dragPin" : "usePosition"))}
         </p>
       </div>
     </div>

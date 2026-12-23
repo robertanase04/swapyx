@@ -15,6 +15,7 @@ import {
   type TemplateId,
 } from "./templates";
 import type { EmailTransport } from "./transport";
+import { wordsIn } from "./words";
 
 /** What every sender needs. Built once per process (see the web app). */
 export type MailContext = {
@@ -38,7 +39,10 @@ export type SendResult =
   | { status: "skipped"; reason: string }
   | { status: "duplicate" };
 
-type Target = { user: Recipient } | { email: string };
+type Target =
+  | { user: Recipient }
+  /** Someone who may have no account: `locale` is the page they are on. */
+  | { email: string; locale?: string };
 
 /**
  * Sends one e-mail at most once per dedupeKey.
@@ -84,7 +88,18 @@ export async function sendTemplate<T extends TemplateId>(
   if (skip) return { status: "skipped", reason: skip };
 
   const url = (path: string) => new URL(path, ctx.baseUrl).toString();
-  const { subject, content } = renderTemplate(input.template, input.data, url);
+  const language = user
+    ? user.locale
+    : (input.to as { locale?: string }).locale;
+  const words = wordsIn(
+    "englishOnly" in template && template.englishOnly ? "en" : language,
+  );
+  const { subject, content } = renderTemplate(
+    input.template,
+    input.data,
+    url,
+    words,
+  );
   const unsubscribeUrl =
     user && category !== "security"
       ? url(
@@ -95,14 +110,12 @@ export async function sendTemplate<T extends TemplateId>(
     reason:
       "reason" in template && template.reason
         ? template.reason
-        : category === "security"
-          ? "You get this e-mail because of activity on your Swapyx account."
-          : `You get this e-mail because ${categoryReason[category]} are on in your settings.`,
+        : words.t(`reason.${category}`),
     unsubscribeUrl,
     preferencesUrl: url("/account/notifications"),
   };
-  const html = renderHtml(subject, content, footer);
-  const text = renderText(content, footer);
+  const html = renderHtml(subject, content, footer, words);
+  const text = renderText(content, footer, words);
   const keep =
     ctx.keepBodies && !("sensitive" in template && template.sensitive);
 
@@ -146,16 +159,6 @@ export async function sendTemplate<T extends TemplateId>(
     throw error;
   }
 }
-
-const categoryReason: Record<string, string> = {
-  swap_requests: "e-mails about swap requests",
-  messages: "e-mails about messages",
-  trip_reminders: "trip reminders",
-  matches: "match alerts",
-  reviews: "e-mails about reviews",
-  points: "e-mails about points",
-  news: "news e-mails",
-};
 
 async function reasonToSkip(
   ctx: MailContext,

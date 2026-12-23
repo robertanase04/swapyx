@@ -1,32 +1,41 @@
+import type { Messages } from "@swapyx/i18n";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { cn } from "cn";
+import { LanguageSelect } from "@/components/app/language-select";
 import { operator } from "@/modules/legal";
 
-const columns = [
+type Label = keyof Messages["footer"];
+
+/** A `name` is shown as it is; a `label` is one of the footer's texts. */
+const columns: {
+  title: { name: string } | { label: Label };
+  links: ({ href: string } & ({ name: string } | { label: Label }))[];
+}[] = [
   {
-    title: "Swapyx",
+    title: { name: "Swapyx" },
     links: [
-      { href: "/explore", label: "Explore homes" },
-      { href: "/help", label: "Help and FAQ" },
-      { href: "/legal/community", label: "Community Guidelines" },
+      { href: "/explore", label: "exploreHomes" },
+      { href: "/help", label: "help" },
+      { href: "/legal/community", label: "community" },
     ],
   },
   {
-    title: "Legal",
+    title: { label: "legal" },
     links: [
-      { href: "/legal/terms", label: "Terms of Service" },
-      { href: "/legal/privacy", label: "Privacy Policy" },
-      { href: "/legal/cookies", label: "Cookie Policy" },
-      { href: "/legal/cancellations", label: "Cancellations" },
-      { href: "/legal/points", label: "Points Terms" },
+      { href: "/legal/terms", label: "terms" },
+      { href: "/legal/privacy", label: "privacy" },
+      { href: "/legal/cookies", label: "cookies" },
+      { href: "/legal/cancellations", label: "cancellations" },
+      { href: "/legal/points", label: "points" },
     ],
   },
   {
-    title: "Contact",
+    title: { label: "contact" },
     links: [
-      { href: "/legal/report", label: "Report content or a member" },
-      { href: "/legal/notice", label: "Legal notice" },
-      { href: `mailto:${operator.supportEmail}`, label: operator.supportEmail },
+      { href: "/legal/report", label: "report" },
+      { href: "/legal/notice", label: "notice" },
+      { href: `mailto:${operator.supportEmail}`, name: operator.supportEmail },
     ],
   },
 ];
@@ -39,6 +48,9 @@ export function SiteFooter({
   /** Match pages that use the narrower 6xl container. */
   narrow?: boolean;
 }) {
+  const t = useTranslations("footer");
+  const text = (one: { name: string } | { label: Label }) =>
+    "name" in one ? one.name : t(one.label as "legal");
   const width = narrow ? "max-w-6xl" : "max-w-7xl";
   return (
     <footer className={cn("border-t border-border/70 print:hidden", className)}>
@@ -52,17 +64,18 @@ export function SiteFooter({
         <div>
           <p className="font-display text-lg font-bold">Swapyx</p>
           <p className="mt-2 max-w-[28ch] text-muted-foreground">
-            Swap homes for weeks or months.
+            {t("tagline")}
           </p>
+          <LanguageSelect className="mt-4" />
         </div>
         {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
-            <p className="mb-3 font-semibold">{column.title}</p>
+          <nav key={text(column.title)} aria-label={text(column.title)}>
+            <p className="mb-3 font-semibold">{text(column.title)}</p>
             <ul className="space-y-2 text-muted-foreground">
               {column.links.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="hover:text-foreground">
-                    {link.label}
+                    {text(link)}
                   </Link>
                 </li>
               ))}
@@ -76,10 +89,9 @@ export function SiteFooter({
           width,
         )}
       >
-        © {new Date().getFullYear()} Swapyx, a platform where members arrange
-        stays with each other; it is not a party to those stays.{" "}
+        {t("about", { year: String(new Date().getFullYear()) })}{" "}
         <Link href="/legal/notice" className="underline hover:text-foreground">
-          Who runs Swapyx
+          {t("whoRuns")}
         </Link>
       </p>
     </footer>

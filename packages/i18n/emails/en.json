@@ -1,0 +1,257 @@
+{
+  "layout": {
+    "unsubscribe": "Unsubscribe",
+    "settings": "E-mail settings",
+    "tagline": "Live anywhere, swap homes."
+  },
+  "reason": {
+    "security": "You get this e-mail because of activity on your Swapyx account.",
+    "swap_requests": "You get this e-mail because e-mails about swap requests are on in your settings.",
+    "messages": "You get this e-mail because e-mails about messages are on in your settings.",
+    "trip_reminders": "You get this e-mail because trip reminders are on in your settings.",
+    "matches": "You get this e-mail because match alerts are on in your settings.",
+    "reviews": "You get this e-mail because e-mails about reviews are on in your settings.",
+    "points": "You get this e-mail because e-mails about points are on in your settings.",
+    "news": "You get this e-mail because news e-mails are on in your settings."
+  },
+  "details": {
+    "home": "Home",
+    "dates": "Dates",
+    "stay": "{from} → {to} ({nights, plural, one {# night} other {# nights}})",
+    "points": "Points",
+    "amount": "{points, plural, one {# point} other {# points}}",
+    "otherHome": "In {city}",
+    "difference": "Difference",
+    "youPay": "You pay {points, plural, one {# point} other {# points}}",
+    "youGet": "You get {points, plural, one {# point} other {# points}}"
+  },
+  "actions": {
+    "openSwaps": "Open your swaps",
+    "homesIn": "Homes in {city}",
+    "writeReview": "Write your review"
+  },
+  "requested": {
+    "subjectPoints": "{name} wants to stay at your home",
+    "subjectSwap": "{name} wants to swap with your home",
+    "preheader": "{stay}. Answer within {hours, plural, one {# hour} other {# hours}}.",
+    "heading": "New request from {name}",
+    "bodyPoints": "Hi {you}, {name} would like to stay at your home, paying in points.",
+    "bodySwap": "Hi {you}, {name} would like to stay at your home and offers theirs in return.",
+    "cta": "See the request",
+    "footnote": "The request closes by itself if you don't answer within {hours, plural, one {# hour} other {# hours}}."
+  },
+  "proposed": {
+    "subjectPoints": "{name} suggested other dates",
+    "subjectSwap": "{name} suggested a change to your swap",
+    "preheader": "{stay}. Accept or suggest your own.",
+    "headingSwap": "{name} suggested a change",
+    "bodyPoints": "Hi {you}, {name} would like these dates instead. If they suit you, accept them and the swap is confirmed.",
+    "bodySwap": "Hi {you}, {name} would like to swap like this instead. If it suits you, accept it and the swap is confirmed.",
+    "cta": "See the offer",
+    "footnote": "The request closes by itself if nobody answers in time."
+  },
+  "awaitingPayment": {
+    "subjectMembership": "{name} said yes. Pay for your membership to confirm",
+    "subjectPoints": "{name} said yes. Buy the missing points to confirm",
+    "preheader": "You have {hours, plural, one {# hour} other {# hours}}. Until then the stay isn't confirmed.",
+    "heading": "{name} said yes!",
+    "bodyMembership": "Hi {you}, you can stay in {city} on these dates. Your membership still needs its first payment. Your swaps page shows what is left to do before the stay is confirmed.",
+    "bodyPoints": "Hi {you}, you can stay in {city} on these dates. You don't have enough points yet, so buy the missing ones to confirm the stay.",
+    "cta": "See what's left",
+    "footnote": "If you don't within {hours, plural, one {# hour} other {# hours}}, the request closes and you pay nothing. The dates are kept for you until then."
+  },
+  "paymentReturned": {
+    "subject": "Your {amount} is on its way back",
+    "preheader": "The stay could no longer be confirmed.",
+    "heading": "We're returning your payment",
+    "why": "Your payment for {city} arrived, but the stay could no longer be confirmed: the dates or the request had changed in the meantime.",
+    "how": "We're sending all {amount} back the way you paid. Banks usually take 5 to 10 days."
+  },
+  "notPaid": {
+    "subjectHost": "{name}'s stay wasn't confirmed",
+    "subjectGuest": "Your request for {city} expired",
+    "preheader": "What was left to pay wasn't paid in time.",
+    "heading": "The stay wasn't confirmed",
+    "bodyHost": "You said yes, but {name} didn't pay in time, so the request closed. Your dates are free again.",
+    "bodyGuest": "{name} said yes, but what was left to pay wasn't paid in time, so the request closed. You can ask again."
+  },
+  "confirmed": {
+    "subject": "Confirmed: {what}, {date}",
+    "preheaderPaid": "It's settled. Addresses and contact details are now visible.",
+    "preheaderAccepted": "{name} accepted. Addresses and contact details are now visible.",
+    "headingHost": "{name} is coming to {city}!",
+    "headingGuest": "You're going to {city}!",
+    "bodyPaid": "{name} has done the last step for the stay you agreed to. The dates are fixed, and you can now see each other's contact details.",
+    "bodyDates": "{name} accepted your dates. The dates are fixed, and you can now see each other's contact details.",
+    "bodyRequest": "{name} accepted your request. The dates are fixed, and you can now see each other's contact details.",
+    "cta": "Plan the handover",
+    "footnotePay": "Your points are set aside now and paid to {name} at check-in.",
+    "footnoteGet": "The points are set aside now and paid to you at check-in."
+  },
+  "declined": {
+    "subject": "{name} can't host you this time",
+    "preheader": "Other homes in the same place are free on your dates.",
+    "heading": "Not this time",
+    "why": "{name} declined your request for {city}. It happens, often because plans changed.",
+    "others": "Other homes may be free on the same dates."
+  },
+  "withdrawn": {
+    "subject": "{name} withdrew their request",
+    "datesFree": "Your dates are free again.",
+    "heading": "Request withdrawn",
+    "body": "{name} withdrew the request to stay at your home. Nothing for you to do: those dates are free again."
+  },
+  "expired": {
+    "guestMissedPreheader": "{name}'s dates weren't answered in time.",
+    "guestMissedHeading": "The other dates weren't answered",
+    "guestMissedBody": "{name} suggested other dates for {city} and didn't hear back in time, so the request closed. You can ask again.",
+    "hostUnansweredSubject": "{name} didn't answer your dates",
+    "hostUnansweredPreheader": "The request closed. Your calendar is free again.",
+    "noAnswer": "No answer in time",
+    "hostUnansweredBody": "{name} didn't answer the dates you suggested, so the request closed. Nothing for you to do.",
+    "hostMissedSubject": "You missed a request from {name}",
+    "hostMissedPreheader": "Requests close after 72 hours without an answer.",
+    "hostMissedHeading": "A request closed without an answer",
+    "hostMissedBody": "{name}'s request closed because it wasn't answered in time. Answering quickly, even with a no, helps your home rank higher.",
+    "takenSubject": "Those dates in {city} were taken",
+    "takenHeading": "Someone got there first",
+    "takenBody": "{name} confirmed another swap on these dates, so your request closed.",
+    "unansweredBody": "{name} didn't answer in time, so your request closed. You can ask again or try another home."
+  },
+  "cancelled": {
+    "subject": "{name} cancelled the swap",
+    "heading": "Swap cancelled",
+    "body": "{name} cancelled your confirmed swap. We're sorry: we know plans were made around it.",
+    "pointsBack": "{points, plural, one {# point is} other {# points are}} back in your wallet.",
+    "moneyBack": "We're also returning the {amount} you paid for points for this stay. Banks usually take 5 to 10 days.",
+    "inactiveReason": "Their Swapyx account is no longer active.",
+    "closingReason": "They are closing their Swapyx account.",
+    "cta": "Find another home",
+    "footnote": "If this leaves you without a place to stay, reply to this e-mail and we'll help."
+  },
+  "completed": {
+    "subject": "How was {city}? Review {name}",
+    "preheader": "You have {days, plural, one {# day} other {# days}}. Reviews stay hidden until you've both written.",
+    "heading": "Welcome back",
+    "body": "Your swap with {name} is complete. A few honest lines help the next members, and {name} won't see yours until they've written theirs.",
+    "footnote": "Reviews open for {days, plural, one {# day} other {# days}}."
+  },
+  "trip": {
+    "guestSubject": "{city} {days, plural, one {tomorrow} other {in # days}}: check-in details",
+    "guestPreheader": "Your stay at {name}'s home starts {days, plural, one {tomorrow} other {in # days}}.",
+    "guestHeading": "{city}, {days, plural, one {tomorrow} other {in # days}}",
+    "guestBody": "Your stay at {name}'s home starts {days, plural, one {tomorrow} other {in # days}}. Check the address and agree on how you'll get the keys.",
+    "guestCta": "Address and handover",
+    "hostSubject": "{name} arrives {days, plural, one {tomorrow} other {in # days}}",
+    "hostPreheader": "Time to get the home ready and plan the keys.",
+    "hostHeading": "Your guest arrives {days, plural, one {tomorrow} other {in # days}}",
+    "hostBody": "{name} checks in at your home {days, plural, one {tomorrow} other {in # days}}. A tidy home, clear house notes and an easy key handover make the best first impression.",
+    "hostCta": "Message your guest"
+  },
+  "message": {
+    "subject": "New message from {name}",
+    "heading": "{name} wrote to you",
+    "about": "About the swap in {city}.",
+    "cta": "Reply",
+    "footnote": "Reply on Swapyx: replying to this e-mail doesn't reach them."
+  },
+  "pointsEarned": {
+    "subject": "You earned {points, plural, one {# point} other {# points}}",
+    "preheader": "The stay has begun. Your balance is {points, plural, one {# point} other {# points}}.",
+    "heading": "+{points, plural, one {# point} other {# points}}",
+    "body": "Your stay or swap with {name} has begun, so the points are now yours. Spend them on a stay anywhere on Swapyx, no swap needed.",
+    "balance": "Balance",
+    "cta": "Open your wallet"
+  },
+  "pointsExpiring": {
+    "subject": "{points, plural, one {# point expires} other {# points expire}} on {date}",
+    "preheader": "Use them for a stay before then.",
+    "heading": "{points, plural, one {# point expires} other {# points expire}} soon",
+    "body": "Hi {you}, {points, plural, one {# of your bonus points expires} other {# of your bonus points expire}} on {date}. Points set aside for a confirmed stay are safe.",
+    "cta": "Find a home"
+  },
+  "reviewReceived": {
+    "subject": "{name} reviewed you. Write yours to read it",
+    "preheader": "Both reviews appear together once you've written yours, or in {days, plural, one {# day} other {# days}}.",
+    "heading": "{name} wrote a review",
+    "body": "Reviews on Swapyx stay hidden until both of you have written, so nobody writes with the other's words in mind. Write yours and you'll both see each other's right away.",
+    "footnote": "If you don't, {name}'s review is published in {days, plural, one {# day} other {# days}}."
+  },
+  "reviewReminder": {
+    "subject": "{days, plural, one {# day} other {# days}} left to review {name}",
+    "preheader": "A few lines are enough.",
+    "heading": "Still time to write your review",
+    "body": "Your review of {name} ({city}) closes in {days, plural, one {# day} other {# days}}. A few honest lines are enough."
+  },
+  "reviewsPublished": {
+    "subjectAbout": "{name}'s review of you is live",
+    "subjectMine": "Your review of {name} is live",
+    "headingAbout": "{name} reviewed you",
+    "headingMine": "Your review is published",
+    "bodyAbout": "Reviews for your swap are now public. You can answer publicly, once.",
+    "bodyMine": "{name} didn't write a review in time, so yours was published on its own.",
+    "ctaAbout": "Read and answer",
+    "ctaMine": "See your reviews"
+  },
+  "reviewResponse": {
+    "subject": "{name} answered your review",
+    "cta": "See it on their profile"
+  },
+  "identity": {
+    "failed": "We couldn't verify your identity yet",
+    "subject": "Your identity is verified",
+    "preheader": "Your profile now shows the Verified badge.",
+    "heading": "You're verified, {you}",
+    "body": "Your profile now shows the Verified badge. It tells other members that we checked who you are.",
+    "retry": "You can try again, or ask for a video call with a person instead.",
+    "ctaRetry": "Try again",
+    "cta": "See your verification"
+  },
+  "membershipEnding": {
+    "titleFree": "Your free months end on {date}",
+    "title": "Your membership ends on {date}",
+    "preheader": "Nothing is charged. Swaps you've agreed go ahead.",
+    "introFree": "Hi {you}, your home was one of the first on Swapyx, and the free months that came with it are almost over. Nothing renews by itself and nothing is charged.",
+    "intro": "Hi {you}, you cancelled your membership, so it won't renew and nothing more is charged.",
+    "afterHomes": "After that day your {homes, plural, one {home is} other {homes are}} hidden from other members, and you can't ask for or confirm new stays. Swaps that are already confirmed go ahead as agreed.",
+    "after": "After that day you can't ask for or confirm new stays. Swaps that are already confirmed go ahead as agreed.",
+    "carryOnFree": "To carry on without a break, start a membership before then.",
+    "carryOn": "Changed your mind? Turn renewing back on before then.",
+    "ctaFree": "See the membership",
+    "cta": "Keep your membership"
+  },
+  "membershipEnded": {
+    "subject": "Your membership ended, and your {homes, plural, one {home is} other {homes are}} hidden",
+    "preheader": "Nothing is lost: it all comes back with your membership.",
+    "heading": "Your {homes, plural, one {home is} other {homes are}} hidden for now",
+    "body": "Hi {you}, your membership has ended, so other members can't find your {homes, plural, one {home} other {homes}} any more.",
+    "kept": "Swaps that are already confirmed go ahead as agreed. Photos, texts and calendar are kept.",
+    "back": "Start your membership again and your {homes, plural, one {home is} other {homes are}} public again right away.",
+    "cta": "Start your membership"
+  },
+  "closing": {
+    "subject": "Your Swapyx account closes on {date}",
+    "preheader": "You can keep it until then.",
+    "heading": "Your account closes on {date}",
+    "body": "Hi {you}, you asked us to close your account. Your profile and homes are hidden, and open requests and swaps that hadn't started are cancelled.",
+    "membership": "Your membership won't renew, so you aren't charged again.",
+    "undo": "Changed your mind, or wasn't it you? Sign in before that day and keep your account.",
+    "cta": "Keep my account"
+  },
+  "account": {
+    "resetSubject": "Reset your Swapyx password",
+    "resetBody": "Someone asked to reset your password. If it was you, open this link within an hour:",
+    "resetNote": "If not, ignore this e-mail; your password stays the same.",
+    "resetCta": "Choose a new password",
+    "existsSubject": "You already have a Swapyx account",
+    "existsBody": "Someone, probably you, tried to join Swapyx with this address, which already has an account. Sign in instead:",
+    "existsNote": "If it wasn't you, ignore this e-mail; nothing has changed.",
+    "existsCta": "Sign in",
+    "confirmSubject": "Confirm your e-mail for Swapyx",
+    "confirmBody": "Welcome to Swapyx! Confirm your e-mail address to finish joining. The link works for 24 hours:",
+    "confirmNote": "If you didn't sign up, ignore this e-mail.",
+    "confirmCta": "Confirm my e-mail",
+    "codeSubject": "{code} is your Swapyx code",
+    "codeBody": "Your sign-in code is {code}. It works for 10 minutes. If you didn't ask for it, ignore this e-mail."
+  }
+}

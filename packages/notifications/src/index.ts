@@ -13,7 +13,6 @@ export {
   type EmailContent,
 } from "./layout";
 export {
-  formatDate,
   renderTemplate,
   templates,
   type EmailCategory,
@@ -46,3 +45,4 @@ export {
 } from "./dispatch";
 export { sendPointsAlarm } from "./points-alarm";
 export { runSteps, scheduledJobs, type JobsResult } from "./jobs";
+export { wordsIn, type Words } from "./words";

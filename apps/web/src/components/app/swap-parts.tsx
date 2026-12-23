@@ -1,54 +1,52 @@
 import Link from "next/link";
 import { ArrowLeftRight, CalendarRange, Coins } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
 import { PayForStay } from "@/components/account/purchase";
 import { ActionButton } from "@/components/app/action-button";
 import { CancelSwap } from "@/components/app/cancel-swap";
 import { SuggestDates } from "@/components/app/suggest-dates";
-import { formatStay } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { acceptSwap, declineSwap, withdrawSwap } from "@/modules/swaps";
 import type { Stay, Swap } from "@/modules/swaps/server";
 
 /** Pieces of a swap shown both under Swaps and beside its conversation. */
 
-const closed: Partial<Record<Swap["status"], string>> = {
-  declined: "Declined",
-  withdrawn: "Withdrawn",
-  expired: "Expired",
-  cancelled: "Cancelled",
-  completed: "Completed",
-};
+type SwapWords = ReturnType<typeof useTranslations<"swaps">>;
 
-export function chipOf(swap: Swap): { label: string; className: string } {
+export function chipOf(
+  swap: Swap,
+  t: SwapWords,
+): { label: string; className: string } {
   if (swap.status === "confirmed") {
     return {
-      label: swap.started ? "Happening now" : "Confirmed",
+      label: t(swap.started ? "happeningNow" : "stepConfirmed"),
       className: "bg-success-soft text-success",
     };
   }
   if (swap.status !== "requested") {
     return {
-      label: closed[swap.status] ?? swap.status,
+      label: t(swap.status),
       className: "bg-secondary text-muted-foreground",
     };
   }
   if (swap.awaitingPayment && !swap.myTurn) {
     return {
-      label: `Waiting for ${swap.other.name} to pay`,
+      label: t("waitingPay", { name: swap.other.name }),
       className: "bg-warning-soft text-warning",
     };
   }
   return swap.myTurn
-    ? { label: "Waiting for you", className: "bg-accent-soft text-ink" }
+    ? { label: t("waitingYou"), className: "bg-accent-soft text-ink" }
     : {
-        label: `Waiting for ${swap.other.name}`,
+        label: t("waitingName", { name: swap.other.name }),
         className: "bg-warning-soft text-warning",
       };
 }
 
 export function SwapChip({ swap }: { swap: Swap }) {
-  const chip = chipOf(swap);
+  const chip = chipOf(swap, useTranslations("swaps"));
   return (
     <span
       className={cn(
@@ -70,18 +68,27 @@ function StayLine({
   stay: Stay;
   open: boolean;
 }) {
+  const t = useTranslations("swaps");
+  const dates = datesIn(useLocale());
   return (
     <li className="flex items-start gap-1.5">
       <CalendarRange className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span>
-        <span className="font-medium text-foreground">
-          {who} in {stay.city}
-        </span>
-        : {formatStay(stay.checkIn, stay.checkOut)} · {stay.nights} nights
+        {t.rich("stayLine", {
+          name: who,
+          city: stay.city,
+          dates: dates.stay(stay.checkIn, stay.checkOut),
+          nights: stay.nights,
+          b: (words) => (
+            <span className="font-medium text-foreground">{words}</span>
+          ),
+        })}
         {open && stay.before && (
           <span className="block text-xs">
-            Instead of{" "}
-            <s>{formatStay(stay.before.checkIn, stay.before.checkOut)}</s>
+            {t.rich("insteadOf", {
+              dates: dates.stay(stay.before.checkIn, stay.before.checkOut),
+              s: (words) => <s>{words}</s>,
+            })}
           </span>
         )}
       </span>
@@ -90,33 +97,37 @@ function StayLine({
 }
 
 /** Such as "you pay 2,200 points". */
-const pointsText = (paying: boolean, points: number) =>
-  points === 0
-    ? "no points"
-    : `you ${paying ? "pay" : "get"} ${points.toLocaleString("en")} points`;
+const pointsText = (t: SwapWords, paying: boolean, points: number) =>
+  points === 0 ? t("noPoints") : t(paying ? "youPay" : "youGet", { points });
 
 /** Who stays where and when, and what it costs. */
 export function SwapFacts({ swap }: { swap: Swap }) {
   const { myStay, theirStay, other } = swap;
   const open = swap.status === "requested";
+  const t = useTranslations("swaps");
   return (
     <ul className="space-y-1.5 text-sm text-muted-foreground">
-      {myStay && <StayLine who="You" stay={myStay} open={open} />}
+      {myStay && <StayLine who={t("you")} stay={myStay} open={open} />}
       {theirStay && <StayLine who={other.name} stay={theirStay} open={open} />}
       <li className="flex items-center gap-1.5">
         {swap.kind === "reciprocal" ? (
           <>
             <ArrowLeftRight className="size-4 shrink-0" aria-hidden />
             <span>
-              {swap.pointsTotal === 0 ? "Straight swap, " : "Swap, "}
-              {pointsText(swap.paying, swap.pointsTotal)}
+              {swap.pointsTotal === 0
+                ? t("straightTerms")
+                : t("swapTerms", {
+                    points: pointsText(t, swap.paying, swap.pointsTotal),
+                  })}
               {swap.pointsBefore && (
                 <span className="block text-xs">
-                  Before:{" "}
-                  {pointsText(
-                    swap.pointsBefore.paying,
-                    swap.pointsBefore.points,
-                  )}
+                  {t("before", {
+                    points: pointsText(
+                      t,
+                      swap.pointsBefore.paying,
+                      swap.pointsBefore.points,
+                    ),
+                  })}
                 </span>
               )}
             </span>
@@ -124,8 +135,7 @@ export function SwapFacts({ swap }: { swap: Swap }) {
         ) : (
           <>
             <Coins className="size-4" aria-hidden />
-            {swap.sent ? "You pay" : "You earn"}{" "}
-            {swap.pointsTotal.toLocaleString("en")} points
+            {t(swap.sent ? "costs" : "earns", { points: swap.pointsTotal })}
           </>
         )}
       </li>
@@ -135,22 +145,31 @@ export function SwapFacts({ swap }: { swap: Swap }) {
 
 /** Confirming takes a paid membership: the way to it. */
 function NeedsMembership({ swap }: { swap: Swap }) {
+  const t = useTranslations("swaps");
   return (
     <div className="w-full rounded-xl bg-accent-soft p-4 text-sm">
       <p className="font-semibold text-ink">
-        {swap.awaitingPayment && `${swap.other.name} said yes. `}
-        {swap.needsMembership === "start"
-          ? "You need a paid membership to confirm swaps."
-          : "Confirming takes your membership's first payment."}
-        {swap.awaitingPayment && " The dates are kept for you until then."}
+        {[
+          swap.awaitingPayment && t("saidYes", { name: swap.other.name }),
+          t(
+            swap.needsMembership === "start"
+              ? "needPaidMembership"
+              : "needFirstPayment",
+          ),
+          swap.awaitingPayment && t("datesKept"),
+        ]
+          .filter(Boolean)
+          .join(" ")}
       </p>
       <Link
         href="/account/membership"
         className={actionClass("primary", "mt-3 py-2.5")}
       >
-        {swap.needsMembership === "start"
-          ? "Start your membership"
-          : "Pay for your membership"}
+        {t(
+          swap.needsMembership === "start"
+            ? "startMembership"
+            : "payMembership",
+        )}
       </Link>
     </div>
   );
@@ -158,23 +177,26 @@ function NeedsMembership({ swap }: { swap: Swap }) {
 
 /** What is missing before a stay the host agreed to is confirmed. */
 function ToPay({ swap }: { swap: Swap }) {
+  const t = useTranslations("swaps");
   if (!swap.toPay) return null;
   const { points, amount } = swap.toPay;
   return (
     <div className="w-full rounded-xl bg-accent-soft p-4 text-sm">
       <p className="font-semibold text-ink">
-        {swap.awaitingPayment
-          ? `${swap.other.name} said yes. `
-          : swap.sent
-            ? `${swap.other.name} is happy with these dates. `
-            : "Your stay is worth more than theirs. "}
-        You need {points.toLocaleString("en")} more points to confirm.
-        {swap.awaitingPayment && " The dates are kept for you until then."}
+        {[
+          swap.awaitingPayment
+            ? t("saidYes", { name: swap.other.name })
+            : swap.sent
+              ? t("happyWithDates", { name: swap.other.name })
+              : t("worthMore"),
+          t("needPoints", { points }),
+          swap.awaitingPayment && t("datesKept"),
+        ]
+          .filter(Boolean)
+          .join(" ")}
       </p>
       {amount === null ? (
-        <p className="mt-1 text-muted-foreground">
-          Points aren&apos;t for sale right now. You can earn them by hosting.
-        </p>
+        <p className="mt-1 text-muted-foreground">{t("notForSale")}</p>
       ) : (
         <PayForStay exchangeId={swap.id} amount={amount} />
       )}
@@ -184,6 +206,7 @@ function ToPay({ swap }: { swap: Swap }) {
 
 /** Everything the viewer can do with an open or upcoming swap. */
 export function SwapActions({ swap }: { swap: Swap }) {
+  const t = useTranslations("swaps");
   if (swap.status === "confirmed" && !swap.started) {
     return (
       <CancelSwap
@@ -209,10 +232,10 @@ export function SwapActions({ swap }: { swap: Swap }) {
           className={actionClass("primary", "py-2.5")}
         >
           {swap.awaitingPayment
-            ? "Confirm the stay"
+            ? t("confirmStay")
             : swap.kind === "reciprocal"
-              ? "Accept this swap"
-              : "Accept these dates"}
+              ? t("acceptSwap")
+              : t("acceptDates")}
         </ActionButton>
       )}
       {guestStay && (
@@ -233,7 +256,7 @@ export function SwapActions({ swap }: { swap: Swap }) {
         action={(swap.sent ? withdrawSwap : declineSwap).bind(null, swap.id)}
         className={actionClass("ghost", "py-2.5 text-muted-foreground")}
       >
-        {swap.sent ? "Withdraw request" : "Decline"}
+        {t(swap.sent ? "withdraw" : "decline")}
       </ActionButton>
     </div>
   );

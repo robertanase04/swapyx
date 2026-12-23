@@ -1,9 +1,10 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import { Gauge, Wifi } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { saveWifiTest } from "@/modules/hosting";
 
 const FILE = "/api/v1/speed-test";
@@ -82,6 +83,8 @@ export function SpeedTest({
   tested: string | null;
   onResult: (mbps: number) => void;
 }) {
+  const t = useTranslations("editor");
+  const actionFailed = useActionFailed();
   const [live, setLive] = useState<number | null>(null);
   const [state, setState] = useState<"idle" | "running" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +109,7 @@ export function SpeedTest({
       if (controller.signal.aborted) return;
       console.error(problem);
       setState("idle");
-      setError("The test didn't finish. Check your connection and try again.");
+      setError(t("testFailed"));
     }
     setLive(null);
   }
@@ -119,10 +122,8 @@ export function SpeedTest({
         <p className="inline-flex items-center gap-2 text-sm text-white/70">
           <Wifi className="size-4" aria-hidden />
           {isRunning
-            ? "Measuring…"
-            : state === "done" || tested
-              ? "Your Wi-Fi, measured"
-              : "Your Wi-Fi"}
+            ? t("measuring")
+            : t(state === "done" || tested ? "wifiMeasured" : "yourWifi")}
         </p>
         <button
           type="button"
@@ -132,10 +133,8 @@ export function SpeedTest({
         >
           <Gauge className="size-4" aria-hidden />
           {isRunning
-            ? "About 7 seconds"
-            : tested || state === "done"
-              ? "Test again"
-              : "Test my Wi-Fi"}
+            ? t("sevenSeconds")
+            : t(tested || state === "done" ? "testAgain" : "testWifi")}
         </button>
       </div>
       <p className="mt-3 font-display text-6xl font-bold tabular-nums">
@@ -157,10 +156,10 @@ export function SpeedTest({
       <p className="mt-3 text-sm text-white/70" aria-live="polite">
         {error ??
           (state === "done"
-            ? "Saved. Guests see that this speed was measured."
+            ? t("testSaved")
             : tested
-              ? `Measured ${tested}.`
-              : "Run it at home, on the Wi-Fi your guests will use. Measured homes show it.")}
+              ? t("measuredWhen", { when: tested })
+              : t("testHint"))}
       </p>
     </div>
   );

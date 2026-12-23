@@ -1,7 +1,7 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import { ArrowLeftRight, Check, Coins, ShieldCheck } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
@@ -14,6 +14,7 @@ import {
 import { actionClass } from "@/components/account/ui";
 import { DifferenceChoice } from "@/components/app/difference-choice";
 import { SwapPair } from "@/components/app/swap-pair";
+import { useActionFailed } from "@/lib/use-action-failed";
 import type { MemberHome } from "@/modules/account";
 import { formatPrice, POINTS_CURRENCY } from "@/modules/billing";
 import type { CoverScene, Listing, SwapType } from "@/modules/listings";
@@ -57,6 +58,14 @@ export function RequestCard({
   const [sent, setSent] = useState(false);
   const [sending, start] = useTransition();
   const ids = useId();
+  const t = useTranslations("request");
+  const tHome = useTranslations("home");
+  const format = useFormatter();
+  const locale = useLocale();
+  const actionFailed = useActionFailed();
+  const host = listing.host.name;
+  const pts = (amount: number) =>
+    t("points", { points: format.number(amount) });
 
   const nights =
     checkIn && checkOut
@@ -80,11 +89,9 @@ export function RequestCard({
   const noHome = type === "swap" && member !== null && !myHome;
 
   function send() {
-    if (nights === 0) return setError("Choose when you arrive and leave.");
+    if (nights === 0) return setError(t("chooseDates"));
     if (message.trim().length < MESSAGE_MIN) {
-      return setError(
-        `Tell ${listing.host.name} a little about your trip (at least ${MESSAGE_MIN} characters).`,
-      );
+      return setError(t("tooShort", { name: host, count: MESSAGE_MIN }));
     }
     setError(null);
     start(async () => {
@@ -112,13 +119,13 @@ export function RequestCard({
           <Check className="size-6" aria-hidden />
         </span>
         <h2 className="mt-3 font-display text-xl font-semibold" role="status">
-          Request sent
+          {t("sentTitle")}
         </h2>
         <p className="mt-1 text-muted-foreground">
-          {listing.host.name} has 3 days to answer.
+          {t("sentBody", { name: host })}
         </p>
         <Link href="/swaps" className={actionClass("primary", "mt-4 py-2.5")}>
-          See your swaps
+          {t("seeSwaps")}
         </Link>
       </div>
     );
@@ -130,13 +137,13 @@ export function RequestCard({
       className="scroll-mt-24 rounded-2xl bg-card p-5 shadow-lift ring-1 ring-border/60 sm:p-6"
     >
       <h2 className="font-display text-xl font-semibold">
-        Ask {listing.host.name} for a stay
+        {t("title", { name: host })}
       </h2>
 
       {listing.swapTypes.length > 1 && (
         <div
           role="radiogroup"
-          aria-label="How you'll stay"
+          aria-label={t("how")}
           className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1"
         >
           {listing.swapTypes.map((option) => (
@@ -161,7 +168,7 @@ export function RequestCard({
               ) : (
                 <Coins className="size-4" aria-hidden />
               )}
-              {option === "swap" ? "Swap homes" : "Use points"}
+              {t(option === "swap" ? "swapHomes" : "usePoints")}
             </button>
           ))}
         </div>
@@ -171,40 +178,45 @@ export function RequestCard({
         <>
           <p className="mt-4 text-muted-foreground">
             {listing.swapTypes.includes("points")
-              ? `Offer your own home in return, or pay ${listing.pointsPerNight} points a night.`
-              : "Offer your own home in return."}
+              ? t("offerOrPay", {
+                  points: format.number(listing.pointsPerNight),
+                })
+              : t("offerOnly")}
           </p>
           <Link
             href={`/sign-in?next=${encodeURIComponent(`/homes/${listing.id}`)}`}
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
-            Sign in to ask
+            {t("signIn")}
           </Link>
         </>
       ) : needsMembership ? (
         <>
-          <p className="mt-4 text-muted-foreground">
-            Members ask each other for stays. Start your membership first: the
-            trial is free, and enough to ask.
-          </p>
+          <p className="mt-4 text-muted-foreground">{t("membershipBody")}</p>
           <Link
             href="/account/membership"
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
-            See membership
+            {t("seeMembership")}
           </Link>
         </>
       ) : noHome ? (
         <p className="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
-          You need a published home to offer a swap.
-          {listing.swapTypes.includes("points") &&
-            " You can use points instead."}{" "}
-          <Link
-            href="/account/homes"
-            className="font-semibold underline underline-offset-2"
-          >
-            Go to your homes
-          </Link>
+          {t.rich(
+            listing.swapTypes.includes("points")
+              ? "needHomeOrPoints"
+              : "needHome",
+            {
+              link: (words) => (
+                <Link
+                  href="/account/homes"
+                  className="font-semibold underline underline-offset-2"
+                >
+                  {words}
+                </Link>
+              ),
+            },
+          )}
         </p>
       ) : (
         <form
@@ -216,7 +228,7 @@ export function RequestCard({
         >
           <div className="mt-4 grid grid-cols-2 gap-2">
             <label className="text-xs font-semibold">
-              Arrive
+              {t("arrive")}
               <input
                 type="date"
                 value={checkIn}
@@ -225,7 +237,7 @@ export function RequestCard({
               />
             </label>
             <label className="text-xs font-semibold">
-              Leave
+              {t("leave")}
               <input
                 type="date"
                 value={checkOut}
@@ -239,15 +251,18 @@ export function RequestCard({
             className="mt-1.5 text-xs text-muted-foreground"
             aria-live="polite"
           >
-            {nights > 0 ? `${nights} nights. ` : ""}Stays here are{" "}
-            {listing.stay.minWeeks} to {listing.stay.maxWeeks} weeks.
+            {nights > 0 && `${t("nights", { count: nights })} · `}
+            {tHome("stays", {
+              min: listing.stay.minWeeks,
+              max: listing.stay.maxWeeks,
+            })}
           </p>
 
           {type === "swap" && myHome ? (
             <div className="mt-4">
               {member.homes.length > 1 && (
                 <label className="mb-3 block text-xs font-semibold">
-                  Your home to offer
+                  {t("yourHome")}
                   <select
                     value={homeId}
                     onChange={(event) => setHomeId(event.target.value)}
@@ -263,8 +278,7 @@ export function RequestCard({
               )}
               <SwapPair mine={myHome} theirs={listing} size="sm" />
               <p className="mt-3 text-sm text-muted-foreground">
-                {listing.host.name} stays in your {myHome.city} home on the same
-                dates.
+                {t("theyStay", { name: host, city: myHome.city })}
               </p>
               {nights > 0 && (
                 <DifferenceChoice
@@ -278,8 +292,10 @@ export function RequestCard({
               )}
               {cost > 0 && !enough && (
                 <p className="mt-3 text-sm text-warning">
-                  You have {points.toLocaleString("en")} points, so{" "}
-                  {(cost - points).toLocaleString("en")} are missing.
+                  {t("missing", {
+                    points: format.number(points),
+                    missing: format.number(cost - points),
+                  })}
                 </p>
               )}
             </div>
@@ -287,35 +303,32 @@ export function RequestCard({
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">
-                  {listing.pointsPerNight} pts × {nights} nights
+                  {t("perNight", {
+                    points: format.number(listing.pointsPerNight),
+                    nights,
+                  })}
                 </dt>
                 <dd className="font-semibold tabular-nums">
-                  {stay.hostEarns.toLocaleString("en")} pts
+                  {pts(stay.hostEarns)}
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">
-                  Service fee ({SERVICE_FEE_PERCENT}%)
+                  {t("fee", { percent: SERVICE_FEE_PERCENT })}
                 </dt>
-                <dd className="tabular-nums">
-                  {stay.fee.toLocaleString("en")} pts
-                </dd>
+                <dd className="tabular-nums">{pts(stay.fee)}</dd>
               </div>
               <div className="flex justify-between border-t pt-2">
-                <dt className="font-semibold">Total</dt>
-                <dd className="font-semibold tabular-nums">
-                  {cost.toLocaleString("en")} pts
-                </dd>
+                <dt className="font-semibold">{t("total")}</dt>
+                <dd className="font-semibold tabular-nums">{pts(cost)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Your balance</dt>
-                <dd className="tabular-nums">
-                  {points.toLocaleString("en")} pts
-                </dd>
+                <dt className="text-muted-foreground">{t("balance")}</dt>
+                <dd className="tabular-nums">{pts(points)}</dd>
               </div>
               <div className="flex justify-between border-t pt-2">
                 <dt className="font-semibold">
-                  {enough ? "Left after the stay" : "Still needed"}
+                  {t(enough ? "left" : "needed")}
                 </dt>
                 <dd
                   className={cn(
@@ -323,7 +336,7 @@ export function RequestCard({
                     enough ? "text-success" : "text-warning",
                   )}
                 >
-                  {Math.abs(points - cost).toLocaleString("en")} pts
+                  {pts(Math.abs(points - cost))}
                 </dd>
               </div>
             </dl>
@@ -331,15 +344,17 @@ export function RequestCard({
 
           {!enough && canBuyPoints && (
             <p className="mt-3 rounded-xl bg-accent-soft px-4 py-3 text-sm">
-              You pay nothing now. If {listing.host.name} says yes, you have 24
-              hours to buy the missing points for{" "}
-              <strong className="whitespace-nowrap">
-                {formatPrice(
+              {t.rich("buyLater", {
+                name: host,
+                price: formatPrice(
                   missingPointsPrice(cost, cost - points),
                   POINTS_CURRENCY,
-                )}
-              </strong>{" "}
-              and confirm the stay.
+                  locale,
+                ),
+                b: (words) => (
+                  <strong className="whitespace-nowrap">{words}</strong>
+                ),
+              })}
             </p>
           )}
 
@@ -347,7 +362,7 @@ export function RequestCard({
             htmlFor={`${ids}-message`}
             className="mt-4 block text-xs font-semibold"
           >
-            Message to {listing.host.name}
+            {t("messageTo", { name: host })}
           </label>
           <textarea
             id={`${ids}-message`}
@@ -355,7 +370,7 @@ export function RequestCard({
             onChange={(event) => setMessage(event.target.value)}
             rows={3}
             maxLength={4000}
-            placeholder="Who you are, who's coming, why these dates"
+            placeholder={t("messageExample")}
             className={cn(fieldClass, "mt-1 py-2.5")}
           />
 
@@ -369,7 +384,7 @@ export function RequestCard({
             disabled={sending || (!enough && !canBuyPoints)}
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
-            {sending ? "Sending…" : "Send request"}
+            {t(sending ? "sending" : "send")}
           </button>
         </form>
       )}
@@ -378,8 +393,7 @@ export function RequestCard({
           className="mt-px size-4 shrink-0 text-success"
           aria-hidden
         />
-        Nothing is booked until you both confirm. The exact address is shared
-        only then.
+        {t("nothingBooked")}
       </p>
     </div>
   );

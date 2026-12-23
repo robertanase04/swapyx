@@ -1,11 +1,17 @@
+import { localeNames, locales } from "@swapyx/i18n";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ChoiceRow, Toggle } from "@/components/account/controls";
 import { AccountHeading, Panel, Pill } from "@/components/account/ui";
+import { saveLocale } from "@/i18n/actions";
 import { preferenceOptions, saveChoice, saveSwitch } from "@/modules/account";
 import { getPreferences } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 
-export const metadata: Metadata = { title: "Preferences · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("preferences");
+  return { title: `${t("metaTitle")} · Swapyx` };
+}
 
 function timeZones(current: string) {
   const all = new Set([current, ...Intl.supportedValuesOf("timeZone")]);
@@ -17,68 +23,84 @@ function timeZones(current: string) {
 
 export default async function PreferencesPage() {
   const member = await requireMember("/account/preferences");
-  const preferences = await getPreferences(member.id);
+  const [preferences, locale, t, tLanguage] = await Promise.all([
+    getPreferences(member.id),
+    getLocale(),
+    getTranslations("preferences"),
+    getTranslations("language"),
+  ]);
 
   return (
     <>
-      <AccountHeading
-        title="Preferences"
-        description="How Swapyx looks to you, and the swaps you're open to. Changes save as you make them."
-      />
+      <AccountHeading title={t("title")} description={t("intro")} />
+
+      <Panel>
+        <ChoiceRow
+          label={tLanguage("label")}
+          hint={t("languageHint")}
+          value={locale}
+          options={locales.map((code) => ({
+            value: code,
+            label: localeNames[code],
+          }))}
+          action={saveLocale}
+        />
+      </Panel>
 
       <Panel
-        title="Region"
-        action={<Pill tone="neutral">Saved, not used yet</Pill>}
+        className="mt-6"
+        title={t("region")}
+        action={<Pill tone="neutral">{t("notUsedYet")}</Pill>}
       >
         <ChoiceRow
-          label="Language"
-          value={preferences.locale}
-          options={preferenceOptions.locale}
-          action={saveChoice.bind(null, "locale")}
-        />
-        <ChoiceRow
-          label="Currency"
-          hint="For plan and top-up prices"
+          label={t("currency")}
+          hint={t("currencyHint")}
           value={preferences.currency}
           options={preferenceOptions.currency}
           action={saveChoice.bind(null, "currency")}
         />
         <ChoiceRow
-          label="Time zone"
+          label={t("timeZone")}
           value={preferences.timeZone}
           options={timeZones(preferences.timeZone)}
           action={saveChoice.bind(null, "timeZone")}
         />
         <ChoiceRow
-          label="Units"
+          label={t("units")}
           value={preferences.units}
-          options={preferenceOptions.units}
+          options={preferenceOptions.units.map(({ value }) => ({
+            value,
+            label: t(value),
+          }))}
           action={saveChoice.bind(null, "units")}
         />
       </Panel>
 
       <Panel
         className="mt-6"
-        title="Swap rules"
-        description="Which requests you want to get."
-        action={<Pill tone="neutral">Saved, not used yet</Pill>}
+        title={t("rules")}
+        description={t("rulesHint")}
+        action={<Pill tone="neutral">{t("notUsedYet")}</Pill>}
       >
         <ChoiceRow
-          label="Shortest stay you accept"
+          label={t("minStay")}
           value={String(preferences.minStayWeeks)}
-          options={preferenceOptions.minStayWeeks}
+          options={preferenceOptions.minStayWeeks.map(({ value }) => ({
+            value,
+            label: t("weeks", { count: Number(value) }),
+          }))}
           action={saveChoice.bind(null, "minStayWeeks")}
         />
         <div className="flex items-center justify-between gap-4 border-t pt-4">
           <div>
-            <p className="font-medium">Only verified members can ask</p>
+            <p className="font-medium">{t("verifiedOnly")}</p>
             <p className="text-sm text-muted-foreground">
-              Fewer requests, all from members whose ID was checked
+              {t("verifiedOnlyHint")}
             </p>
           </div>
           <Toggle
             hideLabel
-            label="Only verified members can ask"
+            label={t("verifiedOnly")}
             defaultOn={preferences.verifiedOnlyRequests}
             action={saveSwitch.bind(null, "verifiedOnlyRequests")}
           />

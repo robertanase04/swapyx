@@ -6,9 +6,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cn } from "cn";
 import { Pill } from "@/components/account/ui";
-import { ago } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { requireStaff } from "@/modules/auth/server";
 import { measureLabels } from "@/modules/reports";
+
+// Only our team opens these pages: they stay in English.
+const dates = datesIn("en");
 
 export const metadata: Metadata = { title: "Reports · Swapyx" };
 
@@ -96,7 +99,7 @@ export default async function ReportsPage({
                   </p>
                 </div>
                 <p className="shrink-0 text-sm text-muted-foreground">
-                  {ago(report.decidedAt ?? report.createdAt)}
+                  {dates.ago(report.decidedAt ?? report.createdAt)}
                 </p>
                 <ChevronRight
                   className="size-4 shrink-0 text-muted-foreground"

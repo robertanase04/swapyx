@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@swapyx/auth/client";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { actionClass } from "@/components/account/ui";
 import {
@@ -10,21 +11,22 @@ import {
 } from "@/components/auth/confirmation";
 import { FormError, PasswordField, TextField } from "@/components/auth/fields";
 
-function messageFor(error: { status: number; code?: string }): string {
+function problemOf(error: { status: number; code?: string }) {
   if (error.code === "ACCOUNT_SUSPENDED") {
-    return "This account is suspended. Contact us if you think that's a mistake.";
+    return "signIn.suspended" as const;
   }
   if (error.status === 429) {
-    return "Too many attempts. Wait a minute, then try again.";
+    return "errors.tooMany" as const;
   }
   // The same words for both, so nobody can test which emails have accounts.
   if (error.status === 400 || error.status === 401) {
-    return "That email and password don't match.";
+    return "signIn.wrong" as const;
   }
-  return "Something went wrong. Try again.";
+  return "errors.general" as const;
 }
 
 export function SignInForm({ next }: { next: string | null }) {
+  const t = useTranslations();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const password = useRef<HTMLInputElement>(null);
@@ -50,10 +52,10 @@ export function SignInForm({ next }: { next: string | null }) {
         window.location.assign(withNext("/verify-email", next));
         return;
       }
-      setError(messageFor(result.error));
+      setError(t(problemOf(result.error)));
       password.current?.select();
     } catch {
-      setError("Check your connection and try again.");
+      setError(t("errors.connection"));
     }
     setSending(false);
   }
@@ -70,7 +72,7 @@ export function SignInForm({ next }: { next: string | null }) {
       <TextField
         id="email"
         name="email"
-        label="Email"
+        label={t("auth.email")}
         type="email"
         autoComplete="username"
         autoFocus
@@ -91,7 +93,7 @@ export function SignInForm({ next }: { next: string | null }) {
         disabled={sending}
         className={actionClass("primary", "h-12 w-full text-base")}
       >
-        {sending ? "Signing in…" : "Sign in"}
+        {sending ? t("signIn.sending") : t("signIn.submit")}
       </button>
     </form>
   );

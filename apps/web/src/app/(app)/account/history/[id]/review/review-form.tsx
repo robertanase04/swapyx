@@ -1,12 +1,13 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import { Check, EyeOff, Lock, Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
 import { Avatar } from "@/components/app/avatar";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { sendReview } from "@/modules/swaps";
 
 // Mirrors the limits in @swapyx/core (reviews.ts).
@@ -14,51 +15,11 @@ const BODY_MIN = 30;
 const BODY_MAX = 2000;
 const NOTE_MAX = 1000;
 
-const starWords = [
-  "",
-  "Poor",
-  "Below what was promised",
-  "Fine",
-  "Good",
-  "Wonderful",
-];
+const starWords = ["star1", "star2", "star3", "star4", "star5"] as const;
 
-type Aspect = { id: string; label: string; hint: string };
-
-const homeAspects: Aspect[] = [
-  {
-    id: "accuracy",
-    label: "Matched the listing",
-    hint: "Photos, rooms, what was included",
-  },
-  {
-    id: "cleanliness",
-    label: "Clean on arrival",
-    hint: "Kitchen, bathroom, bedding",
-  },
-  {
-    id: "workspace",
-    label: "Workspace and Wi-Fi",
-    hint: "Desk, chair, light, the speed promised",
-  },
-];
-const guestAspects: Aspect[] = [
-  {
-    id: "care",
-    label: "Cared for your home",
-    hint: "Left it the way they found it",
-  },
-  {
-    id: "houseRules",
-    label: "Kept the house rules",
-    hint: "Guests, noise, pets, smoking",
-  },
-];
-const communication: Aspect = {
-  id: "communication",
-  label: "Communication",
-  hint: "Quick, clear and friendly",
-};
+// Also the keys of their texts: "care" and "careHint".
+const homeAspects = ["accuracy", "cleanliness", "workspace"] as const;
+const guestAspects = ["care", "houseRules"] as const;
 
 /** Five radio buttons that look like stars: arrow keys work out of the box. */
 function Stars({
@@ -72,6 +33,7 @@ function Stars({
   label: string;
   size?: "sm" | "lg";
 }) {
+  const t = useTranslations("review");
   const name = useId();
   const [hover, setHover] = useState(0);
   const shown = hover || value;
@@ -99,9 +61,7 @@ function Stars({
             onChange={() => onChange(n)}
             className="sr-only"
           />
-          <span className="sr-only">
-            {n} {n === 1 ? "star" : "stars"}
-          </span>
+          <span className="sr-only">{t("starCount", { count: n })}</span>
           <Star
             aria-hidden
             className={cn(
@@ -134,6 +94,8 @@ export function ReviewForm({
   theirsWritten: boolean;
   alreadySent: boolean;
 }) {
+  const t = useTranslations("review");
+  const actionFailed = useActionFailed();
   const [rating, setRating] = useState(0);
   const [aspects, setAspects] = useState<Record<string, number>>({});
   const [body, setBody] = useState("");
@@ -147,14 +109,14 @@ export function ReviewForm({
   const list = [
     ...(rates.home ? homeAspects : []),
     ...(rates.guest ? guestAspects : []),
-    communication,
+    "communication" as const,
   ];
   const length = body.trim().length;
   const missing =
     rating === 0
-      ? "Choose a star rating."
+      ? t("chooseStars")
       : length < BODY_MIN
-        ? `Write at least ${BODY_MIN} characters (${BODY_MIN - length} to go).`
+        ? t("tooShort", { min: BODY_MIN, left: BODY_MIN - length })
         : null;
 
   if (alreadySent) {
@@ -164,18 +126,18 @@ export function ReviewForm({
           <Check className="size-7" aria-hidden />
         </span>
         <h2 className="mt-4 font-display text-2xl font-semibold">
-          {theirsWritten ? "Both reviews are now public" : "Review sent"}
+          {t(theirsWritten ? "bothPublic" : "sent")}
         </h2>
         <p className="mx-auto mt-2 max-w-[46ch] text-muted-foreground">
           {theirsWritten
-            ? `You and ${other.name} can now each see what the other wrote.`
-            : `It stays private until ${other.name} writes one too, or until ${closesOn}. Then both appear at once.`}
+            ? t("bothPublicBody", { name: other.name })
+            : t("sentBody", { name: other.name, date: closesOn })}
         </p>
         <Link
           href="/account/history"
           className={actionClass("outline", "mt-6")}
         >
-          Back to history
+          {t("back")}
         </Link>
       </div>
     );
@@ -210,22 +172,22 @@ export function ReviewForm({
       <div className="flex gap-3 rounded-2xl bg-primary-soft p-4 text-sm sm:p-5">
         <Lock className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
         <div>
-          <p className="font-semibold">Reviews are revealed together</p>
+          <p className="font-semibold">{t("togetherTitle")}</p>
           <p className="mt-0.5 text-ink/80">
             {theirsWritten
-              ? `${other.name} has already reviewed you. You'll both see each other's review the moment you send yours.`
-              : `${other.name} won't see yours until they write theirs, or until ${closesOn}. So you can be honest.`}
+              ? t("togetherWritten", { name: other.name })
+              : t("togetherOpen", { name: other.name, date: closesOn })}
           </p>
         </div>
       </div>
 
       <section className="rounded-2xl bg-card p-5 shadow-card sm:p-6">
-        <h2 className="font-display text-xl font-semibold">Overall</h2>
+        <h2 className="font-display text-xl font-semibold">{t("overall")}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           <Stars
             value={rating}
             onChange={setRating}
-            label="Overall rating"
+            label={t("overallRating")}
             size="lg"
           />
           <span
@@ -235,30 +197,34 @@ export function ReviewForm({
               rating ? "text-foreground" : "text-muted-foreground",
             )}
           >
-            {rating ? starWords[rating] : "Tap a star"}
+            {rating ? t(starWords[rating - 1]!) : t("tapStar")}
           </span>
         </div>
         {showErrors && rating === 0 && (
-          <p className="mt-2 text-sm text-destructive">Choose a star rating.</p>
+          <p className="mt-2 text-sm text-destructive">{t("chooseStars")}</p>
         )}
 
         <h3 className="mt-7 text-sm font-semibold text-muted-foreground">
-          The details <span className="font-normal">(optional)</span>
+          {t.rich("details", {
+            note: (words) => <span className="font-normal">{words}</span>,
+          })}
         </h3>
         <ul className="mt-2 divide-y">
           {list.map((aspect) => (
             <li
-              key={aspect.id}
+              key={aspect}
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3"
             >
               <div>
-                <p className="font-medium">{aspect.label}</p>
-                <p className="text-xs text-muted-foreground">{aspect.hint}</p>
+                <p className="font-medium">{t(aspect)}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t(`${aspect}Hint`)}
+                </p>
               </div>
               <Stars
-                value={aspects[aspect.id] ?? 0}
-                onChange={(v) => setAspects((a) => ({ ...a, [aspect.id]: v }))}
-                label={aspect.label}
+                value={aspects[aspect] ?? 0}
+                onChange={(v) => setAspects((a) => ({ ...a, [aspect]: v }))}
+                label={t(aspect)}
               />
             </li>
           ))}
@@ -267,12 +233,10 @@ export function ReviewForm({
 
       <section className="rounded-2xl bg-card p-5 shadow-card sm:p-6">
         <label htmlFor={bodyId} className="font-display text-xl font-semibold">
-          Your review
+          {t("yourReview")}
         </label>
         <p className="mt-1 text-sm text-muted-foreground">
-          Public, on {other.name}&apos;s profile
-          {rates.home ? " and home" : ""}. What would help the next person
-          decide?
+          {t(rates.home ? "publicHome" : "publicProfile", { name: other.name })}
         </p>
         <textarea
           id={bodyId}
@@ -282,11 +246,7 @@ export function ReviewForm({
           rows={6}
           aria-invalid={showErrors && length < BODY_MIN}
           aria-describedby={`${bodyId}-count`}
-          placeholder={
-            rates.home
-              ? "The desk by the window, the café downstairs, how the Wi-Fi held up on calls…"
-              : "How they looked after your home, how easy they were to reach…"
-          }
+          placeholder={t(rates.home ? "homeExample" : "guestExample")}
           className="mt-3 w-full resize-y rounded-xl border border-input bg-transparent px-3.5 py-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
         />
         <p
@@ -299,9 +259,7 @@ export function ReviewForm({
           )}
         >
           <span>
-            {length < BODY_MIN
-              ? `At least ${BODY_MIN} characters`
-              : "Phone numbers and links are removed"}
+            {length < BODY_MIN ? t("atLeast", { min: BODY_MIN }) : t("removed")}
           </span>
           <span>
             {body.length} / {BODY_MAX}
@@ -317,12 +275,12 @@ export function ReviewForm({
             className="size-8 text-xs"
           />
           <span className="font-display text-xl font-semibold">
-            A private note to {other.name}
+            {t("note", { name: other.name })}
           </span>
         </label>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <EyeOff className="size-4" aria-hidden /> Optional. Only {other.name}{" "}
-          sees it, when the reviews are revealed.
+          <EyeOff className="size-4" aria-hidden />{" "}
+          {t("noteHint", { name: other.name })}
         </p>
         <textarea
           id={noteId}
@@ -330,22 +288,20 @@ export function ReviewForm({
           onChange={(e) => setNote(e.target.value)}
           maxLength={NOTE_MAX}
           rows={3}
-          placeholder="Thanks for the plants tip! The bathroom tap drips a little."
+          placeholder={t("noteExample")}
           className="mt-3 w-full resize-y rounded-xl border border-input bg-transparent px-3.5 py-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          You can&apos;t edit a review once it&apos;s sent.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("noEdit")}</p>
         <div className="flex flex-col items-end gap-1">
           <button
             type="submit"
             disabled={sending}
             className={actionClass("primary", "px-6 py-2.5 text-base")}
           >
-            {sending ? "Sending…" : "Send review"}
+            {t(sending ? "sending" : "send")}
           </button>
           {(failure || (showErrors && missing)) && (
             <p role="alert" className="text-sm text-destructive">

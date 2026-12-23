@@ -1,5 +1,7 @@
 import { MailCheck, MailWarning } from "lucide-react";
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Pill, actionClass } from "@/components/account/ui";
@@ -12,35 +14,42 @@ import { withNext } from "@/components/auth/confirmation";
 import { emailIsSimulated } from "@/lib/email-mode";
 import { safeNext } from "@/lib/safe-next";
 import { getMember } from "@/modules/auth/server";
-import { readTestInbox, type TestMail } from "@/modules/notifications/server";
+import {
+  accountMailSubject,
+  readTestInbox,
+  type TestMail,
+} from "@/modules/notifications/server";
 import { listings } from "@/modules/listings";
 import { ConfirmationAddress, SendAgain } from "./send-again";
 
-export const metadata: Metadata = {
-  title: "Confirm your email · Swapyx",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("verifyEmail");
+  return { title: `${t("metaTitle")} · Swapyx`, robots: { index: false } };
+}
 
 /** Stands in for the inbox while e-mails aren't sent (test version only). */
-function TestInbox({ mail }: { mail: TestMail }) {
+function TestInbox({ mail, subject }: { mail: TestMail; subject: string }) {
+  const t = useTranslations("verifyEmail");
   return (
     <section
       aria-labelledby="test-inbox"
       className="mt-8 rounded-2xl border border-dashed border-input bg-card p-5"
     >
-      <Pill tone="accent">Test version</Pill>
+      <Pill tone="accent">{t("testVersion")}</Pill>
       <h2 id="test-inbox" className="mt-3 font-semibold">
-        Emails aren&apos;t sent here, so here&apos;s yours
+        {t("testTitle")}
       </h2>
       <div className="mt-3 rounded-xl bg-secondary/60 p-4">
-        <p className="truncate text-sm text-muted-foreground">To {mail.to}</p>
-        <p className="mt-0.5 font-semibold">{mail.subject}</p>
+        <p className="truncate text-sm text-muted-foreground">
+          {t("testTo", { address: mail.to })}
+        </p>
+        <p className="mt-0.5 font-semibold">{subject}</p>
         {/* A plain link: it leaves for the sign-in service, as from an inbox. */}
         <a
           href={mail.link}
           className={actionClass("primary", "mt-4 h-11 w-full text-base")}
         >
-          {mail.kind === "confirm_email" ? "Confirm my email" : "Sign in"}
+          {mail.kind === "confirm_email" ? t("testConfirm") : t("testSignIn")}
         </a>
       </div>
     </section>
@@ -56,6 +65,7 @@ export default async function VerifyEmailPage({
   if (await getMember()) redirect(withNext("/welcome", next));
   const failed = query.problem === "link";
   const mail = await readTestInbox();
+  const t = await getTranslations("verifyEmail");
   const Icon = failed ? MailWarning : MailCheck;
 
   return (
@@ -66,24 +76,22 @@ export default async function VerifyEmailPage({
         <Icon className="size-7" aria-hidden />
       </span>
       {failed ? (
-        <AuthHeading title="That link no longer works">
-          Links last 24 hours, and a newer one replaces the older. Send yourself
-          a new one.
-        </AuthHeading>
+        <AuthHeading title={t("failedTitle")}>{t("failedBody")}</AuthHeading>
       ) : (
-        <AuthHeading title="Check your inbox">
-          We wrote to <ConfirmationAddress />. Open the link in that email to
-          finish joining.
+        <AuthHeading title={t("title")}>
+          {t.rich("intro", { address: () => <ConfirmationAddress /> })}
         </AuthHeading>
       )}
-      {mail && !failed && <TestInbox mail={mail} />}
+      {mail && !failed && (
+        <TestInbox mail={mail} subject={await accountMailSubject(mail)} />
+      )}
       {(failed || mail?.kind !== "account_exists") && (
         <SendAgain next={next} failed={failed} simulated={emailIsSimulated()} />
       )}
       <p className="mt-8 text-sm text-muted-foreground">
-        Wrong address?{" "}
+        {t("wrongAddress")}{" "}
         <Link href={withNext("/sign-up", next)} className={authLinkClass}>
-          Start again
+          {t("startAgain")}
         </Link>
       </p>
     </AuthShell>

@@ -1,12 +1,13 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import { ArrowRight, CalendarClock, X } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { cn } from "cn";
 import { stayPoints, swapPoints } from "@swapyx/validation";
 import { actionClass } from "@/components/account/ui";
-import { formatStay } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { DifferenceChoice } from "@/components/app/difference-choice";
 import { suggestDates } from "@/modules/swaps";
 
@@ -35,18 +36,31 @@ const sameDates = (a: Dates, b: Dates) =>
   a.checkIn === b.checkIn && a.checkOut === b.checkOut;
 
 /** Why these dates can't be sent, or null. The server checks again. */
-function problemWith(stay: EditableStay, dates: Dates, taken: Dates[]) {
+function problemWith(
+  t: ReturnType<typeof useTranslations<"suggest">>,
+  locale: string,
+  stay: EditableStay,
+  dates: Dates,
+  taken: Dates[],
+) {
   const nights = nightsOf(dates);
-  if (!dates.checkIn || !dates.checkOut) return "Choose both dates.";
-  if (nights < 1) return "Leaving has to come after arriving.";
+  if (!dates.checkIn || !dates.checkOut) return t("chooseBoth");
+  if (nights < 1) return t("leaveAfter");
   if (nights < stay.minNights || nights > stay.maxNights) {
-    return `The home in ${stay.city} takes stays of ${stay.minNights} to ${stay.maxNights} nights.`;
+    return t("stayLimits", {
+      city: stay.city,
+      min: stay.minNights,
+      max: stay.maxNights,
+    });
   }
   const clash = taken.find(
     (range) => range.checkIn < dates.checkOut && dates.checkIn < range.checkOut,
   );
   return clash
-    ? `The home in ${stay.city} is taken ${formatStay(clash.checkIn, clash.checkOut)}.`
+    ? t("isTaken", {
+        city: stay.city,
+        dates: datesIn(locale).stay(clash.checkIn, clash.checkOut),
+      })
     : null;
 }
 
@@ -64,6 +78,9 @@ function DateFields({
   taken: Dates[];
   onChange: (dates: Dates) => void;
 }) {
+  const t = useTranslations("suggest");
+  const tRequest = useTranslations("request");
+  const locale = useLocale();
   const today = new Date().toISOString().slice(0, 10);
   const nights = nightsOf(dates);
   return (
@@ -80,7 +97,7 @@ function DateFields({
       </legend>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label className="min-w-0 text-xs font-semibold">
-          Arrive
+          {tRequest("arrive")}
           <input
             type="date"
             value={dates.checkIn}
@@ -100,7 +117,7 @@ function DateFields({
           />
         </label>
         <label className="min-w-0 text-xs font-semibold">
-          Leave
+          {tRequest("leave")}
           <input
             type="date"
             value={dates.checkOut}
@@ -113,12 +130,20 @@ function DateFields({
         </label>
       </div>
       <p className="mt-1.5 text-xs text-muted-foreground" aria-live="polite">
-        {nights > 0 && `${nights} ${nights === 1 ? "night" : "nights"}. `}
-        {taken.length > 0 &&
-          `Already taken: ${taken
-            .slice(0, 3)
-            .map((range) => formatStay(range.checkIn, range.checkOut))
-            .join(", ")}${taken.length > 3 ? " and later dates" : ""}.`}
+        {[
+          nights > 0 && tRequest("nights", { count: nights }),
+          taken.length > 0 &&
+            t(taken.length > 3 ? "takenMore" : "taken", {
+              dates: taken
+                .slice(0, 3)
+                .map((range) =>
+                  datesIn(locale).stay(range.checkIn, range.checkOut),
+                )
+                .join(", "),
+            }),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
     </fieldset>
   );
@@ -165,6 +190,11 @@ export function SuggestDates({
   const [busy, setBusy] = useState<Busy>([]);
   const [error, setError] = useState<string | null>(null);
   const [sending, start] = useTransition();
+  const t = useTranslations("suggest");
+  const tRequest = useTranslations("request");
+  const locale = useLocale();
+  const format = useFormatter();
+  const actionFailed = useActionFailed();
 
   const hostDates = together ? guest : host;
   const takenFor = (stay: EditableStay) =>
@@ -212,14 +242,15 @@ export function SuggestDates({
 
   function send() {
     const problem =
-      problemWith(guestStay, guest, takenFor(guestStay)) ??
-      (hostStay && problemWith(hostStay, hostDates, takenFor(hostStay))) ??
+      problemWith(t, locale, guestStay, guest, takenFor(guestStay)) ??
+      (hostStay &&
+        problemWith(t, locale, hostStay, hostDates, takenFor(hostStay))) ??
       (sameDates(guest, guestStay) &&
       (!hostStay ||
         (sameDates(hostDates, hostStay) && settle === pointsTotal > 0))
         ? hostStay
-          ? "That is the offer you have now."
-          : "Those are the dates you have now."
+          ? t("sameOffer")
+          : t("sameAsNow")
         : null);
     if (problem) return setError(problem);
     setError(null);
@@ -249,16 +280,16 @@ export function SuggestDates({
 
   const legendFor = (stay: EditableStay, guestSide: boolean) =>
     guestSide === viewerIsGuest
-      ? `You in ${stay.city}`
-      : `${otherName} in ${stay.city}`;
+      ? t("youIn", { city: stay.city })
+      : t("nameIn", { name: otherName, city: stay.city });
 
   const title = hostStay
     ? own
-      ? "Change your offer"
-      : "Suggest a change"
+      ? t("changeOffer")
+      : t("suggestChange")
     : own
-      ? "Change your dates"
-      : "Suggest other dates";
+      ? t("changeDates")
+      : t("suggestDates");
 
   return (
     <>
@@ -296,7 +327,7 @@ export function SuggestDates({
             </h2>
             <button
               type="button"
-              aria-label="Close"
+              aria-label={t("close")}
               onClick={() => dialog.current?.close()}
               className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary"
             >
@@ -304,16 +335,14 @@ export function SuggestDates({
             </button>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {hostStay
-              ? `This replaces the offer you have now. Once ${otherName} accepts it, the swap is confirmed.`
-              : `These replace the dates you have now. Once ${otherName} accepts them, the swap is confirmed.`}
+            {t(hostStay ? "introOffer" : "introDates", { name: otherName })}
           </p>
 
           <div className="mt-5 space-y-5">
             <DateFields
               legend={
                 hostStay && together
-                  ? "Both of you"
+                  ? t("bothOfYou")
                   : legendFor(guestStay, true)
               }
               who={viewerIsGuest ? "theirs" : "yours"}
@@ -339,7 +368,7 @@ export function SuggestDates({
                     }}
                     className="size-4.5 accent-primary"
                   />
-                  Same dates in both homes
+                  {t("sameDates")}
                 </label>
                 {!together && (
                   <DateFields
@@ -368,21 +397,21 @@ export function SuggestDates({
           {!hostStay && pointsTotal > 0 && (
             <p className="mt-4 flex items-center justify-between rounded-xl bg-secondary/60 px-4 py-3 text-sm">
               <span className="text-muted-foreground">
-                {viewerIsGuest ? "You pay" : "You earn"}
+                {t(viewerIsGuest ? "youPay" : "youEarn")}
               </span>
               <span className="inline-flex items-center gap-2 font-semibold tabular-nums">
                 {cost !== pointsTotal && (
                   <>
                     <s className="font-normal text-muted-foreground">
-                      {pointsTotal.toLocaleString("en")}
+                      {format.number(pointsTotal)}
                     </s>
                     <ArrowRight
                       className="size-3.5 text-muted-foreground"
-                      aria-label="now"
+                      aria-label={t("now")}
                     />
                   </>
                 )}
-                {cost.toLocaleString("en")} points
+                {tRequest("points", { points: format.number(cost) })}
               </span>
             </p>
           )}
@@ -391,10 +420,14 @@ export function SuggestDates({
             htmlFor={`${ids}-note`}
             className="mt-5 block text-xs font-semibold"
           >
-            Message to {otherName}{" "}
-            <span className="font-normal text-muted-foreground">
-              (optional)
-            </span>
+            {t.rich("messageTo", {
+              name: otherName,
+              small: (words) => (
+                <span className="font-normal text-muted-foreground">
+                  {words}
+                </span>
+              ),
+            })}
           </label>
           <textarea
             id={`${ids}-note`}
@@ -402,11 +435,7 @@ export function SuggestDates({
             onChange={(event) => setNote(event.target.value)}
             rows={2}
             maxLength={4000}
-            placeholder={
-              hostStay
-                ? "Why this suits you better"
-                : "Why these dates suit you better"
-            }
+            placeholder={t(hostStay ? "whyOffer" : "whyDates")}
             className={cn(fieldClass, "mt-1 py-2.5")}
           />
 
@@ -420,7 +449,7 @@ export function SuggestDates({
             disabled={sending}
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
-            {sending ? "Sending…" : `Send to ${otherName}`}
+            {sending ? tRequest("sending") : t("send", { name: otherName })}
           </button>
         </form>
       </dialog>

@@ -1,0 +1,257 @@
+{
+  "layout": {
+    "unsubscribe": "Darse de baja",
+    "settings": "Ajustes de correo",
+    "tagline": "Vive donde quieras, intercambia casa."
+  },
+  "reason": {
+    "security": "Recibes este correo por una actividad en tu cuenta de Swapyx.",
+    "swap_requests": "Recibes este correo porque tienes activados los correos sobre solicitudes de intercambio.",
+    "messages": "Recibes este correo porque tienes activados los correos sobre mensajes.",
+    "trip_reminders": "Recibes este correo porque tienes activados los recordatorios de viaje.",
+    "matches": "Recibes este correo porque tienes activadas las alertas de coincidencias.",
+    "reviews": "Recibes este correo porque tienes activados los correos sobre reseñas.",
+    "points": "Recibes este correo porque tienes activados los correos sobre puntos.",
+    "news": "Recibes este correo porque tienes activadas las novedades por correo."
+  },
+  "details": {
+    "home": "Casa",
+    "dates": "Fechas",
+    "stay": "{from} → {to} ({nights, plural, one {# noche} many {# noches} other {# noches}})",
+    "points": "Puntos",
+    "amount": "{points, plural, one {# punto} many {# puntos} other {# puntos}}",
+    "otherHome": "En {city}",
+    "difference": "Diferencia",
+    "youPay": "Pagas {points, plural, one {# punto} many {# puntos} other {# puntos}}",
+    "youGet": "Recibes {points, plural, one {# punto} many {# puntos} other {# puntos}}"
+  },
+  "actions": {
+    "openSwaps": "Ver tus intercambios",
+    "homesIn": "Casas en {city}",
+    "writeReview": "Escribir tu reseña"
+  },
+  "requested": {
+    "subjectPoints": "{name} quiere alojarse en tu casa",
+    "subjectSwap": "{name} quiere intercambiar casa contigo",
+    "preheader": "{stay}. Responde en {hours, plural, one {# hora} many {# horas} other {# horas}}.",
+    "heading": "Nueva solicitud de {name}",
+    "bodyPoints": "Hola, {you}: a {name} le gustaría alojarse en tu casa pagando con puntos.",
+    "bodySwap": "Hola, {you}: a {name} le gustaría alojarse en tu casa y ofrece la suya a cambio.",
+    "cta": "Ver la solicitud",
+    "footnote": "La solicitud se cierra sola si no respondes en {hours, plural, one {# hora} many {# horas} other {# horas}}."
+  },
+  "proposed": {
+    "subjectPoints": "{name} ha propuesto otras fechas",
+    "subjectSwap": "{name} ha propuesto un cambio en vuestro intercambio",
+    "preheader": "{stay}. Acepta o propón otras.",
+    "headingSwap": "{name} ha propuesto un cambio",
+    "bodyPoints": "Hola, {you}: {name} prefiere estas fechas. Si te van bien, acéptalas y el intercambio queda confirmado.",
+    "bodySwap": "Hola, {you}: {name} prefiere hacer así el intercambio. Si te va bien, acepta y queda confirmado.",
+    "cta": "Ver la oferta",
+    "footnote": "La solicitud se cierra sola si nadie responde a tiempo."
+  },
+  "awaitingPayment": {
+    "subjectMembership": "{name} ha aceptado. Paga tu suscripción para confirmar",
+    "subjectPoints": "{name} ha aceptado. Compra los puntos que faltan para confirmar",
+    "preheader": "Tienes {hours, plural, one {# hora} many {# horas} other {# horas}}. Hasta entonces la estancia no está confirmada.",
+    "heading": "¡{name} ha aceptado!",
+    "bodyMembership": "Hola, {you}: puedes alojarte en {city} en estas fechas. Falta el primer pago de tu suscripción. En la página de tus intercambios verás lo que queda por hacer antes de confirmar.",
+    "bodyPoints": "Hola, {you}: puedes alojarte en {city} en estas fechas. Aún no tienes puntos suficientes, así que compra los que faltan para confirmar la estancia.",
+    "cta": "Ver lo que falta",
+    "footnote": "Si no lo haces en {hours, plural, one {# hora} many {# horas} other {# horas}}, la solicitud se cierra y no pagas nada. Hasta entonces te guardamos las fechas."
+  },
+  "paymentReturned": {
+    "subject": "Tus {amount} están de vuelta",
+    "preheader": "La estancia ya no se pudo confirmar.",
+    "heading": "Te devolvemos el pago",
+    "why": "Tu pago para {city} llegó, pero la estancia ya no se pudo confirmar: entretanto habían cambiado las fechas o la solicitud.",
+    "how": "Te devolvemos el importe completo, {amount}, por el mismo medio de pago. Los bancos suelen tardar de 5 a 10 días."
+  },
+  "notPaid": {
+    "subjectHost": "La estancia de {name} no se ha confirmado",
+    "subjectGuest": "Tu solicitud para {city} ha caducado",
+    "preheader": "Lo que quedaba por pagar no se pagó a tiempo.",
+    "heading": "La estancia no se ha confirmado",
+    "bodyHost": "Aceptaste, pero {name} no pagó a tiempo, así que la solicitud se cerró. Tus fechas vuelven a estar libres.",
+    "bodyGuest": "{name} aceptó, pero lo que quedaba por pagar no se pagó a tiempo, así que la solicitud se cerró. Puedes volver a pedirlo."
+  },
+  "confirmed": {
+    "subject": "Confirmado: {what}, {date}",
+    "preheaderPaid": "Todo listo. Las direcciones y los datos de contacto ya son visibles.",
+    "preheaderAccepted": "{name} ha aceptado. Las direcciones y los datos de contacto ya son visibles.",
+    "headingHost": "¡{name} viene a {city}!",
+    "headingGuest": "¡Te vas a {city}!",
+    "bodyPaid": "{name} ha dado el último paso para la estancia que acordasteis. Las fechas están fijadas y ya podéis ver vuestros datos de contacto.",
+    "bodyDates": "{name} ha aceptado tus fechas. Están fijadas y ya podéis ver vuestros datos de contacto.",
+    "bodyRequest": "{name} ha aceptado tu solicitud. Las fechas están fijadas y ya podéis ver vuestros datos de contacto.",
+    "cta": "Organizar la entrega de llaves",
+    "footnotePay": "Tus puntos quedan reservados ahora y pasan a {name} a la llegada.",
+    "footnoteGet": "Los puntos quedan reservados ahora y los recibes a la llegada."
+  },
+  "declined": {
+    "subject": "{name} no puede recibirte esta vez",
+    "preheader": "Hay otras casas en el mismo lugar libres en tus fechas.",
+    "heading": "Esta vez no",
+    "why": "{name} ha rechazado tu solicitud para {city}. Suele pasar, a menudo porque han cambiado los planes.",
+    "others": "Puede que haya otras casas libres en las mismas fechas."
+  },
+  "withdrawn": {
+    "subject": "{name} ha retirado su solicitud",
+    "datesFree": "Tus fechas vuelven a estar libres.",
+    "heading": "Solicitud retirada",
+    "body": "{name} ha retirado la solicitud de alojarse en tu casa. No tienes que hacer nada: esas fechas vuelven a estar libres."
+  },
+  "expired": {
+    "guestMissedPreheader": "Las fechas de {name} no recibieron respuesta a tiempo.",
+    "guestMissedHeading": "Las otras fechas se quedaron sin respuesta",
+    "guestMissedBody": "{name} propuso otras fechas para {city} y no recibió respuesta a tiempo, así que la solicitud se cerró. Puedes volver a pedirlo.",
+    "hostUnansweredSubject": "{name} no ha respondido a tus fechas",
+    "hostUnansweredPreheader": "La solicitud se ha cerrado. Tu calendario vuelve a estar libre.",
+    "noAnswer": "Sin respuesta a tiempo",
+    "hostUnansweredBody": "{name} no respondió a las fechas que propusiste, así que la solicitud se cerró. No tienes que hacer nada.",
+    "hostMissedSubject": "Se te ha pasado una solicitud de {name}",
+    "hostMissedPreheader": "Las solicitudes se cierran tras 72 horas sin respuesta.",
+    "hostMissedHeading": "Una solicitud se ha cerrado sin respuesta",
+    "hostMissedBody": "La solicitud de {name} se cerró porque no recibió respuesta a tiempo. Responder rápido, aunque sea con un no, ayuda a que tu casa aparezca más arriba.",
+    "takenSubject": "Esas fechas en {city} se han ocupado",
+    "takenHeading": "Alguien se adelantó",
+    "takenBody": "{name} confirmó otro intercambio en estas fechas, así que tu solicitud se cerró.",
+    "unansweredBody": "{name} no respondió a tiempo, así que tu solicitud se cerró. Puedes volver a pedirlo o probar con otra casa."
+  },
+  "cancelled": {
+    "subject": "{name} ha cancelado el intercambio",
+    "heading": "Intercambio cancelado",
+    "body": "{name} ha cancelado vuestro intercambio confirmado. Lo sentimos: sabemos que había planes hechos.",
+    "pointsBack": "{points, plural, one {# punto ha vuelto} many {# puntos han vuelto} other {# puntos han vuelto}} a tu monedero.",
+    "moneyBack": "También te devolvemos los {amount} que pagaste por los puntos de esta estancia. Los bancos suelen tardar de 5 a 10 días.",
+    "inactiveReason": "Su cuenta de Swapyx ya no está activa.",
+    "closingReason": "Está cerrando su cuenta de Swapyx.",
+    "cta": "Buscar otra casa",
+    "footnote": "Si te quedas sin alojamiento, responde a este correo y te ayudaremos."
+  },
+  "completed": {
+    "subject": "¿Qué tal {city}? Escribe una reseña sobre {name}",
+    "preheader": "Tienes {days, plural, one {# día} many {# días} other {# días}}. Las reseñas siguen ocultas hasta que hayáis escrito los dos.",
+    "heading": "Te damos la bienvenida",
+    "body": "Tu intercambio con {name} ha terminado. Unas líneas sinceras ayudan a los próximos miembros, y {name} no verá las tuyas hasta que escriba las suyas.",
+    "footnote": "Las reseñas están abiertas durante {days, plural, one {# día} many {# días} other {# días}}."
+  },
+  "trip": {
+    "guestSubject": "{city} {days, plural, one {mañana} many {en # días} other {en # días}}: datos de llegada",
+    "guestPreheader": "Tu estancia en casa de {name} empieza {days, plural, one {mañana} many {en # días} other {en # días}}.",
+    "guestHeading": "{city}, {days, plural, one {mañana} many {en # días} other {en # días}}",
+    "guestBody": "Tu estancia en casa de {name} empieza {days, plural, one {mañana} many {en # días} other {en # días}}. Comprueba la dirección y acordad cómo recibirás las llaves.",
+    "guestCta": "Dirección y llaves",
+    "hostSubject": "{name} llega {days, plural, one {mañana} many {en # días} other {en # días}}",
+    "hostPreheader": "Es hora de preparar la casa y organizar las llaves.",
+    "hostHeading": "Tu huésped llega {days, plural, one {mañana} many {en # días} other {en # días}}",
+    "hostBody": "{name} llega a tu casa {days, plural, one {mañana} many {en # días} other {en # días}}. Una casa ordenada, notas claras y una entrega de llaves sencilla causan la mejor primera impresión.",
+    "hostCta": "Escribir a tu huésped"
+  },
+  "message": {
+    "subject": "Nuevo mensaje de {name}",
+    "heading": "{name} te ha escrito",
+    "about": "Sobre el intercambio en {city}.",
+    "cta": "Responder",
+    "footnote": "Responde en Swapyx: si respondes a este correo, no le llegará."
+  },
+  "pointsEarned": {
+    "subject": "Has ganado {points, plural, one {# punto} many {# puntos} other {# puntos}}",
+    "preheader": "La estancia ha empezado. Tu saldo es de {points, plural, one {# punto} many {# puntos} other {# puntos}}.",
+    "heading": "+{points, plural, one {# punto} many {# puntos} other {# puntos}}",
+    "body": "Tu estancia o intercambio con {name} ha empezado, así que los puntos ya son tuyos. Úsalos para una estancia en cualquier lugar de Swapyx, sin intercambio.",
+    "balance": "Saldo",
+    "cta": "Abrir tu monedero"
+  },
+  "pointsExpiring": {
+    "subject": "{points, plural, one {# punto caduca} many {# puntos caducan} other {# puntos caducan}} el {date}",
+    "preheader": "Úsalos antes para una estancia.",
+    "heading": "{points, plural, one {# punto caduca} many {# puntos caducan} other {# puntos caducan}} pronto",
+    "body": "Hola, {you}: {points, plural, one {# de tus puntos de regalo caduca} many {# de tus puntos de regalo caducan} other {# de tus puntos de regalo caducan}} el {date}. Los puntos reservados para una estancia confirmada están a salvo.",
+    "cta": "Buscar una casa"
+  },
+  "reviewReceived": {
+    "subject": "{name} ha escrito sobre ti. Escribe tu reseña para leerla",
+    "preheader": "Las dos reseñas aparecen juntas cuando escribas la tuya, o en {days, plural, one {# día} many {# días} other {# días}}.",
+    "heading": "{name} ha escrito una reseña",
+    "body": "En Swapyx las reseñas siguen ocultas hasta que hayáis escrito los dos, para que nadie se deje influir. Escribe la tuya y veréis enseguida la del otro.",
+    "footnote": "Si no, la reseña de {name} se publicará en {days, plural, one {# día} many {# días} other {# días}}."
+  },
+  "reviewReminder": {
+    "subject": "{days, plural, one {Queda # día} many {Quedan # días} other {Quedan # días}} para escribir sobre {name}",
+    "preheader": "Bastan unas líneas.",
+    "heading": "Aún puedes escribir tu reseña",
+    "body": "Tu reseña sobre {name} ({city}) se cierra en {days, plural, one {# día} many {# días} other {# días}}. Bastan unas líneas sinceras."
+  },
+  "reviewsPublished": {
+    "subjectAbout": "La reseña de {name} sobre ti ya es pública",
+    "subjectMine": "Tu reseña sobre {name} ya es pública",
+    "headingAbout": "{name} ha escrito una reseña sobre ti",
+    "headingMine": "Tu reseña está publicada",
+    "bodyAbout": "Las reseñas de vuestro intercambio ya son públicas. Puedes responder en público, una sola vez.",
+    "bodyMine": "{name} no escribió su reseña a tiempo, así que se ha publicado solo la tuya.",
+    "ctaAbout": "Leer y responder",
+    "ctaMine": "Ver tus reseñas"
+  },
+  "reviewResponse": {
+    "subject": "{name} ha respondido a tu reseña",
+    "cta": "Verla en su perfil"
+  },
+  "identity": {
+    "failed": "Aún no hemos podido verificar tu identidad",
+    "subject": "Tu identidad está verificada",
+    "preheader": "Tu perfil ya muestra la insignia de verificación.",
+    "heading": "Verificación completada, {you}",
+    "body": "Tu perfil ya muestra la insignia de verificación. Indica a los demás miembros que hemos comprobado quién eres.",
+    "retry": "Puedes intentarlo de nuevo o pedir una videollamada con una persona.",
+    "ctaRetry": "Intentar de nuevo",
+    "cta": "Ver tu verificación"
+  },
+  "membershipEnding": {
+    "titleFree": "Tus meses gratis terminan el {date}",
+    "title": "Tu suscripción termina el {date}",
+    "preheader": "No se cobra nada. Los intercambios acordados siguen adelante.",
+    "introFree": "Hola, {you}: tu casa fue una de las primeras de Swapyx, y los meses gratis que venían con ella están a punto de acabar. Nada se renueva solo y no se cobra nada.",
+    "intro": "Hola, {you}: cancelaste tu suscripción, así que no se renovará y no se cobrará nada más.",
+    "afterHomes": "Después de ese día {homes, plural, one {tu casa quedará oculta} many {tus casas quedarán ocultas} other {tus casas quedarán ocultas}} para los demás miembros y no podrás pedir ni confirmar nuevas estancias. Los intercambios ya confirmados siguen como se acordó.",
+    "after": "Después de ese día no podrás pedir ni confirmar nuevas estancias. Los intercambios ya confirmados siguen como se acordó.",
+    "carryOnFree": "Para seguir sin interrupción, empieza una suscripción antes de esa fecha.",
+    "carryOn": "¿Has cambiado de idea? Vuelve a activar la renovación antes de esa fecha.",
+    "ctaFree": "Ver la suscripción",
+    "cta": "Mantener tu suscripción"
+  },
+  "membershipEnded": {
+    "subject": "Tu suscripción ha terminado y {homes, plural, one {tu casa está oculta} many {tus casas están ocultas} other {tus casas están ocultas}}",
+    "preheader": "No se pierde nada: todo vuelve con tu suscripción.",
+    "heading": "{homes, plural, one {Tu casa está oculta} many {Tus casas están ocultas} other {Tus casas están ocultas}} por ahora",
+    "body": "Hola, {you}: tu suscripción ha terminado, así que los demás miembros ya no pueden encontrar {homes, plural, one {tu casa} many {tus casas} other {tus casas}}.",
+    "kept": "Los intercambios ya confirmados siguen como se acordó. Las fotos, los textos y el calendario se conservan.",
+    "back": "Vuelve a empezar tu suscripción y {homes, plural, one {tu casa será pública} many {tus casas serán públicas} other {tus casas serán públicas}} otra vez al momento.",
+    "cta": "Empezar tu suscripción"
+  },
+  "closing": {
+    "subject": "Tu cuenta de Swapyx se cierra el {date}",
+    "preheader": "Hasta entonces puedes mantenerla.",
+    "heading": "Tu cuenta se cierra el {date}",
+    "body": "Hola, {you}: nos pediste cerrar tu cuenta. Tu perfil y tus casas están ocultos, y las solicitudes abiertas y los intercambios que no habían empezado se han cancelado.",
+    "membership": "Tu suscripción no se renovará, así que no se te cobrará más.",
+    "undo": "¿Has cambiado de idea o no fuiste tú? Inicia sesión antes de ese día y mantén tu cuenta.",
+    "cta": "Mantener mi cuenta"
+  },
+  "account": {
+    "resetSubject": "Restablece tu contraseña de Swapyx",
+    "resetBody": "Alguien ha pedido restablecer tu contraseña. Si fuiste tú, abre este enlace en menos de una hora:",
+    "resetNote": "Si no, ignora este correo; tu contraseña sigue siendo la misma.",
+    "resetCta": "Elegir una contraseña nueva",
+    "existsSubject": "Ya tienes una cuenta de Swapyx",
+    "existsBody": "Alguien, seguramente tú, ha intentado unirse a Swapyx con esta dirección, que ya tiene cuenta. Inicia sesión:",
+    "existsNote": "Si no fuiste tú, ignora este correo; no ha cambiado nada.",
+    "existsCta": "Iniciar sesión",
+    "confirmSubject": "Confirma tu correo para Swapyx",
+    "confirmBody": "¡Te damos la bienvenida a Swapyx! Confirma tu correo para terminar el registro. El enlace funciona durante 24 horas:",
+    "confirmNote": "Si no te has registrado, ignora este correo.",
+    "confirmCta": "Confirmar mi correo",
+    "codeSubject": "{code} es tu código de Swapyx",
+    "codeBody": "Tu código de acceso es {code}. Funciona durante 10 minutos. Si no lo has pedido, ignora este correo."
+  }
+}

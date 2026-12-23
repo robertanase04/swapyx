@@ -1,5 +1,6 @@
 import { BadgeCheck, Coins } from "lucide-react";
 import type { Metadata } from "next";
+import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { cn } from "cn";
 import { Avatar } from "@/components/app/avatar";
@@ -12,10 +13,16 @@ import {
 } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 
-export const metadata: Metadata = { title: "Your profile · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("profile");
+  return { title: `${t("publicTitle")} · Swapyx` };
+}
 
 export default async function ProfilePage() {
   const member = await requireMember("/profile");
+  const t = await getTranslations("profile");
+  const overview = await getTranslations("overview");
+  const format = await getFormatter();
   const [{ profile }, homes, verification, ledger] = await Promise.all([
     getProfile(member.id),
     getOwnHomes(member.id),
@@ -37,14 +44,14 @@ export default async function ProfilePage() {
             {verification.identity.status === "verified" && (
               <BadgeCheck
                 className="size-6 text-primary"
-                aria-label="ID verified"
+                aria-label={t("verified")}
               />
             )}
           </h1>
           <p className="text-muted-foreground">
             {[profile?.work, member.homes[0]?.city]
               .filter(Boolean)
-              .join(" · ") || "Your profile is still empty"}
+              .join(" · ") || t("empty")}
           </p>
         </div>
       </div>
@@ -66,14 +73,16 @@ export default async function ProfilePage() {
             id="points-title"
             className="inline-flex items-center gap-2 text-sm font-semibold text-white/80"
           >
-            <Coins className="size-4" aria-hidden /> Points
+            <Coins className="size-4" aria-hidden /> {overview("points")}
           </h2>
           <p className="mt-2 font-display text-6xl font-bold tabular-nums">
-            {member.points.available.toLocaleString("en")}
+            {format.number(member.points.available)}
           </p>
           {ledger.length > 0 && (
             <>
-              <p className="mt-6 text-sm font-semibold text-white/80">Recent</p>
+              <p className="mt-6 text-sm font-semibold text-white/80">
+                {t("recent")}
+              </p>
               <ul className="mt-2 divide-y divide-white/15 rounded-xl bg-white/[0.08]">
                 {ledger.map((entry) => (
                   <li
@@ -95,7 +104,7 @@ export default async function ProfilePage() {
                       )}
                     >
                       {entry.amount > 0 ? "+" : "−"}
-                      {Math.abs(entry.amount).toLocaleString("en")}
+                      {format.number(Math.abs(entry.amount))}
                     </span>
                   </li>
                 ))}
@@ -106,7 +115,7 @@ export default async function ProfilePage() {
             href="/account/wallet"
             className="mt-4 inline-block text-sm font-semibold underline-offset-4 hover:underline"
           >
-            Open your wallet
+            {t("openWallet")}
           </Link>
         </section>
       </div>

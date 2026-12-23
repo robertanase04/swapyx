@@ -354,6 +354,7 @@ export type InboxItem = {
   otherName: string | null;
   lastMessageAt: Date | null;
   lastMessagePreview: string | null;
+  lastMessageKind: Message["kind"] | null;
   /** Null when the last message came from the system. */
   lastMessageMine: boolean | null;
   unread: number;
@@ -374,12 +375,14 @@ export async function listInbox(
     other_name: string | null;
     last_message_at: string | null;
     last_message_preview: string | null;
+    last_message_kind: Message["kind"] | null;
     last_message_mine: boolean | null;
     unread: number;
   }>(sql`
     select c.id as conversation_id, c.exchange_id, e.status as exchange_status,
            other.user_id as other_user_id, prof.display_name as other_name,
            c.last_message_at, last.body as last_message_preview,
+           last.kind as last_message_kind,
            last.sender_id = ${userId} as last_message_mine,
            (select count(*)::int from messages m
              where m.conversation_id = c.id and m.seq > me.last_read_seq
@@ -393,7 +396,7 @@ export async function listInbox(
     ) other on true
     left join user_profiles prof on prof.user_id = other.user_id
     left join lateral (
-      select left(body, 140) as body, sender_id from messages
+      select left(body, 140) as body, kind, sender_id from messages
       where conversation_id = c.id order by seq desc limit 1
     ) last on true
     where me.user_id = ${userId}
@@ -409,6 +412,7 @@ export async function listInbox(
     otherName: row.other_name,
     lastMessageAt: row.last_message_at ? new Date(row.last_message_at) : null,
     lastMessagePreview: row.last_message_preview,
+    lastMessageKind: row.last_message_kind,
     lastMessageMine: row.last_message_mine,
     unread: Number(row.unread),
   }));

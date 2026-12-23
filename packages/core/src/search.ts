@@ -1,3 +1,4 @@
+import { locales } from "@swapyx/i18n";
 import type { Database } from "@swapyx/db";
 import type { ListingSearch, MapSearch } from "@swapyx/validation";
 import { sql, type SQL } from "drizzle-orm";
@@ -94,23 +95,33 @@ export function prefixQuery(value: string): string | null {
   return words.length ? words.map((word) => `${word}:*`).join(" & ") : null;
 }
 
+/** Today's code for a country: DE for DD, GB for UK. */
+function currentCountryCode(code: string): string {
+  return new Intl.Locale("und", { region: code }).region ?? code;
+}
+
 let countryNames: Map<string, string> | undefined;
 
-/** Country names in English and Romanian, folded, to their ISO code. */
+/** Country names in every language of the site, folded, to their ISO code. */
 function countryIndex(): Map<string, string> {
   if (countryNames) return countryNames;
   countryNames = new Map();
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const names = ["en", "ro"].map(
+  const names = locales.map(
     (locale) => new Intl.DisplayNames([locale], { type: "region" }),
   );
   for (const a of letters) {
     for (const b of letters) {
       const code = a + b;
+      // Retired codes share a name with today's: DD is "Germany" too.
+      if (currentCountryCode(code) !== code) continue;
       for (const display of names) {
         const name = display.of(code);
         // Unknown codes come back unchanged.
-        if (name && name !== code) countryNames.set(foldText(name), code);
+        if (!name || name === code) continue;
+        // The first language to use a name keeps it.
+        const folded = foldText(name);
+        if (!countryNames.has(folded)) countryNames.set(folded, code);
       }
     }
   }
@@ -121,7 +132,7 @@ function countryIndex(): Map<string, string> {
 export function countryCodeFor(value: string): string | null {
   const folded = foldText(value.trim());
   if (/^[a-z]{2}$/.test(folded)) {
-    const code = folded.toUpperCase();
+    const code = currentCountryCode(folded.toUpperCase());
     return [...countryIndex().values()].includes(code) ? code : null;
   }
   return countryIndex().get(folded) ?? null;

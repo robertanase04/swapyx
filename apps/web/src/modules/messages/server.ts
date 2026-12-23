@@ -8,19 +8,21 @@ import {
 } from "@swapyx/core";
 import { conversations, getDb } from "@swapyx/db";
 import { eq } from "drizzle-orm";
+import { getKnown } from "@/lib/known-server";
 import { listSwapsByIds, type Swap } from "@/modules/swaps/server";
 import type { ThreadMessage, ThreadPage } from "./index";
 
 export function toThreadMessage(
   message: Message,
   viewerId: string,
+  known: (english: string) => string,
 ): ThreadMessage {
   const mine = message.senderId === viewerId;
   return {
     id: message.id,
     seq: message.seq,
     from: message.kind === "system" ? "system" : mine ? "mine" : "theirs",
-    body: message.body,
+    body: message.kind === "system" ? known(message.body) : message.body,
     redacted: message.redacted,
     clientId: mine ? message.clientId : null,
     sentAt: message.createdAt.toISOString(),
@@ -43,14 +45,16 @@ export async function getInbox(userId: string): Promise<InboxEntry[]> {
     userId,
     items.flatMap((item) => (item.exchangeId ? [item.exchangeId] : [])),
   );
+  const known = await getKnown();
   return items.flatMap((item) => {
+    const preview = item.lastMessagePreview ?? "";
     const swap = item.exchangeId && swaps.get(item.exchangeId);
     if (!swap) return [];
     return [
       {
         conversationId: item.conversationId,
         swap,
-        preview: item.lastMessagePreview ?? "",
+        preview: item.lastMessageKind === "system" ? known(preview) : preview,
         previewMine: item.lastMessageMine ?? false,
         lastAt: item.lastMessageAt,
         unread: item.unread,
@@ -67,8 +71,11 @@ export async function getThreadPage(input: {
   afterSeq?: number;
 }): Promise<ThreadPage> {
   const page = await listMessages(getDb(), { ...input, limit: 40 });
+  const known = await getKnown();
   return {
-    messages: page.messages.map((m) => toThreadMessage(m, input.viewerId)),
+    messages: page.messages.map((message) =>
+      toThreadMessage(message, input.viewerId, known),
+    ),
     hasMore: page.hasMore,
     seenUpTo: page.otherReadUpToSeq,
     blocked: page.blocked,

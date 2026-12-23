@@ -8,10 +8,13 @@ import { notFound } from "next/navigation";
 import { cn } from "cn";
 import { actionClass, Panel, Pill } from "@/components/account/ui";
 import { ActionButton } from "@/components/app/action-button";
-import { ago, formatDate } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { requireStaff } from "@/modules/auth/server";
 import { measureLabels, takeBack, usualGround } from "@/modules/reports";
 import { DecisionForm } from "./decision-form";
+
+// Only our team opens these pages: they stay in English.
+const dates = datesIn("en");
 
 export const metadata: Metadata = { title: "Report · Swapyx" };
 
@@ -26,7 +29,7 @@ function Decided({ detail }: { detail: ReportDetail }) {
   return (
     <Panel
       title={report.measure ? measureLabels[report.measure] : "No action"}
-      description={`Decided ${ago(report.decidedAt!)}${report.liftedAt ? `, taken back ${ago(report.liftedAt)}` : ""}`}
+      description={`Decided ${dates.ago(report.decidedAt!)}${report.liftedAt ? `, taken back ${dates.ago(report.liftedAt)}` : ""}`}
     >
       <p className="break-words whitespace-pre-line">{report.decision}</p>
       {report.ground && (
@@ -76,7 +79,8 @@ export default async function ReportPage({
         {member ? `Report about ${member.name}` : "Report"}
       </h1>
       <p className="mt-2 text-muted-foreground">
-        {reportCategoryLabels[report.category]}, sent {ago(report.createdAt)}
+        {reportCategoryLabels[report.category]}, sent{" "}
+        {dates.ago(report.createdAt)}
       </p>
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -169,7 +173,7 @@ export default async function ReportPage({
                               ? (member?.name ?? "Reported member")
                               : report.reporterName}
                           </span>{" "}
-                          {ago(message.createdAt)}
+                          {dates.ago(message.createdAt)}
                         </p>
                       )}
                       <p className="break-words whitespace-pre-line">
@@ -199,7 +203,7 @@ export default async function ReportPage({
             >
               <p className="text-sm break-all">{member.email}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Joined {formatDate(member.joinedAt)},{" "}
+                Joined {dates.date(member.joinedAt)},{" "}
                 {member.verified ? "ID verified" : "ID not verified"}. Public
                 homes: {member.publicHomes}.
               </p>
@@ -221,7 +225,7 @@ export default async function ReportPage({
                             {reportCategoryLabels[other.category]}
                           </Link>
                           <span className="block text-muted-foreground">
-                            {ago(other.createdAt)},{" "}
+                            {dates.ago(other.createdAt)},{" "}
                             {other.measure
                               ? measureLabels[other.measure].toLowerCase()
                               : other.status === "no_action"

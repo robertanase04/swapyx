@@ -7,6 +7,8 @@ import {
   Phone,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cn } from "cn";
@@ -14,7 +16,7 @@ import { Avatar } from "@/components/app/avatar";
 import { SwapPair } from "@/components/app/swap-pair";
 import { SwapActions, SwapChip, SwapFacts } from "@/components/app/swap-parts";
 import { HomeCover } from "@/components/brand/home-cover";
-import { formatStay, timeLeft } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { requireMember } from "@/modules/auth/server";
 import {
   getContactsFor,
@@ -27,7 +29,10 @@ import { Conversation } from "./conversation";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export const metadata: Metadata = { title: "Messages · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("messages");
+  return { title: `${t("metaTitle")} · Swapyx` };
+}
 
 type Contacts = Awaited<ReturnType<typeof getContactsFor>>;
 
@@ -43,6 +48,9 @@ function SwapPanel({
 }) {
   const { myStay, theirStay } = swap;
   const only = myStay ?? theirStay;
+  const t = useTranslations("messages");
+  const tSwaps = useTranslations("swaps");
+  const dates = datesIn(useLocale());
   return (
     <div className="space-y-4">
       {myStay && theirStay ? (
@@ -72,7 +80,7 @@ function SwapPanel({
       {swap.status === "requested" && (
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <Clock className="size-4" aria-hidden />
-          Expires {timeLeft(swap.expiresAt)}
+          {tSwaps("expires", { when: dates.timeLeft(swap.expiresAt) })}
         </p>
       )}
       <SwapActions swap={swap} />
@@ -85,10 +93,10 @@ function SwapPanel({
                 aria-hidden
               />
               <div>
-                <dt className="font-semibold">Address</dt>
+                <dt className="font-semibold">{t("address")}</dt>
                 <dd>
                   {home.streetAddress ??
-                    `${swap.other.name} hasn't added it yet. Ask in the conversation.`}
+                    t("noAddress", { name: swap.other.name })}
                 </dd>
               </div>
             </div>
@@ -101,7 +109,7 @@ function SwapPanel({
               />
               <div>
                 <dt className="font-semibold">
-                  {swap.other.name}&apos;s phone
+                  {t("phone", { name: swap.other.name })}
                 </dt>
                 <dd>
                   <a
@@ -120,7 +128,8 @@ function SwapPanel({
         href={`/legal/report?conversation=${conversationId}`}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline"
       >
-        <Flag className="size-3.5" aria-hidden /> Report {swap.other.name}
+        <Flag className="size-3.5" aria-hidden />{" "}
+        {t("report", { name: swap.other.name })}
       </Link>
     </div>
   );
@@ -138,6 +147,8 @@ export default async function ConversationPage({
     getContactsFor(member.id, swap),
   ]);
   const stay = swap.myStay ?? swap.theirStay;
+  const t = await getTranslations("messages");
+  const dates = datesIn(await getLocale());
 
   return (
     <main className="flex h-full min-h-0 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -145,7 +156,7 @@ export default async function ConversationPage({
         <header className="flex items-center gap-3 border-b bg-card/70 px-3 py-3 sm:px-5">
           <Link
             href="/messages"
-            aria-label="All conversations"
+            aria-label={t("all")}
             className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary md:hidden"
           >
             <ArrowLeft className="size-5" aria-hidden />
@@ -169,12 +180,12 @@ export default async function ConversationPage({
               {stay && (
                 <>
                   <span className="font-semibold">{stay.city}</span>,{" "}
-                  {formatStay(stay.checkIn, stay.checkOut)}
+                  {dates.stay(stay.checkIn, stay.checkOut)}
                 </>
               )}
             </span>
             <span className="font-semibold text-primary group-open:hidden">
-              {swap.myTurn ? "Answer" : "Details"}
+              {t(swap.myTurn ? "answer" : "details")}
             </span>
             <ChevronDown
               className="size-4 text-primary transition group-open:rotate-180"
@@ -198,7 +209,7 @@ export default async function ConversationPage({
       </div>
 
       <aside
-        aria-label="About this swap"
+        aria-label={t("aboutSwap")}
         className="hidden min-h-0 overflow-y-auto border-l p-5 xl:block"
       >
         <SwapPanel swap={swap} contacts={contacts} conversationId={id} />

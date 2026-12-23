@@ -1,5 +1,6 @@
 import { listingSearchSchema, searchParamsToObject } from "@swapyx/validation";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import {
   databaseConfigured,
   findListings,
@@ -7,7 +8,10 @@ import {
 } from "@/modules/search/server";
 import { ExploreView } from "./explore-view";
 
-export const metadata: Metadata = { title: "Explore homes · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("explore");
+  return { title: `${t("metaTitle")} · Swapyx` };
+}
 
 /** The search lives in the URL, so a search can be shared as a link. */
 export default async function ExplorePage({
@@ -34,7 +38,6 @@ export default async function ExplorePage({
         initialQuery={initialQuery}
         initialPage={null}
         signedIn={false}
-        greeting={null}
       />
     );
   }
@@ -47,7 +50,6 @@ export default async function ExplorePage({
       initialQuery={initialQuery}
       initialPage={page}
       signedIn={viewer !== null}
-      greeting="Where will you live next?"
     />
   );
 }
