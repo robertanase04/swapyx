@@ -1,0 +1,509 @@
+{
+  "ana": {
+    "a89fce07-8c71-4f43-92da-65531fa7b7c2": "living_room",
+    "3b513472-186a-4b2b-8bb7-2d003ea5f65e": "workspace",
+    "2a19dc35-693f-4577-a59c-fafccb778c98": "bedroom",
+    "1b6bcc03-fc1c-4738-9d2c-c4e20073b2d3": "bedroom",
+    "7e4d71b2-4df8-4df0-97ec-34c48dc55f00": "kitchen",
+    "81402ab0-0a62-4bdd-8fdf-4ef034ff1328": "bathroom",
+    "279c3506-3d6c-4941-8837-fac7339add71": "outside",
+    "daf06a09-63f0-46b9-9aec-4ad51d7f375f": "view",
+    "720783f0-1ceb-4bf6-85a6-1d1f2fb2b4a4": "outside"
+  },
+  "joao": {
+    "5556f498-163b-49ef-a6ce-bc2edac7d32a": "living_room",
+    "af089674-814e-48f7-9c41-5f1e8adb4571": "workspace",
+    "f173f383-8c54-4339-89cb-2416f74932b6": "bedroom",
+    "98c3ad90-0d14-4279-9770-5cc600487c23": "bedroom",
+    "d1039c7f-b504-43a8-952f-57cb26f52170": "kitchen",
+    "0a245b74-1210-4847-bbc1-e898dbb0fd16": "bathroom",
+    "5b21ef93-e5c5-486e-9278-3a0c13546599": "outside",
+    "6130cec7-ff85-4964-b291-2014f7369c6d": "view"
+  },
+  "mira": {
+    "43c0a2b4-f1a6-4322-96a3-f999a4f0881a": "living_room",
+    "132607cf-9258-4f4b-ac0a-0c5105de79c1": "workspace",
+    "9d67e83d-4adb-42ee-86cf-821da08b0be2": "workspace",
+    "b0b7e75a-5eec-4470-a95c-f3addc5c3304": "bedroom",
+    "6754d38e-1360-484b-967b-97f3722f7196": "kitchen",
+    "4fd119a5-da40-4bb9-a985-6c2a1955b74d": "bathroom",
+    "866cf4f7-bbe9-49d6-94ed-ccab4bb0ad51": "view"
+  },
+  "wayan": {
+    "c2174d54-f084-46d2-8575-c24131559243": "outside",
+    "e995abb0-09f1-4c66-a275-009f1a4be773": "living_room",
+    "158af55f-5c43-4373-a227-114792ed6caf": "workspace",
+    "3437a013-1d00-4709-addf-633c8ab056cc": "bedroom",
+    "f4c89204-78d0-41cd-8335-78c90eb69188": "bedroom",
+    "347d8738-0102-4f01-82d0-391309e9fdcd": "kitchen",
+    "89ebaa4e-abb1-493c-880a-0a9ec843198d": "bathroom",
+    "f2fce2bb-5e9b-4725-8e9b-a9678948473e": "view"
+  },
+  "lena": {
+    "57ce82b5-4903-4746-9f23-f13989ffc448": "outside",
+    "df6ce385-51c0-452d-8347-0c083948a276": "living_room",
+    "4ca34100-9e74-493d-820a-684e3fc559d6": "workspace",
+    "1fcfd317-7863-43fa-be0e-9960b9cfa5d9": "bedroom",
+    "dd86dd0a-bcd1-4a49-9357-99f38493499d": "bedroom",
+    "42094396-7762-4ccd-b9e8-a7d3986ca05e": "kitchen",
+    "e28d6b8e-82b6-4480-b8f1-0c442a62a0a6": "bathroom",
+    "bfd34c67-76c2-4de8-804a-dd862875c42b": "view"
+  },
+  "diego": {
+    "dabe9199-b73a-4325-94d9-b84db1ec217f": "living_room",
+    "d9b81f0d-eba2-406b-b7c9-8ee4af8e9e66": "workspace",
+    "d87c0cd0-46cd-4a97-b9bf-7409dfa15e8a": "bedroom",
+    "24dc8400-45ad-4107-a63b-b6421ff2d3ba": "bedroom",
+    "0c96ea46-4c95-42d7-a678-a4834d7fc19f": "kitchen",
+    "9932d60d-2c46-4f03-ae20-6adb42963bb8": "bathroom",
+    "d98aa159-594c-46cd-b08e-37dbff3328df": "outside"
+  },
+  "kenji": {
+    "037c9b18-2470-44d3-9242-4a7b632a832e": "living_room",
+    "b27e15af-862c-46d5-b6eb-d2ce4680e7d3": "workspace",
+    "6154e067-8504-4a59-ad4a-eeabde2c42fa": "bedroom",
+    "634a361b-d06a-4f93-9ae4-7688c0101832": "kitchen",
+    "ace45d38-1bed-4fcb-8fea-8c2d8e6a94ff": "bathroom",
+    "78753c35-f582-44f6-90a2-bfd6a62f8456": "view"
+  },
+  "marco-porto": {
+    "e42dd910-59f6-4bed-b276-de8392121c9f": "living_room",
+    "0cd8aacf-4ac5-4fba-9b5e-19606fa3c802": "workspace",
+    "b06e455c-3c98-4b32-a9a6-da2c82cb820f": "bedroom",
+    "cecc8a99-3869-40fc-a0a1-0aaf65fd2668": "kitchen",
+    "7e778f40-dafa-43cc-b476-7dc9d73eec19": "bathroom",
+    "8ea2f3d5-f7e7-42ac-bd62-efd750ed7c3c": "outside"
+  },
+  "marco-lagos": {
+    "3ec66311-ec60-42b3-94a0-0e5b729589b2": "outside",
+    "7f7d1dbb-d0f4-4c04-b0c7-e553e4251d1a": "living_room",
+    "6aab351b-900c-4267-b9c6-1456dca12edb": "workspace",
+    "c9fd4613-b5a9-4253-acee-6ffe40aef6f9": "bedroom",
+    "8cf868f0-f26b-44d1-90db-3d13744525d2": "bedroom",
+    "fcdcfcbb-0577-458b-999b-a3021a60bb48": "kitchen",
+    "d28ffe92-9ebb-4e41-95a0-734cf6d35ecb": "bathroom",
+    "200e406a-57c4-4d89-8530-a2f76a327b57": "outside",
+    "3f194b5c-b1ae-40ce-b733-9c0c79bc5e92": "view"
+  },
+  "thandi": {
+    "9a7b540d-9c57-4c31-b7f4-d5d4868cc1a1": "outside",
+    "4ff7b49b-0787-4622-b300-5d00d37a2eaa": "living_room",
+    "8ec66412-20c9-41f4-bbd1-5260e132d935": "workspace",
+    "f6d7db16-b460-4aaf-bd37-1aafc1f121c1": "bedroom",
+    "e1deff2e-546c-4b56-9c84-1df65b7d4300": "kitchen",
+    "3bf99321-ecfe-4fdd-ae62-a9ba512e6f13": "bathroom",
+    "5ad512ad-cbca-45f2-9554-34726af03ae2": "view"
+  },
+  "carla": {
+    "a574ce97-d54b-4c60-bf51-c70a39476416": "outside",
+    "ca04ee75-18a8-424a-bf0e-85b53f73f969": "living_room",
+    "9a8f0f98-4687-49a9-bdcb-4319498a487a": "workspace",
+    "7f5681ef-302a-4f4b-962f-a17b76995a19": "bedroom",
+    "a58625b8-8b95-4259-af2d-b3010e90f7e8": "bedroom",
+    "f04f08a7-5997-4071-a514-8c249ca6eaa8": "kitchen",
+    "51aedeb1-d4b7-4fdc-95ed-8aa616e95fec": "bathroom"
+  },
+  "freja": {
+    "caf1eee3-9e6b-4f4c-9042-2b7175987c00": "living_room",
+    "33d43939-561a-4d93-97f8-8598402fa457": "workspace",
+    "819dce00-db1d-41a4-89b5-053efb37708f": "bedroom",
+    "79c399b8-0876-4ac5-92b0-c46abc0f044a": "kitchen",
+    "90a064ba-8e52-407e-96f2-421f3ce1c3b6": "bathroom",
+    "5cef3374-ee52-4107-ab1c-3a6302644223": "outside",
+    "adb200b6-adc2-4cd6-868a-ed0ad185997f": "view"
+  },
+  "lucia": {
+    "cea60309-c498-420a-a282-fefb3a60ce74": "living_room",
+    "8aa33502-a457-4d27-9289-4e1cb30e61a2": "workspace",
+    "be7522d3-67a7-4305-b059-d193de614eff": "bedroom",
+    "0082d4f3-55e4-419b-9f18-518db834d4d3": "bedroom",
+    "293ba694-8b44-41ea-9061-b59ff94ebca6": "kitchen",
+    "1351c588-db98-4f34-a4dd-496cf95e5d2e": "bathroom",
+    "7f5b755f-7481-4a32-aae1-12d8a843e020": "outside"
+  },
+  "noah": {
+    "8a2d886d-5805-44c5-9622-d7ac29528849": "living_room",
+    "0c8615f6-4605-4771-a4b8-7ef44d174496": "workspace",
+    "7a8b2904-f2f6-4427-9d83-69729c654fc9": "bedroom",
+    "4d1b5caf-dad2-4ede-9b5e-0b786a604c74": "kitchen",
+    "953ccb72-8c3e-4c08-b7e1-8a7ea4d5c5ed": "bathroom",
+    "8bb0dd09-2a21-4f26-8e28-0e3b0b6b3085": "view"
+  },
+  "ro": {
+    "68dfa86c-66ad-42a2-84bd-98ced924ce0b": "outside",
+    "d8b14d27-407c-4920-b9c9-0d3dd21e8bf2": "living_room",
+    "7b54ea0a-ebe8-49e6-957e-93d89e43c0f0": "workspace",
+    "e7fb58d0-2f4a-43a4-8617-39eb89a8f1a8": "bedroom",
+    "8ba3ec83-7e12-4a02-aa32-870d652e2063": "bedroom",
+    "774c3241-c074-483f-bc00-9f05d651ab9e": "kitchen",
+    "55d68a0e-d21b-4ba1-ad92-d756ac41ca9e": "bathroom",
+    "f91967d7-cee6-4c11-bb08-ab0f98b2945b": "outside"
+  },
+  "troll": {
+    "91c4822a-fb60-4fbc-8139-e505d7a96e5f": "bedroom",
+    "938a298a-e985-4237-8c0e-519a6032aec5": "workspace",
+    "37dd18ca-a5cb-417f-b895-af669e740f58": "kitchen",
+    "2b5b58dd-0aa5-4e75-b7fe-56aeb97ec71f": "bathroom",
+    "804523ac-62fd-4f5a-8bcd-dda66ced634e": "view"
+  },
+  "crowd0": {
+    "432c4eee-0ef3-4b29-81f6-bb0032f5334d": "outside",
+    "d2a0c0f6-050e-4ed8-969d-2a6a399ffbaa": "living_room",
+    "337edb0b-ef1a-44d5-8dd9-6c1b20e85eec": "workspace",
+    "87eb49ba-9823-4bb9-8701-1cd1732d7de1": "bedroom",
+    "bbf29505-f8b3-4e78-a3f6-f60b3c837a92": "bedroom",
+    "b6429265-7fdd-453a-9c00-047f87657ec1": "kitchen",
+    "874aba50-c1e4-4209-a80c-0d1a7a5e76a2": "bathroom",
+    "0dcc8b87-1f09-4f10-a38e-d70296fa0cbb": "outside"
+  },
+  "crowd1": {
+    "1581467b-8b18-48b9-96c3-0e04f125af05": "outside",
+    "62cd6c3a-d560-492c-89f4-bfa2ae24e08d": "living_room",
+    "7da9ab5d-39db-40c7-ab4c-2c073b2b43dc": "workspace",
+    "2afe9aab-26aa-4ca9-9083-b9fcfd65d6b7": "bedroom",
+    "97c1bc09-ddb1-4f81-9db5-5e81e4082316": "bedroom",
+    "d6823def-4710-46b4-8d32-586e2107fed1": "kitchen",
+    "a2b4ba75-be89-443d-9931-cd276363dc08": "bathroom"
+  },
+  "crowd2": {
+    "6945518f-6c0f-4b9d-8645-b2a87debd116": "living_room",
+    "fbc6134f-2e20-4d4d-8681-0781e0d9ec09": "workspace",
+    "d99e207a-b0d6-4405-a142-eb9e2ebb2ff2": "bedroom",
+    "6ce7b0d4-f1c0-4fe8-a1e4-1098535660e8": "bedroom",
+    "128ca0f9-49c8-42cd-8dfd-bdd0c0a7bfbd": "kitchen",
+    "b4571232-28a6-48cc-8f98-b61f0e6babe8": "bathroom",
+    "71a324ea-80e4-456d-9817-f1ecc5c10af0": "outside",
+    "941a05d9-1f27-4546-ab11-cfddb026213f": "view"
+  },
+  "crowd3": {
+    "b49442df-a055-4dc6-806e-3222e3b4480d": "living_room",
+    "b61b8fcb-dd94-4ce0-9b7d-48cd08edc681": "workspace",
+    "bf1376b5-64d7-4125-b4e4-9d7fd2dc01a5": "bedroom",
+    "8432b9b1-ed85-456b-8a7b-afcb0c669e6b": "kitchen",
+    "4da12331-610f-4171-a3a2-354bb9a791c4": "bathroom",
+    "fe08adab-0492-4400-ac67-d9e79bafb9e2": "outside"
+  },
+  "crowd4": {
+    "63ff8d97-0178-4205-8dbb-135e8e7d27ae": "living_room",
+    "3961035f-e537-4c36-9111-08d8972bf9e7": "workspace",
+    "a805a9a8-8238-4fae-81a7-9230a2d586c7": "bedroom",
+    "7c52d627-4dfc-48c4-90f0-ec387df5751c": "bedroom",
+    "a00cd247-cbfe-4851-9524-21819c0536dd": "kitchen",
+    "c5ce22a9-f63b-4d8a-ba21-1d7cf8573aad": "bathroom",
+    "0dc1b119-0249-43fe-aa4d-e141f41a22a9": "outside"
+  },
+  "crowd5": {
+    "39ecc731-8cf3-4c19-9e84-eae4428557f4": "living_room",
+    "5cad04a7-ffde-4da1-a6c6-f53fbc2ee830": "workspace",
+    "ce0734a6-b577-416b-8274-c32800d08adf": "bedroom",
+    "8b664b27-c020-45bb-aad4-c13fc8e59fca": "bedroom",
+    "b82f20ae-4f0f-479b-a3a2-41608f56e28f": "kitchen",
+    "e8ea060e-8f41-4ca5-be5f-34901e65cc69": "bathroom",
+    "c14000c5-174e-4cbe-ac27-2a4f3c82bd6d": "outside"
+  },
+  "crowd6": {
+    "418edb7b-b8c6-48b3-88ef-9fb8ddfc09a7": "living_room",
+    "17337dd5-fe4e-4462-a842-a4c171289149": "workspace",
+    "60d9cf6a-54e0-4ff9-a820-4eabd6597bae": "bedroom",
+    "ae7d4ff5-30a2-47ac-b454-48b7917ac022": "kitchen",
+    "a70c17b6-daf7-4527-91a6-cc93dec41087": "bathroom",
+    "7891ae9c-c243-4aa1-b45c-43b4a1d6ede4": "outside"
+  },
+  "crowd7": {
+    "ad6c2efa-94b8-4fb6-81ec-e3ad8ffa455b": "living_room",
+    "0ace420f-9eac-4c5a-a47d-a0c90f1573e0": "workspace",
+    "e3f872c0-7b9f-43f0-8667-4faa0e98b3d8": "bedroom",
+    "d7784ca0-8815-4c5b-8e52-4806c8aaebcf": "bedroom",
+    "8268ca76-5f31-40fa-aa28-f09a4758ef34": "kitchen",
+    "0264475f-9533-4249-a64e-e8937723973f": "bathroom",
+    "6196089f-f572-4eff-a3e9-8d9aad7aa12b": "outside"
+  },
+  "crowd8": {
+    "43b91594-39d0-40a2-ad0f-0c386aa65395": "outside",
+    "71d97eb2-53a1-4a4d-bec3-02c7eb44d637": "living_room",
+    "80003bbd-e081-4d03-8094-0f4df44e7c1f": "workspace",
+    "e039785f-6424-483b-b117-5e03221a9d93": "bedroom",
+    "53cc8b98-fb67-44ef-b398-7855e48e2960": "bedroom",
+    "9a5e1a20-cca4-4836-a3be-c97eac9ff431": "kitchen",
+    "7fb43f0a-7b40-4199-b85b-7ba353249c07": "bathroom",
+    "d4757a3e-a65a-470d-b6b4-36175a88714b": "outside"
+  },
+  "crowd9": {
+    "d4922c07-2e86-4993-b419-daabf03c683c": "living_room",
+    "828bddef-8b60-4398-b5cd-a089821c0f8e": "workspace",
+    "8a08ee9f-3d34-4e65-9e58-adb9257d9ca5": "bedroom",
+    "a5f128b3-5660-4cb2-bdae-444e1e77dbba": "kitchen",
+    "d2423515-45a1-4f4c-8942-a3f4f2805948": "bathroom",
+    "f742da1d-1f62-44ce-968b-810b75ba21e5": "view"
+  },
+  "crowd10": {
+    "d368b12d-0427-4b06-b98a-f628461297cd": "outside",
+    "0682f6f9-7dc9-4146-9a06-e95568c34ea8": "living_room",
+    "5dfebeff-13b2-41dc-92dd-3cdfe6fe7224": "workspace",
+    "0c33d740-5030-47b5-8d30-ea9ade81eacf": "bedroom",
+    "4b6ec08d-4b3d-4d37-8b75-b2540824db26": "bedroom",
+    "1aaa9239-1763-4d1e-ab9f-495f09b9f833": "kitchen",
+    "cf7ae022-295d-4d10-aadf-8b07f12f2531": "bathroom",
+    "c84a3216-e21a-4986-a373-6494f81deeaa": "outside"
+  },
+  "crowd11": {
+    "d4fb8597-be1e-4f0c-918d-eaa1a02ed791": "living_room",
+    "aa314a70-a3e5-4917-94f2-a48d29556dbb": "workspace",
+    "96b79cd1-948d-4698-b1d6-5ac5aea91520": "bedroom",
+    "58e61a76-670e-4f34-9d71-52bd96c0c44c": "kitchen",
+    "0fbef5c1-2142-428e-8161-af775e47053a": "bathroom",
+    "8f4c762c-080a-4deb-8e7b-88f10cb39406": "outside"
+  },
+  "crowd12": {
+    "92ba9be9-8479-4138-b093-d348cc832eb8": "living_room",
+    "bf0c1216-f564-4219-a209-d41c8304c0ee": "workspace",
+    "80291330-44f1-4987-a6be-e8a2d56e11b3": "bedroom",
+    "e9798fe7-f6d7-44ad-8ccb-b9e65aa311c6": "kitchen",
+    "7f70e923-11d8-4589-b532-5124c2375347": "bathroom",
+    "720eadb1-106e-41e5-b8fe-47103ddb82d0": "outside"
+  },
+  "crowd13": {
+    "6108b44a-80ec-4a5b-8c0d-76d65d78a447": "living_room",
+    "f9281b16-4695-4bb3-9bdc-0f689938bc71": "bedroom",
+    "d35c8259-a590-46e9-917e-f5b840446b4d": "bedroom",
+    "b776a19b-9a1b-4bc6-a3e9-cac98c2c11ab": "kitchen",
+    "53e81e97-b6ed-4058-a531-34513bc07e15": "bathroom",
+    "02232462-7e68-4177-ab01-e128638d842b": "outside"
+  },
+  "crowd14": {
+    "687ff9af-05fb-4ca0-904f-3c4452560823": "living_room",
+    "76d3f5dc-dd49-4997-bc66-5bb6453627ff": "workspace",
+    "9625cdfa-c663-4328-99a3-55e756bdc210": "bedroom",
+    "ae2ec4a0-1844-4e34-85a7-d17c29c4c48a": "bedroom",
+    "5253da6c-f335-451a-bcfb-5aa1f5cc966a": "kitchen",
+    "56f70205-bdee-435b-9de0-012a9b58339b": "bathroom",
+    "4759341c-4aeb-426f-b1a7-0eb053ee76ce": "outside"
+  },
+  "crowd15": {
+    "de515e9a-c224-4bb6-8d90-c5518adcea8d": "living_room",
+    "eb7758d5-7fef-400c-b1a2-a31341f4fdef": "bedroom",
+    "59d26021-0fd5-4e55-9cbb-94847eb2dbc7": "bedroom",
+    "a0b84f76-a0ff-4dd8-92c9-f20b475ddb07": "kitchen",
+    "0f8b93b3-2d3d-4866-9982-3db655cff0ea": "bathroom",
+    "ab2451b1-0da4-4ce1-82f9-5460090b90a1": "outside",
+    "7154264e-7d40-4214-8c1f-5921127f57ad": "outside"
+  },
+  "crowd16": {
+    "d120a4f1-6c13-45b5-aa75-e823ece52ded": "living_room",
+    "f4a70a92-bad1-4df3-81ad-d93e85367f69": "workspace",
+    "c52d06ba-7b94-4542-9deb-9199112d7f1c": "bedroom",
+    "a30c3d9d-d5b7-4c06-972c-ebf2ab0c9228": "kitchen",
+    "4f404826-e6ef-4512-9970-aac7ad42b8df": "bathroom",
+    "34b422bf-6492-4052-8867-122f11a152d9": "outside"
+  },
+  "crowd17": {
+    "c6549e12-f545-4bd5-a91b-6f9684abfb4c": "living_room",
+    "4e77065c-cc9a-4b3e-87bb-7f2a7ae77897": "workspace",
+    "b3761e84-a94c-45e5-9e7a-a95d9e4f1091": "bedroom",
+    "e5b90052-2373-4265-8966-6b0a311a9586": "kitchen",
+    "13e35dff-58db-4596-8b0a-6ee9e86d461c": "bathroom",
+    "63d07bef-baa1-48ad-8b3c-d7605c2ccb62": "outside"
+  },
+  "crowd18": {
+    "c3fd76c3-2435-42b5-8242-f13be4dab384": "living_room",
+    "69c4a0dc-4929-45fa-bf1e-d3d045e2bec4": "workspace",
+    "7bd6ab5a-fb84-4c57-8531-bb9ceac54805": "bedroom",
+    "c780f82e-120a-4ffe-9f81-28f2ccd2a41c": "bedroom",
+    "3194cb09-08c1-4bdb-a656-064c95972429": "kitchen",
+    "5bb68599-fe8f-4020-8108-988b59c6f0d1": "bathroom",
+    "669281e7-a463-45ff-8420-c03f71866afb": "outside",
+    "a09ca903-a8ea-4c25-92e5-9a2938d0fb52": "view"
+  },
+  "crowd19": {
+    "70991f9c-a112-44dd-b21d-4ab621e13173": "living_room",
+    "134afd06-a596-4245-841b-21e2a4ee72b6": "workspace",
+    "dafd0e53-76c7-4e6a-948d-b96879fb6c4a": "bedroom",
+    "cd94545a-c7ad-467a-abdc-dda600a834d0": "kitchen",
+    "d37b29cc-2eba-4422-be29-aa0de04cbd69": "bathroom",
+    "a1cc4c5d-5867-43d3-903e-cae2ae8d64d3": "outside",
+    "3397e9f4-81bc-40f3-9feb-4c2a19482be0": "outside"
+  },
+  "crowd20": {
+    "827d5e1b-323d-4edb-8a76-161b248899be": "living_room",
+    "ac8b1e82-ccd1-4e84-95d7-b073f4b3a449": "workspace",
+    "370aa2cb-11e6-4e7e-8593-b02f3cbc2887": "bedroom",
+    "e1ecb69f-45f5-4124-bd2e-217f89688a8e": "bedroom",
+    "642b0c0f-3c49-42d6-9a4a-745b289abc76": "kitchen",
+    "fcadeed4-4a2c-4a3a-93c3-6a9c43bcbff7": "bathroom",
+    "03b3b0dd-1323-4785-ade3-8d4f8ef0a0e7": "view"
+  },
+  "crowd21": {
+    "7117fae4-3e26-4397-ad73-7e5c8958bab6": "outside",
+    "bb93d4fa-a27f-4a9d-9cdf-893111f7f29d": "living_room",
+    "b0d5a6a3-9ed4-4dea-ac8d-8a9e1fcc36da": "workspace",
+    "ae3131ef-2d2c-4e9a-8863-d11c03c70f3b": "bedroom",
+    "bdea7c9f-80c0-4858-806f-836d3d39ce44": "bedroom",
+    "f9c8180b-4aa9-4495-89a6-475c14a0ac4b": "kitchen",
+    "314c5718-f608-433c-9643-5d161f8f54a4": "bathroom",
+    "79cc5b44-56e9-499f-9828-2f2ac183aae3": "outside"
+  },
+  "crowd22": {
+    "305b4885-8190-4aba-bc0f-97103a70d3e3": "living_room",
+    "e3857870-de22-4239-b995-676907d321c0": "workspace",
+    "d5e44ed5-bda3-43ac-ba1b-70e168bc4c93": "bedroom",
+    "8e34097b-37f1-4ec0-b7bc-616b7a1e1510": "bedroom",
+    "344ffb1c-9b76-4460-b0c2-c6dfc6ed8b57": "kitchen",
+    "5902fe91-c8a7-4867-bf6a-b06e3865bc99": "bathroom",
+    "2ffd60af-cdb3-4238-84a1-cdb18a52dd2b": "outside"
+  },
+  "crowd23": {
+    "5a44b5af-4c7b-4f21-87d7-c0a5fcb504c4": "living_room",
+    "31c1e575-fcd8-43f1-8315-704968845ebf": "workspace",
+    "214f6238-25f5-4dce-9c70-479d4199e03f": "bedroom",
+    "1a857bd2-561f-4539-b718-1d0a5c9bc4a0": "bedroom",
+    "9a5a9574-ed4d-4af7-ad5c-e3ca1f03890a": "kitchen",
+    "5b0269e0-ae58-4ad2-bf0e-5efcaa18d0bc": "bathroom",
+    "35f41bf2-3a47-4a92-9331-527f5b4be349": "outside"
+  },
+  "crowd24": {
+    "faee941b-37d1-40ab-b2d7-8e7ca135d32c": "outside",
+    "f79dec45-79e3-4a18-915b-8b4934620193": "living_room",
+    "4bdfacc2-7cd1-4078-9d09-a07e11b5fad8": "workspace",
+    "5ab09575-ed28-4687-84a2-a2e0fa89bfd2": "bedroom",
+    "62f46430-611d-44e1-b39f-05b645e68084": "bedroom",
+    "2a17583f-698a-488e-a137-9928b753e9f9": "kitchen",
+    "8ee52f02-3dd6-4d3c-b6fe-f46c4f4471be": "bathroom",
+    "0b230321-569e-49da-b290-ecee6ec11fd7": "outside"
+  },
+  "crowd25": {
+    "3b01ff70-3ef5-402a-bda7-29fd7cbc4b4e": "living_room",
+    "9355da63-e74a-4e99-8faa-f9653b716978": "workspace",
+    "2eb8b8fe-c67f-4aa0-9dac-b4ab10f5b325": "bedroom",
+    "c4013d57-f0c7-4477-9b8a-4405ccca6824": "bedroom",
+    "63cafe27-9a34-4bdb-bf1b-ec07883e78e1": "kitchen",
+    "1672b9c6-ad52-49cd-8cd0-eb20c0202148": "bathroom",
+    "4b9ec80d-0302-4455-baab-b3d11be800f0": "outside",
+    "a8b068db-9e69-4049-89b5-33e09d239d83": "outside"
+  },
+  "crowd26": {
+    "d68bdfaa-412d-4fcc-a037-8b65c0c6f127": "living_room",
+    "2dc220ad-1db4-454f-bf01-bd9e3f8b45c4": "bedroom",
+    "d1e8d10f-9168-40fe-acab-b4e5fc79d423": "kitchen",
+    "43e098e2-55ac-4e60-a344-df43b5f09940": "bathroom",
+    "9a9313d3-2ef8-432d-9893-1099de412cff": "outside",
+    "e3de27e4-3029-4ffb-addb-326378937309": "view"
+  },
+  "crowd27": {
+    "74b6dd50-76fa-4b34-9135-4ab0b00ddcfc": "outside",
+    "5bd9640e-201a-4fb3-b380-67393cac2920": "living_room",
+    "f1fa1008-a860-49c8-8bf2-2947fc2348d0": "workspace",
+    "01b44161-cfbf-4e15-b2b2-890cf28f1bc2": "bedroom",
+    "541bca20-ae4d-421c-9f14-d5f526a5d94b": "bedroom",
+    "732d35ba-e908-439d-8780-1a34cb1edcfc": "kitchen",
+    "af18b306-c121-48e8-9629-c02388742982": "bathroom"
+  },
+  "crowd28": {
+    "15f27306-085c-450a-b1c7-27970a490ade": "living_room",
+    "61c5bff6-fdba-4ec9-af34-61d51fa1ec9d": "workspace",
+    "992a15a1-c2e0-464f-8450-45e53b6241a6": "bedroom",
+    "23b0d352-867e-41ac-bdf8-3f719b47403b": "bedroom",
+    "cb1e02e8-740b-4aa5-b086-e72d850e9a38": "kitchen",
+    "529056ff-8d6c-4947-8780-d775c4641f74": "bathroom",
+    "80fe2788-a03e-424f-a06a-4dba93fa2e0f": "outside"
+  },
+  "crowd29": {
+    "ee106a72-6c58-49ec-b013-85d637538b92": "living_room",
+    "ac83202a-1eb3-4141-a3f3-1995251ddddb": "workspace",
+    "c6a11d55-1c6a-467d-ab54-c493fbd54099": "bedroom",
+    "3d7ceda6-f18c-4d6d-b55e-058a56ca0758": "kitchen",
+    "55e60795-78b6-4e58-9451-6adb3e9e660b": "bathroom",
+    "58ddce9a-aa8d-4420-b147-105516269b97": "outside"
+  },
+  "crowd30": {
+    "fa80fa8b-e4bf-409f-ae76-d325d2b5b5bd": "living_room",
+    "ccaf6b6e-435c-441f-aa85-b428f61bea85": "workspace",
+    "994c7bbc-7fac-4799-a6e0-5376810f59ab": "bedroom",
+    "fabcdd4f-0103-4136-a1aa-8f4c3495aee0": "bedroom",
+    "7823cd76-4be9-4035-8bb7-c07017fcd483": "kitchen",
+    "7f63f7b5-3186-4fd2-9231-97be032e2eef": "bathroom",
+    "e5b3ccdb-8c86-4179-8964-65091a235a79": "outside"
+  },
+  "crowd31": {
+    "77bf8975-ddef-4496-8dd3-e24c63374cca": "living_room",
+    "c539cfe4-93de-4e01-acc6-94d6f02ee10f": "workspace",
+    "abc7fca6-0866-4836-b968-387c83952dca": "bedroom",
+    "c0f7989a-1436-4b95-a57a-5916690098e3": "bedroom",
+    "7e7c259a-2835-41eb-bd6f-fed09316fb1b": "kitchen",
+    "c0f5bcc7-9d80-4fe3-9e86-9261eee8b78c": "bathroom",
+    "0f037ac7-67a3-4301-8a3e-8bc326d2965f": "view"
+  },
+  "crowd32": {
+    "3a3bd73e-9908-4ef8-b2e7-317f9f350b7d": "outside",
+    "b0cbebab-27f7-4251-9254-aa1599b5c547": "living_room",
+    "d452cd03-ad7b-4916-a093-4a7a792f4ea5": "bedroom",
+    "99b33d79-620b-4983-a4ca-3add2f32425e": "bedroom",
+    "980b18b1-2051-4d87-aa2f-d71c0cc70d73": "kitchen",
+    "9abfdf5f-23de-417d-8708-fc187662f1b2": "bathroom",
+    "22098424-480e-4a5b-aa61-a86bf600c4fe": "outside"
+  },
+  "crowd33": {
+    "5652112f-450d-4a5b-913d-8d460ae2efee": "outside",
+    "e05185f2-f68b-41d5-8aef-0f1ef3ef8a1b": "living_room",
+    "28f54925-bae4-4dd7-984d-70e67f33bf3b": "workspace",
+    "b5e896b0-e201-4c87-985f-b66900a31a9a": "bedroom",
+    "69dd1a40-6fb4-4739-98cf-fd1047d1253f": "kitchen",
+    "da6a3206-3931-4f3c-9165-736451dc539c": "bathroom",
+    "6599e059-93b4-4870-98c4-b78929d8890d": "view"
+  },
+  "crowd34": {
+    "d4678f19-fe89-4d46-9943-eee510d2811b": "living_room",
+    "6075803f-46b6-4a54-b15a-4497cb5d7c72": "workspace",
+    "047c384a-53a1-40bb-acd6-e35d8d1c6d8a": "bedroom",
+    "2fefbf59-4526-4096-a53d-08e4507e6347": "kitchen",
+    "ae8c7a95-1b25-4327-ac95-c5c6f3b7073f": "bathroom",
+    "5e2b4b6e-a078-43d9-8c21-8004f5d496ee": "outside"
+  },
+  "crowd35": {
+    "f6d5e0d4-708d-4d7e-928d-74f71b6a785b": "living_room",
+    "71b58578-9c5c-4195-9740-25ff6935290d": "workspace",
+    "49282a76-42f4-45c7-a6e6-dea549b0f310": "bedroom",
+    "56aafffa-2773-41cc-a9ce-805be19947b2": "bedroom",
+    "6843f651-3065-4808-864c-5698d722cfc5": "kitchen",
+    "d7ce31c9-35ea-4a8f-9445-56fa0751710b": "bathroom",
+    "adb9aff5-9922-4cb9-a981-d0d28aebe758": "outside",
+    "642d9f8f-d6e1-408e-a9d8-a8ef973466a1": "view"
+  },
+  "crowd36": {
+    "4b84fc28-a9ea-4709-8356-9ce99f415eab": "living_room",
+    "4b054830-2d62-44e3-94df-fc0622c2590d": "workspace",
+    "cbdd3c23-e9d8-4cc9-ab73-2458ae692fc7": "bedroom",
+    "f3b14f67-7a46-44cf-a638-7fa35ce47071": "bedroom",
+    "c315810a-c59c-4164-8ffd-e68db2aa7fc1": "kitchen",
+    "08d0b6d6-8023-47fe-8d17-44395d65fd6c": "bathroom",
+    "7e3f9a4f-2d9e-47ea-bb96-ebd9993d11f4": "outside"
+  },
+  "crowd37": {
+    "5bf63232-5df7-4c9b-9dc0-0c08bc8ece47": "living_room",
+    "be0bc803-22d8-4060-bc5e-6b2f26b93cc5": "workspace",
+    "43f6313e-91a3-4eed-b776-18433a2bf495": "bedroom",
+    "a33b86cc-a98f-48fc-ab61-971244863f59": "kitchen",
+    "23ef6eb8-c1b8-4ee2-954c-0bf861e39949": "bathroom",
+    "6c65e337-ceee-495f-ad84-65cd9005cad8": "outside"
+  },
+  "ioana-draft": {
+    "c9b6cacb-1c98-4c3a-be86-cddc9fb97859": "living_room",
+    "82624ea2-ebc0-4d25-a97c-cfaa549cadfd": "bedroom",
+    "74835993-aaef-4322-b870-38e0b8f94dab": "workspace",
+    "b563249a-94b3-45f0-bd13-41a527ff6175": "kitchen",
+    "b9fc8070-1721-4d33-bbbd-78f97688d7e8": "bathroom"
+  },
+  "pierre-paused": {
+    "1c3ef7dc-0275-489f-bfcb-59f939d96711": "kitchen",
+    "0460778c-ce29-40cf-8cc9-e6831651b9d4": "living_room",
+    "ad6df774-2cc8-4fe6-8a2f-50a5a69f82fb": "bedroom",
+    "667c5613-6f4d-4a4e-b1d7-cbdb0c84eb61": "workspace",
+    "f0f42b1e-fbd3-4ab8-a400-b51040fa8f37": "bathroom"
+  },
+  "pierre-archived": {
+    "5f1005aa-2e2b-449b-931f-47028787a19a": "living_room",
+    "8e5e6f3f-12dc-4a24-94e2-f23270421a4b": "bedroom",
+    "ecfd2a48-5cc8-4962-8a32-417924776f4e": "bedroom",
+    "d8e16d16-9436-4f77-baa2-9b2ed25e262a": "kitchen",
+    "2ecb49cf-8991-4f59-a6ff-cfb34fd1c1b3": "bathroom"
+  }
+}
