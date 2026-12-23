@@ -9,6 +9,7 @@ import {
 import { getDb } from "@swapyx/db";
 import { sql, type SQL } from "drizzle-orm";
 import { missingPointsPrice } from "@swapyx/validation";
+import { getKnown } from "@/lib/known-server";
 import { getBilling, missingMembership } from "@/modules/billing/server";
 import { initialsOf, toneFor } from "@/modules/search";
 
@@ -234,6 +235,7 @@ async function loadSwaps(
     ? await missingMembership(userId, "full")
     : null;
   const today = toDateString(new Date());
+  const known = await getKnown();
   return rows.map((row) => {
     // The requester stays at the host's home; in a swap of homes the host
     // stays at the requester's.
@@ -271,7 +273,7 @@ async function loadSwaps(
       open && row.my_turn && paying
         ? Math.max(0, row.points_total - row.available)
         : 0;
-    const name = row.other_name ?? "Swapyx member";
+    const name = row.other_name ?? known("Swapyx member");
     return {
       id: row.id,
       kind: row.kind,

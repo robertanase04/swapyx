@@ -948,7 +948,8 @@
     "close": "Cerrar tu cuenta",
     "closing": "Tu cuenta se cierra el {date}. Hasta entonces puedes mantenerla: tu perfil y tus casas volverán a verse.",
     "closingPlan": "Tu suscripción termina el {date} y no se vuelve a cobrar; para mantenerla también, reactiva la renovación en Suscripción.",
-    "hidden": "Tu perfil y tus casas se ocultan al momento y tienes {days} días para cambiar de idea. Después se eliminan tus datos personales."
+    "hidden": "Tu perfil y tus casas se ocultan al momento y tienes {days} días para cambiar de idea. Después se eliminan tus datos personales.",
+    "kept": "Los mensajes y las reseñas que escribiste se conservan para los demás miembros, sin tu nombre."
   },
   "closeAccount": {
     "close": "Cerrar mi cuenta",
@@ -1218,6 +1219,7 @@
     "moderatedContact": "¿Ya lo has corregido o crees que nos equivocamos? Escribe a <link>{email}</link>."
   },
   "known": {
+    "swapyx_member": "Miembro de Swapyx",
     "something_went_wrong_try_again": "Algo ha ido mal. Inténtalo de nuevo.",
     "something_went_wrong_try_again_in_a_moment": "Algo ha ido mal. Inténtalo de nuevo en un momento.",
     "check_this_and_try_again": "Revísalo e inténtalo de nuevo.",

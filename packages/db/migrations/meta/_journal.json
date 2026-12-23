@@ -120,6 +120,13 @@
       "when": 1798016011481,
       "tag": "0016_reports_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798024957907,
+      "tag": "0019_account_erased",
+      "breakpoints": true
     }
   ]
 }
