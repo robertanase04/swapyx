@@ -51,6 +51,16 @@
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码"
   },
+  "newPassword": {
+    "length": "至少 {count} 个字符",
+    "uppercase": "一个大写字母",
+    "lowercase": "一个小写字母",
+    "digit": "一个数字",
+    "symbol": "一个符号，例如 !",
+    "again": "再次输入密码",
+    "weak": "密码尚未满足所有要求。",
+    "different": "两次输入的密码不一致。"
+  },
   "signIn": {
     "metaTitle": "登录",
     "title": "欢迎回来",
@@ -90,14 +100,12 @@
     "firstName": "名字",
     "firstNameHint": "其他会员会看到这个名字。",
     "firstNameMissing": "请输入你的名字。",
-    "passwordRule": "至少 {count} 个字符",
     "submit": "创建账户",
     "sending": "正在创建账户…",
     "privacy": "我们的<link>隐私政策</link>说明了如何使用这些信息。",
     "alreadyMember": "已经是会员？",
     "signIn": "登录",
     "badEmail": "请检查邮箱地址，它似乎不完整。",
-    "passwordTooShort": "密码至少需要 {count} 个字符。",
     "checkFailed": "未能通过真人验证，请重试。",
     "checkBlocked": "我们无法确认你是真人。请在此页面关闭广告拦截器，刷新后重试。",
     "nextTitle": "接下来",
@@ -114,7 +122,7 @@
   "verifyEmail": {
     "metaTitle": "确认邮箱",
     "title": "请查收邮件",
-    "intro": "我们已发送邮件至 <address></address>。打开邮件中的链接即可完成注册。",
+    "intro": "我们已发送邮件至 <address></address>。请打开邮件中的链接，然后回到这里登录。",
     "yourAddress": "你的邮箱",
     "failedTitle": "该链接已失效",
     "failedBody": "链接有效期为 24 小时，新链接会取代旧链接。请重新发送一个。",
@@ -132,7 +140,15 @@
     "testTitle": "这里不会真正发送邮件，你的邮件显示如下",
     "testTo": "收件人：{address}",
     "testConfirm": "确认我的邮箱",
-    "testSignIn": "登录"
+    "testSignIn": "登录",
+    "confirmed": "我已确认邮箱，去登录",
+    "notYet": "该邮箱尚未确认。请打开我们发送的邮件中的链接，然后登录。"
+  },
+  "emailConfirmed": {
+    "metaTitle": "邮箱已确认",
+    "title": "你的邮箱已确认",
+    "body": "请返回创建账户的页面，或在此登录。",
+    "signIn": "登录"
   },
   "welcome": {
     "metaTitle": "欢迎",

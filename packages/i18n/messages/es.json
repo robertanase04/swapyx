@@ -51,6 +51,16 @@
     "showPassword": "Mostrar la contraseña",
     "hidePassword": "Ocultar la contraseña"
   },
+  "newPassword": {
+    "length": "Al menos {count} caracteres",
+    "uppercase": "Una letra mayúscula",
+    "lowercase": "Una letra minúscula",
+    "digit": "Un número",
+    "symbol": "Un símbolo, por ejemplo !",
+    "again": "Repite la contraseña",
+    "weak": "La contraseña aún no cumple todas las reglas.",
+    "different": "Las dos contraseñas no coinciden."
+  },
   "signIn": {
     "metaTitle": "Iniciar sesión",
     "title": "Qué bien verte de nuevo",
@@ -90,14 +100,12 @@
     "firstName": "Nombre",
     "firstNameHint": "Los demás miembros ven este nombre.",
     "firstNameMissing": "Escribe tu nombre.",
-    "passwordRule": "Al menos {count} caracteres",
     "submit": "Crear cuenta",
     "sending": "Creando tu cuenta…",
     "privacy": "Nuestra <link>política de privacidad</link> explica cómo usamos esta información.",
     "alreadyMember": "¿Ya tienes cuenta?",
     "signIn": "Iniciar sesión",
     "badEmail": "Revisa el correo electrónico: parece incompleto.",
-    "passwordTooShort": "La contraseña debe tener al menos {count} caracteres.",
     "checkFailed": "No hemos podido confirmar que eres una persona real. Inténtalo de nuevo.",
     "checkBlocked": "No hemos podido comprobar que eres una persona real. Desactiva el bloqueador de anuncios en esta página, recárgala e inténtalo de nuevo.",
     "nextTitle": "Qué pasa después",
@@ -114,7 +122,7 @@
   "verifyEmail": {
     "metaTitle": "Confirma tu correo",
     "title": "Revisa tu correo",
-    "intro": "Hemos escrito a <address></address>. Abre el enlace de ese correo para terminar el registro.",
+    "intro": "Hemos escrito a <address></address>. Abre el enlace de ese correo, vuelve aquí e inicia sesión.",
     "yourAddress": "tu dirección de correo",
     "failedTitle": "Ese enlace ya no funciona",
     "failedBody": "Los enlaces duran 24 horas y uno nuevo sustituye al anterior. Envíate uno nuevo.",
@@ -132,7 +140,15 @@
     "testTitle": "Aquí no se envían correos, así que este es el tuyo",
     "testTo": "Para {address}",
     "testConfirm": "Confirmar mi correo",
-    "testSignIn": "Iniciar sesión"
+    "testSignIn": "Iniciar sesión",
+    "confirmed": "Ya confirmé el correo, quiero iniciar sesión",
+    "notYet": "Esta dirección aún no está confirmada. Abre el enlace del correo que te enviamos y después inicia sesión."
+  },
+  "emailConfirmed": {
+    "metaTitle": "Correo confirmado",
+    "title": "Tu correo está confirmado",
+    "body": "Vuelve a la página donde creaste tu cuenta o inicia sesión aquí.",
+    "signIn": "Iniciar sesión"
   },
   "welcome": {
     "metaTitle": "Te damos la bienvenida",

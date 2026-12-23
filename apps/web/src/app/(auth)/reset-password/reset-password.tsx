@@ -9,16 +9,16 @@ import { actionClass } from "@/components/account/ui";
 import { AuthHeading } from "@/components/auth/auth-shell";
 import {
   FormError,
-  NewPasswordField,
-  PASSWORD_MIN,
+  NewPasswordFields,
+  newPasswordProblem,
 } from "@/components/auth/fields";
 
 function problemOf(error: { status: number; code?: string }) {
   if (error.status === 429) {
     return "errors.tooMany" as const;
   }
-  if (error.code === "PASSWORD_TOO_SHORT") {
-    return "signUp.passwordTooShort" as const;
+  if (error.code === "PASSWORD_TOO_WEAK") {
+    return "newPassword.weak" as const;
   }
   return "errors.general" as const;
 }
@@ -50,18 +50,23 @@ export function ResetPassword({ token }: { token: string | null }) {
 
   if (dead || token === null) return <DeadLink />;
 
-  async function save(token: string, newPassword: string) {
+  async function save(token: string, form: FormData) {
+    const problem = newPasswordProblem(form);
+    if (problem) return setError(t(problem));
     setSaving(true);
     setError(null);
     try {
-      const result = await authClient.resetPassword({ token, newPassword });
+      const result = await authClient.resetPassword({
+        token,
+        newPassword: String(form.get("password")),
+      });
       if (!result.error) {
         // A full load, and one that "back" doesn't undo: the link is spent.
         window.location.replace("/sign-in?password=changed");
         return;
       }
       if (result.error.code === "INVALID_TOKEN") return setDead(true);
-      setError(t(problemOf(result.error), { count: PASSWORD_MIN }));
+      setError(t(problemOf(result.error)));
     } catch {
       setError(t("errors.connection"));
     }
@@ -76,13 +81,13 @@ export function ResetPassword({ token }: { token: string | null }) {
       <form
         method="post"
         className="mt-8 space-y-5"
+        onChange={() => setError(null)}
         onSubmit={(event) => {
           event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          void save(token, String(form.get("password")));
+          void save(token, new FormData(event.currentTarget));
         }}
       >
-        <NewPasswordField label={t("resetPassword.newPassword")} autoFocus />
+        <NewPasswordFields label={t("resetPassword.newPassword")} autoFocus />
         {error && <FormError>{error}</FormError>}
         <button
           type="submit"

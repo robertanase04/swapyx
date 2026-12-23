@@ -27,9 +27,29 @@ export function withNext(path: string, next: string | null): string {
   return next ? `${path}?${new URLSearchParams({ next })}` : path;
 }
 
+/** The first steps, unless that is already where they were going. */
+export function firstSteps(next: string | null): string {
+  return next && /^\/welcome(?:\?|$)/.test(next)
+    ? next
+    : withNext("/welcome", next);
+}
+
+/** Signing in for the first time, which goes on to the first steps. */
+export function firstSignIn(next: string | null): string {
+  return withNext("/sign-in", firstSteps(next));
+}
+
+/** The "check your inbox" page, saying what went wrong. */
+export function confirmAgain(
+  problem: "link" | "unconfirmed",
+  next: string | null,
+): string {
+  return `/verify-email?${new URLSearchParams({ problem, ...(next && { next }) })}`;
+}
+
 export function sendConfirmation(email: string, next: string | null) {
   return authClient.sendVerificationEmail({
     email,
-    callbackURL: withNext("/welcome", next),
+    callbackURL: withNext("/email-confirmed", next),
   });
 }

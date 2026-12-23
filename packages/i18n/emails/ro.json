@@ -288,7 +288,7 @@
     "existsNote": "Dacă nu ai fost tu, ignoră acest e-mail; nu s-a schimbat nimic.",
     "existsCta": "Intră în cont",
     "confirmSubject": "Confirmă-ți e-mailul pentru Swapyx",
-    "confirmBody": "Bun venit la Swapyx! Confirmă-ți adresa de e-mail ca să termini înscrierea. Linkul e valabil 24 de ore:",
+    "confirmBody": "Bun venit la Swapyx! Confirmă că această adresă de e-mail este a ta, apoi intră în cont pe Swapyx. Linkul e valabil 24 de ore:",
     "confirmNote": "Dacă nu te-ai înscris tu, ignoră acest e-mail.",
     "confirmCta": "Confirmă e-mailul",
     "codeSubject": "{code} este codul tău Swapyx",

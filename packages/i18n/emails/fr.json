@@ -288,7 +288,7 @@
     "existsNote": "Si ce n’était pas vous, ignorez cet e-mail ; rien n’a changé.",
     "existsCta": "Se connecter",
     "confirmSubject": "Confirmez votre e-mail pour Swapyx",
-    "confirmBody": "Bienvenue sur Swapyx ! Confirmez votre adresse e-mail pour terminer l’inscription. Le lien est valable 24 heures :",
+    "confirmBody": "Bienvenue sur Swapyx ! Confirmez que cette adresse e-mail est la vôtre, puis connectez-vous sur Swapyx. Le lien est valable 24 heures :",
     "confirmNote": "Si vous n’avez pas créé de compte, ignorez cet e-mail.",
     "confirmCta": "Confirmer mon e-mail",
     "codeSubject": "{code} est votre code Swapyx",

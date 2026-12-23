@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TermsConsent } from "@/components/legal/terms-consent";
 import { AuthHeading, AuthShell } from "@/components/auth/auth-shell";
-import { withNext } from "@/components/auth/confirmation";
+import { firstSignIn } from "@/components/auth/confirmation";
 import { safeNext } from "@/lib/safe-next";
 import { getProfile } from "@/modules/account/server";
 import { getMember } from "@/modules/auth/server";
@@ -27,7 +27,8 @@ type Step = (typeof steps)[number];
 const scenes: Record<Step, number> = { terms: 4, about: 1, places: 3, home: 0 };
 
 /**
- * The first minutes of a new member. The confirmation link lands here.
+ * The first minutes of a new member. Signing in for the first time
+ * leads here.
  * Only the terms are required; each other step can be skipped, saves by
  * itself and can be edited later under Account.
  */
@@ -38,13 +39,7 @@ export default async function WelcomePage({
   const next = safeNext(query.next, "") || null;
   const member = await getMember();
   if (!member) {
-    // A link that expired or was replaced comes back with ?error=.
-    if (query.error) {
-      redirect(
-        `/verify-email?${new URLSearchParams({ problem: "link", ...(next && { next }) })}`,
-      );
-    }
-    redirect(withNext("/sign-in", withNext("/welcome", next)));
+    redirect(firstSignIn(next));
   }
 
   const t = await getTranslations("welcome");
