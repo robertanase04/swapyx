@@ -1,4 +1,4 @@
-import { Coins, House } from "lucide-react";
+import { Coins, Flag, House } from "lucide-react";
 import Link from "next/link";
 import { Wordmark } from "@/components/landing/wordmark";
 import type { Member } from "@/modules/account";
@@ -17,6 +17,16 @@ export function AppHeader({ member }: { member: Member | null }) {
         </div>
         {member ? (
           <div className="flex items-center gap-2 sm:gap-3">
+            {member.isStaff && (
+              <Link
+                href="/admin/reports"
+                className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold tabular-nums transition hover:bg-accent-soft/70"
+              >
+                <Flag className="size-4" aria-hidden />
+                <span className="sr-only sm:not-sr-only">Reports</span>
+                {member.openReports > 0 && member.openReports}
+              </Link>
+            )}
             <Link
               href="/account/wallet"
               className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-semibold text-primary tabular-nums transition hover:bg-primary/15"

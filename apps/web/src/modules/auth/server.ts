@@ -6,7 +6,7 @@ import { getDb } from "@swapyx/db";
 import { nextCookies } from "better-auth/next-js";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import { signUpIsOpen } from "@/lib/email-mode";
@@ -84,6 +84,13 @@ export async function requireMember(path: string): Promise<Member> {
   return member;
 }
 
+/** For /admin. To everyone else those pages don't exist. */
+export async function requireStaff(path: string): Promise<Member> {
+  const member = await requireMember(path);
+  if (!member.isStaff) notFound();
+  return member;
+}
+
 /**
  * Runs a change on behalf of the signed-in member and redraws the page.
  * Rules the member ran into come back as text to show; anything else is a
@@ -125,6 +132,18 @@ export function asStayingMember(
         "FORBIDDEN",
         "Your account is closing. To do this, keep it first under Account, Privacy.",
       );
+    }
+    return change(member);
+  });
+}
+
+/** asMember for what only the Swapyx team may do. */
+export function asStaff(
+  change: (member: Member) => Promise<unknown>,
+): Promise<ActionResult> {
+  return asMember((member) => {
+    if (!member.isStaff) {
+      throw new DomainError("FORBIDDEN", "Only the Swapyx team can do this.");
     }
     return change(member);
   });

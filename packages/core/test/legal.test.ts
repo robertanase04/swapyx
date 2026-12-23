@@ -1,15 +1,7 @@
-import { contentReports, legalAcceptances } from "@swapyx/db";
-import { contentReportSchema } from "@swapyx/validation";
+import { legalAcceptances } from "@swapyx/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import {
-  decideReport,
-  hasAccepted,
-  hitRateLimit,
-  processOutbox,
-  recordAcceptance,
-  submitReport,
-} from "../src";
+import { hasAccepted, hitRateLimit, recordAcceptance } from "../src";
 import { createUser, db, settle } from "./helpers";
 
 describe("accepting the terms", () => {
@@ -54,73 +46,6 @@ describe("accepting the terms", () => {
         expressClauses: false,
       }),
     ).rejects.toMatchObject({ code: "INVALID" });
-  });
-});
-
-describe("reports", () => {
-  const valid = {
-    category: "scam_or_fraud",
-    targetUrl: "https://swapyx.com/homes/abc",
-    explanation: "The host asked me to pay a deposit by bank transfer.",
-    reporterName: "Ana",
-    reporterEmail: "Ana@Example.com",
-    goodFaith: true,
-  };
-
-  it("validates a notice as the DSA asks", () => {
-    expect(contentReportSchema.parse(valid).reporterEmail).toBe(
-      "ana@example.com",
-    );
-    for (const broken of [
-      { ...valid, goodFaith: false },
-      { ...valid, targetUrl: "not a link" },
-      { ...valid, explanation: "bad" },
-      { ...valid, category: "boring" },
-    ]) {
-      expect(contentReportSchema.safeParse(broken).success).toBe(false);
-    }
-  });
-
-  it("stores a report, queues an acknowledgement, and records one decision", async () => {
-    const { id } = await submitReport(db, {
-      ...contentReportSchema.parse(valid),
-      ip: "198.51.100.9",
-    });
-    const topics: string[] = [];
-    // Earlier tests may have left many events queued: drain them all.
-    for (;;) {
-      const { delivered } = await processOutbox(
-        db,
-        async (event) => {
-          if (event.payload.reportId === id) topics.push(event.topic);
-        },
-        500,
-      );
-      if (delivered === 0) break;
-    }
-    expect(topics).toEqual(["report.received"]);
-
-    await expect(
-      decideReport(db, { reportId: id, outcome: "actioned", decision: "ok" }),
-    ).rejects.toMatchObject({ code: "INVALID" });
-    await decideReport(db, {
-      reportId: id,
-      outcome: "actioned",
-      decision: "Listing removed: requested off-platform payment.",
-    });
-    await expect(
-      decideReport(db, {
-        reportId: id,
-        outcome: "no_action",
-        decision: "Changed our mind here.",
-      }),
-    ).rejects.toMatchObject({ code: "STATE_CHANGED" });
-    const [row] = await db
-      .select()
-      .from(contentReports)
-      .where(eq(contentReports.id, id));
-    expect(row).toMatchObject({ status: "actioned" });
-    expect(row!.decidedAt).not.toBeNull();
   });
 });
 

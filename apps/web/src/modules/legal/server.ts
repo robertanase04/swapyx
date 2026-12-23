@@ -3,12 +3,20 @@ import "server-only";
 import { hasAccepted, recordAcceptance, submitReport } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import type { ContentReport } from "@swapyx/validation";
+import { siteUrl } from "@/lib/site-url";
 import { currentTermsVersion } from "./documents";
 
+/** `host` is the one the form was sent to: previews have several. */
 export function saveReport(
   report: ContentReport & { reporterId?: string | null; ip?: string | null },
+  host: string | null,
 ) {
-  return submitReport(getDb(), report);
+  const url = new URL(report.targetUrl);
+  const ours = [new URL(siteUrl()).host, host];
+  return submitReport(getDb(), {
+    ...report,
+    targetPath: ours.includes(url.host) ? url.pathname : null,
+  });
 }
 
 export function acceptCurrentTerms(input: {

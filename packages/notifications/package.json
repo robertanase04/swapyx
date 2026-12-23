@@ -14,6 +14,7 @@
   "dependencies": {
     "@swapyx/core": "workspace:*",
     "@swapyx/db": "workspace:*",
+    "@swapyx/validation": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "kysely": "0.29.10",
     "uuid": "^14.0.3"
