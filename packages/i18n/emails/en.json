@@ -292,6 +292,34 @@
     "confirmNote": "If you didn't sign up, ignore this e-mail.",
     "confirmCta": "Confirm my e-mail",
     "codeSubject": "{code} is your Swapyx code",
-    "codeBody": "Your sign-in code is {code}. It works for 10 minutes. If you didn't ask for it, ignore this e-mail."
+    "codeBody": "Your sign-in code is {code}. It works for 10 minutes. If you didn't ask for it, ignore this e-mail.",
+    "newEmailSubject": "Confirm your new e-mail for Swapyx",
+    "newEmailBody": "You asked to use this address for your Swapyx account. Confirm that it's yours; the link works for 24 hours:",
+    "newEmailNote": "If you didn't ask for this, ignore this e-mail; nothing changes.",
+    "newEmailCta": "Confirm my new e-mail",
+    "movedSubject": "The e-mail of your Swapyx account was changed",
+    "movedBody": "Your Swapyx account now uses another e-mail address, and this one no longer signs you in. If you changed it, there's nothing else to do. If you didn't, reply to this e-mail at once and we'll help you get your account back.",
+    "movedNote": "We sent this to your old address on purpose, so that you'd know.",
+    "movedCta": "Open the help page",
+    "newDeviceSubject": "New sign-in to your Swapyx account",
+    "newDeviceBody": "Someone just signed in to your account from a browser we haven't seen before: {device}. If it was you, there's nothing to do.",
+    "securityCta": "Check your account",
+    "notYouNote": "If it wasn't you, change your password there, sign out everywhere else and reply to this e-mail.",
+    "twoStepOnSubject": "Two-step sign-in is on",
+    "twoStepOnBody": "From now on we ask for a code from your app after your password. Keep your backup codes somewhere safe, for when you don't have your phone.",
+    "twoStepOffSubject": "Two-step sign-in was turned off",
+    "twoStepOffBody": "Your password alone is now enough to sign in to Swapyx. You can turn the second step back on whenever you like.",
+    "passkeyAddedSubject": "A passkey was added to your account",
+    "passkeyAddedBody": "You can now sign in to Swapyx with your fingerprint, face or device PIN, without your password.",
+    "passkeyRemovedSubject": "A passkey was removed from your account",
+    "passkeyRemovedBody": "That passkey no longer signs in to Swapyx. You can add a new one whenever you like."
+  },
+  "newMatches": {
+    "subject": "{count, plural, one {A new home for you in {city}} other {# new homes for you, starting with {city}}}",
+    "preheader": "Published this week, and a match for the places on your profile.",
+    "body": "Hi {you}! {count, plural, one {This home is new on Swapyx. It is in a city you'd like to visit, or its host would like to come to yours.} other {These homes are new on Swapyx. They are in cities you'd like to visit, or their hosts would like to come to yours.}}",
+    "home": "{title}, hosted by {name}",
+    "twoWay": "{title}, hosted by {name}, who would like to come to your city",
+    "cta": "See the newest homes"
   }
 }

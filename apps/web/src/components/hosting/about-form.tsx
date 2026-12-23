@@ -8,9 +8,11 @@ import {
   type HomeSectionInput,
 } from "@swapyx/validation";
 import { useTranslations } from "next-intl";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { cn } from "cn";
 import { Panel } from "@/components/account/ui";
+import { useRegion } from "@/components/app/region";
+import { areaUnit, toSquareFeet, toSquareMetres } from "@/lib/units";
 import {
   FieldError,
   fieldClass,
@@ -33,6 +35,12 @@ export function AboutForm({
   const form = useSection(home, "about", initial);
   const { values, change, errors } = form;
   const sizeId = useId();
+  const { units } = useRegion();
+  const imperial = units === "imperial";
+  // Typed in the member's units, kept in m².
+  const [size, setSize] = useState(() =>
+    values.sizeM2 && imperial ? toSquareFeet(values.sizeM2) : values.sizeM2,
+  );
 
   return (
     <SectionForm home={home} form={form}>
@@ -97,15 +105,19 @@ export function AboutForm({
               <input
                 id={sizeId}
                 inputMode="numeric"
-                value={values.sizeM2 ?? ""}
+                value={size ?? ""}
                 aria-invalid={Boolean(errors.sizeM2)}
                 onChange={(event) => {
                   const digits = event.target.value.replace(/\D/g, "");
-                  change({ sizeM2: digits ? Number(digits) : null });
+                  const typed = digits ? Number(digits) : null;
+                  setSize(typed);
+                  change({
+                    sizeM2: typed && imperial ? toSquareMetres(typed) : typed,
+                  });
                 }}
                 className={cn(fieldClass, "h-11 w-24 text-right tabular-nums")}
               />
-              m²
+              {areaUnit(units)}
             </span>
           </div>
         </div>

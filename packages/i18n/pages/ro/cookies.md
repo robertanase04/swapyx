@@ -13,6 +13,8 @@ Folosim **doar cookie-uri strict necesare**: fără ele nu te-ai putea autentifi
 | `swapyx.session_token` | Te ține autentificat. Conține un cod aleatoriu, nu parola ta. | 30 de zile, reînnoite cât timp folosești Swapyx |
 | `swapyx.dont_remember` | Se setează când te autentifici fără „ține-mă minte”, ca sesiunea să se încheie când închizi browserul. | Până închizi browserul |
 | `swapyx.two_factor` | Reține, pentru câteva minute, că ai introdus parola și mai ai de introdus codul de autentificare în doi pași. | 10 minute |
+| `swapyx.trust_device` | Setat doar dacă ne ceri să nu mai cerem codul pe acest dispozitiv. Reține această alegere. | 30 de zile |
+| `swapyx.known_device` | Reține ce conturi au intrat din acest browser, ca să te putem anunța prin e-mail când cineva intră dintr-unul nou. | 1 an |
 | `swapyx.state`, `swapyx.oauth_state` | Protejează autentificarea cu Google, Apple sau LinkedIn de cereri falsificate. | 10 minute |
 | `swapyx.better-auth-passkey` | Păstrează codul de unică folosință cât timp folosești o cheie de acces (passkey). | 5 minute |
 | `swapyx.locale` | Reține limba pe care ai ales-o pentru site. | 1 an |

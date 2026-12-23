@@ -88,7 +88,12 @@ export function ReviewForm({
   alreadySent,
 }: {
   exchangeId: string;
-  other: { name: string; initials: string; tone: string };
+  other: {
+    name: string;
+    photo: string | null;
+    initials: string;
+    tone: string;
+  };
   rates: { home: boolean; guest: boolean };
   closesOn: string;
   theirsWritten: boolean;
@@ -270,6 +275,7 @@ export function ReviewForm({
       <section className="rounded-2xl bg-card p-5 shadow-card sm:p-6">
         <label htmlFor={noteId} className="flex items-center gap-2">
           <Avatar
+            photo={other.photo}
             initials={other.initials}
             tone={other.tone}
             className="size-8 text-xs"

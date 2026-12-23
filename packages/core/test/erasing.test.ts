@@ -152,6 +152,10 @@ describe("erasing closed accounts", () => {
     const leaving = await createUser("Greta", 500);
     const home = await createListing(leaving.id);
     await addPhoto(home.id);
+    await db
+      .update(userProfiles)
+      .set({ avatarUrl: "https://photos.test/avatar.webp" })
+      .where(eq(userProfiles.userId, leaving.id));
     await db.insert(billingCheckouts).values({
       userId: leaving.id,
       item: "pro_monthly",
@@ -189,6 +193,7 @@ describe("erasing closed accounts", () => {
       files: [
         `https://photos.test/${home.id}-large.webp`,
         `https://photos.test/${home.id}-card.webp`,
+        "https://photos.test/avatar.webp",
       ],
     });
 

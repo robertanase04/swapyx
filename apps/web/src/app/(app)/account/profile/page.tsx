@@ -2,7 +2,10 @@ import { ExternalLink, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { cn } from "cn";
+import { AvatarEditor } from "@/components/account/avatar-editor";
 import { EditableRow } from "@/components/account/controls";
+import { EmailRow } from "@/components/account/email-row";
 import {
   AccountHeading,
   Panel,
@@ -11,19 +14,23 @@ import {
   Row,
   actionClass,
 } from "@/components/account/ui";
-import { Avatar } from "@/components/app/avatar";
 import { datesIn } from "@/lib/dates";
 import { savePersonalField, saveProfileField } from "@/modules/account";
-import { getProfile } from "@/modules/account/server";
+import { getProfile, hasPassword } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
+import { photosEnabled } from "@/modules/hosting/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("account");
   return { title: `${t("profile")} · Swapyx` };
 }
 
-export default async function ProfileSettings() {
+export default async function ProfileSettings({
+  searchParams,
+}: PageProps<"/account/profile">) {
   const member = await requireMember("/account/profile");
+  // Back from the link that confirms a new address.
+  const { email: moved, error: moveFailed } = await searchParams;
   const { profile, personal } = await getProfile(member.id);
   const t = await getTranslations("profile");
   const sections = await getTranslations("account");
@@ -35,25 +42,29 @@ export default async function ProfileSettings() {
   return (
     <>
       <AccountHeading title={sections("profile")} description={t("intro")}>
-        <Link href="/profile" className={actionClass("outline")}>
+        <Link href={`/members/${member.id}`} className={actionClass("outline")}>
           <ExternalLink className="size-4" aria-hidden /> {t("view")}
         </Link>
       </AccountHeading>
 
+      {moved === "changed" && (
+        <p
+          role="status"
+          className={cn(
+            "mb-6 rounded-xl px-4 py-3 text-sm",
+            moveFailed
+              ? "bg-warning-soft text-warning"
+              : "bg-success-soft text-success",
+          )}
+        >
+          {moveFailed
+            ? t("emailLinkDead")
+            : t("emailChanged", { email: member.email })}
+        </p>
+      )}
+
       <Panel title={t("public")} description={t("publicHint")}>
-        <div className="mb-5 flex items-center gap-4">
-          <Avatar
-            initials={member.initials}
-            tone={member.tone}
-            className="size-20 text-2xl"
-          />
-          <div className="text-sm text-muted-foreground">
-            <p className="mb-1.5 flex items-center gap-2 font-medium text-foreground">
-              {t("photo")} <ComingSoon />
-            </p>
-            {t("initials")}
-          </div>
-        </div>
+        <AvatarEditor member={member} canUpload={photosEnabled()} />
         <EditableRow
           label={t("displayName")}
           value={member.name}
@@ -102,7 +113,10 @@ export default async function ProfileSettings() {
           hint={t("legalNameHint")}
           action={savePersonalField.bind(null, "legalName")}
         />
-        <Row label={t("email")} value={member.email} action={<ComingSoon />} />
+        <EmailRow
+          email={member.email}
+          hasPassword={await hasPassword(member.id)}
+        />
         <EditableRow
           label={t("phone")}
           value={personal?.phone ?? null}

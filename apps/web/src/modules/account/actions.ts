@@ -1,6 +1,11 @@
 "use server";
 
-import { closeAccount, DomainError, reopenAccount } from "@swapyx/core";
+import {
+  closeAccount,
+  DomainError,
+  refuseContactInfo,
+  reopenAccount,
+} from "@swapyx/core";
 import {
   getDb,
   notificationPreferences,
@@ -16,6 +21,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
+import { isTimeZone, visitorTimeZone } from "@/lib/time-zone";
 import { asMember, getAuth } from "@/modules/auth/server";
 import {
   settleClosedSubscriptions,
@@ -92,9 +98,11 @@ export async function saveProfileField(
   return asMember(async (member) => {
     const name = check(z.enum(Object.keys(profileFields)), field);
     const schema: z.ZodType = profileFields[name as ProfileField];
+    const saved = check(schema, value);
+    refuseContactInfo([saved].flat() as (string | null)[]);
     await getDb()
       .update(userProfiles)
-      .set({ [name]: check(schema, value) })
+      .set({ [name]: saved })
       .where(eq(userProfiles.userId, member.id));
   });
 }
@@ -110,6 +118,7 @@ export async function saveIntroduction(
   return asMember(async (member) => {
     const fields = check(z.object(profileFields).partial(), changes);
     if (Object.keys(fields).length > 0) {
+      refuseContactInfo(Object.values(fields).flat());
       await getDb()
         .update(userProfiles)
         .set(fields)
@@ -150,14 +159,9 @@ export async function savePersonalField(
 
 // ── Preferences ─────────────────────────────────────────────────────────
 
-const timeZone = z.string().refine((zone) => {
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: zone });
-    return true;
-  } catch {
-    return false;
-  }
-}, "Pick a time zone from the list.");
+const timeZone = z
+  .string()
+  .refine(isTimeZone, "Pick a time zone from the list.");
 
 async function savePreference(
   userId: string,
@@ -165,8 +169,14 @@ async function savePreference(
 ) {
   await getDb()
     .insert(userPreferences)
-    // A first row keeps the language they are reading, not the default.
-    .values({ locale: await getLocale(), ...change, userId })
+    // A first row keeps the language they are reading and the time where
+    // they are, not the defaults.
+    .values({
+      locale: await getLocale(),
+      timeZone: await visitorTimeZone(),
+      ...change,
+      userId,
+    })
     .onConflictDoUpdate({ target: userPreferences.userId, set: change });
 }
 

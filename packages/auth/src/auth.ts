@@ -1,5 +1,6 @@
 import { passkey } from "@better-auth/passkey";
 import {
+  accounts,
   pointsAccounts,
   schema,
   securityEvents,
@@ -10,11 +11,16 @@ import {
 } from "@swapyx/db";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { captcha, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq, gt, like, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { PASSWORD_MAX, PASSWORD_MIN, unmetPasswordRules } from "./password";
+import { watchAccount } from "./watch";
 
 /**
  * Sign-in for Swapyx, on Better Auth. Sessions, linked logins, passkeys and
@@ -39,9 +45,18 @@ export type Mail = { to: string } & (
         | "confirm_email"
         | "account_exists"
         | "reset_password"
-        | "password_changed";
+        | "password_changed"
+        /** To the new address: opening the link moves the account to it. */
+        | "confirm_new_email"
+        /** To the old address, once the account has moved. */
+        | "email_changed"
+        | "two_factor_enabled"
+        | "two_factor_disabled"
+        | "passkey_added"
+        | "passkey_removed";
       link: string;
     }
+  | { kind: "new_device"; link: string; userAgent: string | null }
 );
 
 export type AuthConfig = {
@@ -57,6 +72,8 @@ export type AuthConfig = {
    * it a password reset answers more slowly for an address with an account.
    */
   afterResponse?: (work: Promise<void>) => void;
+  /** After a member's address changed, for services that keep a copy. */
+  onEmailChanged?: (userId: string, email: string) => Promise<void>;
   social?: {
     google?: { clientId: string; clientSecret: string };
     apple?: {
@@ -139,6 +156,49 @@ async function forgetUnconfirmedSignUp(db: Database, email: string) {
       )`,
     ),
   );
+}
+
+/**
+ * The address an account is moving away from, when a confirmation link is
+ * for a new address and not for a new account. Only reads the link: Better
+ * Auth checks its signature.
+ */
+function movingFrom(link: string | undefined): string | null {
+  try {
+    const token = new URL(link!).searchParams.get("token")!;
+    const payload = JSON.parse(
+      Buffer.from(token.split(".")[1]!, "base64url").toString(),
+    ) as { email?: string; updateTo?: string };
+    return (payload.updateTo && payload.email) || null;
+  } catch {
+    return null;
+  }
+}
+
+/** A stolen open session must not be enough to take the account over. */
+async function requirePassword(
+  db: Database,
+  userId: string,
+  password: unknown,
+  verify: (data: { hash: string; password: string }) => Promise<boolean>,
+) {
+  const [login] = await db
+    .select({ hash: accounts.password })
+    .from(accounts)
+    .where(
+      and(eq(accounts.userId, userId), eq(accounts.providerId, "credential")),
+    );
+  // Someone who only ever used Google or Apple has none.
+  if (!login?.hash) return;
+  if (
+    typeof password !== "string" ||
+    !(await verify({ hash: login.hash, password }))
+  ) {
+    throw new APIError("BAD_REQUEST", {
+      code: "INVALID_PASSWORD",
+      message: "Invalid password",
+    });
+  }
 }
 
 export function createAuth(config: AuthConfig) {
@@ -238,12 +298,31 @@ export function createAuth(config: AuthConfig) {
       expiresIn: 60 * 60 * 24,
       sendVerificationEmail: async ({ user, url }) => {
         await config.sendMail({
-          kind: "confirm_email",
+          kind: movingFrom(url) ? "confirm_new_email" : "confirm_email",
           to: user.email,
           link: url,
         });
       },
+      afterEmailVerification: async (user, request) => {
+        const oldAddress = movingFrom(request?.url);
+        if (!oldAddress) return;
+        // Reset links in the old inbox must not open the account any more.
+        await db.delete(verifications).where(liveResetLinks(user.id));
+        await db.insert(securityEvents).values({
+          userId: user.id,
+          type: "email_changed",
+          userAgent: request?.headers.get("user-agent") ?? null,
+        });
+        await sendQuietly({
+          kind: "email_changed",
+          to: oldAddress,
+          link: `${config.baseURL}/help`,
+        });
+        await config.onEmailChanged?.(user.id, user.email);
+      },
     },
+
+    user: { changeEmail: { enabled: true } },
 
     socialProviders: {
       ...(config.social?.google && {
@@ -287,12 +366,44 @@ export function createAuth(config: AuthConfig) {
         "/email-otp/send-verification-otp": { window: 60, max: 3 },
         "/request-password-reset": { window: 60, max: 3 },
         "/reset-password": { window: 60, max: 5 },
+        "/change-password": { window: 60, max: 5 },
+        "/change-email": { window: 60, max: 3 },
+        "/two-factor/enable": { window: 60, max: 5 },
+        "/two-factor/disable": { window: 60, max: 5 },
         "/two-factor/verify-totp": { window: 60, max: 5 },
+        "/two-factor/verify-backup-code": { window: 60, max: 5 },
       },
     },
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === "/change-email") {
+          const session = await getSessionFromCtx(ctx);
+          if (!session) return;
+          return requirePassword(
+            db,
+            session.user.id,
+            (ctx.body as { password?: unknown } | undefined)?.password,
+            ctx.context.password.verify,
+          );
+        }
+        // A code from the inbox would go around the second step. Refused in
+        // the words for a wrong code, so nobody learns who has two steps.
+        if (ctx.path === "/sign-in/email-otp") {
+          const { email } = (ctx.body ?? {}) as { email?: unknown };
+          if (typeof email !== "string") return;
+          const [user] = await db
+            .select({ twoFactor: users.twoFactorEnabled })
+            .from(users)
+            .where(eq(users.email, email.toLowerCase()));
+          if (user?.twoFactor) {
+            throw new APIError("BAD_REQUEST", {
+              code: "INVALID_OTP",
+              message: "Invalid OTP",
+            });
+          }
+          return;
+        }
         const field = NEW_PASSWORDS[ctx.path];
         if (!field) return;
         const body = (ctx.body ?? {}) as Record<string, unknown>;
@@ -343,6 +454,7 @@ export function createAuth(config: AuthConfig) {
       }),
       twoFactor({ issuer: "Swapyx" }),
       passkey({ rpID: passkeyId, rpName: "Swapyx", origin: config.baseURL }),
+      watchAccount({ db, baseURL: config.baseURL, sendQuietly }),
       ...(config.plugins ?? []),
     ],
 
@@ -384,15 +496,6 @@ export function createAuth(config: AuthConfig) {
                 message: "This account is suspended.",
               });
             }
-          },
-          // Shown to the member under Account › Security.
-          after: async (session) => {
-            await db.insert(securityEvents).values({
-              userId: session.userId,
-              type: "sign_in",
-              ip: session.ipAddress ?? null,
-              userAgent: session.userAgent ?? null,
-            });
           },
         },
       },

@@ -59,6 +59,19 @@ export async function cleanCheckPhoto(input: Buffer): Promise<Buffer> {
   }
 }
 
+/** A square picture of a member, cut around what stands out in it. */
+export async function squarePhoto(input: Buffer): Promise<Buffer> {
+  try {
+    return await sharp(input, { limitInputPixels: 60_000_000 })
+      .autoOrient()
+      .resize(512, 512, { fit: "cover", position: "attention" })
+      .webp({ quality: 82 })
+      .toBuffer();
+  } catch {
+    throw unreadable();
+  }
+}
+
 export async function storePhoto(input: {
   ownerId: string;
   listingId: string;

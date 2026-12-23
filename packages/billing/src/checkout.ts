@@ -39,6 +39,19 @@ export async function loadPrices(stripe: Stripe): Promise<Prices> {
   ) as Prices;
 }
 
+/** Receipts and renewal notices go to the address on the customer. */
+export async function updateCustomerEmail(
+  { db, stripe }: Billing,
+  member: { id: string; email: string },
+): Promise<void> {
+  const [row] = await db
+    .select({ customerId: subscriptions.stripeCustomerId })
+    .from(subscriptions)
+    .where(eq(subscriptions.userId, member.id));
+  if (!row?.customerId) return;
+  await stripe.customers.update(row.customerId, { email: member.email });
+}
+
 /** The member's customer in Stripe, created the first time they pay. */
 async function ensureCustomer(
   { db, stripe }: Billing,

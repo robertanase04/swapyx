@@ -292,6 +292,34 @@
     "confirmNote": "如果你没有注册，请忽略此邮件。",
     "confirmCta": "确认邮箱",
     "codeSubject": "{code} 是你的 Swapyx 验证码",
-    "codeBody": "你的登录验证码是 {code}，10 分钟内有效。如果不是你请求的，请忽略此邮件。"
+    "codeBody": "你的登录验证码是 {code}，10 分钟内有效。如果不是你请求的，请忽略此邮件。",
+    "newEmailSubject": "确认你的 Swapyx 新邮箱",
+    "newEmailBody": "你申请将此地址用于你的 Swapyx 账户。请确认它属于你，链接 24 小时内有效：",
+    "newEmailNote": "如果不是你申请的，请忽略此邮件，不会有任何更改。",
+    "newEmailCta": "确认新邮箱",
+    "movedSubject": "你的 Swapyx 账户邮箱已更改",
+    "movedBody": "你的 Swapyx 账户现已改用其他邮箱，此邮箱无法再用于登录。如果是你本人操作，无需再做任何事。如果不是，请立即回复此邮件，我们会帮你找回账户。",
+    "movedNote": "我们特意发送到你的旧邮箱，以便你知晓。",
+    "movedCta": "打开帮助页面",
+    "newDeviceSubject": "你的 Swapyx 账户有新的登录",
+    "newDeviceBody": "有人刚刚通过我们未见过的浏览器登录了你的账户：{device}。如果是你本人，无需任何操作。",
+    "securityCta": "检查账户",
+    "notYouNote": "如果不是你本人，请在那里更改密码、退出其他所有设备，并回复此邮件。",
+    "twoStepOnSubject": "两步登录已开启",
+    "twoStepOnBody": "今后输入密码后，还需输入应用中的验证码。请妥善保存备用码，以备手机不在身边时使用。",
+    "twoStepOffSubject": "两步登录已关闭",
+    "twoStepOffBody": "现在仅凭密码即可登录 Swapyx。你可以随时重新开启第二步验证。",
+    "passkeyAddedSubject": "你的账户已添加通行密钥",
+    "passkeyAddedBody": "现在你可以用指纹、面容或设备 PIN 码登录 Swapyx，无需密码。",
+    "passkeyRemovedSubject": "你的账户已移除通行密钥",
+    "passkeyRemovedBody": "该通行密钥无法再用于登录 Swapyx。你可以随时添加新的。"
+  },
+  "newMatches": {
+    "subject": "{count, plural, other {为你找到 # 套新房源，包括{city}}}",
+    "preheader": "本周发布，与你资料中的地点相匹配。",
+    "body": "{you}，你好！{count, plural, other {以下是 Swapyx 上的新房源：它们位于你想去的城市，或者房东想来你所在的城市。}}",
+    "home": "{title}，房东：{name}",
+    "twoWay": "{title}，房东：{name}，想来你所在的城市",
+    "cta": "查看最新房源"
   }
 }

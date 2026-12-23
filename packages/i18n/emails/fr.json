@@ -292,6 +292,34 @@
     "confirmNote": "Si vous n’avez pas créé de compte, ignorez cet e-mail.",
     "confirmCta": "Confirmer mon e-mail",
     "codeSubject": "{code} est votre code Swapyx",
-    "codeBody": "Votre code de connexion est {code}. Il est valable 10 minutes. Si vous ne l’avez pas demandé, ignorez cet e-mail."
+    "codeBody": "Votre code de connexion est {code}. Il est valable 10 minutes. Si vous ne l’avez pas demandé, ignorez cet e-mail.",
+    "newEmailSubject": "Confirmez votre nouvelle adresse e-mail pour Swapyx",
+    "newEmailBody": "Vous avez demandé à utiliser cette adresse pour votre compte Swapyx. Confirmez qu’elle est à vous ; le lien est valable 24 heures :",
+    "newEmailNote": "Si vous n’avez rien demandé, ignorez cet e-mail ; rien ne change.",
+    "newEmailCta": "Confirmer ma nouvelle adresse",
+    "movedSubject": "L’adresse e-mail de votre compte Swapyx a été modifiée",
+    "movedBody": "Votre compte Swapyx utilise désormais une autre adresse e-mail, et celle-ci ne permet plus de se connecter. Si c’était vous, vous n’avez rien d’autre à faire. Sinon, répondez tout de suite à cet e-mail et nous vous aiderons à récupérer votre compte.",
+    "movedNote": "Nous avons volontairement écrit à votre ancienne adresse, pour vous prévenir.",
+    "movedCta": "Ouvrir la page d’aide",
+    "newDeviceSubject": "Nouvelle connexion à votre compte Swapyx",
+    "newDeviceBody": "Une connexion à votre compte vient d’avoir lieu depuis un navigateur que nous ne connaissions pas : {device}. Si c’était vous, vous n’avez rien à faire.",
+    "securityCta": "Vérifier votre compte",
+    "notYouNote": "Si ce n’était pas vous, changez-y votre mot de passe, déconnectez vos autres appareils et répondez à cet e-mail.",
+    "twoStepOnSubject": "Connexion en deux étapes activée",
+    "twoStepOnBody": "Désormais, nous demandons un code de votre application après votre mot de passe. Gardez vos codes de secours en lieu sûr, pour les jours sans téléphone.",
+    "twoStepOffSubject": "Connexion en deux étapes désactivée",
+    "twoStepOffBody": "Votre mot de passe suffit désormais pour vous connecter à Swapyx. Vous pouvez réactiver la deuxième étape quand vous voulez.",
+    "passkeyAddedSubject": "Une clé d’accès a été ajoutée à votre compte",
+    "passkeyAddedBody": "Vous pouvez désormais vous connecter à Swapyx avec votre empreinte, votre visage ou le code de votre appareil, sans mot de passe.",
+    "passkeyRemovedSubject": "Une clé d’accès a été supprimée de votre compte",
+    "passkeyRemovedBody": "Cette clé d’accès ne permet plus de se connecter à Swapyx. Vous pouvez en ajouter une autre quand vous voulez."
+  },
+  "newMatches": {
+    "subject": "{count, plural, one {Un nouveau logement pour vous à {city}} many {# nouveaux logements pour vous, dont un à {city}} other {# nouveaux logements pour vous, dont un à {city}}}",
+    "preheader": "Publiés cette semaine, en accord avec les lieux de votre profil.",
+    "body": "Bonjour {you}, {count, plural, one {ce logement est nouveau sur Swapyx. Il est dans une ville qui vous attire, ou son hôte aimerait venir dans la vôtre.} many {ces logements sont nouveaux sur Swapyx. Ils sont dans des villes qui vous attirent, ou leurs hôtes aimeraient venir dans la vôtre.} other {ces logements sont nouveaux sur Swapyx. Ils sont dans des villes qui vous attirent, ou leurs hôtes aimeraient venir dans la vôtre.}}",
+    "home": "{title}, chez {name}",
+    "twoWay": "{title}, chez {name}, qui aimerait venir dans votre ville",
+    "cta": "Voir les derniers logements"
   }
 }

@@ -73,7 +73,9 @@
     "suspended": "This account is suspended. Contact us if you think that's a mistake.",
     "wrong": "That email and password don't match.",
     "forgot": "Forgot your password?",
-    "passwordChanged": "Your password is changed. Sign in with the new one."
+    "passwordChanged": "Your password is changed. Sign in with the new one.",
+    "withPasskey": "Sign in with a passkey",
+    "passkeyFailed": "That passkey didn't work. Try again, or use your password."
   },
   "resetPassword": {
     "metaTitle": "Forgot your password",
@@ -390,7 +392,10 @@
     "minStay": "Shortest stay you accept",
     "weeks": "{count, plural, one {# week} other {# weeks}}",
     "verifiedOnly": "Only verified members can ask",
-    "verifiedOnlyHint": "Fewer requests, all from members whose ID was checked"
+    "verifiedOnlyHint": "Fewer requests, all from members whose ID was checked",
+    "minStayHint": "For all your homes. Nobody can ask you for less.",
+    "eachHome": "As set for each home",
+    "timeZoneHint": "For the times you see, such as in messages"
   },
   "rooms": {
     "living_room": "Living room",
@@ -503,7 +508,9 @@
     "sentBody": "{name} has 3 days to answer.",
     "seeSwaps": "See your swaps",
     "chooseDates": "Choose when you arrive and leave.",
-    "tooShort": "Tell {name} a little about your trip (at least {count} characters)."
+    "tooShort": "Tell {name} a little about your trip (at least {count} characters).",
+    "verifiedOnly": "{name} only takes requests from members with a verified ID.",
+    "verifyId": "Verify your ID"
   },
   "difference": {
     "same": "Both stays are worth the same, so no points change hands.",
@@ -837,9 +844,9 @@
     "intro": "Your public profile helps hosts say yes. Personal info stays private and is only used to keep swaps safe.",
     "view": "View public profile",
     "public": "Public profile",
-    "publicHint": "Shown to every member.",
+    "publicHint": "Anyone can see it.",
     "photo": "Photo",
-    "initials": "Until then, others see your initials.",
+    "initials": "A clear picture of your face helps hosts say yes. Without one, others see your initials.",
     "displayName": "Display name",
     "displayNameHint": "Your first name is enough.",
     "work": "What you do",
@@ -863,7 +870,18 @@
     "verified": "ID verified",
     "empty": "Your profile is still empty",
     "recent": "Recent",
-    "openWallet": "Open your wallet"
+    "openWallet": "Open your wallet",
+    "photoHint": "Others see it on your profile, your homes and in messages.",
+    "choosePhoto": "Choose a photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove",
+    "sameEmail": "This is already your e-mail.",
+    "emailSent": "We sent a link to {email}. Open it to confirm the change; until then your e-mail stays the same. If nothing arrives, check your spam folder, or that the address doesn't already have an account.",
+    "newEmail": "New e-mail",
+    "newEmailHint": "We send a link there, to make sure it's yours.",
+    "sendLink": "Send the link",
+    "emailLinkDead": "This link no longer works. Change your e-mail again to get a new one.",
+    "emailChanged": "Your e-mail is now {email}. Use it to sign in from now on."
   },
   "security": {
     "intro": "How you sign in, and where you're signed in now.",
@@ -895,7 +913,40 @@
     "nothing": "Nothing yet.",
     "worthALook": "Worth a look",
     "deviceOn": "{browser} on {system}",
-    "unknownBrowser": "Unknown browser"
+    "unknownBrowser": "Unknown browser",
+    "needsPassword": "You sign in without a password, and this needs one. <link>Set a password by e-mail</link>, then come back here.",
+    "passwordChanged": "Changed just now",
+    "currentPassword": "Your current password",
+    "passwordSignsOut": "You stay signed in here and are signed out on your other devices.",
+    "twoStepIntro": "After your password, we ask for a code from an app on your phone, such as Google Authenticator or 1Password. Someone who learns your password still can't get in. Enter your password to start.",
+    "continue": "Continue",
+    "scan": "Scan this with your authenticator app, then enter the code it shows.",
+    "qrCode": "QR code for your authenticator app",
+    "orType": "Can't scan it? Type this key in the app:",
+    "appCode": "Code from your app",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "turnOffHint": "Your password alone will be enough to sign in. Enter it to confirm.",
+    "manage": "Manage",
+    "newCodes": "New backup codes",
+    "newCodesHint": "The old backup codes stop working. Enter your password to get new ones.",
+    "backupTitle": "Save your backup codes",
+    "backupHint": "Without your phone, one of these gets you in. Each works once. Keep them somewhere safe: we can't show them again.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "downloadCodes": "Download",
+    "savedThem": "I saved them",
+    "addPasskey": "Add a passkey",
+    "addPasskeyShort": "Add",
+    "removePasskey": "Remove the passkey {name}",
+    "passkeyExists": "This device already has a passkey for your account.",
+    "noPasskeysHere": "This browser can't make passkeys. Try another browser, or your phone.",
+    "addedOn": "Added {date}",
+    "wrongPassword": "That's not your current password.",
+    "wrongCode": "This code isn't right. Check it and try again.",
+    "locked": "Too many wrong codes. Wait a while, then try again.",
+    "stepExpired": "This took too long. Start over with your password.",
+    "signInAgain": "For your safety, sign out, sign in again and then try once more."
   },
   "securityEvents": {
     "sign_in": "Signed in",
@@ -970,7 +1021,7 @@
     "trip_reminders": "Trip reminders",
     "trip_remindersHint": "Check-in details and key handover",
     "matches": "New matches",
-    "matchesHint": "Homes that want your city, and saved searches",
+    "matchesHint": "New homes that want your city, or in a city you'd like to visit. Once a week at most.",
     "reviews": "Reviews",
     "reviewsHint": "Reminders to review, and new reviews of you",
     "points": "Points",
@@ -995,7 +1046,9 @@
     "closing": "Your account closes on {date}. Until then you can keep it: your profile and homes show again.",
     "closingPlan": "Your membership ends on {date} and isn't charged again; to keep that too, turn renewing back on under Membership.",
     "hidden": "Your profile and homes are hidden at once, and you have {days} days to change your mind. After that your personal data is deleted.",
-    "kept": "Messages and reviews you wrote stay for the other members, without your name."
+    "kept": "Messages and reviews you wrote stay for the other members, without your name.",
+    "downloadFile": "Download my data",
+    "preparing": "Preparing your file…"
   },
   "closeAccount": {
     "close": "Close my account",
@@ -1561,7 +1614,8 @@
     "failed": "Something went wrong.",
     "notSent": "We couldn’t send your report. Check your connection, or e-mail it to {email}.",
     "received": "Report received",
-    "thanks": "Thank you. We will look at it and e-mail you what we decided. If someone is in danger, call 112 now."
+    "thanks": "Thank you. We will look at it and e-mail you what we decided. If someone is in danger, call 112 now.",
+    "aboutMember": "the profile of {name}"
   },
   "known": {
     "swapyx_member": "Swapyx member",
@@ -1776,7 +1830,9 @@
     "some_answers_need_fixing": "Some answers need fixing.",
     "we_couldnt_save_your_signup_try_again_in_a_moment": "We couldn’t save your signup. Try again in a moment.",
     "you_have_sent_several_reports_in_a_short_time_try_again_later": "You have sent several reports in a short time. Try again later.",
-    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "We couldn't save your report. Try again, or e-mail it to us."
+    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "We couldn't save your report. Try again, or e-mail it to us.",
+    "you_have_downloaded_your_data_several_times_try_again_later": "You have downloaded your data several times. Try again later.",
+    "this_member_only_takes_requests_from_members_with_a_verified_id_verify_yours_und": "This member only takes requests from members with a verified ID. Verify yours under Account, Verification."
   },
   "mapControls": {
     "toggleAttribution": "Show or hide map credits",
@@ -1788,5 +1844,22 @@
     "scrollWindows": "Use Ctrl + scroll to zoom the map",
     "scrollMac": "Use ⌘ + scroll to zoom the map",
     "twoFingers": "Use two fingers to move the map"
+  },
+  "twoFactor": {
+    "title": "One more step",
+    "intro": "Enter the code your authenticator app shows for Swapyx.",
+    "backupIntro": "Enter one of the backup codes you saved. It works once.",
+    "backupCode": "Backup code",
+    "trust": "Don't ask for a code on this device for 30 days",
+    "useApp": "Use a code from your app",
+    "useBackup": "No phone with you? Use a backup code",
+    "startOver": "Sign in with another account"
+  },
+  "memberPage": {
+    "own": "This is how others see you.",
+    "edit": "Edit profile",
+    "homes": "{count, plural, one {Home} other {Homes}}",
+    "noReviews": "No reviews yet.",
+    "report": "Report this member"
   }
 }

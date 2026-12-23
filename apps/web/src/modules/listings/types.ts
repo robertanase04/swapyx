@@ -23,6 +23,7 @@ export type Host = {
   initials: string;
   /** Avatar background. */
   tone: string;
+  photo?: string | null;
   work: string;
   languages: string[];
   swaps: number;
@@ -34,6 +35,7 @@ export type Review = {
   author: string;
   initials: string;
   tone: string;
+  photo?: string | null;
   when: string;
   body: string;
 };
@@ -44,6 +46,10 @@ export type Listing = {
   ownerId?: string;
   /** We compared photos taken there with this listing. */
   homeVerified?: boolean;
+  /** The host only takes requests from members with a verified ID. */
+  verifiedOnly?: boolean;
+  /** False when the host keeps their pages out of search engines. */
+  inSearchEngines?: boolean;
   city: string;
   country: string;
   neighborhood: string;

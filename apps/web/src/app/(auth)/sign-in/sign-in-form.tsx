@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@swapyx/auth/client";
+import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -9,6 +10,7 @@ import {
   confirmAgain,
   rememberAddress,
   sendConfirmation,
+  withNext,
 } from "@/components/auth/confirmation";
 import { authLinkClass } from "@/components/auth/auth-shell";
 import { FormError, PasswordField, TextField } from "@/components/auth/fields";
@@ -43,6 +45,10 @@ export function SignInForm({ next }: { next: string | null }) {
         password: String(form.get("password")),
       });
       if (!result.error) {
+        if ("twoFactorRedirect" in result.data) {
+          window.location.assign(withNext("/sign-in/two-factor", next));
+          return;
+        }
         // A full load, so nothing drawn while signed out is reused.
         window.location.assign(next ?? "/home");
         return;
@@ -56,6 +62,34 @@ export function SignInForm({ next }: { next: string | null }) {
       }
       setError(t(problemOf(result.error)));
       password.current?.select();
+    } catch {
+      setError(t("errors.connection"));
+    }
+    setSending(false);
+  }
+
+  async function signInWithPasskey() {
+    setSending(true);
+    setError(null);
+    try {
+      const result = await authClient.signIn.passkey();
+      if (!result.error) {
+        window.location.assign(next ?? "/home");
+        return;
+      }
+      const code = "code" in result.error ? result.error.code : undefined;
+      // Closing the browser's window is an answer, not a problem.
+      if (code !== "AUTH_CANCELLED" && code !== "ERROR_CEREMONY_ABORTED") {
+        setError(
+          t(
+            code === "ACCOUNT_SUSPENDED"
+              ? "signIn.suspended"
+              : result.error.status === 429
+                ? "errors.tooMany"
+                : "signIn.passkeyFailed",
+          ),
+        );
+      }
     } catch {
       setError(t("errors.connection"));
     }
@@ -102,6 +136,15 @@ export function SignInForm({ next }: { next: string | null }) {
         className={actionClass("primary", "h-12 w-full text-base")}
       >
         {sending ? t("signIn.sending") : t("signIn.submit")}
+      </button>
+      <button
+        type="button"
+        disabled={sending}
+        onClick={signInWithPasskey}
+        className={actionClass("outline", "h-12 w-full text-base")}
+      >
+        <KeyRound className="size-4" aria-hidden />
+        {t("signIn.withPasskey")}
       </button>
     </form>
   );

@@ -14,7 +14,7 @@ export type EmailContent = {
   /** Plain text; blank-line separated paragraphs are fine. */
   paragraphs: string[];
   /** Label and value rows, such as dates and the home. */
-  details?: { label: string; value: string }[];
+  details?: { label: string; value: string; url?: string }[];
   /** A quoted message or review. */
   quote?: { text: string; by: string };
   cta?: { label: string; url: string };
@@ -68,7 +68,7 @@ export function renderHtml(
 ${content.details
   .map(
     (row) =>
-      `<tr><td style="padding:10px 16px;font-size:14px;color:${COLORS.muted};width:38%;vertical-align:top">${escapeHtml(row.label)}</td><td style="padding:10px 16px;font-size:14px;font-weight:600;color:${COLORS.ink}">${escapeHtml(row.value)}</td></tr>`,
+      `<tr><td style="padding:10px 16px;font-size:14px;color:${COLORS.muted};width:38%;vertical-align:top">${escapeHtml(row.label)}</td><td style="padding:10px 16px;font-size:14px;font-weight:600;color:${COLORS.ink}">${row.url ? `<a href="${escapeHtml(row.url)}" style="color:${COLORS.primary}">${escapeHtml(row.value)}</a>` : escapeHtml(row.value)}</td></tr>`,
   )
   .join("\n")}
 </table>`
@@ -142,7 +142,10 @@ export function renderText(
   const lines: string[] = [content.heading, ""];
   for (const text of content.paragraphs) lines.push(text, "");
   if (content.details?.length) {
-    for (const row of content.details) lines.push(`${row.label}: ${row.value}`);
+    for (const row of content.details) {
+      lines.push(`${row.label}: ${row.value}`);
+      if (row.url) lines.push(row.url);
+    }
     lines.push("");
   }
   if (content.quote) {

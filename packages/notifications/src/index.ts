@@ -43,6 +43,7 @@ export {
   sendReviewReminders,
   sendTripReminders,
 } from "./dispatch";
+export { sendNewMatches } from "./matches";
 export { sendPointsAlarm } from "./points-alarm";
 export { runSteps, scheduledJobs, type JobsResult } from "./jobs";
 export { wordsIn, type Words } from "./words";

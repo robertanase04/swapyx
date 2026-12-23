@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import type { ActionResult } from "@/lib/action-result";
+import { visitorTimeZone } from "@/lib/time-zone";
 import { getMember } from "@/modules/auth/server";
 import { LOCALE_COOKIE, localeCookieOptions } from "./cookie";
 
@@ -17,7 +18,11 @@ export async function saveLocale(locale: string): Promise<ActionResult> {
     if (member) {
       await getDb()
         .insert(userPreferences)
-        .values({ userId: member.id, locale })
+        .values({
+          userId: member.id,
+          locale,
+          timeZone: await visitorTimeZone(),
+        })
         .onConflictDoUpdate({
           target: userPreferences.userId,
           set: { locale },

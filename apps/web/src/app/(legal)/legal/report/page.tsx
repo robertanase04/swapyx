@@ -7,6 +7,7 @@ import type { Member } from "@/modules/account";
 import { getMember } from "@/modules/auth/server";
 import { operator } from "@/modules/legal";
 import { getConversationSwap } from "@/modules/messages/server";
+import { getPublicMember } from "@/modules/members/server";
 import { getHomeDetail } from "@/modules/search/server";
 
 export async function generateMetadata() {
@@ -25,7 +26,11 @@ async function findSubject(
   member: Member | null,
 ) {
   const t = await getTranslations("report");
-  const { home: homeId, conversation: conversationId } = params;
+  const {
+    home: homeId,
+    conversation: conversationId,
+    member: memberId,
+  } = params;
   if (typeof homeId === "string" && UUID.test(homeId)) {
     const home = await getHomeDetail(homeId, member?.id ?? null);
     return (
@@ -36,6 +41,15 @@ async function findSubject(
           title: home.title,
           city: home.city,
         }),
+      }
+    );
+  }
+  if (typeof memberId === "string" && UUID.test(memberId)) {
+    const profile = await getPublicMember(memberId, member?.id ?? null);
+    return (
+      profile && {
+        url: `${siteUrl()}/members/${memberId}`,
+        label: t("aboutMember", { name: profile.name }),
       }
     );
   }

@@ -84,7 +84,7 @@ export default async function AccountOverview() {
   const securityChecks = [
     security.hasPassword,
     security.twoFactor,
-    security.passkeys > 0,
+    security.passkeys.length > 0,
     security.emailVerified,
   ];
   const securityScore = securityChecks.filter(Boolean).length;
@@ -149,6 +149,7 @@ export default async function AccountOverview() {
       <section className="relative overflow-hidden rounded-2xl bg-ink p-6 text-white sm:p-8">
         <div className="flex items-center gap-4">
           <Avatar
+            photo={member.photo}
             initials={member.initials}
             tone={member.tone}
             className="size-14 text-lg ring-white/20"

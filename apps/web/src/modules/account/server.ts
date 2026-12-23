@@ -18,7 +18,9 @@ import {
 import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { datesIn } from "@/lib/dates";
+import { visitorTimeZone } from "@/lib/time-zone";
 import { getKnown } from "@/lib/known-server";
+import { deviceName } from "./device";
 import {
   channels,
   notificationCategories,
@@ -27,6 +29,8 @@ import {
   type Channel,
 } from "./notifications";
 
+export { removeAvatar, saveAvatar } from "./avatar";
+export { deviceName } from "./device";
 export { loadMember } from "./member";
 
 /** Everything here is for the member's own eyes: always pass their own id. */
@@ -40,6 +44,16 @@ export async function getProfile(userId: string) {
   return { profile: profile ?? null, personal: personal ?? null };
 }
 
+export async function hasPassword(userId: string): Promise<boolean> {
+  const [login] = await getDb()
+    .select({ id: accounts.id })
+    .from(accounts)
+    .where(
+      and(eq(accounts.userId, userId), eq(accounts.providerId, "credential")),
+    );
+  return login !== undefined;
+}
+
 export async function getPreferences(userId: string) {
   const [row] = await getDb()
     .select()
@@ -50,7 +64,7 @@ export async function getPreferences(userId: string) {
     row ?? {
       locale: "en",
       currency: "EUR",
-      timeZone: "Europe/Bucharest",
+      timeZone: (await visitorTimeZone()) ?? "Europe/Bucharest",
       units: "metric",
       verifiedOnlyRequests: false,
       minStayWeeks: 1,
@@ -116,6 +130,21 @@ async function homeVerification(
   return { status: "none", listingId: rows[0]?.id ?? null };
 }
 
+export async function hasVerifiedId(userId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ id: identityVerifications.id })
+    .from(identityVerifications)
+    .where(
+      and(
+        eq(identityVerifications.userId, userId),
+        eq(identityVerifications.kind, "identity"),
+        eq(identityVerifications.status, "verified"),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
 export async function getVerification(userId: string) {
   const db = getDb();
   const [[user], rows, home] = await Promise.all([
@@ -164,47 +193,6 @@ const ALERTS = new Set<(typeof securityEvents.$inferSelect)["type"]>([
   "two_factor_disabled",
 ]);
 
-type SecurityTexts = Awaited<ReturnType<typeof getTranslations<"security">>>;
-
-/** "Chrome on macOS" from a browser's user agent. */
-function deviceName(
-  userAgent: string | null,
-  t: SecurityTexts,
-): { name: string; phone: boolean } {
-  const ua = userAgent ?? "";
-  const phone = /iPhone|iPad|Android|Mobile/i.test(ua);
-  // Seeded events hold the finished name already.
-  if (ua && !ua.includes("/")) return { name: ua, phone };
-  const browser = /Edg\//.test(ua)
-    ? "Edge"
-    : /OPR\//.test(ua)
-      ? "Opera"
-      : /Firefox\/|FxiOS\//.test(ua)
-        ? "Firefox"
-        : /Chrome\/|CriOS\//.test(ua)
-          ? "Chrome"
-          : /Safari\//.test(ua)
-            ? "Safari"
-            : t("unknownBrowser");
-  const system = /iPhone/.test(ua)
-    ? "iPhone"
-    : /iPad/.test(ua)
-      ? "iPad"
-      : /Android/.test(ua)
-        ? "Android"
-        : /Mac OS X/.test(ua)
-          ? "macOS"
-          : /Windows/.test(ua)
-            ? "Windows"
-            : /Linux/.test(ua)
-              ? "Linux"
-              : null;
-  return {
-    name: system ? t("deviceOn", { browser, system }) : browser,
-    phone,
-  };
-}
-
 export async function getSecurity(userId: string, currentToken: string | null) {
   const db = getDb();
   const t = await getTranslations("security");
@@ -224,9 +212,14 @@ export async function getSecurity(userId: string, currentToken: string | null) {
       .from(accounts)
       .where(eq(accounts.userId, userId)),
     db
-      .select({ id: passkeys.id })
+      .select({
+        id: passkeys.id,
+        name: passkeys.name,
+        createdAt: passkeys.createdAt,
+      })
       .from(passkeys)
-      .where(eq(passkeys.userId, userId)),
+      .where(eq(passkeys.userId, userId))
+      .orderBy(passkeys.createdAt),
     db
       .select()
       .from(securityEvents)
@@ -239,7 +232,7 @@ export async function getSecurity(userId: string, currentToken: string | null) {
     twoFactor: user?.twoFactorEnabled ?? false,
     hasPassword: logins.some((login) => login.provider === "credential"),
     providers: new Set(logins.map((login) => login.provider)),
-    passkeys: keys.length,
+    passkeys: keys,
     // Session tokens stay on the server: whoever has one is signed in.
     sessions: open
       .map((session) => ({

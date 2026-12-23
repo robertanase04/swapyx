@@ -29,6 +29,7 @@ import {
 } from "./messaging";
 import { enqueue, type OutboxTopic } from "./outbox";
 import { captureHold, getBalance, holdPoints, releaseHold } from "./points";
+import { requireVerifiedGuest, shortestStay } from "./swap-rules";
 import { inTransaction, PG, pgCode, pgConstraint, type Tx } from "./tx";
 
 /**
@@ -263,16 +264,21 @@ export async function requestExchange(
     if (listing.ownerId === input.requesterId) {
       throw new DomainError("INVALID", "You can't request your own home.");
     }
-    if (nights < listing.minNights || nights > listing.maxNights) {
+    const minNights = await shortestStay(tx, listing);
+    if (nights < minNights || nights > listing.maxNights) {
       throw new DomainError(
         "INVALID",
-        `This home takes stays of ${listing.minNights} to ${listing.maxNights} nights.`,
+        `This home takes stays of ${minNights} to ${listing.maxNights} nights.`,
       );
     }
 
     if (await isBlocked(tx, input.requesterId, listing.ownerId)) {
       throw new DomainError("BLOCKED", "You can't send this member a request.");
     }
+    await requireVerifiedGuest(tx, {
+      hostId: listing.ownerId,
+      guestId: input.requesterId,
+    });
 
     let pointsTotal = 0;
     let pointsFee = 0;
@@ -940,10 +946,15 @@ export async function proposeDates(
         .where(eq(listings.id, stay.listingId));
       if (!home) throw new Error("The home of an exchange is missing.");
       homePoints.push(home.pointsPerNight);
-      if (stay.nights < home.minNights || stay.nights > home.maxNights) {
+      // Owners may offer their own home for less than they usually accept.
+      const minNights =
+        home.ownerId === input.memberId
+          ? home.minNights
+          : await shortestStay(tx, home);
+      if (stay.nights < minNights || stay.nights > home.maxNights) {
         throw new DomainError(
           "INVALID",
-          `The home in ${home.city} takes stays of ${home.minNights} to ${home.maxNights} nights.`,
+          `The home in ${home.city} takes stays of ${minNights} to ${home.maxNights} nights.`,
         );
       }
       // As with a request: the real guarantee comes at acceptance.

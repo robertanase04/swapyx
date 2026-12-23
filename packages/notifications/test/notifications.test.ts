@@ -30,8 +30,11 @@ import {
   emailSuppressions,
   exchanges,
   homeChecks,
+  listings,
   subscriptions,
+  userBlocks,
   userPreferences,
+  userProfiles,
   users,
 } from "@swapyx/db";
 import { locales } from "@swapyx/i18n";
@@ -49,6 +52,7 @@ import {
   scheduledJobs,
   sendExpiryReminders,
   sendMembershipReminders,
+  sendNewMatches,
   sendPointsAlarm,
   sendReviewReminders,
   sendTemplate,
@@ -867,6 +871,7 @@ describe("scheduled e-mails", () => {
       "reviewReminders",
       "expiryReminders",
       "membershipReminders",
+      "newMatches",
       "pointsAlarm",
       "pruned",
     ]);
@@ -885,6 +890,100 @@ describe("scheduled e-mails", () => {
       last: async () => 2,
     });
     expect(result).toEqual({ report: { first: 1, last: 2 }, broken: ["bad"] });
+  });
+});
+
+describe("new matches", () => {
+  const hours = (count: number) => new Date(Date.now() - count * 3_600_000);
+
+  /** A member who wants to go somewhere, with a home of their own or not. */
+  async function member(
+    name: string,
+    wants: string[],
+    home?: { city: string; publishedAt: Date },
+  ) {
+    const user = await createUser(name);
+    await db
+      .update(userProfiles)
+      .set({ wantsToVisit: wants })
+      .where(eq(userProfiles.userId, user.id));
+    if (!home) return { ...user, homeId: "" };
+    const listing = await createListing(user.id, { city: home.city });
+    await db
+      .update(listings)
+      .set({ publishedAt: home.publishedAt })
+      .where(eq(listings.id, listing.id));
+    return { ...user, homeId: listing.id };
+  }
+
+  it("tells a member about new homes in both directions, best first", async () => {
+    const old = hours(24 * 60);
+    const ana = await member("Ana", ["Zürich"], {
+      city: "Mostar",
+      publishedAt: old,
+    });
+    const wanted = await member("Beat", [], {
+      city: "Zurich",
+      publishedAt: hours(1),
+    });
+    const both = await member("Carla", ["mostar"], {
+      city: "Zürich",
+      publishedAt: hours(5),
+    });
+    // Too old, and not about Ana at all.
+    await member("Dora", [], { city: "Zürich", publishedAt: old });
+    const other = await member("Egon", ["Oslo"], {
+      city: "Tartu",
+      publishedAt: hours(2),
+    });
+
+    await sendNewMatches(ctx);
+    const [mail, ...more] = to(ana.email);
+    expect(more).toEqual([]);
+    expect(mail!.subject).toBe("2 new homes for you, starting with Zürich");
+    const text = mail!.text!;
+    expect(text.indexOf(both.homeId)).toBeGreaterThan(0);
+    expect(text.indexOf(both.homeId)).toBeLessThan(text.indexOf(wanted.homeId));
+    expect(text).not.toContain(other.homeId);
+    expect(mail!.html).toContain(`/homes/${both.homeId}"`);
+    // Carla's home is new, Ana's isn't: there is nothing to tell Carla.
+    expect(to(both.email)).toEqual([]);
+  });
+
+  it("writes at most once a week, about homes it hasn't told of", async () => {
+    const ana = await member("Ana", ["Bergen"]);
+    await member("Bo", [], { city: "Bergen", publishedAt: hours(3) });
+    await sendNewMatches(ctx);
+    await member("Kim", [], { city: "Bergen", publishedAt: new Date() });
+    await sendNewMatches(ctx, new Date(Date.now() + 24 * 3_600_000));
+    expect(to(ana.email)).toHaveLength(1);
+
+    // The first e-mail was in fact eight days ago.
+    await db
+      .update(emailDeliveries)
+      .set({ createdAt: hours(1) })
+      .where(eq(emailDeliveries.userId, ana.id));
+    await sendNewMatches(ctx, new Date(Date.now() + 8 * 24 * 3_600_000));
+    expect(to(ana.email)).toHaveLength(2);
+    expect(to(ana.email)[1]!.text).toContain("Kim");
+    expect(to(ana.email)[1]!.text).not.toContain("Bo");
+  });
+
+  it("leaves out blocked members and those who turned it off", async () => {
+    const off = await member("Olga", ["Ghent"]);
+    const blocked = await member("Pia", ["Ghent"]);
+    const host = await member("Rik", [], {
+      city: "Ghent",
+      publishedAt: hours(1),
+    });
+    await setEmailEnabled(db, off.id, "matches", false);
+    await db
+      .insert(userBlocks)
+      .values({ blockerId: host.id, blockedId: blocked.id });
+    await sendNewMatches(ctx);
+    expect(to(off.email)).toEqual([]);
+    expect(to(blocked.email)).toEqual([]);
+    expect(to(host.email)).toEqual([]);
   });
 });
 

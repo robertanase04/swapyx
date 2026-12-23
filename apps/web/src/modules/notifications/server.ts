@@ -11,9 +11,10 @@ import {
   wordsIn,
   type MailContext,
 } from "@swapyx/notifications";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { randomUUID } from "node:crypto";
 import { siteUrl } from "@/lib/site-url";
+import { deviceName } from "@/modules/account/server";
 import { operator } from "@/modules/legal";
 import { keepInTestInbox, type TestMail } from "./test-inbox";
 
@@ -50,14 +51,24 @@ export function getMailContext(): MailContext {
   return globalForMail.swapyxMail;
 }
 
-/** For @swapyx/auth: sign-in codes, verification and reset links. */
+/** For @swapyx/auth: codes, links and what changed about signing in. */
 export async function sendAccountMail(mail: Mail): Promise<void> {
   await keepInTestInbox(mail);
   await sendTemplate(getMailContext(), {
     dedupeKey: `account:${randomUUID()}`,
     to: { email: mail.to, locale: await getLocale() },
     template: "account_email",
-    data: mail,
+    data:
+      mail.kind === "new_device"
+        ? {
+            kind: mail.kind,
+            link: mail.link,
+            device: deviceName(
+              mail.userAgent,
+              await getTranslations("security"),
+            ).name,
+          }
+        : mail,
   });
 }
 

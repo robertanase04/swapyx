@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Toggle } from "@/components/account/controls";
 import { CloseAccount, KeepAccount } from "@/components/account/close-account";
-import { AccountHeading, ComingSoon, Panel } from "@/components/account/ui";
+import { DownloadData } from "@/components/account/download-data";
+import { AccountHeading, Panel } from "@/components/account/ui";
 import { datesIn } from "@/lib/dates";
 import { saveSwitch } from "@/modules/account";
 import { getPreferences, getWallet } from "@/modules/account/server";
@@ -56,8 +57,9 @@ export default async function PrivacyPage() {
         ))}
       </Panel>
 
-      <Panel className="mt-6" title={t("download")} action={<ComingSoon />}>
+      <Panel className="mt-6" title={t("download")}>
         <p className="text-sm text-muted-foreground">{t("downloadHint")}</p>
+        <DownloadData />
       </Panel>
 
       <Panel

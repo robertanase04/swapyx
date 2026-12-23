@@ -2,6 +2,7 @@ import "server-only";
 
 import { DomainError, isDomainError } from "@swapyx/core";
 import { createAuth, type Auth } from "@swapyx/auth";
+import { updateCustomerEmail } from "@swapyx/billing";
 import { getDb } from "@swapyx/db";
 import { nextCookies } from "better-auth/next-js";
 import { refresh } from "next/cache";
@@ -13,6 +14,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { signUpIsOpen } from "@/lib/email-mode";
 import { getKnown } from "@/lib/known-server";
 import { siteUrl } from "@/lib/site-url";
+import { getStripe } from "@/lib/stripe";
 import { turnstileKeys } from "@/lib/turnstile";
 import type { Member } from "@/modules/account";
 import { loadMember } from "@/modules/account/server";
@@ -41,6 +43,16 @@ export function getAuth(): Auth {
     baseURL: siteUrl(),
     sendMail: sendAccountMail,
     afterResponse: (work) => after(work),
+    onEmailChanged: async (id, email) => {
+      const stripe = getStripe();
+      if (!stripe) return;
+      // The address has changed whether or not Stripe answers.
+      await updateCustomerEmail({ db: getDb(), stripe }, { id, email }).catch(
+        (error: unknown) => {
+          console.error("Could not update the address at Stripe", error);
+        },
+      );
+    },
     signUp: signUpIsOpen(),
     turnstileSecret: turnstileKeys()?.secretKey,
     social: {

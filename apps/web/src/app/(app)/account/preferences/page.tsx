@@ -2,7 +2,7 @@ import { localeNames, locales } from "@swapyx/i18n";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ChoiceRow, Toggle } from "@/components/account/controls";
-import { AccountHeading, Panel, Pill } from "@/components/account/ui";
+import { AccountHeading, Panel } from "@/components/account/ui";
 import { saveLocale } from "@/i18n/actions";
 import { preferenceOptions, saveChoice, saveSwitch } from "@/modules/account";
 import { getPreferences } from "@/modules/account/server";
@@ -47,13 +47,10 @@ export default async function PreferencesPage() {
         />
       </Panel>
 
-      <Panel
-        className="mt-6"
-        title={t("region")}
-        action={<Pill tone="neutral">{t("notUsedYet")}</Pill>}
-      >
+      <Panel className="mt-6" title={t("region")}>
         <ChoiceRow
           label={t("currency")}
+          note={t("notUsedYet")}
           hint={t("currencyHint")}
           value={preferences.currency}
           options={preferenceOptions.currency}
@@ -61,6 +58,7 @@ export default async function PreferencesPage() {
         />
         <ChoiceRow
           label={t("timeZone")}
+          hint={t("timeZoneHint")}
           value={preferences.timeZone}
           options={timeZones(preferences.timeZone)}
           action={saveChoice.bind(null, "timeZone")}
@@ -76,18 +74,18 @@ export default async function PreferencesPage() {
         />
       </Panel>
 
-      <Panel
-        className="mt-6"
-        title={t("rules")}
-        description={t("rulesHint")}
-        action={<Pill tone="neutral">{t("notUsedYet")}</Pill>}
-      >
+      <Panel className="mt-6" title={t("rules")} description={t("rulesHint")}>
         <ChoiceRow
           label={t("minStay")}
+          hint={t("minStayHint")}
           value={String(preferences.minStayWeeks)}
           options={preferenceOptions.minStayWeeks.map(({ value }) => ({
             value,
-            label: t("weeks", { count: Number(value) }),
+            // Homes may also take stays under a week; this leaves it to them.
+            label:
+              value === "1"
+                ? t("eachHome")
+                : t("weeks", { count: Number(value) }),
           }))}
           action={saveChoice.bind(null, "minStayWeeks")}
         />

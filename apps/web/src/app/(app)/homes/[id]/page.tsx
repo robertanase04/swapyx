@@ -31,6 +31,8 @@ import { PhotoGallery } from "@/components/app/photo-gallery";
 import { SaveButton } from "@/components/app/save-button";
 import { HomeCover } from "@/components/brand/home-cover";
 import { datesIn } from "@/lib/dates";
+import { formatArea } from "@/lib/units";
+import { hasVerifiedId } from "@/modules/account/server";
 import { getMember } from "@/modules/auth/server";
 import { getBilling, missingMembership } from "@/modules/billing/server";
 import { editorPath } from "@/modules/hosting";
@@ -55,6 +57,7 @@ export async function generateMetadata({
     title: listing
       ? `${listing.title || t("yourHome")} · ${listing.city} · Swapyx`
       : `${t("metaTitle")} · Swapyx`,
+    ...(listing?.inSearchEngines === false && { robots: { index: false } }),
   };
 }
 
@@ -109,7 +112,18 @@ export default async function HomePage({
         .join(", "),
     },
     { icon: Users, label: t("guests", { count: listing.guests }) },
-    ...(listing.sizeM2 ? [{ icon: Ruler, label: `${listing.sizeM2} m²` }] : []),
+    ...(listing.sizeM2
+      ? [
+          {
+            icon: Ruler,
+            label: formatArea(
+              listing.sizeM2,
+              member?.units ?? "metric",
+              format,
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -332,13 +346,19 @@ export default async function HomePage({
             <Section title={t("meet", { name: listing.host.name })}>
               <div className="flex flex-col gap-5 rounded-2xl bg-card p-5 shadow-card sm:flex-row sm:items-start">
                 <Avatar
+                  photo={listing.host.photo}
                   initials={listing.host.initials}
                   tone={listing.host.tone}
                   className="size-16 text-xl"
                 />
                 <div className="flex-1">
                   <p className="flex items-center gap-1.5 font-display text-xl font-semibold">
-                    {listing.host.name}
+                    <Link
+                      href={`/members/${listing.ownerId}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {listing.host.name}
+                    </Link>
                     {listing.host.verified && (
                       <BadgeCheck
                         className="size-5 text-primary"
@@ -466,7 +486,11 @@ export default async function HomePage({
                       className="rounded-2xl bg-card p-5 shadow-card"
                     >
                       <div className="flex items-center gap-3">
-                        <Avatar initials={review.initials} tone={review.tone} />
+                        <Avatar
+                          photo={review.photo}
+                          initials={review.initials}
+                          tone={review.tone}
+                        />
                         <div>
                           <p className="font-semibold">{review.author}</p>
                           <p className="text-sm text-muted-foreground">
@@ -542,6 +566,11 @@ export default async function HomePage({
                 chosen?.checkIn && chosen.checkOut
                   ? { checkIn: chosen.checkIn, checkOut: chosen.checkOut }
                   : null
+              }
+              needsVerifiedId={
+                listing.verifiedOnly === true &&
+                member !== null &&
+                !(await hasVerifiedId(member.id))
               }
               canBuyPoints={getBilling() !== null}
               needsMembership={

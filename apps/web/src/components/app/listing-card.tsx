@@ -12,12 +12,14 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { cn } from "cn";
 import { HomeCover } from "@/components/brand/home-cover";
+import { formatDistance } from "@/lib/units";
 import {
   countryName,
   coverFor,
   RATING,
   type ListingSummary,
 } from "@/modules/search";
+import { useRegion } from "./region";
 import { SaveButton } from "./save-button";
 import { WifiBadge } from "./wifi-badge";
 
@@ -35,12 +37,11 @@ export function ListingCard({
   const tExplore = useTranslations("explore");
   const format = useFormatter();
   const locale = useLocale();
-  const km = (distance: number) =>
-    format.number(distance, {
-      style: "unit",
-      unit: "kilometer",
-      maximumFractionDigits: 0,
-    });
+  const { units } = useRegion();
+  const away =
+    listing.distanceKm === null
+      ? null
+      : formatDistance(listing.distanceKm, units, format);
   const weeks = (nights: number) => Math.max(1, Math.round(nights / 7));
   const min = weeks(listing.minNights);
   const place = listing.neighborhood
@@ -73,11 +74,11 @@ export function ListingCard({
           label={t("homeIn", { city: listing.city })}
           className="absolute top-3 right-3 z-10"
         />
-        {listing.distanceKm !== null && (
+        {away && (
           <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink shadow-card">
-            {listing.distanceKm < 1
-              ? t("distanceUnder", { distance: km(1) })
-              : t("distance", { distance: km(listing.distanceKm) })}
+            {t(away.under ? "distanceUnder" : "distance", {
+              distance: away.text,
+            })}
           </span>
         )}
       </div>
