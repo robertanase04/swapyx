@@ -50,7 +50,7 @@ Poți avea un singur cont. El este personal: nu îl poți vinde, împrumuta sau 
 
 Trebuie să dai informații exacte, actuale și complete și să le ții la zi, inclusiv numele, adresa de e-mail și numărul de telefon.
 
-Păstrează secrete datele de autentificare. Îți recomandăm o cheie de acces (passkey) sau verificarea în doi pași. Răspunzi pentru ce se întâmplă în contul tău, cu excepția cazului în care dovedești că a fost folosit fără vina ta. Scrie-ne imediat la {safetyEmail} dacă bănuiești că altcineva a avut acces la el.
+Păstrează secrete datele de autentificare. Îți recomandăm o cheie de acces (passkey) sau autentificarea în doi pași. Răspunzi pentru ce se întâmplă în contul tău, cu excepția cazului în care dovedești că a fost folosit fără vina ta. Scrie-ne imediat la {safetyEmail} dacă bănuiești că altcineva a avut acces la el.
 
 Îți putem cere să te autentifici din nou, să îți confirmi identitatea sau să îți schimbi parola când vedem un risc pentru contul tău sau pentru alți Membri.
 

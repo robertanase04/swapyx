@@ -14,7 +14,7 @@ Pour toute question sur vos données, écrivez à {privacyEmail}. Nous n’avons
 
 | Catégorie | Exemples | D’où cela vient |
 | --- | --- | --- |
-| Compte | Nom, e-mail, mot de passe (conservé uniquement sous forme d’empreinte irréversible), clés d’accès (clés publiques uniquement), réglages de la validation en deux étapes | Vous, ou Google, Apple ou LinkedIn si vous vous connectez avec eux |
+| Compte | Nom, e-mail, mot de passe (conservé uniquement sous forme d’empreinte irréversible), clés d’accès (clés publiques uniquement), réglages de la connexion en deux étapes | Vous, ou Google, Apple ou LinkedIn si vous vous connectez avec eux |
 | Profil public | Nom affiché, photo, présentation, travail, langues, lieux que vous voulez visiter, badges de vérification, avis | Vous et d’autres Membres |
 | Informations privées | Nom légal, téléphone, date de naissance, adresse, contact d’urgence | Vous |
 | Logements | Description, photos, emplacement approximatif et exact, équipements, débit Wi-Fi, calendrier, règlement du logement | Vous |
@@ -174,7 +174,7 @@ Nous avons besoin de votre nom et de votre e-mail pour ouvrir un compte, et de v
 ## Comment nous les protégeons {#security}
 
 - Tout le trafic est chiffré (HTTPS) ; la base de données est chiffrée au repos.
-- Les mots de passe ne sont conservés que sous forme d’empreintes robustes et irréversibles ; nous proposons les clés d’accès et la validation en deux étapes, et limitons les tentatives de connexion répétées.
+- Les mots de passe ne sont conservés que sous forme d’empreintes robustes et irréversibles ; nous proposons les clés d’accès et la connexion en deux étapes, et limitons les tentatives de connexion répétées.
 - Les informations privées sont conservées à part des profils publics, et les coordonnées ne sont communiquées que pour les Échanges confirmés.
 - L’accès au sein de Swapyx est limité aux personnes qui en ont besoin, et il est journalisé.
 - Si une violation expose vos droits à un risque élevé, nous vous prévenons sans retard injustifié, et nous informons l’autorité de contrôle dans les 72 heures lorsque la loi l’exige.

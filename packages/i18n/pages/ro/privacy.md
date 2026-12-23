@@ -174,7 +174,7 @@ Avem nevoie de numele și e-mailul tău ca să deschidem un cont și de datele t
 ## Cum le protejăm {#security}
 
 - Tot traficul este criptat (HTTPS); baza de date este criptată în stocare.
-- Parolele sunt păstrate doar ca amprente criptografice puternice, ireversibile; permitem chei de acces și verificarea în doi pași și limităm încercările repetate de autentificare.
+- Parolele sunt păstrate doar ca amprente criptografice puternice, ireversibile; permitem chei de acces și autentificarea în doi pași și limităm încercările repetate de autentificare.
 - Detaliile private sunt păstrate separat de profilurile publice, iar datele de contact sunt dezvăluite doar pentru Schimburile confirmate.
 - Accesul în cadrul Swapyx este limitat la persoanele care au nevoie de el și este înregistrat.
 - Dacă o încălcare a securității îți pune drepturile în mare pericol, te anunțăm fără întârzieri nejustificate și notificăm autoritatea de supraveghere în 72 de ore, acolo unde legea o cere.

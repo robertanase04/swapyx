@@ -50,7 +50,7 @@ Vous pouvez avoir un seul compte. Il est personnel : vous ne pouvez ni le vendre
 
 Vous devez donner des informations exactes, actuelles et complètes et les tenir à jour, y compris votre nom, votre adresse e-mail et votre numéro de téléphone.
 
-Gardez vos identifiants secrets. Nous conseillons une clé d’accès ou la validation en deux étapes. Vous êtes responsable de ce qui se passe sur votre compte, sauf si vous montrez qu’il a été utilisé sans faute de votre part. Prévenez-nous immédiatement à {safetyEmail} si vous pensez que quelqu’un d’autre y a eu accès.
+Gardez vos identifiants secrets. Nous conseillons une clé d’accès ou la connexion en deux étapes. Vous êtes responsable de ce qui se passe sur votre compte, sauf si vous montrez qu’il a été utilisé sans faute de votre part. Prévenez-nous immédiatement à {safetyEmail} si vous pensez que quelqu’un d’autre y a eu accès.
 
 Nous pouvons vous demander de vous reconnecter, de confirmer votre identité ou de changer de mot de passe quand nous voyons un risque pour votre compte ou pour d’autres Membres.
 

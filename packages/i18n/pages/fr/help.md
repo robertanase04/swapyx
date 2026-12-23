@@ -142,7 +142,7 @@ Un logement propre, du linge de lit frais, l’espace de travail annoncé, des d
 
 ### Comment me connecter ?
 
-Avec votre e-mail et un mot de passe ou un code à usage unique, avec Google, Apple ou LinkedIn, ou avec une clé d’accès (Face ID, Touch ID, Windows Hello). Nous vous conseillons d’activer la validation en deux étapes.
+Avec votre e-mail et un mot de passe ou un code à usage unique, avec Google, Apple ou LinkedIn, ou avec une clé d’accès (Face ID, Touch ID, Windows Hello). Nous vous conseillons d’activer la connexion en deux étapes.
 
 ### Qui voit mes informations ?
 

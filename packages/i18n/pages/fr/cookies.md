@@ -12,7 +12,7 @@ Nous utilisons **uniquement des cookies strictement nécessaires** : sans eux, v
 | --- | --- | --- |
 | `swapyx.session_token` | Vous garde connecté. Contient un jeton aléatoire, pas votre mot de passe. | 30 jours, renouvelés tant que vous utilisez Swapyx |
 | `swapyx.dont_remember` | Placé quand vous vous connectez sans « se souvenir de moi », pour que la session se termine à la fermeture du navigateur. | Jusqu’à la fermeture du navigateur |
-| `swapyx.two_factor` | Retient, pendant quelques minutes, que vous avez saisi votre mot de passe et qu’il manque encore votre code de validation en deux étapes. | 10 minutes |
+| `swapyx.two_factor` | Retient, pendant quelques minutes, que vous avez saisi votre mot de passe et qu’il manque encore votre code de connexion en deux étapes. | 10 minutes |
 | `swapyx.state`, `swapyx.oauth_state` | Protège la connexion avec Google, Apple ou LinkedIn contre les requêtes falsifiées. | 10 minutes |
 | `swapyx.better-auth-passkey` | Contient le défi à usage unique pendant que vous utilisez une clé d’accès. | 5 minutes |
 | `swapyx.locale` | Retient la langue que vous avez choisie pour le site. | 1 an |

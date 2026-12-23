@@ -142,7 +142,7 @@ O casă curată, lenjerie proaspătă, spațiul de lucru pe care l-ai prezentat,
 
 ### Cum intru în cont?
 
-Cu e-mailul și o parolă sau un cod de unică folosință, cu Google, Apple sau LinkedIn ori cu o cheie de acces (Face ID, Touch ID, Windows Hello). Îți recomandăm să activezi verificarea în doi pași.
+Cu e-mailul și o parolă sau un cod de unică folosință, cu Google, Apple sau LinkedIn ori cu o cheie de acces (Face ID, Touch ID, Windows Hello). Îți recomandăm să activezi autentificarea în doi pași.
 
 ### Cine îmi vede informațiile?
 
