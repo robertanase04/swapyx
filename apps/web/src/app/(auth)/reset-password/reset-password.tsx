@@ -81,6 +81,7 @@ export function ResetPassword({ token }: { token: string | null }) {
       <form
         method="post"
         className="mt-8 space-y-5"
+        onChange={() => setError(null)}
         onSubmit={(event) => {
           event.preventDefault();
           void save(token, new FormData(event.currentTarget));

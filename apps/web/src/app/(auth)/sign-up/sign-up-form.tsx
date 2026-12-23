@@ -81,6 +81,7 @@ export function SignUpForm({
     <form
       method="post"
       className="mt-8 space-y-5"
+      onChange={() => setError(null)}
       onSubmit={(event) => {
         event.preventDefault();
         void signUp(new FormData(event.currentTarget));
