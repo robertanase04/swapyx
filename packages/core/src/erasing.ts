@@ -4,6 +4,7 @@ import {
   emailDeliveries,
   emailSuppressions,
   exchanges,
+  homeChecks,
   identityVerifications,
   legalAcceptances,
   listingPhotos,
@@ -269,6 +270,7 @@ async function emptyHomes(tx: Tx, userId: string): Promise<void> {
       amenities: [],
       houseRules: [],
       membershipPausedAt: null,
+      verifiedAt: null,
       version: sql`${listings.version} + 1`,
     })
     .where(eq(listings.ownerId, userId))
@@ -276,6 +278,8 @@ async function emptyHomes(tx: Tx, userId: string): Promise<void> {
   const ids = homes.map(({ id }) => id);
   if (ids.length === 0) return;
   await tx.delete(listingPhotos).where(inArray(listingPhotos.listingId, ids));
+  // Their photos go with them.
+  await tx.delete(homeChecks).where(inArray(homeChecks.listingId, ids));
   await tx
     .delete(calendarEntries)
     .where(

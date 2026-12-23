@@ -137,6 +137,7 @@ export async function getHomeDetail(
     languages: string[];
     wants_to_visit: string[];
     member_since: string;
+    verified_at: string | null;
     verified: boolean;
     swaps: number;
   }>(sql`
@@ -206,6 +207,7 @@ export async function getHomeDetail(
   return {
     id: row.id,
     ownerId: row.owner_id,
+    homeVerified: row.verified_at !== null,
     city: row.city,
     country: countryName(row.country_code, locale),
     neighborhood: row.neighborhood ?? "",

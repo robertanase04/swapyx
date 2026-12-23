@@ -111,6 +111,15 @@ const sections: LegalSection[] = [
             <td>You, and Stripe if you do the selfie check</td>
           </tr>
           <tr>
+            <td>Checks of homes</td>
+            <td>
+              If you ask us to verify your Home: two photos you take there, how
+              far your phone was from the place on the map (not where it was),
+              and our answer. See section 8
+            </td>
+            <td>You</td>
+          </tr>
+          <tr>
             <td>Tax reporting (hosts only, where required)</td>
             <td>
               Full name, date of birth, address, tax identification number,
@@ -185,6 +194,13 @@ const sections: LegalSection[] = [
               confirmation, detect fraud, spam and account takeover, rate-limit
               sign-in attempts, verify identity where offered or required
             </td>
+            <td>
+              Our and Members&apos; legitimate interest in a safe platform
+              (6(1)(f))
+            </td>
+          </tr>
+          <tr>
+            <td>Check that a Home is real, when its host asks us to</td>
             <td>
               Our and Members&apos; legitimate interest in a safe platform
               (6(1)(f))
@@ -304,6 +320,13 @@ const sections: LegalSection[] = [
           handle reports can read that conversation. For any report they see who
           sent it, who it is about and earlier reports about them. We never tell
           the reported Member who reported them, unless the law requires it.
+        </p>
+        <p>
+          The people who verify homes and identities see what that takes: the
+          photos of the check, the Listing with its address, and the name and
+          e-mail of the Member. Those who run Swapyx can also open a
+          Member&apos;s account details, homes, Points history and reports, to
+          help them or to keep the Platform safe.
         </p>
         <h3>Companies that work for us (processors)</h3>
         <p>
@@ -500,6 +523,45 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "home-check",
+    title: "Checking your home",
+    body: (
+      <>
+        <p>
+          You can ask us to verify a Home. It is optional. We give you a code,
+          you write it on paper and take two photos with it, one in a room and
+          one at the front door. A person at Swapyx compares them with your
+          Listing. No software decides.
+        </p>
+        <ul>
+          <li>
+            Only the people at Swapyx who verify homes see these photos. They
+            are never shown on your Listing. Please keep people and personal
+            papers out of them.
+          </li>
+          <li>
+            We remove the hidden details that cameras add to a photo, such as
+            the place and time.
+          </li>
+          <li>
+            You can let your phone share its location when you send the photos.
+            We work out how far it is from the place on the map, keep that
+            distance and do not store the location.
+          </li>
+          <li>
+            We delete the photos as soon as we answer, or when you take your
+            request back, move the Home or ask to close your account. We keep
+            the answer, its date and, if it is no, the reason.
+          </li>
+        </ul>
+        <p>
+          Members see only that the Home is verified. The legal basis is our and
+          Members&apos; legitimate interest in a safe platform (6(1)(f)).
+        </p>
+      </>
+    ),
+  },
+  {
     id: "retention",
     title: "How long we keep it",
     body: (
@@ -575,6 +637,14 @@ const sections: LegalSection[] = [
                 30 days after the check ends, plus up to 7 days for the
                 deletion. Sooner if you ask or delete your account
               </td>
+            </tr>
+            <tr>
+              <td>Photos for the check of a home</td>
+              <td>Until we answer, or you take your request back</td>
+            </tr>
+            <tr>
+              <td>Our answer to the check of a home, and the distance</td>
+              <td>As long as the Listing</td>
             </tr>
             <tr>
               <td>Sign-in attempt counters</td>

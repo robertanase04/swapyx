@@ -204,6 +204,14 @@ export default async function ReportPage({
               }
             >
               <p className="text-sm break-all">{member.email}</p>
+              {member.status !== "erased" && (
+                <Link
+                  href={`/admin/members/${member.id}`}
+                  className="text-sm font-medium underline underline-offset-2"
+                >
+                  Everything about them
+                </Link>
+              )}
               <p className="mt-1 text-sm text-muted-foreground">
                 Joined {dates.date(member.joinedAt)},{" "}
                 {member.verified ? "ID verified" : "ID not verified"}. Public

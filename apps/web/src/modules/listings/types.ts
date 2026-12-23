@@ -42,6 +42,8 @@ export type Listing = {
   id: string;
   /** The member whose home it is; absent in the sample data. */
   ownerId?: string;
+  /** We compared photos taken there with this listing. */
+  homeVerified?: boolean;
   city: string;
   country: string;
   neighborhood: string;

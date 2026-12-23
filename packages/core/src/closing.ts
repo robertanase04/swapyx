@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { toDateString } from "./dates";
 import { DomainError, isDomainError } from "./errors";
 import { cancelExchange, declineExchange, withdrawExchange } from "./exchanges";
+import { endOpenHomeChecks } from "./home-checks";
 import { enqueue } from "./outbox";
 import { inTransaction, type Executor } from "./tx";
 
@@ -80,6 +81,7 @@ export async function closeAccount(
       type: "deletion_requested",
       userAgent: input.userAgent,
     });
+    await endOpenHomeChecks(tx, { ownerId: input.userId });
     await enqueue(tx, "account.closing", { userId: input.userId });
   });
   await endSwapsOfClosingAccounts(db, input.userId, now);

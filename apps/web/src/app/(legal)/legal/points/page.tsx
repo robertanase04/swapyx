@@ -57,8 +57,9 @@ const sections: LegalSection[] = [
           <strong>Bonuses</strong>: for example with your first membership
           payment, or your first payment for a yearly plan. Those two are given
           once per member and once per card, and are taken back if the payment
-          is refunded. Each bonus&apos;s conditions are shown where it is
-          offered.
+          is refunded. Another is for the first home you have both verified and
+          published, once per member. Each bonus&apos;s conditions are shown
+          where it is offered.
         </li>
         <li>
           <strong>Buying</strong>: where offered, you can buy the points you are

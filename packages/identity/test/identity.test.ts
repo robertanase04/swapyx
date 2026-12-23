@@ -220,6 +220,12 @@ describe("video call", () => {
 
     const waiting = await waitingCalls(db);
     const check = (await currentCheck(db, userId))!;
+    // The team hears about it.
+    const { rows: told } = await db.execute(sql`
+      select 1 from outbox_events where topic = 'identity.call_requested'
+        and payload ->> 'checkId' = ${check.id}
+    `);
+    expect(told).toHaveLength(1);
     expect(waiting.map(({ id }) => id)).toContain(check.id);
     await decideCall(db, { checkId: check.id, passed: true });
     await requireVerified(db, userId);
