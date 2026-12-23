@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -16,12 +17,11 @@ const description =
   "Swap homes with people around the world. Stay for weeks or months, with a desk and Wi-Fi you can rely on. Join the waitlist.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  ),
+  metadataBase: new URL(siteUrl()),
   title,
   description,
   openGraph: { title, description, siteName: "Swapyx", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

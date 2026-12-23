@@ -2,26 +2,36 @@
 
 import {
   apiErrorSchema,
+  MAX_WISHLIST_CITIES,
   type StayLength,
   waitlistSignupSchema,
 } from "@swapyx/validation";
-import { type SubmitEvent, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type SubmitEvent,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { CITIES, localTime } from "./cities";
+import { CityWindow } from "./city-window";
+import { ShareSwapyx } from "./share";
+import { SwapSentence } from "./swap-sentence";
 
 const homeOptions = [
   { value: "yes", label: "Yes" },
   { value: "no", label: "Not right now" },
-];
+] as const;
 
 const stayOptions: { value: StayLength; label: string }[] = [
   { value: "under_2_weeks", label: "Under 2 weeks" },
@@ -32,12 +42,12 @@ const stayOptions: { value: StayLength; label: string }[] = [
 
 /** In page order, with the element to focus when the field has an error. */
 const focusTargets = {
-  name: "name",
-  email: "email",
+  cityWishlist: "otherCities",
+  stayLength: "stayLength-under_2_weeks",
   hasHome: "hasHome-yes",
   homeLocation: "homeLocation",
-  cityWishlist: "cityWishlist",
-  stayLength: "stayLength-under_2_weeks",
+  name: "name",
+  email: "email",
 } as const;
 
 type FieldName = keyof typeof focusTargets;
@@ -46,56 +56,99 @@ type FieldErrors = Partial<Record<string, string[]>>;
 const GENERIC_ERROR =
   "We couldn’t save your signup. Check your connection and try again.";
 
-function readForm(form: HTMLFormElement) {
-  const data = new FormData(form);
-  const text = (name: FieldName) => String(data.get(name) ?? "");
-  const hasHome = data.get("hasHome");
-
-  return {
-    name: text("name"),
-    email: text("email"),
-    hasHome: hasHome === null ? undefined : hasHome === "yes",
-    homeLocation: text("homeLocation"),
-    cityWishlist: text("cityWishlist")
-      .split(",")
-      .map((city) => city.trim())
-      .filter(Boolean),
-    stayLength: data.get("stayLength") ?? undefined,
-  };
+function subscribeToMinutes(onChange: () => void) {
+  const timer = setInterval(onChange, 5_000);
+  return () => clearInterval(timer);
 }
 
-export function WaitlistForm() {
-  const [hasHome, setHasHome] = useState("");
+/** Minutes since the epoch, or null while the page is still server HTML. */
+function useCurrentMinute() {
+  return useSyncExternalStore(
+    subscribeToMinutes,
+    () => Math.floor(Date.now() / 60_000),
+    () => null,
+  );
+}
+
+function mergeCities(picked: readonly string[], typed: string) {
+  const seen = new Set<string>();
+  return [...picked, ...typed.split(",").map((city) => city.trim())].filter(
+    (city) => {
+      const key = city.toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    },
+  );
+}
+
+export function WaitlistForm({ children }: { children: ReactNode }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const [otherCities, setOtherCities] = useState("");
+  const [stayLength, setStayLength] = useState<StayLength>();
+  const [hasHome, setHasHome] = useState<"yes" | "no">();
+  const [homeLocation, setHomeLocation] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "joined">("idle");
   const formRef = useRef<HTMLFormElement>(null);
   const joinedRef = useRef<HTMLHeadingElement>(null);
+  const minute = useCurrentMinute();
 
-  useEffect(() => {
+  const cities = mergeCities(picked, otherCities);
+  const isFull = cities.length >= MAX_WISHLIST_CITIES;
+  const isJoined = status === "joined";
+
+  /** Focuses the first problem, in page order. */
+  function showErrors(fields: FieldErrors) {
+    setErrors(fields);
     const first = (Object.keys(focusTargets) as FieldName[]).find(
-      (name) => errors[name]?.length,
+      (field) => fields[field]?.length,
     );
     if (first) {
       formRef.current
         ?.querySelector<HTMLElement>(`#${focusTargets[first]}`)
         ?.focus();
     }
-  }, [errors]);
+  }
 
   useEffect(() => {
-    if (status === "joined") joinedRef.current?.focus();
-  }, [status]);
+    if (isJoined) joinedRef.current?.focus();
+  }, [isJoined]);
+
+  /** Stores an answer and drops the error that asked for it. */
+  function answer<Value>(field: FieldName, set: (value: Value) => void) {
+    return (value: Value) => {
+      set(value);
+      if (errors[field]) setErrors({ ...errors, [field]: undefined });
+    };
+  }
+
+  function toggleCity(city: string) {
+    if (errors.cityWishlist) setErrors({ ...errors, cityWishlist: undefined });
+    setPicked((current) =>
+      current.includes(city)
+        ? current.filter((other) => other !== city)
+        : [...current, city],
+    );
+  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
 
-    const parsed = waitlistSignupSchema.safeParse(
-      readForm(event.currentTarget),
-    );
+    const parsed = waitlistSignupSchema.safeParse({
+      name,
+      email,
+      hasHome: hasHome && hasHome === "yes",
+      homeLocation,
+      cityWishlist: cities,
+      stayLength,
+    });
     if (!parsed.success) {
-      setErrors(z.flattenError(parsed.error).fieldErrors);
+      showErrors(z.flattenError(parsed.error).fieldErrors);
       return;
     }
 
@@ -113,7 +166,7 @@ export function WaitlistForm() {
       }
       const failure = apiErrorSchema.safeParse(await response.json());
       if (failure.success) {
-        setErrors(failure.data.error.fields ?? {});
+        showErrors(failure.data.error.fields ?? {});
         setFormError(failure.data.error.message);
       } else {
         setFormError(GENERIC_ERROR);
@@ -124,179 +177,284 @@ export function WaitlistForm() {
     setStatus("idle");
   }
 
-  if (status === "joined") {
-    return (
-      <div className="py-6">
-        <h3
-          ref={joinedRef}
-          tabIndex={-1}
-          className="text-3xl font-bold tracking-tight outline-none"
-        >
-          You’re on the list
-        </h3>
-        <p className="mt-3 leading-relaxed text-muted-foreground">
-          We’ll email you when the beta opens. Know someone with a home in one
-          of your cities? Send them this page.
-        </p>
-      </div>
-    );
-  }
-
-  const fieldError = (name: FieldName) =>
-    errors[name]?.length ? (
-      <FieldError id={`${name}-error`}>{errors[name][0]}</FieldError>
+  const fieldError = (field: FieldName) =>
+    errors[field]?.length ? (
+      <FieldError id={`${field}-error`}>{errors[field][0]}</FieldError>
     ) : null;
 
-  const errorProps = (name: FieldName, descriptionId?: string) => ({
-    "aria-invalid": errors[name]?.length ? true : undefined,
+  const errorProps = (field: FieldName, descriptionId?: string) => ({
+    "aria-invalid": errors[field]?.length ? true : undefined,
     "aria-describedby":
-      [errors[name]?.length && `${name}-error`, descriptionId]
+      [errors[field]?.length && `${field}-error`, descriptionId]
         .filter(Boolean)
         .join(" ") || undefined,
   });
 
+  const sentence = (
+    <SwapSentence
+      home={hasHome === "no" ? null : homeLocation}
+      cities={cities}
+      stay={stayOptions.find(({ value }) => value === stayLength)?.label}
+    />
+  );
+
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate>
-      <FieldGroup className="gap-6">
-        <Field>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
-          <Input
-            id="name"
-            name="name"
-            autoComplete="name"
-            className="h-11 md:text-base"
-            {...errorProps("name")}
-          />
-          {fieldError("name")}
-        </Field>
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className="grid items-start gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14"
+    >
+      <div>
+        {children}
+        <fieldset disabled={isJoined} className="mt-8">
+          <legend className="sr-only">Cities you’d like to stay in</legend>
+          <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-x-5 sm:gap-y-6">
+            {CITIES.map((city) => {
+              const isPicked = picked.includes(city.name);
+              const now =
+                minute === null
+                  ? null
+                  : localTime(new Date(minute * 60_000), city.timeZone);
+              return (
+                <label
+                  key={city.name}
+                  className="group relative cursor-pointer has-disabled:cursor-default"
+                >
+                  <input
+                    type="checkbox"
+                    className="peer sr-only"
+                    checked={isPicked}
+                    disabled={isFull && !isPicked}
+                    onChange={() => toggleCity(city.name)}
+                    aria-label={city.name}
+                  />
+                  <div className="rounded-lg outline-offset-4 outline-white transition-transform duration-200 group-hover:-translate-y-1 group-has-checked:-translate-y-1 group-has-focus-visible:outline-3 group-has-disabled:translate-y-0 motion-reduce:transition-none group-has-checked:[&_.city-window]:border-accent">
+                    <CityWindow city={city} phase={now?.phase ?? "day"} />
+                    {/* The sill */}
+                    <div className="-mx-1 h-1.5 rounded-sm bg-white transition-colors group-has-checked:bg-accent" />
+                  </div>
+                  {isPicked && (
+                    <span className="absolute -top-2 -right-1.5 grid size-7 place-items-center rounded-full bg-accent text-accent-foreground">
+                      <svg viewBox="0 0 16 16" aria-hidden className="size-4">
+                        <path
+                          d="M3.5 8.5l3 3 6-7"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  )}
+                  <p className="mt-2 leading-tight font-semibold">
+                    {city.name}
+                  </p>
+                  <p className="min-h-5 text-sm text-white/80 tabular-nums">
+                    {now?.label}
+                  </p>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      </div>
 
-        <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            className="h-11 md:text-base"
-            {...errorProps("email")}
-          />
-          {fieldError("email")}
-        </Field>
+      <div className="rounded-2xl bg-card p-5 text-card-foreground sm:p-8 lg:sticky lg:top-6">
+        {isJoined ? (
+          <>
+            <h3
+              ref={joinedRef}
+              tabIndex={-1}
+              className="text-3xl font-bold tracking-tight outline-none"
+            >
+              You’re on the list, {name.trim()}
+            </h3>
+            <div className="mt-5">{sentence}</div>
+            <p className="mt-5 leading-relaxed text-muted-foreground">
+              We’ll email you when Swapyx opens. Know someone with a home in one
+              of your cities? Send them this page, because a swap needs two.
+            </p>
+            <ShareSwapyx />
+          </>
+        ) : (
+          <>
+            {sentence}
+            <div className="mt-6 flex flex-col gap-6">
+              <Field>
+                <FieldLabel htmlFor="otherCities">
+                  Somewhere else in mind?
+                </FieldLabel>
+                <Input
+                  id="otherCities"
+                  value={otherCities}
+                  onChange={(event) =>
+                    answer("cityWishlist", setOtherCities)(event.target.value)
+                  }
+                  placeholder="Porto, Medellín"
+                  className="h-11 md:text-base"
+                  {...errorProps("cityWishlist", "otherCities-hint")}
+                />
+                <FieldDescription id="otherCities-hint">
+                  {isFull
+                    ? `That’s ${MAX_WISHLIST_CITIES} cities, the most you can add.`
+                    : "Any city works. Separate them with commas."}
+                </FieldDescription>
+                {fieldError("cityWishlist")}
+              </Field>
 
-        <Field>
-          <FieldLabel id="hasHome-label" asChild>
-            <span>Do you have a home you could offer?</span>
-          </FieldLabel>
-          <RadioGroup
-            name="hasHome"
-            value={hasHome}
-            onValueChange={setHasHome}
-            aria-labelledby="hasHome-label"
-            className="flex flex-wrap gap-x-8 gap-y-3"
-            {...errorProps("hasHome")}
-          >
-            {homeOptions.map(({ value, label }) => (
-              <RadioOption
-                key={value}
-                id={`hasHome-${value}`}
-                value={value}
-                label={label}
+              <ChoiceGroup
+                name="stayLength"
+                legend="How long do you usually stay?"
+                options={stayOptions}
+                value={stayLength}
+                onChange={answer("stayLength", setStayLength)}
+                className="grid-cols-2"
+                error={fieldError("stayLength")}
+                inputProps={errorProps("stayLength")}
               />
-            ))}
-          </RadioGroup>
-          {fieldError("hasHome")}
-        </Field>
 
-        {hasHome === "yes" && (
-          <Field>
-            <FieldLabel htmlFor="homeLocation">Where is it?</FieldLabel>
-            <Input
-              id="homeLocation"
-              name="homeLocation"
-              placeholder="Cluj-Napoca, Romania"
-              className="h-11 md:text-base"
-              {...errorProps("homeLocation", "homeLocation-hint")}
-            />
-            <FieldDescription id="homeLocation-hint">
-              City and country only, no street address.
-            </FieldDescription>
-            {fieldError("homeLocation")}
-          </Field>
+              <ChoiceGroup
+                name="hasHome"
+                legend="Do you have a home you could offer?"
+                options={homeOptions}
+                value={hasHome}
+                onChange={answer("hasHome", setHasHome)}
+                className="grid-cols-2"
+                error={fieldError("hasHome")}
+                inputProps={errorProps("hasHome")}
+              />
+
+              {hasHome === "yes" && (
+                <Field>
+                  <FieldLabel htmlFor="homeLocation">Where is it?</FieldLabel>
+                  <Input
+                    id="homeLocation"
+                    value={homeLocation}
+                    onChange={(event) =>
+                      answer(
+                        "homeLocation",
+                        setHomeLocation,
+                      )(event.target.value)
+                    }
+                    placeholder="Cluj-Napoca, Romania"
+                    className="h-11 md:text-base"
+                    {...errorProps("homeLocation", "homeLocation-hint")}
+                  />
+                  <FieldDescription id="homeLocation-hint">
+                    City and country only, no street address.
+                  </FieldDescription>
+                  {fieldError("homeLocation")}
+                </Field>
+              )}
+
+              <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+                <Field>
+                  <FieldLabel htmlFor="name">Name</FieldLabel>
+                  <Input
+                    id="name"
+                    value={name}
+                    onChange={(event) =>
+                      answer("name", setName)(event.target.value)
+                    }
+                    autoComplete="name"
+                    className="h-11 md:text-base"
+                    {...errorProps("name")}
+                  />
+                  {fieldError("name")}
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="email">Email</FieldLabel>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(event) =>
+                      answer("email", setEmail)(event.target.value)
+                    }
+                    autoComplete="email"
+                    className="h-11 md:text-base"
+                    {...errorProps("email")}
+                  />
+                  {fieldError("email")}
+                </Field>
+              </div>
+
+              <div>
+                {formError && (
+                  <FieldError className="mb-3">{formError}</FieldError>
+                )}
+                <Button
+                  type="submit"
+                  disabled={status === "sending"}
+                  className="h-12 w-full text-base"
+                >
+                  {status === "sending" ? "Joining…" : "Join the waitlist"}
+                </Button>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  We’ll use your answers to plan the launch and email you about
+                  Swapyx. Nothing else. To be removed, write to{" "}
+                  <a
+                    href="mailto:privacy@swapyx.com"
+                    className="font-medium text-primary underline-offset-2 hover:underline"
+                  >
+                    privacy@swapyx.com
+                  </a>
+                  .
+                </p>
+              </div>
+            </div>
+          </>
         )}
-
-        <Field>
-          <FieldLabel htmlFor="cityWishlist">
-            Which cities would you stay in?
-          </FieldLabel>
-          <Input
-            id="cityWishlist"
-            name="cityWishlist"
-            placeholder="Lisbon, Barcelona, Berlin"
-            className="h-11 md:text-base"
-            {...errorProps("cityWishlist", "cityWishlist-hint")}
-          />
-          <FieldDescription id="cityWishlist-hint">
-            Separate cities with commas.
-          </FieldDescription>
-          {fieldError("cityWishlist")}
-        </Field>
-
-        <Field>
-          <FieldLabel id="stayLength-label" asChild>
-            <span>How long do you usually stay?</span>
-          </FieldLabel>
-          <RadioGroup
-            name="stayLength"
-            aria-labelledby="stayLength-label"
-            className="grid-cols-2 gap-y-3"
-            {...errorProps("stayLength")}
-          >
-            {stayOptions.map(({ value, label }) => (
-              <RadioOption
-                key={value}
-                id={`stayLength-${value}`}
-                value={value}
-                label={label}
-              />
-            ))}
-          </RadioGroup>
-          {fieldError("stayLength")}
-        </Field>
-
-        <div>
-          {formError && <FieldError className="mb-3">{formError}</FieldError>}
-          <Button
-            type="submit"
-            disabled={status === "sending"}
-            className="h-12 w-full text-base"
-          >
-            {status === "sending" ? "Joining…" : "Join the waitlist"}
-          </Button>
-          <p className="mt-3 text-sm text-muted-foreground">
-            We’ll use your answers to plan the launch and email you about
-            Swapyx. Nothing else.
-          </p>
-        </div>
-      </FieldGroup>
+      </div>
     </form>
   );
 }
 
-function RadioOption({
-  id,
+function ChoiceGroup<Value extends string>({
+  name,
+  legend,
+  options,
   value,
-  label,
+  onChange,
+  className,
+  error,
+  inputProps,
 }: {
-  id: string;
-  value: string;
-  label: string;
+  name: string;
+  legend: string;
+  options: readonly { value: Value; label: string }[];
+  value: Value | undefined;
+  onChange: (value: Value) => void;
+  className: string;
+  error: ReactNode;
+  inputProps: { "aria-invalid"?: boolean; "aria-describedby"?: string };
 }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <RadioGroupItem id={id} value={value} />
-      <label htmlFor={id} className="cursor-pointer py-1">
-        {label}
-      </label>
-    </div>
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <div className={`grid gap-2 ${className}`}>
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-input px-3 py-2 text-center leading-tight transition-colors hover:bg-secondary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-aria-invalid:border-destructive"
+          >
+            <input
+              type="radio"
+              id={`${name}-${option.value}`}
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+              {...inputProps}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      {error && <div className="mt-2">{error}</div>}
+    </fieldset>
   );
 }
