@@ -1,6 +1,7 @@
 export {
   logTransport,
   memoryTransport,
+  resendTransport,
   transportFromEnv,
   type EmailMessage,
   type EmailTransport,
