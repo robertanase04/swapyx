@@ -1,8 +1,8 @@
 import type { Messages } from "@swapyx/i18n";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { cn } from "cn";
 import { LanguageSelect } from "@/components/app/language-select";
+import { SiteLink } from "@/i18n/site-link";
 import { operator } from "@/modules/legal";
 
 type Label = keyof Messages["footer"];
@@ -74,9 +74,9 @@ export function SiteFooter({
             <ul className="space-y-2 text-muted-foreground">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="hover:text-foreground">
+                  <SiteLink href={link.href} className="hover:text-foreground">
                     {text(link)}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
@@ -90,9 +90,12 @@ export function SiteFooter({
         )}
       >
         {t("about", { year: String(new Date().getFullYear()) })}{" "}
-        <Link href="/legal/notice" className="underline hover:text-foreground">
+        <SiteLink
+          href="/legal/notice"
+          className="underline hover:text-foreground"
+        >
           {t("whoRuns")}
-        </Link>
+        </SiteLink>
       </p>
     </footer>
   );

@@ -1,4 +1,4 @@
-/** Listed in modules/legal/cookies.ts, which the Cookie Policy prints. */
+/** Listed in the Cookie Policy: packages/i18n/pages/<language>/cookies.md. */
 export const LOCALE_COOKIE = "swapyx.locale";
 
 export const localeCookieOptions = {

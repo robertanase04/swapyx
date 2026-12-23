@@ -1196,6 +1196,219 @@
     "moderatedText": "有人举报了它，我们认定其违反了我们的规则或法律。原因已在发给你的邮件中说明。你仍可编辑，已约定的住宿照常进行。",
     "moderatedContact": "已修正，或认为我们有误？请写信至 <link>{email}</link>。"
   },
+  "site": {
+    "title": "Swapyx：交换住处，住遍各地",
+    "description": "与世界各地的人交换住处，住上几周或几个月，书桌和 Wi-Fi 都靠得住。加入候补名单。",
+    "imageAlt": "Swapyx：你想在哪里醒来？六扇手绘窗户，望向世界各地的城市。"
+  },
+  "landing": {
+    "join": "加入候补名单",
+    "title": "你家换他家，两边都能工作。",
+    "intro": "交换住处，想住哪里就住哪里，几周或几个月都行。到了那里，有真正的书桌和测过速的 Wi-Fi。",
+    "offer": "我们正在开发中。最早发布的 100 套房源可免费获得 6 个月会员。",
+    "wakeUp": "你想在哪里醒来？",
+    "windows": "挑选你的窗户。每一扇都是一票，决定我们先开放哪些城市，还会显示当地此刻的时间。",
+    "how": "换房将如何进行",
+    "steps": {
+      "list": {
+        "title": "发布你的房源",
+        "body": "添加照片、工作区、Wi-Fi 测速结果，以及你不在家的日期。"
+      },
+      "match": {
+        "title": "找到合适的",
+        "body": "按城市和灵活的日期搜索，例如“三月到五月之间任意四周”。"
+      },
+      "go": {
+        "title": "谈妥就出发",
+        "body": "聊一聊，定好日期并确认。双方都同意后，才会显示具体地址。"
+      }
+    },
+    "monday": "周一早上就能开工",
+    "mondayBody": "赶工期时，漂亮的沙发帮不上忙。每套房源都会展示书桌和椅子的照片、现场测得的 Wi-Fi 速度、时区，以及附近的共享办公空间。",
+    "noHome": "没有房子可换？也欢迎加入",
+    "noHomeBody": "不是每个人都有房子可以交换。我们正在筹备积分系统，这样住宿就不一定要直接换房。告诉我们你想去哪里，一起把它做好。",
+    "pickCities": "选择城市",
+    "scene": {
+      "lisbon": "里斯本",
+      "whose": "{owner} 的家，借给 {guest} 住六周",
+      "caption": "换房示例。双方都不用向对方付房租。"
+    },
+    "facts": {
+      "wifi": {
+        "term": "Wi-Fi（现场实测）",
+        "detail": "下载 240 Mbps，上传 95 Mbps"
+      },
+      "desk": {
+        "term": "书桌",
+        "detail": "140 厘米，靠窗"
+      },
+      "chair": {
+        "term": "椅子",
+        "detail": "可调节，带扶手"
+      },
+      "timeZone": {
+        "term": "时区",
+        "detail": "比克卢日-纳波卡晚 2 小时"
+      },
+      "coworking": {
+        "term": "最近的共享办公空间",
+        "detail": "步行 6 分钟"
+      },
+      "caption": "里斯本的房源示例。"
+    }
+  },
+  "waitlist": {
+    "cities": {
+      "lisbon": "里斯本",
+      "newYork": "纽约",
+      "tokyo": "东京",
+      "paris": "巴黎",
+      "capeTown": "开普敦",
+      "barcelona": "巴塞罗那",
+      "sydney": "悉尼",
+      "mexicoCity": "墨西哥城",
+      "berlin": "柏林",
+      "bangkok": "曼谷",
+      "athens": "雅典",
+      "rioDeJaneiro": "里约热内卢"
+    },
+    "citiesLabel": "你想住的城市",
+    "sentence": "用我在<home></home>的家，换<cities></cities>的一套，住<stay></stay>。",
+    "sentenceOpen": "用我的家，换<cities></cities>的一套，住<stay></stay>。",
+    "sentenceGuest": "去<cities></cities>，住<stay></stay>。",
+    "moreCities": "另外 {count, number} 个城市",
+    "notChosen": "尚未选择",
+    "otherCities": "还想去别的地方？",
+    "otherCitiesHint": "任何城市都可以，用逗号分隔。",
+    "full": "已有 {count, number} 个城市，达到上限。",
+    "stayLength": "你通常住多久？",
+    "stays": {
+      "under_2_weeks": "不到 2 周",
+      "2_to_4_weeks": "2–4 周",
+      "1_to_3_months": "1–3 个月",
+      "over_3_months": "3 个月以上"
+    },
+    "hasHome": "你有可以提供的房子吗？",
+    "yes": "有",
+    "no": "暂时没有",
+    "homeLocation": "在哪里？",
+    "homeLocationExample": "罗马尼亚，克卢日-纳波卡",
+    "homeLocationHint": "只写城市和国家，不用写街道地址。",
+    "name": "姓名",
+    "email": "邮箱",
+    "join": "加入候补名单",
+    "joining": "正在加入…",
+    "notSaved": "未能保存你的报名信息，请检查网络连接后重试。",
+    "consent": "我们会用你的回答来筹备上线，并给你发送有关 Swapyx 的邮件，不作他用。你可以随时退出名单。请参阅我们的<policy>隐私政策</policy>。",
+    "joined": "{name}，你已在名单上",
+    "joinedBody": "Swapyx 开放时，我们会给你发邮件。认识在你所选城市有房子的人吗？把这个页面发给他们，换房需要两个人。",
+    "share": "发给朋友",
+    "shareText": "交换住处，住上几周或几个月。",
+    "linkCopied": "链接已复制",
+    "copyLink": "复制此链接：{url}"
+  },
+  "help": {
+    "title": "帮助与常见问题",
+    "description": "关于在 Swapyx 换房的解答。",
+    "intro": "常见问题的解答。没找到你的问题？请写信至 <mail>{email}</mail>。",
+    "topics": "主题"
+  },
+  "legal": {
+    "title": "法律信息",
+    "description": "Swapyx 的条款、隐私、Cookie 和各项政策。",
+    "intro": "用通俗的语言写成的 Swapyx 规则。每份文件开头都有简短摘要。",
+    "home": "Swapyx 首页",
+    "help": "帮助",
+    "open": "打开 Swapyx",
+    "documents": {
+      "terms": {
+        "title": "服务条款",
+        "summary": "你与 Swapyx 之间，以及会员之间的协议。"
+      },
+      "privacy": {
+        "title": "隐私政策",
+        "summary": "我们收集什么、为什么收集、与谁共享，以及你的权利。"
+      },
+      "cookies": {
+        "title": "Cookie 政策",
+        "summary": "我们使用的 Cookie 以及如何控制它们。"
+      },
+      "community": {
+        "title": "社区准则",
+        "summary": "我们如何相待，以及如何对待彼此的家。"
+      },
+      "cancellations": {
+        "title": "取消政策",
+        "summary": "住宿前或住宿期间计划有变时会怎样。"
+      },
+      "points": {
+        "title": "积分条款",
+        "summary": "积分如何获得、使用、冻结，以及何时过期。"
+      },
+      "notice": {
+        "title": "法律声明",
+        "summary": "Swapyx 由谁运营，以及包括主管机关在内的各方如何联系我们。"
+      },
+      "report": {
+        "title": "举报内容或会员",
+        "summary": "告诉我们违法或违反我们规则的情况。"
+      }
+    },
+    "documentsLabel": "法律文件",
+    "onThisPage": "本页内容",
+    "inShort": "简而言之",
+    "since": "自{date}起",
+    "inEffect": "自{date}起生效 · 版本 {version}",
+    "print": "打印或另存为 PDF",
+    "draft": "草稿。上线前将由律师审阅本文。",
+    "draftOffice": "届时也会补上办公地址。",
+    "officeClause": "，营业地址为 {office}",
+    "officeMissing": "上线前在此补充",
+    "vatRegistered": "已在罗马尼亚登记增值税",
+    "vatNotRegistered": "未登记增值税"
+  },
+  "consent": {
+    "pageTitle": "接受条款",
+    "title": "开始之前",
+    "intro": "Swapyx 之所以可行，是因为会员彼此信任。请阅读并接受我们的条款，自{date}起生效。",
+    "terms": "我接受<terms>服务条款</terms>，包括社区准则、取消政策和积分条款，并已阅读<privacy>隐私政策</privacy>。我已年满 18 周岁。",
+    "clauses": "根据罗马尼亚《民法典》第 1203 条的要求，我明确接受条款中的以下内容：Swapyx 的责任限制（第 3、8、13、20 节）；暂停和关闭账户、取消换房、冻结或移除积分（第 9、16、17、22 节）；积分的过期与更正（第 9 节）；平台和条款的变更（第 19、23 节）；我对 Swapyx 的赔偿义务（第 21 节）；适用法律和管辖法院（第 24 节）。<read>阅读这些条款</read>。",
+    "agree": "同意并继续",
+    "saving": "正在保存…"
+  },
+  "report": {
+    "intro": "如果某个房源、资料、评价或消息违法或违反我们的<guidelines>社区准则</guidelines>，请告诉我们。无需账户。我们会审查每一条举报，告知你处理结果，并且绝不会告诉被举报的会员是谁举报的。",
+    "danger": "<strong>如果有人处于危险之中，请先拨打 112。</strong>住宿期间如遇紧急问题，也请写信至 <mail>{email}</mail>。",
+    "about": "你正在举报：<strong>{what}</strong>。",
+    "aboutHome": "{name}，“{title}”，{city}",
+    "aboutConversation": "{name} 以及你们的对话",
+    "somethingElse": "是别的问题？",
+    "category": "涉及什么问题？",
+    "categories": {
+      "scam_or_fraud": "诈骗、欺诈或索要钱财",
+      "fake_listing": "虚假或误导性的房源或资料",
+      "safety_risk": "安全风险",
+      "harassment_or_hate": "骚扰、威胁或仇恨",
+      "discrimination": "歧视",
+      "illegal_content": "其他违法内容",
+      "intellectual_property": "侵犯著作权或商标权",
+      "privacy_violation": "未经同意分享他人的个人数据",
+      "other_rules_breach": "以其他方式违反社区准则"
+    },
+    "link": "内容链接",
+    "linkHint": "房源、资料或评价的链接。如果是消息，请提供对话链接并说明是哪一条。",
+    "explanation": "有什么问题？",
+    "explanationHint": "请说明为什么它违法或违反我们的规则。如果涉及法律，请尽量指出是哪部法律。",
+    "name": "你的姓名",
+    "email": "你的邮箱",
+    "goodFaith": "我出于善意相信，本举报中的信息准确且完整。",
+    "send": "提交举报",
+    "sending": "正在提交…",
+    "failed": "出了点问题。",
+    "notSent": "未能提交你的举报。请检查网络连接，或发送邮件至 {email}。",
+    "received": "已收到举报",
+    "thanks": "谢谢。我们会审查，并通过邮件告知你处理结果。如果有人处于危险之中，请立即拨打 112。"
+  },
   "known": {
     "something_went_wrong_try_again": "出了点问题，请重试。",
     "something_went_wrong_try_again_in_a_moment": "出了点问题，请稍后重试。",
@@ -1372,7 +1585,35 @@
     "tick_both_boxes_to_continue": "请勾选两个方框后继续。",
     "the_terms_have_changed_reload_the_page": "条款已更新，请刷新页面。",
     "enter_a_number": "请输入数字。",
-    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "此房源因被举报已被我们隐藏，因此无法公开。如认为有误，请联系我们。"
+    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "此房源因被举报已被我们隐藏，因此无法公开。如认为有误，请联系我们。",
+    "choose_what_this_is_about": "请选择涉及什么问题。",
+    "paste_the_link_to_the_listing_profile_or_message": "请粘贴房源、资料或消息的链接。",
+    "that_link_is_too_long": "链接太长。",
+    "paste_a_full_link_starting_with_https": "请粘贴以 https:// 开头的完整链接。",
+    "tell_us_what_is_wrong": "请告诉我们有什么问题。",
+    "please_explain_in_at_least_n_characters": "请至少用 {n, number} 个字符说明。",
+    "keep_it_under_n_characters": "最多 {n, number} 个字符。",
+    "enter_your_name": "请输入你的姓名。",
+    "keep_your_name_under_n_characters": "姓名最多 {n, number} 个字符。",
+    "enter_your_email_address": "请输入你的邮箱地址。",
+    "enter_a_valid_email_address": "请输入有效的邮箱地址。",
+    "confirm_that_the_report_is_accurate_and_made_in_good_faith": "请确认举报内容准确且出于善意。",
+    "accept_the_terms_of_service_to_continue": "请接受服务条款以继续。",
+    "accept_the_clauses_listed_to_continue": "请接受所列条款以继续。",
+    "that_email_address_is_too_long": "邮箱地址太长。",
+    "enter_a_valid_email_address_like_ana_example_com": "请输入有效的邮箱地址，例如 ana@example.com。",
+    "keep_each_city_under_n_characters": "每个城市最多 {n, number} 个字符。",
+    "choose_whether_you_have_a_home_you_could_offer": "请选择你是否有可以提供的房子。",
+    "keep_the_location_under_n_characters": "地点最多 {n, number} 个字符。",
+    "add_at_least_one_city": "请至少添加一个城市。",
+    "add_up_to_n_cities": "最多添加 {n, number} 个城市。",
+    "choose_how_long_you_usually_stay": "请选择你通常住多久。",
+    "enter_the_city_and_country_of_your_home": "请输入你家所在的城市和国家。",
+    "too_many_attempts_wait_a_little_and_try_again": "尝试次数过多，请稍后再试。",
+    "some_answers_need_fixing": "有些回答需要修改。",
+    "we_couldnt_save_your_signup_try_again_in_a_moment": "未能保存你的报名信息，请稍后重试。",
+    "you_have_sent_several_reports_in_a_short_time_try_again_later": "你在短时间内提交了多条举报，请稍后再试。",
+    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "未能保存你的举报，请重试或通过邮件发给我们。"
   },
   "mapControls": {
     "toggleAttribution": "显示或隐藏地图来源",

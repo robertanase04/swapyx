@@ -1196,6 +1196,219 @@
     "moderatedText": "Cineva a raportat-o, iar noi am constatat că încalcă regulile noastre sau legea. Motivele sunt în e-mailul pe care ți l-am trimis. O poți modifica în continuare, iar sejururile stabilite rămân valabile.",
     "moderatedContact": "Ai corectat sau crezi că greșim? Scrie-ne la <link>{email}</link>."
   },
+  "site": {
+    "title": "Swapyx: schimb de case, trăiește oriunde",
+    "description": "Schimbă casa cu oameni din toată lumea. Stai săptămâni sau luni, cu un birou și un Wi-Fi pe care te poți baza. Înscrie-te pe lista de așteptare.",
+    "imageAlt": "Swapyx: unde ți-ar plăcea să te trezești? Șase ferestre ilustrate cu vedere spre orașe din toată lumea."
+  },
+  "landing": {
+    "join": "Înscrie-te pe listă",
+    "title": "Casa ta pentru casa lor. Lucrezi din ambele.",
+    "intro": "Fă schimb de case și trăiește oriunde, câteva săptămâni sau câteva luni. Te așteaptă un birou adevărat și un Wi-Fi deja testat.",
+    "offer": "Lucrăm la el acum. Primele 100 de case publicate primesc 6 luni de abonament gratuit.",
+    "wakeUp": "Unde ți-ar plăcea să te trezești?",
+    "windows": "Alege-ți ferestrele. Fiecare e un vot pentru orașele pe care le deschidem primele și îți arată cât e ceasul acolo chiar acum.",
+    "how": "Cum va funcționa un schimb",
+    "steps": {
+      "list": {
+        "title": "Îți publici casa",
+        "body": "Adaugi poze, biroul la care se lucrează, un test de viteză Wi-Fi și datele când vei fi plecat."
+      },
+      "match": {
+        "title": "Găsești potrivirea",
+        "body": "Cauți după oraș, cu date flexibile, de exemplu „patru săptămâni oricând între martie și mai”."
+      },
+      "go": {
+        "title": "Vă înțelegeți și pleci",
+        "body": "Vorbiți, stabiliți datele și confirmați. Adresele exacte se văd abia după ce ați spus amândoi da."
+      }
+    },
+    "monday": "Pregătită pentru luni dimineață",
+    "mondayBody": "O canapea frumoasă nu te ajută când ai un termen-limită. Fiecare anunț va arăta o poză cu biroul și scaunul, viteza Wi-Fi măsurată la fața locului, fusul orar și spațiile de coworking din apropiere.",
+    "noHome": "Nu ai o casă de oferit? Înscrie-te oricum",
+    "noHomeBody": "Nu toată lumea are o casă de dat la schimb. Pregătim un sistem de puncte, așa că un sejur nu va cere mereu un schimb direct. Spune-ne unde vrei să mergi și ne ajuți să-l construim.",
+    "pickCities": "Alege-ți orașele",
+    "scene": {
+      "lisbon": "Lisabona",
+      "whose": "Casa gazdei {owner}, șase săptămâni pentru {guest}",
+      "caption": "Un exemplu de schimb. Niciunul nu îi plătește chirie celuilalt."
+    },
+    "facts": {
+      "wifi": {
+        "term": "Wi-Fi, măsurat acolo",
+        "detail": "240 Mbps descărcare, 95 încărcare"
+      },
+      "desk": {
+        "term": "Birou",
+        "detail": "140 cm, lângă fereastră"
+      },
+      "chair": {
+        "term": "Scaun",
+        "detail": "Reglabil, cu brațe"
+      },
+      "timeZone": {
+        "term": "Fus orar",
+        "detail": "Cu 2 ore în urma orașului Cluj-Napoca"
+      },
+      "coworking": {
+        "term": "Cel mai apropiat coworking",
+        "detail": "6 minute pe jos"
+      },
+      "caption": "Un exemplu de anunț din Lisabona."
+    }
+  },
+  "waitlist": {
+    "cities": {
+      "lisbon": "Lisabona",
+      "newYork": "New York",
+      "tokyo": "Tokyo",
+      "paris": "Paris",
+      "capeTown": "Cape Town",
+      "barcelona": "Barcelona",
+      "sydney": "Sydney",
+      "mexicoCity": "Ciudad de México",
+      "berlin": "Berlin",
+      "bangkok": "Bangkok",
+      "athens": "Atena",
+      "rioDeJaneiro": "Rio de Janeiro"
+    },
+    "citiesLabel": "Orașe în care ți-ar plăcea să stai",
+    "sentence": "Casa mea din <home></home> pentru una în <cities></cities>, timp de <stay></stay>.",
+    "sentenceOpen": "Casa mea pentru una în <cities></cities>, timp de <stay></stay>.",
+    "sentenceGuest": "Un sejur în <cities></cities>, timp de <stay></stay>.",
+    "moreCities": "încă {count, number}",
+    "notChosen": "încă nealese",
+    "otherCities": "Te gândești la alt loc?",
+    "otherCitiesHint": "Merge orice oraș. Separă-le prin virgule.",
+    "full": "Ai ajuns la {count, number} orașe, cât se poate adăuga.",
+    "stayLength": "Cât stai de obicei?",
+    "stays": {
+      "under_2_weeks": "Sub 2 săptămâni",
+      "2_to_4_weeks": "2–4 săptămâni",
+      "1_to_3_months": "1–3 luni",
+      "over_3_months": "Peste 3 luni"
+    },
+    "hasHome": "Ai o casă pe care ai putea să o oferi?",
+    "yes": "Da",
+    "no": "Nu acum",
+    "homeLocation": "Unde este?",
+    "homeLocationExample": "Cluj-Napoca, România",
+    "homeLocationHint": "Doar orașul și țara, fără stradă.",
+    "name": "Nume",
+    "email": "E-mail",
+    "join": "Înscrie-te pe lista de așteptare",
+    "joining": "Te înscriem…",
+    "notSaved": "Nu am putut salva înscrierea. Verifică-ți conexiunea și încearcă din nou.",
+    "consent": "Folosim răspunsurile ca să pregătim lansarea și să îți scriem despre Swapyx. Nimic altceva. Poți ieși de pe listă oricând. Vezi <policy>Politica de confidențialitate</policy>.",
+    "joined": "Ești pe listă, {name}",
+    "joinedBody": "Îți scriem când se deschide Swapyx. Știi pe cineva care are o casă într-unul dintre orașele tale? Trimite-i pagina, pentru că un schimb se face în doi.",
+    "share": "Trimite unui prieten",
+    "shareText": "Schimbă casa pentru câteva săptămâni sau câteva luni.",
+    "linkCopied": "Link copiat",
+    "copyLink": "Copiază linkul: {url}"
+  },
+  "help": {
+    "title": "Ajutor și întrebări frecvente",
+    "description": "Răspunsuri despre schimbul de case pe Swapyx.",
+    "intro": "Răspunsuri la întrebări frecvente. Nu o găsești pe a ta? Scrie-ne la <mail>{email}</mail>.",
+    "topics": "Subiecte"
+  },
+  "legal": {
+    "title": "Legal",
+    "description": "Termenii, confidențialitatea, cookie-urile și regulile Swapyx.",
+    "intro": "Regulile Swapyx, pe înțelesul tuturor. Fiecare document începe cu un scurt rezumat.",
+    "home": "Pagina principală Swapyx",
+    "help": "Ajutor",
+    "open": "Deschide Swapyx",
+    "documents": {
+      "terms": {
+        "title": "Termeni și condiții",
+        "summary": "Acordul dintre tine și Swapyx și dintre membri."
+      },
+      "privacy": {
+        "title": "Politica de confidențialitate",
+        "summary": "Ce date colectăm, de ce, cui le transmitem și ce drepturi ai."
+      },
+      "cookies": {
+        "title": "Politica de cookie-uri",
+        "summary": "Ce cookie-uri folosim și cum le poți controla."
+      },
+      "community": {
+        "title": "Regulile comunității",
+        "summary": "Cum ne purtăm unii cu alții și cu casele celorlalți."
+      },
+      "cancellations": {
+        "title": "Politica de anulare",
+        "summary": "Ce se întâmplă când planurile se schimbă înainte de un sejur sau în timpul lui."
+      },
+      "points": {
+        "title": "Condițiile punctelor",
+        "summary": "Cum se câștigă, se cheltuie și se rezervă punctele și când expiră."
+      },
+      "notice": {
+        "title": "Informații legale",
+        "summary": "Cine administrează Swapyx și cum ne contactezi, inclusiv ca autoritate."
+      },
+      "report": {
+        "title": "Raportează un conținut sau un membru",
+        "summary": "Spune-ne despre ceva ilegal sau care ne încalcă regulile."
+      }
+    },
+    "documentsLabel": "Documente legale",
+    "onThisPage": "Pe această pagină",
+    "inShort": "Pe scurt",
+    "since": "Din {date}",
+    "inEffect": "În vigoare din {date} · Versiunea {version}",
+    "print": "Tipărește sau salvează ca PDF",
+    "draft": "Proiect. Un avocat verifică acest text înainte de lansare.",
+    "draftOffice": "Până atunci adăugăm și adresa sediului.",
+    "officeClause": ", cu sediul profesional în {office}",
+    "officeMissing": "Îl adăugăm aici înainte de lansare",
+    "vatRegistered": "Înregistrat în scopuri de TVA în România",
+    "vatNotRegistered": "Neînregistrat în scopuri de TVA"
+  },
+  "consent": {
+    "pageTitle": "Acceptă termenii",
+    "title": "Înainte să începi",
+    "intro": "Swapyx funcționează pentru că membrii au încredere unii în alții. Te rugăm să citești și să accepți termenii noștri, în vigoare din {date}.",
+    "terms": "Accept <terms>Termenii și condițiile</terms>, inclusiv Regulile comunității, Politica de anulare și Condițiile punctelor, și am citit <privacy>Politica de confidențialitate</privacy>. Am cel puțin 18 ani.",
+    "clauses": "Accept în mod expres aceste clauze din Termeni, așa cum cere articolul 1203 din Codul civil: limitele răspunderii Swapyx (secțiunile 3, 8, 13, 20); suspendarea și închiderea conturilor, anularea schimburilor, blocarea sau retragerea punctelor (9, 16, 17, 22); expirarea și corectarea punctelor (9); modificarea Platformei și a Termenilor (19, 23); obligația mea de a despăgubi Swapyx (21); legea aplicabilă și instanțele competente (24). <read>Citește-le</read>.",
+    "agree": "Accept și continuă",
+    "saving": "Se salvează…"
+  },
+  "report": {
+    "intro": "Spune-ne despre un anunț, un profil, o recenzie sau un mesaj ilegal sau care încalcă <guidelines>Regulile comunității</guidelines>. Nu ai nevoie de cont. Verificăm fiecare raportare, îți spunem ce am hotărât și nu îi spunem niciodată membrului cine l-a raportat.",
+    "danger": "<strong>Dacă cineva este în pericol, sună mai întâi la 112.</strong> Pentru o problemă urgentă în timpul unui sejur, scrie și la <mail>{email}</mail>.",
+    "about": "Raportezi: <strong>{what}</strong>.",
+    "aboutHome": "{name}, „{title}”, {city}",
+    "aboutConversation": "{name} și conversația voastră",
+    "somethingElse": "Altceva?",
+    "category": "Despre ce este vorba?",
+    "categories": {
+      "scam_or_fraud": "Înșelătorie, fraudă sau cerere de bani",
+      "fake_listing": "Anunț sau profil fals ori înșelător",
+      "safety_risk": "Risc pentru siguranță",
+      "harassment_or_hate": "Hărțuire, amenințări sau ură",
+      "discrimination": "Discriminare",
+      "illegal_content": "Alt conținut ilegal",
+      "intellectual_property": "Încălcarea drepturilor de autor sau a unei mărci",
+      "privacy_violation": "Datele personale ale cuiva, publicate fără acord",
+      "other_rules_breach": "Altă încălcare a Regulilor comunității"
+    },
+    "link": "Linkul către conținut",
+    "linkHint": "Anunțul, profilul sau recenzia. Pentru un mesaj, pune linkul conversației și spune care mesaj este.",
+    "explanation": "Ce este în neregulă?",
+    "explanationHint": "Explică de ce este ilegal sau încalcă regulile noastre. Dacă e vorba de lege, spune care, dacă poți.",
+    "name": "Numele tău",
+    "email": "E-mailul tău",
+    "goodFaith": "Cred, cu bună-credință, că informațiile din această raportare sunt exacte și complete.",
+    "send": "Trimite raportarea",
+    "sending": "Se trimite…",
+    "failed": "Ceva nu a mers.",
+    "notSent": "Nu am putut trimite raportarea. Verifică-ți conexiunea sau trimite-o prin e-mail la {email}.",
+    "received": "Am primit raportarea",
+    "thanks": "Îți mulțumim. O verificăm și îți scriem pe e-mail ce am hotărât. Dacă cineva este în pericol, sună acum la 112."
+  },
   "known": {
     "something_went_wrong_try_again": "Ceva nu a mers. Încearcă din nou.",
     "something_went_wrong_try_again_in_a_moment": "Ceva nu a mers. Încearcă din nou peste puțin timp.",
@@ -1372,7 +1585,35 @@
     "tick_both_boxes_to_continue": "Bifează ambele casete ca să continui.",
     "the_terms_have_changed_reload_the_page": "Termenii s-au schimbat. Reîncarcă pagina.",
     "enter_a_number": "Scrie un număr.",
-    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "Am ascuns casa în urma unei sesizări, așa că nu poate fi publică. Scrie-ne dacă crezi că e o greșeală."
+    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "Am ascuns casa în urma unei sesizări, așa că nu poate fi publică. Scrie-ne dacă crezi că e o greșeală.",
+    "choose_what_this_is_about": "Alege despre ce este vorba.",
+    "paste_the_link_to_the_listing_profile_or_message": "Lipește linkul către anunț, profil sau mesaj.",
+    "that_link_is_too_long": "Linkul este prea lung.",
+    "paste_a_full_link_starting_with_https": "Lipește linkul complet, care începe cu https://.",
+    "tell_us_what_is_wrong": "Spune-ne ce este în neregulă.",
+    "please_explain_in_at_least_n_characters": "Explică în cel puțin {n, number} caractere.",
+    "keep_it_under_n_characters": "Folosește cel mult {n, number} caractere.",
+    "enter_your_name": "Scrie-ți numele.",
+    "keep_your_name_under_n_characters": "Numele poate avea cel mult {n, number} caractere.",
+    "enter_your_email_address": "Scrie-ți adresa de e-mail.",
+    "enter_a_valid_email_address": "Scrie o adresă de e-mail validă.",
+    "confirm_that_the_report_is_accurate_and_made_in_good_faith": "Confirmă că raportarea este exactă și făcută cu bună-credință.",
+    "accept_the_terms_of_service_to_continue": "Acceptă Termenii și condițiile ca să continui.",
+    "accept_the_clauses_listed_to_continue": "Acceptă clauzele enumerate ca să continui.",
+    "that_email_address_is_too_long": "Adresa de e-mail este prea lungă.",
+    "enter_a_valid_email_address_like_ana_example_com": "Scrie o adresă de e-mail validă, de exemplu ana@example.com.",
+    "keep_each_city_under_n_characters": "Numele fiecărui oraș poate avea cel mult {n, number} caractere.",
+    "choose_whether_you_have_a_home_you_could_offer": "Alege dacă ai o casă pe care ai putea să o oferi.",
+    "keep_the_location_under_n_characters": "Locul poate avea cel mult {n, number} caractere.",
+    "add_at_least_one_city": "Adaugă cel puțin un oraș.",
+    "add_up_to_n_cities": "Poți adăuga cel mult {n, number} orașe.",
+    "choose_how_long_you_usually_stay": "Alege cât stai de obicei.",
+    "enter_the_city_and_country_of_your_home": "Scrie orașul și țara în care este casa ta.",
+    "too_many_attempts_wait_a_little_and_try_again": "Prea multe încercări. Așteaptă puțin și încearcă din nou.",
+    "some_answers_need_fixing": "Unele răspunsuri trebuie corectate.",
+    "we_couldnt_save_your_signup_try_again_in_a_moment": "Nu am putut salva înscrierea. Încearcă din nou în câteva clipe.",
+    "you_have_sent_several_reports_in_a_short_time_try_again_later": "Ai trimis mai multe raportări într-un timp scurt. Încearcă din nou mai târziu.",
+    "we_couldnt_save_your_report_try_again_or_e_mail_it_to_us": "Nu am putut salva raportarea. Încearcă din nou sau trimite-ne-o prin e-mail."
   },
   "mapControls": {
     "toggleAttribution": "Arată sau ascunde sursele hărții",

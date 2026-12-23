@@ -1,19 +1,25 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { localizedPath } from "@/i18n/public-pages";
+import { useUrlLocale } from "@/i18n/site-link";
 
 /** The phone's own share sheet where there is one, otherwise copies the link. */
 export function ShareSwapyx() {
+  const t = useTranslations("waitlist");
+  const urlLocale = useUrlLocale();
   const [message, setMessage] = useState("");
 
   async function share() {
-    const url = window.location.origin;
+    const { origin } = window.location;
+    const url = urlLocale ? origin + localizedPath(urlLocale, "/") : origin;
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({
           title: "Swapyx",
-          text: "Swap homes for a few weeks or a few months.",
+          text: t("shareText"),
           url,
         });
         return;
@@ -24,16 +30,16 @@ export function ShareSwapyx() {
     }
     try {
       await navigator.clipboard.writeText(url);
-      setMessage("Link copied");
+      setMessage(t("linkCopied"));
     } catch {
-      setMessage(`Copy this link: ${url}`);
+      setMessage(t("copyLink", { url }));
     }
   }
 
   return (
     <div className="mt-6 flex flex-wrap items-center gap-4">
       <Button type="button" onClick={share} className="h-12 px-6 text-base">
-        Send to a friend
+        {t("share")}
       </Button>
       <p role="status" className="text-sm text-muted-foreground">
         {message}

@@ -6,6 +6,8 @@ import type { ContentReport } from "@swapyx/validation";
 import { siteUrl } from "@/lib/site-url";
 import { currentTermsVersion } from "./documents";
 
+export { getPage } from "./pages";
+
 /** `host` is the one the form was sent to: previews have several. */
 export function saveReport(
   report: ContentReport & { reporterId?: string | null; ip?: string | null },

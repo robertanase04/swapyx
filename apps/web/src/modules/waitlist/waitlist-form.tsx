@@ -6,7 +6,7 @@ import {
   type StayLength,
   waitlistSignupSchema,
 } from "@swapyx/validation";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   type ReactNode,
   type SubmitEvent,
@@ -24,21 +24,20 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SiteLink } from "@/i18n/site-link";
+import { useKnown } from "@/lib/known";
 import { CITIES, localTime } from "./cities";
 import { CityWindow } from "./city-window";
 import { ShareSwapyx } from "./share";
 import { SwapSentence } from "./swap-sentence";
 
-const homeOptions = [
-  { value: "yes", label: "Yes" },
-  { value: "no", label: "Not right now" },
-] as const;
+const homeOptions = ["yes", "no"] as const;
 
-const stayOptions: { value: StayLength; label: string }[] = [
-  { value: "under_2_weeks", label: "Under 2 weeks" },
-  { value: "2_to_4_weeks", label: "2–4 weeks" },
-  { value: "1_to_3_months", label: "1–3 months" },
-  { value: "over_3_months", label: "Over 3 months" },
+const stayOptions: StayLength[] = [
+  "under_2_weeks",
+  "2_to_4_weeks",
+  "1_to_3_months",
+  "over_3_months",
 ];
 
 /** In page order, with the element to focus when the field has an error. */
@@ -53,9 +52,6 @@ const focusTargets = {
 
 type FieldName = keyof typeof focusTargets;
 type FieldErrors = Partial<Record<string, string[]>>;
-
-const GENERIC_ERROR =
-  "We couldn’t save your signup. Check your connection and try again.";
 
 function subscribeToMinutes(onChange: () => void) {
   const timer = setInterval(onChange, 5_000);
@@ -84,6 +80,8 @@ function mergeCities(picked: readonly string[], typed: string) {
 }
 
 export function WaitlistForm({ children }: { children: ReactNode }) {
+  const t = useTranslations("waitlist");
+  const known = useKnown();
   const [picked, setPicked] = useState<string[]>([]);
   const [otherCities, setOtherCities] = useState("");
   const [stayLength, setStayLength] = useState<StayLength>();
@@ -168,19 +166,19 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
       const failure = apiErrorSchema.safeParse(await response.json());
       if (failure.success) {
         showErrors(failure.data.error.fields ?? {});
-        setFormError(failure.data.error.message);
+        setFormError(known(failure.data.error.message));
       } else {
-        setFormError(GENERIC_ERROR);
+        setFormError(t("notSaved"));
       }
     } catch {
-      setFormError(GENERIC_ERROR);
+      setFormError(t("notSaved"));
     }
     setStatus("idle");
   }
 
   const fieldError = (field: FieldName) =>
     errors[field]?.length ? (
-      <FieldError id={`${field}-error`}>{errors[field][0]}</FieldError>
+      <FieldError id={`${field}-error`}>{known(errors[field][0]!)}</FieldError>
     ) : null;
 
   const errorProps = (field: FieldName, descriptionId?: string) => ({
@@ -194,8 +192,13 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
   const sentence = (
     <SwapSentence
       home={hasHome === "no" ? null : homeLocation}
-      cities={cities}
-      stay={stayOptions.find(({ value }) => value === stayLength)?.label}
+      cities={mergeCities(
+        CITIES.filter(({ name }) => picked.includes(name)).map(({ id }) =>
+          t(`cities.${id}`),
+        ),
+        otherCities,
+      )}
+      stay={stayLength && t(`stays.${stayLength}`)}
     />
   );
 
@@ -209,7 +212,7 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
       <div>
         {children}
         <fieldset disabled={isJoined} className="mt-8">
-          <legend className="sr-only">Cities you’d like to stay in</legend>
+          <legend className="sr-only">{t("citiesLabel")}</legend>
           <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-x-5 sm:gap-y-6">
             {CITIES.map((city) => {
               const isPicked = picked.includes(city.name);
@@ -228,7 +231,7 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
                     checked={isPicked}
                     disabled={isFull && !isPicked}
                     onChange={() => toggleCity(city.name)}
-                    aria-label={city.name}
+                    aria-label={t(`cities.${city.id}`)}
                   />
                   <div className="rounded-lg outline-offset-4 outline-white transition-transform duration-200 group-hover:-translate-y-1 group-has-checked:-translate-y-1 group-has-focus-visible:outline-3 group-has-disabled:translate-y-0 motion-reduce:transition-none group-has-checked:[&_.city-window]:border-accent">
                     <CityWindow city={city} phase={now?.phase ?? "day"} />
@@ -250,7 +253,7 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
                     </span>
                   )}
                   <p className="mt-2 leading-tight font-semibold">
-                    {city.name}
+                    {t(`cities.${city.id}`)}
                   </p>
                   <p className="min-h-5 text-sm text-white/80 tabular-nums">
                     {now?.label}
@@ -270,12 +273,11 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
               tabIndex={-1}
               className="text-3xl font-bold tracking-tight outline-none"
             >
-              You’re on the list, {name.trim()}
+              {t("joined", { name: name.trim() })}
             </h3>
             <div className="mt-5">{sentence}</div>
             <p className="mt-5 leading-relaxed text-muted-foreground">
-              We’ll email you when Swapyx opens. Know someone with a home in one
-              of your cities? Send them this page, because a swap needs two.
+              {t("joinedBody")}
             </p>
             <ShareSwapyx />
           </>
@@ -285,7 +287,7 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
             <div className="mt-6 flex flex-col gap-6">
               <Field>
                 <FieldLabel htmlFor="otherCities">
-                  Somewhere else in mind?
+                  {t("otherCities")}
                 </FieldLabel>
                 <Input
                   id="otherCities"
@@ -299,16 +301,19 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
                 />
                 <FieldDescription id="otherCities-hint">
                   {isFull
-                    ? `That’s ${MAX_WISHLIST_CITIES} cities, the most you can add.`
-                    : "Any city works. Separate them with commas."}
+                    ? t("full", { count: MAX_WISHLIST_CITIES })
+                    : t("otherCitiesHint")}
                 </FieldDescription>
                 {fieldError("cityWishlist")}
               </Field>
 
               <ChoiceGroup
                 name="stayLength"
-                legend="How long do you usually stay?"
-                options={stayOptions}
+                legend={t("stayLength")}
+                options={stayOptions.map((value) => ({
+                  value,
+                  label: t(`stays.${value}`),
+                }))}
                 value={stayLength}
                 onChange={answer("stayLength", setStayLength)}
                 className="grid-cols-2"
@@ -318,8 +323,11 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
 
               <ChoiceGroup
                 name="hasHome"
-                legend="Do you have a home you could offer?"
-                options={homeOptions}
+                legend={t("hasHome")}
+                options={homeOptions.map((value) => ({
+                  value,
+                  label: t(value),
+                }))}
                 value={hasHome}
                 onChange={answer("hasHome", setHasHome)}
                 className="grid-cols-2"
@@ -329,7 +337,9 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
 
               {hasHome === "yes" && (
                 <Field>
-                  <FieldLabel htmlFor="homeLocation">Where is it?</FieldLabel>
+                  <FieldLabel htmlFor="homeLocation">
+                    {t("homeLocation")}
+                  </FieldLabel>
                   <Input
                     id="homeLocation"
                     value={homeLocation}
@@ -339,12 +349,12 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
                         setHomeLocation,
                       )(event.target.value)
                     }
-                    placeholder="Cluj-Napoca, Romania"
+                    placeholder={t("homeLocationExample")}
                     className="h-11 md:text-base"
                     {...errorProps("homeLocation", "homeLocation-hint")}
                   />
                   <FieldDescription id="homeLocation-hint">
-                    City and country only, no street address.
+                    {t("homeLocationHint")}
                   </FieldDescription>
                   {fieldError("homeLocation")}
                 </Field>
@@ -352,7 +362,7 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
 
               <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
                 <Field>
-                  <FieldLabel htmlFor="name">Name</FieldLabel>
+                  <FieldLabel htmlFor="name">{t("name")}</FieldLabel>
                   <Input
                     id="name"
                     value={name}
@@ -366,7 +376,7 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
                   {fieldError("name")}
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
+                  <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
                   <Input
                     id="email"
                     type="email"
@@ -391,19 +401,19 @@ export function WaitlistForm({ children }: { children: ReactNode }) {
                   disabled={status === "sending"}
                   className="h-12 w-full text-base"
                 >
-                  {status === "sending" ? "Joining…" : "Join the waitlist"}
+                  {status === "sending" ? t("joining") : t("join")}
                 </Button>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  We’ll use your answers to plan the launch and email you about
-                  Swapyx. Nothing else. You can leave the list at any time. See
-                  our{" "}
-                  <Link
-                    href="/legal/privacy"
-                    className="font-medium text-primary underline-offset-2 hover:underline"
-                  >
-                    Privacy Policy
-                  </Link>
-                  .
+                  {t.rich("consent", {
+                    policy: (chunks) => (
+                      <SiteLink
+                        href="/legal/privacy"
+                        className="font-medium text-primary underline-offset-2 hover:underline"
+                      >
+                        {chunks}
+                      </SiteLink>
+                    ),
+                  })}
                 </p>
               </div>
             </div>

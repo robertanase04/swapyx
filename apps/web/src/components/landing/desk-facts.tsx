@@ -1,28 +1,27 @@
-const facts = [
-  { term: "Wi-Fi, measured there", detail: "240 Mbps down, 95 up" },
-  { term: "Desk", detail: "140 cm, by the window" },
-  { term: "Chair", detail: "Adjustable, with armrests" },
-  { term: "Time zone", detail: "2 hours behind Cluj-Napoca" },
-  { term: "Nearest coworking", detail: "6 minutes on foot" },
-];
+import { useTranslations } from "next-intl";
+
+const facts = ["wifi", "desk", "chair", "timeZone", "coworking"] as const;
 
 /** What a listing will say about working there, with made-up values. */
 export function DeskFacts() {
+  const t = useTranslations("landing.facts");
   return (
     <figure>
       <dl className="divide-y rounded-2xl bg-card px-5 sm:px-7">
-        {facts.map(({ term, detail }) => (
+        {facts.map((fact) => (
           <div
-            key={term}
+            key={fact}
             className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 py-4"
           >
-            <dt className="text-muted-foreground">{term}</dt>
-            <dd className="font-display text-lg font-semibold">{detail}</dd>
+            <dt className="text-muted-foreground">{t(`${fact}.term`)}</dt>
+            <dd className="font-display text-lg font-semibold">
+              {t(`${fact}.detail`)}
+            </dd>
           </div>
         ))}
       </dl>
       <figcaption className="mt-4 text-sm text-muted-foreground">
-        An example listing in Lisbon.
+        {t("caption")}
       </figcaption>
     </figure>
   );

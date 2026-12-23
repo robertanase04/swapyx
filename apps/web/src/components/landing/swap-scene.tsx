@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { CSSProperties, ReactNode } from "react";
 
 function Laptop({ screen }: { screen: string }) {
@@ -97,6 +98,7 @@ function HomeCard({
   className: string;
   style: CSSProperties;
 }) {
+  const t = useTranslations("landing.scene");
   return (
     <div
       className={`trade-places overflow-hidden rounded-2xl bg-card shadow-[0_18px_40px_-20px_rgb(19_28_58/0.35)] ${className}`}
@@ -108,7 +110,7 @@ function HomeCard({
           {city}
         </p>
         <p className="mt-1 text-sm leading-snug text-muted-foreground">
-          {owner}’s home, {guest}’s for six weeks
+          {t("whose", { owner, guest })}
         </p>
       </div>
     </div>
@@ -116,6 +118,7 @@ function HomeCard({
 }
 
 export function SwapScene() {
+  const t = useTranslations("landing.scene");
   return (
     <figure>
       <div className="grid grid-cols-2 gap-3 sm:gap-5">
@@ -134,7 +137,7 @@ export function SwapScene() {
           <ClujWindow />
         </HomeCard>
         <HomeCard
-          city="Lisbon"
+          city={t("lisbon")}
           owner="João"
           guest="Ana"
           className="mt-8"
@@ -149,7 +152,7 @@ export function SwapScene() {
         </HomeCard>
       </div>
       <figcaption className="mt-4 text-sm text-muted-foreground">
-        An example swap. Neither of them pays rent to the other.
+        {t("caption")}
       </figcaption>
     </figure>
   );
