@@ -59,7 +59,28 @@
     "notMember": "Noch kein Mitglied?",
     "createAccount": "Konto erstellen",
     "suspended": "Dieses Konto ist gesperrt. Schreib uns, wenn du das für einen Fehler hältst.",
-    "wrong": "E-Mail und Passwort passen nicht zusammen."
+    "wrong": "E-Mail und Passwort passen nicht zusammen.",
+    "forgot": "Passwort vergessen?",
+    "passwordChanged": "Dein Passwort ist geändert. Melde dich mit dem neuen an."
+  },
+  "resetPassword": {
+    "metaTitle": "Passwort vergessen",
+    "title": "Passwort vergessen?",
+    "intro": "Gib die E-Mail-Adresse deines Kontos ein und wir schicken dir einen Link, um ein neues zu wählen.",
+    "submit": "Link senden",
+    "sending": "Wird gesendet…",
+    "backToSignIn": "Zurück zur Anmeldung",
+    "sentTitle": "Sieh in dein Postfach",
+    "sentBody": "Wenn <address></address> ein Swapyx-Konto hat, ist ein Link für ein neues Passwort unterwegs. Er gilt eine Stunde.",
+    "nothingYet": "Nach ein paar Minuten nichts da? Sieh im Spam-Ordner nach oder <again>fordere ihn noch einmal an</again>.",
+    "chooseTitle": "Wähle ein neues Passwort",
+    "chooseIntro": "Du wirst auf allen Geräten abgemeldet und kannst dich dann mit dem neuen Passwort anmelden.",
+    "newPassword": "Neues Passwort",
+    "save": "Neues Passwort speichern",
+    "saving": "Wird gespeichert…",
+    "failedTitle": "Dieser Link funktioniert nicht mehr",
+    "failedBody": "Jeder Link funktioniert einmal, eine Stunde lang. Fordere einen neuen an.",
+    "sendNew": "Neuen Link anfordern"
   },
   "signUp": {
     "metaTitle": "Konto erstellen",
