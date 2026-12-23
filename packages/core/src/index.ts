@@ -7,6 +7,7 @@ export * from "./points";
 export * from "./bonuses";
 export * from "./bookings";
 export * from "./membership";
+export * from "./closing";
 export * from "./calendar";
 export * from "./exchanges";
 export {

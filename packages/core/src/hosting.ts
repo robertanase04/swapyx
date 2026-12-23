@@ -143,6 +143,10 @@ export async function createHome(
   });
 }
 
+/** Hidden homes come back by themselves, so they have to stay complete. */
+const isOrWillBePublic = (home: OwnHome) =>
+  home.status === "published" || home.membershipPausedAt !== null;
+
 type SectionUpdate = {
   [S in HomeSection]: { section: S; values: HomeSectionValues[S] };
 }[HomeSection];
@@ -222,7 +226,7 @@ export async function updateHome(
       );
     }
     const changes = columnsFor(home, input, input.timeZone);
-    if (home.status === "published") {
+    if (isOrWillBePublic(home)) {
       const before = new Set(missingDetails(home).map((item) => item.id));
       const broken = missingDetails({ ...home, ...changes }).find(
         (item) => !before.has(item.id),
@@ -230,7 +234,9 @@ export async function updateHome(
       if (broken) {
         throw new DomainError(
           "INVALID",
-          `${broken.message} Your home is public, so this can't be empty.`,
+          home.status === "published"
+            ? `${broken.message} Your home is public, so this can't be empty.`
+            : `${broken.message} Your home becomes public again with your membership, so this can't be empty.`,
         );
       }
     }
@@ -366,6 +372,7 @@ export async function publishHome(
       .update(listings)
       .set({
         status: "published",
+        membershipPausedAt: null,
         publishedAt: home.publishedAt ?? input.now ?? new Date(),
         version: home.version + 1,
       })
@@ -417,7 +424,11 @@ export async function removeHome(
     if (rows[0]?.used) {
       await tx
         .update(listings)
-        .set({ status: "archived", version: home.version + 1 })
+        .set({
+          status: "archived",
+          membershipPausedAt: null,
+          version: home.version + 1,
+        })
         .where(eq(listings.id, home.id));
       return { archived: true, files: [] };
     }
@@ -537,7 +548,7 @@ export async function removePhoto(
     const photos = await listPhotos(tx, home.id);
     const photo = photos.find((item) => item.id === input.photoId);
     if (!photo) return [];
-    if (home.status === "published" && photos.length === PHOTOS_MIN) {
+    if (isOrWillBePublic(home) && photos.length === PHOTOS_MIN) {
       throw new DomainError(
         "INVALID",
         `A public home keeps at least ${PHOTOS_MIN} photos. Add a new one, then remove this.`,

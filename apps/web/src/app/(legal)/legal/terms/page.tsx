@@ -382,7 +382,10 @@ const sections: LegalSection[] = [
           need a subscription, whose trial is enough, and confirming an Exchange
           needs one that has been paid for. We may give free months, for example
           to the first Homes published; they end by themselves and nothing is
-          charged after them.
+          charged after them. Where a subscription is needed and yours, or your
+          free months, end, your public Homes are hidden until you have one
+          again; confirmed Exchanges go ahead. We remind you by e-mail before
+          that day.
         </p>
         <p>
           You pay on a page run by Stripe, our payment provider, under its own
@@ -406,8 +409,9 @@ const sections: LegalSection[] = [
           takes effect at the end of the trial or of the period already paid,
           and you keep access until then. If a renewal payment fails, we tell
           you and try again; if it still fails, the subscription ends and you go
-          back to the free plan. When your account is closed, the subscription
-          ends too.
+          back to the free plan. When you ask to close your account, the
+          subscription stops renewing at once, and it ends with the account if
+          it has not ended before.
         </p>
         <p>
           We may change subscription prices for the next period with at least 30

@@ -1,6 +1,7 @@
 import {
   REVIEW_WINDOW_DAYS,
   bonusesLeft,
+  endingMemberships,
   type OutboxEvent,
   type OutboxTopic,
 } from "@swapyx/core";
@@ -482,6 +483,50 @@ export async function handleEvent(
       return;
     }
 
+    case "membership.homes_hidden": {
+      const userId = String(payload.userId);
+      // They may have paid, or started to close their account, since.
+      const { rows } = await ctx.db.execute<{ homes: number }>(sql`
+        select count(*)::int as homes
+        from listings l join users u on u.id = l.owner_id
+        where l.owner_id = ${userId}::uuid and u.status = 'active'
+          and l.membership_paused_at is not null
+      `);
+      const homes = rows[0]?.homes ?? 0;
+      if (homes === 0) return;
+      await sendToUser(ctx, userId, {
+        dedupeKey: key("membership_ended", userId),
+        template: "membership_ended",
+        data: (user) => ({ recipientName: user.name, homes }),
+      });
+      return;
+    }
+
+    case "account.closing": {
+      const userId = String(payload.userId);
+      const { rows } = await ctx.db.execute<{
+        closes_on: string;
+        member: boolean;
+      }>(sql`
+        select to_char(u.delete_after at time zone 'UTC', 'YYYY-MM-DD') as closes_on,
+               coalesce(s.plan = 'pro' and s.status <> 'canceled', false) as member
+        from users u left join subscriptions s on s.user_id = u.id
+        where u.id = ${userId}::uuid and u.status = 'pending_deletion'
+      `);
+      const closing = rows[0];
+      if (!closing) return;
+      await sendToUser(ctx, userId, {
+        dedupeKey: key("account_closing", userId),
+        template: "account_closing",
+        data: (user) => ({
+          recipientName: user.name,
+          closesOn: closing.closes_on,
+          hasMembership: closing.member,
+        }),
+      });
+      return;
+    }
+
     default:
       return;
   }
@@ -695,6 +740,55 @@ export async function sendExpiryReminders(
       }),
     });
     if (result.status === "sent") sent++;
+  }
+  return sent;
+}
+
+/** How many days before a membership ends its member hears about it. */
+const MEMBERSHIP_REMINDER_DAYS = [14, 3];
+
+/**
+ * Two e-mails before a membership ends that won't renew by itself: the free
+ * months of the first homes, or a plan the member cancelled. Stripe sends
+ * the ones about a payment to come.
+ */
+export async function sendMembershipReminders(
+  ctx: MailContext,
+  now: Date = new Date(),
+): Promise<number> {
+  const inDays = (days: number) => new Date(now.getTime() + days * DAY_MS);
+  const ending = await endingMemberships(
+    ctx.db,
+    inDays(Math.max(...MEMBERSHIP_REMINDER_DAYS)),
+    now,
+  );
+  let sent = 0;
+  const failed: unknown[] = [];
+  for (const { userId, endsAt, free, publicHomes } of ending) {
+    // Only the nearest one, for a plan cancelled in its last days.
+    const days = Math.min(
+      ...MEMBERSHIP_REMINDER_DAYS.filter((d) => endsAt <= inDays(d)),
+    );
+    const endsOn = endsAt.toISOString().slice(0, 10);
+    try {
+      const result = await sendToUser(ctx, userId, {
+        dedupeKey: `membership-ending:${userId}:${endsOn}:${days}d`,
+        template: "membership_ending",
+        data: (user) => ({
+          recipientName: user.name,
+          endsOn,
+          free,
+          homes: publicHomes,
+        }),
+      });
+      if (result.status === "sent") sent++;
+    } catch (error) {
+      // One address that fails must not keep the others from hearing.
+      failed.push(error);
+    }
+  }
+  if (failed.length > 0) {
+    throw new AggregateError(failed, "Some reminders were not sent");
   }
   return sent;
 }

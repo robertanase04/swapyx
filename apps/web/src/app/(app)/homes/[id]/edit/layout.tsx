@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Pill, actionClass } from "@/components/account/ui";
 import { EditorSidebar } from "@/components/hosting/editor-nav";
-import { HOME_STATUS_LABELS } from "@/components/hosting/home-panel";
+import { homeStatusLabel } from "@/components/hosting/home-panel";
 import { getEditor } from "@/modules/hosting/server";
 
 export const metadata: Metadata = { title: "Edit your home · Swapyx" };
@@ -31,7 +31,7 @@ export default async function EditorLayout({
             tone={home.status === "published" ? "good" : "neutral"}
             className="mt-1.5"
           >
-            {HOME_STATUS_LABELS[home.status]}
+            {homeStatusLabel(home.status, home.membershipPausedAt !== null)}
           </Pill>
         </div>
         <Link
