@@ -17,6 +17,18 @@ Every member's password is **`Swapyx-test-2027`**. All addresses are
 `@example.com`, a domain reserved for examples, so nothing can reach a
 real inbox.
 
+## Photos of the homes
+
+The homes get their photos back at every seed. The pictures are made with
+AI and are for test data only: never use them for a listing presented as
+real. The files live in the test site's R2 bucket
+(`photos-test.swapyx.com`), which a seed doesn't touch;
+`src/home-photos.json` says which files belong to which home and what each
+one shows.
+
+Deleting a photo, or erasing a member, on the test site deletes the file
+too. The seed leaves such photos out and tells you how many there were.
+
 ## Who is who
 
 | E-mail                                                       | Shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |

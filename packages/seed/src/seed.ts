@@ -42,6 +42,7 @@ import {
   dataRequests,
   homeChecks,
   identityVerifications,
+  listingPhotos,
   listings,
   notificationPreferences,
   pointsAccounts,
@@ -66,6 +67,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool } from "pg";
+import homePhotos from "./home-photos.json";
 import { PLACES, type Place } from "./places";
 
 export const PASSWORD = "Swapyx-test-2027";
@@ -569,6 +571,7 @@ async function main() {
   await story();
   await crowd();
   await reports();
+  await photosOfHomes();
   await homesVerified();
   await finish();
 
@@ -2010,6 +2013,66 @@ async function reports() {
   );
 }
 
+/** Their size. One is smaller, in the same shape. */
+const PHOTO_WIDTH = 1920;
+const PHOTO_HEIGHT = 1280;
+/** Where the test homes' photos live: the test site's Cloudflare R2 bucket. */
+const PHOTOS_URL = "https://photos-test.swapyx.com/homes";
+
+/** Whether a file is gone. Without an answer, we take it to be there. */
+async function isGone(address: string): Promise<boolean> {
+  try {
+    const response = await fetch(address, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(10_000),
+    });
+    return response.status === 404;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Gives the homes back their photos. The files outlive a seed; this only
+ * points the new homes at them. home-photos.json lists, in order, each
+ * photo's file name and what it shows. Deleting a photo on the test site
+ * deletes its file for good, so those are left out, with a warning.
+ */
+async function photosOfHomes() {
+  const all = Object.entries(homePhotos).flatMap(([home, photos]) =>
+    Object.entries(photos).map(([name, room]) => ({ home, name, room })),
+  );
+  const gone = new Set<string>();
+  for (let i = 0; i < all.length; i += 40) {
+    await Promise.all(
+      all.slice(i, i + 40).map(async ({ name }) => {
+        if (await isGone(`${PHOTOS_URL}/${name}-large.webp`)) gone.add(name);
+      }),
+    );
+  }
+  const positions = new Map<string, number>();
+  await db.insert(listingPhotos).values(
+    all
+      .filter(({ name }) => !gone.has(name))
+      .map(({ home, name, room }) => {
+        const position = positions.get(home) ?? 0;
+        positions.set(home, position + 1);
+        return {
+          listingId: h(home),
+          position,
+          room,
+          largeUrl: `${PHOTOS_URL}/${name}-large.webp`,
+          cardUrl: `${PHOTOS_URL}/${name}-card.webp`,
+          width: PHOTO_WIDTH,
+          height: PHOTO_HEIGHT,
+        };
+      }),
+  );
+  if (gone.size) {
+    console.warn(`${gone.size} home photos no longer exist and were left out.`);
+  }
+}
+
 /** The code in packages/seed/photos. */
 const PHOTO_CODE = "K7RP4M";
 
@@ -2071,6 +2134,7 @@ async function report() {
   const { rows } = await db.execute<{ what: string; n: number }>(sql`
     select 'members' as what, count(*)::int as n from users
     union all select 'homes published', count(*)::int from listings where status = 'published'
+    union all select 'photos of homes', count(*)::int from listing_photos
     union all select 'swaps', count(*)::int from exchanges
     union all select 'reviews public', count(*)::int from reviews where published_at is not null
     union all select 'messages', count(*)::int from messages
