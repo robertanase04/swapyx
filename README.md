@@ -139,13 +139,6 @@ update users set is_staff = true where email = '…';
 
 Each new report also sends an e-mail to `OPERATOR_EMAIL`.
 
-## Before the page goes public
-
-- Replace the no-op limiter in `apps/web/src/lib/rate-limit.ts` with a shared
-  store. Nothing is rate limited today.
-- Publish a privacy policy and link it from the form, which collects personal
-  data.
-
 ## Version notes
 
 - TypeScript stays on 6.0 and ESLint on 9 until `eslint-config-next` and its

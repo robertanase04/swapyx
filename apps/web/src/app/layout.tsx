@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   title,
   description,
   openGraph: { title, description, siteName: "Swapyx", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({
