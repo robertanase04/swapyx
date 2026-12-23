@@ -103,8 +103,15 @@
     {
       "idx": 14,
       "version": "7",
-      "when": 1797978005698,
-      "tag": "0014_swap_difference_and_pricing",
+      "when": 1797977818753,
+      "tag": "0014_membership_pause",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798012660536,
+      "tag": "0015_swap_difference_and_pricing",
       "breakpoints": true
     }
   ]

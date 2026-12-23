@@ -1,12 +1,19 @@
+import { endSwapsOfClosingAccounts } from "@swapyx/core";
+import { getDb } from "@swapyx/db";
 import { runSteps, scheduledJobs } from "@swapyx/notifications";
 import { apiError } from "@/lib/api-response";
-import { settleRefunds } from "@/modules/billing/server";
+import {
+  membershipIsRequired,
+  settleClosedSubscriptions,
+  settleRefunds,
+} from "@/modules/billing/server";
 import { deletePhotosThatAreDue } from "@/modules/identity/server";
 import { getMailContext } from "@/modules/notifications/server";
 
-// Has photos of identity documents deleted, returns money that is due,
-// expires requests, completes stays, publishes reviews, sends the queued
-// e-mails and the reminders. The schedule is in apps/web/vercel.json; any
+// Has photos of identity documents deleted, ends the swaps and subscriptions
+// of accounts that are closing, returns money that is due, expires requests,
+// completes stays, hides homes whose owner's membership ended, publishes
+// reviews, sends the queued e-mails and the reminders. The schedule is in apps/web/vercel.json; any
 // other scheduler works too, with the header below. Safe to call twice.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -24,8 +31,10 @@ export async function GET(request: Request) {
   const started = Date.now();
   const { report, broken } = await runSteps({
     photosDeleted: deletePhotosThatAreDue,
+    closingSwaps: () => endSwapsOfClosingAccounts(getDb()),
+    closingSubscriptions: () => settleClosedSubscriptions(),
     refunds: settleRefunds,
-    ...scheduledJobs(getMailContext()),
+    ...scheduledJobs(getMailContext(), new Date(), membershipIsRequired()),
   });
   console.info(
     JSON.stringify({

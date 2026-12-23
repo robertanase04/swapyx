@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isDomainError } from "@swapyx/core";
+import { DomainError, isDomainError } from "@swapyx/core";
 import { createAuth, type Auth } from "@swapyx/auth";
 import { getDb } from "@swapyx/db";
 import { nextCookies } from "better-auth/next-js";
@@ -113,4 +113,19 @@ export async function asMember(
   }
   refresh();
   return { ok: true };
+}
+
+/** asMember for what commits them to something new: not while closing. */
+export function asStayingMember(
+  change: (member: Member) => Promise<unknown>,
+): Promise<ActionResult> {
+  return asMember((member) => {
+    if (member.status === "pending_deletion") {
+      throw new DomainError(
+        "FORBIDDEN",
+        "Your account is closing. To do this, keep it first under Account, Privacy.",
+      );
+    }
+    return change(member);
+  });
 }

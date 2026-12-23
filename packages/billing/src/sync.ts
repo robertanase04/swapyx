@@ -9,6 +9,7 @@ import {
   isDomainError,
   postEntry,
   returnBoughtPoints,
+  showHomesAgain,
   type Tx,
 } from "@swapyx/core";
 import {
@@ -59,7 +60,7 @@ function toStatus(status: Stripe.Subscription.Status): SubscriptionStatus {
   }
 }
 
-async function syncSubscription(
+export async function syncSubscription(
   tx: Tx,
   stripe: Stripe,
   customerId: string,
@@ -112,6 +113,8 @@ async function syncSubscription(
       trialUsedAt: row.trialUsedAt ?? toDate(subscription.trial_start),
     })
     .where(eq(subscriptions.userId, row.userId));
+  // Homes hidden when an earlier membership ended. Hiding is a timed job.
+  if (status !== "canceled") await showHomesAgain(tx, row.userId);
 }
 
 /**

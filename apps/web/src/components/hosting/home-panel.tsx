@@ -7,12 +7,21 @@ import type { getOwnHomes } from "@/modules/account/server";
 import { editorPath } from "@/modules/hosting";
 import { coverFor } from "@/modules/search";
 
-export const HOME_STATUS_LABELS = {
+const HOME_STATUS_LABELS = {
   draft: "Draft, only you can see it",
   published: "Published",
   paused: "Paused, not in search",
   archived: "Removed",
 };
+
+/** The label of a home's status, and why it is paused if we did that. */
+export const homeStatusLabel = (
+  status: keyof typeof HOME_STATUS_LABELS,
+  hiddenByMembership: boolean,
+) =>
+  hiddenByMembership
+    ? "Hidden, your membership ended"
+    : HOME_STATUS_LABELS[status];
 
 type Home = Awaited<ReturnType<typeof getOwnHomes>>[number];
 
@@ -37,7 +46,7 @@ export function HomePanel({ home }: { home: Home }) {
       />
       <div className="p-5 sm:p-6">
         <Pill tone={home.status === "published" ? "good" : "neutral"}>
-          {HOME_STATUS_LABELS[home.status]}
+          {homeStatusLabel(home.status, home.membership_paused_at !== null)}
         </Pill>
         <h2
           id={`home-${home.id}`}
@@ -74,6 +83,11 @@ export function HomePanel({ home }: { home: Home }) {
           >
             <CalendarDays className="size-4" aria-hidden /> Calendar
           </Link>
+          {home.membership_paused_at !== null && (
+            <Link href="/account/membership" className={actionClass("primary")}>
+              Make it public again
+            </Link>
+          )}
           {home.status === "published" && (
             <Link href={`/homes/${home.id}`} className={actionClass()}>
               See it

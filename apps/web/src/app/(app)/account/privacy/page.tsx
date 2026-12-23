@@ -1,9 +1,12 @@
+import { CLOSING_DAYS, closingPreview } from "@swapyx/core";
+import { getDb } from "@swapyx/db";
 import type { Metadata } from "next";
 import { Toggle } from "@/components/account/controls";
+import { CloseAccount, KeepAccount } from "@/components/account/close-account";
 import { AccountHeading, ComingSoon, Panel } from "@/components/account/ui";
 import { formatDate } from "@/lib/format";
 import { saveSwitch } from "@/modules/account";
-import { getPreferences } from "@/modules/account/server";
+import { getPreferences, getWallet } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 
 export const metadata: Metadata = { title: "Privacy and data · Swapyx" };
@@ -23,7 +26,13 @@ const switches = [
 
 export default async function PrivacyPage() {
   const member = await requireMember("/account/privacy");
-  const preferences = await getPreferences(member.id);
+  const closing = member.deleteAfter !== null;
+  const [preferences, { plan }, ending] = await Promise.all([
+    getPreferences(member.id),
+    getWallet(member.id),
+    closing ? null : closingPreview(getDb(), member.id),
+  ]);
+  const planEnds = plan.pro && plan.until ? formatDate(plan.until) : null;
 
   return (
     <>
@@ -65,19 +74,42 @@ export default async function PrivacyPage() {
 
       <Panel
         className="mt-6 ring-1 ring-destructive/20"
+        id="close"
         title="Close your account"
-        action={member.deleteAfter ? undefined : <ComingSoon />}
       >
         {member.deleteAfter ? (
-          <p className="rounded-xl bg-warning-soft p-4 text-sm text-warning">
-            Your account closes on {formatDate(member.deleteAfter)}. Contact us
-            before then if you want to keep it.
-          </p>
+          <>
+            <p className="rounded-xl bg-warning-soft p-4 text-sm text-warning">
+              Your account closes on {formatDate(member.deleteAfter)}. Until
+              then you can keep it: your profile and homes show again.
+              {plan.pro &&
+                plan.ends &&
+                planEnds &&
+                ` Your membership ends on ${planEnds} and isn't charged again; to keep that too, turn renewing back on under Membership.`}
+            </p>
+            <div className="mt-4">
+              <KeepAccount />
+            </div>
+          </>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Your profile and home are hidden at once, and you have 30 days to
-            change your mind. After that your personal data is deleted.
-          </p>
+          <>
+            <p className="text-sm text-muted-foreground">
+              Your profile and homes are hidden at once, and you have{" "}
+              {CLOSING_DAYS} days to change your mind. After that your personal
+              data is deleted.
+            </p>
+            <div className="mt-4">
+              <CloseAccount
+                days={CLOSING_DAYS}
+                stays={ending?.stays ?? 0}
+                requests={ending?.requests ?? 0}
+                points={member.points.available + member.points.held}
+                hasMembership={plan.pro}
+                membershipEnds={planEnds}
+                pastDue={plan.pastDue}
+              />
+            </div>
+          </>
         )}
       </Panel>
     </>

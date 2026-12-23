@@ -36,7 +36,11 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
       },
       {
         q: "How do I cancel Swapyx Pro?",
-        a: "Go to Account, then Membership. You keep Pro until the end of the trial or of the period you paid for, and you aren't charged again.",
+        a: `Go to Account, then Membership. You keep Pro until the end of the trial or of the period you paid for, and you aren't charged again.${membershipIsRequired() ? " After that your homes are hidden until you have a membership again; confirmed swaps go ahead." : ""}`,
+      },
+      {
+        q: "How do I close my account?",
+        a: "Go to Account, then Privacy and data. Your profile and homes are hidden at once, your membership stops renewing, and swaps that haven't started are cancelled. You have 30 days to change your mind.",
       },
       {
         q: "Can I get my money back?",

@@ -1,5 +1,5 @@
 {
-  "id": "c27a928b-ff37-4446-baf7-62bca23f7abd",
+  "id": "825f5bfc-93ae-47a0-a864-c76f41f91b55",
   "prevId": "11fbd590-befe-42c8-bfd2-3741b39fe899",
   "version": "7",
   "dialect": "postgresql",
@@ -2217,13 +2217,6 @@
           "notNull": true,
           "default": 0
         },
-        "points_from_host": {
-          "name": "points_from_host",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -2346,25 +2339,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "points_from_host": {
-          "name": "points_from_host",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "host_home_points": {
-          "name": "host_home_points",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "requester_home_points": {
-          "name": "requester_home_points",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
         },
         "offer_number": {
           "name": "offer_number",
@@ -2591,7 +2565,7 @@
         },
         "exchanges_points_match_kind": {
           "name": "exchanges_points_match_kind",
-          "value": "(\"exchanges\".\"kind\" = 'points' and \"exchanges\".\"points_total\" > 0 and not \"exchanges\".\"points_from_host\") or (\"exchanges\".\"kind\" = 'reciprocal' and \"exchanges\".\"points_total\" >= 0)"
+          "value": "(\"exchanges\".\"kind\" = 'points' and \"exchanges\".\"points_total\" > 0) or (\"exchanges\".\"kind\" = 'reciprocal' and \"exchanges\".\"points_total\" = 0)"
         },
         "exchanges_points_fee_in_range": {
           "name": "exchanges_points_fee_in_range",
@@ -2899,13 +2873,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "points_formula": {
-          "name": "points_formula",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
         "min_nights": {
           "name": "min_nights",
           "type": "smallint",
@@ -2945,6 +2912,12 @@
         },
         "published_at": {
           "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "membership_paused_at": {
+          "name": "membership_paused_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
@@ -3136,6 +3109,10 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
+        "listings_membership_pause_is_paused": {
+          "name": "listings_membership_pause_is_paused",
+          "value": "\"listings\".\"membership_paused_at\" is null or \"listings\".\"status\" = 'paused'"
+        },
         "listings_coordinates": {
           "name": "listings_coordinates",
           "value": "(\"listings\".\"latitude_e5\" is null) = (\"listings\".\"longitude_e5\" is null)\n        and (\"listings\".\"latitude_e5\" is null or (\"listings\".\"latitude_e5\" between -9000000 and 9000000 and \"listings\".\"longitude_e5\" between -18000000 and 18000000))"

@@ -13,7 +13,7 @@ import { z } from "zod";
 import { siteUrl } from "@/lib/site-url";
 import type { ActionResult } from "@/lib/action-result";
 import type { Member } from "@/modules/account";
-import { asMember } from "@/modules/auth/server";
+import { asMember, asStayingMember } from "@/modules/auth/server";
 import type { BillingPage, CatalogItem, GoToStripe } from "./index";
 import { getBilling, getPrices, membershipIsRequired } from "./server";
 
@@ -22,9 +22,10 @@ const pageUrl = (page: BillingPage) => `${siteUrl()}/account/${page}`;
 /** Runs asMember for a change that ends on a page at Stripe. */
 async function goToStripe(
   makeUrl: (member: Member) => Promise<string>,
+  run = asStayingMember,
 ): Promise<GoToStripe> {
   let url = "";
-  const result = await asMember(async (member) => {
+  const result = await run(async (member) => {
     const limit = await hitRateLimit(getDb(), `billing:${member.id}`, 20, 3600);
     if (!limit.allowed) {
       throw new DomainError("INVALID", "Too many tries. Wait an hour.");
@@ -90,7 +91,7 @@ export async function payForStay(
 
 /** Ends the trial with the first payment, at the price on screen in cents. */
 export async function payFirst(amountShown: number): Promise<ActionResult> {
-  return asMember(async (member) => {
+  return asStayingMember(async (member) => {
     const billing = getBilling();
     if (!billing) {
       throw new DomainError("NOT_FOUND", "Payments are off right now.");
@@ -113,5 +114,6 @@ export async function manageBilling(from: BillingPage): Promise<GoToStripe> {
     // "from" comes from the browser: anything unknown goes to the wallet.
     const back = pageUrl(from === "membership" ? "membership" : "wallet");
     return openPortal(billing, member.id, back);
-  });
+    // Cards, invoices and cancelling stay open to someone who is leaving.
+  }, asMember);
 }

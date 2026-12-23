@@ -134,6 +134,11 @@ export const listings = pgTable(
       sql`to_tsvector('simple', swapyx_unaccent(coalesce(title, '') || ' ' || city || ' ' || coalesce(neighborhood, '') || ' ' || coalesce(description, '')))`,
     ),
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** Set while the home is paused because its owner's membership ended, not
+     *  by the owner: it becomes public again with the membership. */
+    membershipPausedAt: timestamp("membership_paused_at", {
+      withTimezone: true,
+    }),
     /** Bumped on every edit, so two tabs editing at once can't overwrite
      *  each other: an update must name the version it started from. */
     version: integer().notNull().default(1),
@@ -141,6 +146,10 @@ export const listings = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
+    check(
+      "listings_membership_pause_is_paused",
+      sql`${t.membershipPausedAt} is null or ${t.status} = 'paused'`,
+    ),
     index("listings_owner_idx").on(t.ownerId),
     index("listings_search_idx").on(t.status, t.countryCode, t.city),
     /** For the map: points inside the visible box. */
