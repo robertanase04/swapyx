@@ -9,6 +9,8 @@ is kept here.
 - `checkout.ts`: starts a purchase. It grants nothing.
 - `sync.ts`: applies what Stripe reports, through the webhook at
   `/api/v1/stripe/webhook` or when the member returns to their swaps or the membership page.
+- `withdrawals.ts`: a member withdraws from a purchase within 14 days
+  (`deadline.ts`).
 - `closing.ts`: stops the subscription of a member who closes their account.
 - `refunds.ts`: sends back the money of stays that didn't happen.
 
@@ -58,7 +60,7 @@ of them again.
    fine in a sandbox. For live, choose custom permissions, which gives an
    `rk_live_` key. Write: Customers, Checkout Sessions, Customer portal,
    Refunds, Subscriptions.
-   Read: Prices, Products, Invoices, Charges, PaymentIntents,
+   Read: Prices, Products, Invoices, Invoice payments, Charges, PaymentIntents,
    PaymentMethods, Disputes. A full-access key can't be narrowed later.
 6. **E-mails** (Settings > Billing): reminders before a trial ends and before
    a yearly renewal (the Terms promise these), failed payments, and invoices.
@@ -91,6 +93,24 @@ subscription is cancelled at Stripe. One with a failed payment is cancelled at
 once. `/api/v1/cron/tick` tries again what Stripe missed. Coming back doesn't
 turn renewing on again. Nothing erases the member's data after the 30 days yet;
 that has to come after the cancellation.
+
+## Withdrawing from a purchase
+
+EU law (in Romania OUG 34/2014, art. 11^1, since 19 June 2026) asks for a way
+to withdraw online: a link on every page, a statement, a separate button that
+confirms it, and an e-mail at once with what was sent and when. That is
+`/withdraw`. It must work without an account, and without accepting new Terms.
+
+- **Membership**: from the start of the trial until 14 days after the first
+  payment. It ends at once; whole days used are kept from the price and the
+  bonuses of that payment are taken back.
+- **Points for a stay**: 14 days, but only until the first check-in. The stay
+  is cancelled and the full price goes back.
+
+Each one is a row in `contract_withdrawals`, saved before Stripe is called.
+`/api/v1/cron/tick` tries again what Stripe missed. One sent without signing
+in, or in the member's own words, waits at `/admin/withdrawals`, and
+`OPERATOR_EMAIL` gets an e-mail: the money has to go back within 14 days of it.
 
 ## Membership bonuses
 

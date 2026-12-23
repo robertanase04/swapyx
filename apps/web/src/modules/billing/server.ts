@@ -7,6 +7,7 @@ import {
   handleStripeEvent,
   loadPrices,
   sendDueRefunds,
+  settleWithdrawals,
   stopClosedSubscriptions,
   type Billing,
   type Prices,
@@ -101,6 +102,21 @@ export async function settleRefunds(): Promise<number> {
     return await sendDueRefunds(billing);
   } catch (error) {
     console.error("Could not send refunds", error);
+    return 0;
+  }
+}
+
+/**
+ * Ends the contracts members withdrew from and returns their money. Never
+ * throws: the scheduled jobs try again.
+ */
+export async function settleWithdrawn(): Promise<number> {
+  const billing = getBilling();
+  if (!billing) return 0;
+  try {
+    return await settleWithdrawals(billing);
+  } catch (error) {
+    console.error("Could not settle withdrawals", error);
     return 0;
   }
 }

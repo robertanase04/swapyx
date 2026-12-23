@@ -238,6 +238,28 @@
     "undo": "Vous avez changé d’avis, ou ce n’était pas vous ? Connectez-vous avant ce jour et gardez votre compte.",
     "cta": "Garder mon compte"
   },
+  "withdrawal": {
+    "subject": "Nous avons reçu votre rétractation",
+    "preheader": "Gardez cet e-mail comme preuve.",
+    "body": "Nous confirmons que vous vous êtes rétracté d’un contrat avec Swapyx. Voici ce que vous nous avez envoyé ; gardez cet e-mail comme preuve.",
+    "unpaid": "Swapyx Pro a pris fin. Rien n’a été débité, il n’y a donc rien à rembourser.",
+    "pro": "Swapyx Pro a pris fin. Nous vous remboursons {amount} : le prix payé, moins les jours utilisés.",
+    "stay": "Le séjour est annulé et l’autre membre est prévenu. Nous vous remboursons la totalité du prix des points, {amount}.",
+    "refundHow": "L’argent est renvoyé par le même moyen de paiement, sous 14 jours au plus. Les banques mettent en général 5 à 10 jours.",
+    "open": "Une personne de notre équipe recherche cet achat et vous écrira au sujet du remboursement. C’est l’heure ci-dessous qui compte.",
+    "foundSubject": "Votre rétractation est traitée",
+    "foundBody": "Nous avons retrouvé l’achat dont vous vous êtes rétracté.",
+    "name": "Nom",
+    "contract": "Contrat",
+    "ordered": "Acheté le",
+    "sent": "Envoyée le",
+    "sentTo": "Confirmation à",
+    "pro_monthly": "Swapyx Pro, formule mensuelle",
+    "pro_yearly": "Swapyx Pro, formule annuelle",
+    "booking": "Points pour le séjour à {city}",
+    "otherReason": "Cette personne s’est rétractée de l’achat des points pour ce séjour.",
+    "footnote": "Vous n’êtes pas à l’origine de cet envoi ? Répondez à cet e-mail pour nous le dire."
+  },
   "account": {
     "resetSubject": "Réinitialisez votre mot de passe Swapyx",
     "resetBody": "Quelqu’un a demandé à réinitialiser votre mot de passe. Si c’est vous, ouvrez ce lien dans l’heure :",

@@ -45,6 +45,8 @@ export class FakeStripe {
   created: Stripe.Checkout.SessionCreateParams[] = [];
   /** Payment intents whose money went back, by idempotency key. */
   refunds = new Map<string, string>();
+  /** What part of them went back, in cents; undefined is all of it. */
+  refundAmounts = new Map<string, number | undefined>();
   refundsFail = false;
   cardDeclined = false;
   /** Changes to subscriptions fail. */
@@ -126,12 +128,35 @@ export class FakeStripe {
         this.subscriptions.get(id)!.status = "active";
       },
     },
-    invoices: { retrieve: async (id: string) => this.get(this.invoices, id) },
+    invoices: {
+      retrieve: async (id: string) => this.get(this.invoices, id),
+      list: async ({ subscription }: { subscription: string }) => {
+        if (this.down) throw new Error("Stripe is down");
+        return {
+          data: [...this.invoices.values()]
+            .filter((invoice) => invoice.subscription === subscription)
+            .reverse(),
+        };
+      },
+    },
     invoicePayments: {
-      list: async ({ payment }: { payment: { payment_intent: string } }) => ({
-        data: this.invoicePayments.filter(
-          (p) => p.payment_intent === payment.payment_intent,
-        ),
+      list: async ({
+        payment,
+        invoice,
+      }: {
+        payment?: { payment_intent: string };
+        invoice?: string;
+      }) => ({
+        data: this.invoicePayments
+          .filter(
+            (p) =>
+              p.payment_intent === payment?.payment_intent ||
+              p.invoice === invoice,
+          )
+          .map((p) => ({
+            invoice: p.invoice,
+            payment: { payment_intent: p.payment_intent },
+          })),
       }),
     },
     charges: { retrieve: async (id: string) => this.get(this.charges, id) },
@@ -142,11 +167,12 @@ export class FakeStripe {
     },
     refunds: {
       create: async (
-        { payment_intent }: { payment_intent: string },
+        { payment_intent, amount }: { payment_intent: string; amount?: number },
         { idempotencyKey }: { idempotencyKey: string },
       ) => {
         if (this.refundsFail) throw new Error("Stripe is down");
         this.refunds.set(idempotencyKey, payment_intent);
+        this.refundAmounts.set(idempotencyKey, amount);
       },
     },
     billingPortal: {
@@ -244,12 +270,16 @@ export class FakeStripe {
   }
 
   /** An invoice of a subscription is paid; 0 is a trial's. */
-  async payInvoice(subscription: Fake, amount: number) {
+  async payInvoice(subscription: Fake, amount: number, paidAt = new Date()) {
+    const paid = Math.floor(paidAt.getTime() / 1000);
     const invoice = {
       id: `in_${randomUUID()}`,
       status: "paid",
       amount_paid: amount,
       customer: subscription.customer,
+      subscription: subscription.id,
+      created: paid,
+      status_transitions: { paid_at: paid },
       parent: { subscription_details: { subscription: subscription.id } },
     };
     this.invoices.set(invoice.id, invoice);
@@ -281,6 +311,7 @@ export class FakeStripe {
         data: [
           {
             price: { product: PRO_PRODUCT, unit_amount: 900, currency: "eur" },
+            current_period_start: 1_800_000_000,
             current_period_end: 1_802_592_000,
           },
         ],

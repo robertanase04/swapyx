@@ -6,12 +6,14 @@ import {
   membershipIsRequired,
   settleClosedSubscriptions,
   settleRefunds,
+  settleWithdrawn,
 } from "@/modules/billing/server";
 import { deletePhotosThatAreDue } from "@/modules/identity/server";
 import { getMailContext } from "@/modules/notifications/server";
 
 // Has photos of identity documents deleted, ends the swaps and subscriptions
-// of accounts that are closing, returns money that is due, expires requests,
+// of accounts that are closing, ends contracts members withdrew from, returns
+// money that is due, expires requests,
 // completes stays, hides homes whose owner's membership ended, publishes
 // reviews, sends the queued e-mails and the reminders. The schedule is in apps/web/vercel.json; any
 // other scheduler works too, with the header below. Safe to call twice.
@@ -33,6 +35,7 @@ export async function GET(request: Request) {
     photosDeleted: deletePhotosThatAreDue,
     closingSwaps: () => endSwapsOfClosingAccounts(getDb()),
     closingSubscriptions: () => settleClosedSubscriptions(),
+    withdrawals: settleWithdrawn,
     refunds: settleRefunds,
     ...scheduledJobs(getMailContext(), new Date(), membershipIsRequired()),
   });

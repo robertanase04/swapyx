@@ -46,10 +46,11 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
         q: "Can I get my money back?",
         a: (
           <>
-            Yes, within 14 days of buying, without giving a reason. For Pro we
-            keep only the price of the days you used; points bought for a stay
-            are refunded in full if it is cancelled before check-in, whenever
-            you bought them. See{" "}
+            Yes, within 14 days of buying, without giving a reason:{" "}
+            <Link href="/withdraw">withdraw from the contract here</Link>. For
+            Pro we keep only the price of the days you used; points bought for a
+            stay are refunded in full if it is cancelled before check-in,
+            whenever you bought them. See{" "}
             <Link href="/legal/terms#fees">section 10 of the Terms</Link>.
           </>
         ),

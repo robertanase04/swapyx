@@ -120,6 +120,13 @@
       "when": 1798016011481,
       "tag": "0016_reports_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798025001289,
+      "tag": "0018_contract_withdrawals",
+      "breakpoints": true
     }
   ]
 }

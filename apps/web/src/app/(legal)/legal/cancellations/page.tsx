@@ -70,6 +70,19 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "withdrawal",
+    title: "Withdrawing from bought points",
+    body: (
+      <p>
+        If you bought points for a stay, you can{" "}
+        <Link href="/withdraw">withdraw from that purchase</Link> within 14
+        days, before check-in, without giving a reason. This also cancels the
+        stay, and you get the full price back. It is your right as a consumer,
+        so it never counts as a late or repeated cancellation.
+      </p>
+    ),
+  },
+  {
     id: "consequences",
     title: "Late and repeated cancellations",
     body: (

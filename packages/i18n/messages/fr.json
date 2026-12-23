@@ -31,7 +31,8 @@
     "report": "Signaler un contenu ou un membre",
     "notice": "Mentions légales",
     "about": "© {year} Swapyx, une plateforme où les membres organisent leurs séjours entre eux ; elle n’est pas partie à ces séjours.",
-    "whoRuns": "Qui gère Swapyx"
+    "whoRuns": "Qui gère Swapyx",
+    "withdraw": "Renoncer au contrat ici"
   },
   "errors": {
     "general": "Un problème est survenu. Réessayez.",
@@ -1196,6 +1197,47 @@
     "moderatedText": "Quelqu’un l’a signalé, et nous avons constaté qu’il enfreint nos règles ou la loi. Les raisons sont dans l’e-mail que nous vous avons envoyé. Vous pouvez encore le modifier, et les séjours convenus sont maintenus.",
     "moderatedContact": "C’est corrigé, ou vous pensez que nous avons tort ? Écrivez à <link>{email}</link>."
   },
+  "withdraw": {
+    "link": "Renoncer au contrat ici",
+    "intro": "Vous pouvez vous rétracter d’un achat fait sur Swapyx dans les 14 jours, sans donner de raison. Il y a deux étapes, et nous vous le confirmons par e-mail.",
+    "which": "De quel achat vous rétractez-vous ?",
+    "pro_monthly": "Swapyx Pro, formule mensuelle",
+    "pro_yearly": "Swapyx Pro, formule annuelle",
+    "booking": "Points pour le séjour à {city}, {dates}",
+    "bought": "Acheté le {date}",
+    "until": "Rétractation possible jusqu’au {date}",
+    "unpaid": "Rien n’a encore été débité",
+    "other": "Un autre achat",
+    "nothing": "Nous n’avons trouvé aucun achat dont vous puissiez encore vous rétracter ici. S’il en manque un, décrivez-le ci-dessous.",
+    "details": "Quel achat ?",
+    "detailsHint": "Par exemple Swapyx Pro, ou les points pour votre séjour à Lisbonne, avec la date d’achat ou le numéro de facture.",
+    "name": "Votre nom complet",
+    "email": "E-mail pour la confirmation",
+    "signIn": "Vous avez un compte ? <link>Connectez-vous</link> et nous retrouverons vos achats. Vous pouvez aussi vous rétracter ci-dessous sans vous connecter.",
+    "cancelInstead": "Vous voulez seulement que Pro ne se renouvelle plus ? <link>Résiliez-le sous Abonnement</link> et gardez-le jusqu’à la fin de la période.",
+    "continue": "Continuer",
+    "review": "Vérifiez et confirmez",
+    "statement": "{name} : je me rétracte du contrat portant sur : {contract}.",
+    "effectUnpaid": "Pro s’arrête immédiatement. Rien n’a été débité, il n’y a donc rien à rembourser.",
+    "effectPro": "Pro s’arrête immédiatement. Nous vous remboursons {refund} sur les {paid} payés ; le reste correspond aux jours utilisés.",
+    "effectProFull": "Pro s’arrête immédiatement. Nous vous remboursons la totalité, {refund}.",
+    "effectBonus": "Les points bonus reçus pour ce paiement sont repris.",
+    "effectStay": "Le séjour est annulé et nous prévenons l’autre membre. Nous vous remboursons la totalité du prix des points, {refund}.",
+    "effectOther": "Une personne de notre équipe retrouve l’achat et vous écrit au sujet du remboursement. C’est la date de votre envoi qui compte.",
+    "refundHow": "L’argent est renvoyé par le même moyen de paiement, sous 14 jours au plus.",
+    "confirmTo": "Nous envoyons la confirmation à {email}.",
+    "confirm": "Confirmer la rétractation",
+    "sending": "Envoi…",
+    "back": "Retour",
+    "done": "Nous avons reçu votre rétractation",
+    "doneBody": "Vous l’avez envoyée le {time}. La confirmation est en route vers {email}. Gardez-la comme preuve.",
+    "pickOne": "Choisissez un achat.",
+    "detailsNeeded": "Dites-nous quel achat.",
+    "noLinks": "Écrivez-le sans lien.",
+    "nameNeeded": "Indiquez votre nom.",
+    "emailNeeded": "Indiquez une adresse e-mail valide.",
+    "closeAccount": "Votre compte gratuit est aussi un contrat. Vous pouvez y mettre fin à tout moment sous <link>Compte, Confidentialité et données</link>."
+  },
   "known": {
     "something_went_wrong_try_again": "Une erreur est survenue. Réessayez.",
     "something_went_wrong_try_again_in_a_moment": "Une erreur est survenue. Réessayez dans un instant.",
@@ -1372,7 +1414,9 @@
     "tick_both_boxes_to_continue": "Cochez les deux cases pour continuer.",
     "the_terms_have_changed_reload_the_page": "Les conditions ont changé. Rechargez la page.",
     "enter_a_number": "Indiquez un nombre.",
-    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "Nous avons masqué ce logement après un signalement, il ne peut donc pas être public. Écrivez-nous si vous pensez que c’est une erreur."
+    "we_hid_this_home_after_a_report_so_it_cant_be_public_write_to_us_if_you_think_th": "Nous avons masqué ce logement après un signalement, il ne peut donc pas être public. Écrivez-nous si vous pensez que c’est une erreur.",
+    "you_cant_withdraw_from_this_purchase_any_more": "Vous ne pouvez plus vous rétracter de cet achat.",
+    "check_your_name_e_mail_address_and_purchase": "Vérifiez votre nom, votre adresse e-mail et l’achat."
   },
   "mapControls": {
     "toggleAttribution": "Afficher ou masquer les crédits de la carte",

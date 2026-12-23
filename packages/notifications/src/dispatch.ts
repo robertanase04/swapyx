@@ -13,7 +13,7 @@ import {
 import { sql } from "drizzle-orm";
 import type { Recipient } from "./preferences";
 import { sendTemplate, sendToUser, type MailContext } from "./send";
-import type { SwapData } from "./templates";
+import type { SwapData, WithdrawalData } from "./templates";
 
 /**
  * Turns outbox events into e-mails. processOutbox() calls handleEvent for
@@ -524,6 +524,11 @@ export async function handleEvent(
       await reportEvent(ctx, topic, String(payload.reportId), key);
       return;
 
+    case "contract.withdrawn":
+    case "contract.withdrawal_applied":
+      await withdrawalEvent(ctx, topic, String(payload.withdrawalId), key);
+      return;
+
     case "account.closing": {
       const userId = String(payload.userId);
       const { rows } = await ctx.db.execute<{
@@ -552,6 +557,89 @@ export async function handleEvent(
     default:
       return;
   }
+}
+
+/**
+ * To the address the member gave with their statement, whether or not it is
+ * their account's.
+ */
+async function withdrawalEvent(
+  ctx: MailContext,
+  topic: "contract.withdrawn" | "contract.withdrawal_applied",
+  withdrawalId: string,
+  key: (template: string, userId: string) => string,
+) {
+  const { rows } = await ctx.db.execute<{
+    name: string;
+    email: string;
+    locale: string;
+    details: string | null;
+    submitted_at: string;
+    refund_amount: number | null;
+    invoice: string | null;
+    item: string | null;
+    ordered_on: string | null;
+    city: string | null;
+    check_in: string | null;
+    check_out: string | null;
+  }>(sql`
+    select w.name, w.email, w.locale, w.details, w.submitted_at,
+           w.refund_amount, w.stripe_invoice_id as invoice, b.item,
+           to_char(b.paid_at at time zone 'Europe/Bucharest', 'YYYY-MM-DD') as ordered_on,
+           l.city, s.check_in::text, s.check_out::text
+    from contract_withdrawals w
+    left join billing_checkouts b on b.id = w.checkout_id
+    left join exchanges e on e.id = b.exchange_id
+    left join calendar_entries s on s.exchange_id = e.id
+      and s.listing_id = case when e.host_id = b.user_id
+                              then e.requester_listing_id
+                              else e.host_listing_id end
+    left join listings l on l.id = s.listing_id
+    where w.id = ${withdrawalId}::uuid
+    limit 1
+  `);
+  const row = rows[0];
+  if (!row) return;
+  const data: WithdrawalData = {
+    name: row.name,
+    email: row.email,
+    submittedAt: new Date(row.submitted_at),
+    details: row.details,
+    purchase: row.item
+      ? {
+          item: row.item,
+          orderedOn: row.ordered_on!,
+          refundAmount: row.refund_amount ?? 0,
+          partial: row.invoice !== null,
+          stay: row.city
+            ? {
+                city: row.city,
+                checkIn: row.check_in!,
+                checkOut: row.check_out!,
+              }
+            : null,
+        }
+      : null,
+  };
+  if (topic === "contract.withdrawn" && !data.purchase) {
+    // First, so that a bad address can't hold it up.
+    await sendTemplate(ctx, {
+      dedupeKey: key("withdrawal_new", "operator"),
+      to: { email: ctx.operatorEmail },
+      template: "withdrawal_new",
+      data,
+    });
+  }
+  const template =
+    topic === "contract.withdrawn"
+      ? "contract_withdrawn"
+      : "withdrawal_applied";
+  await sendTemplate(ctx, {
+    dedupeKey: key(template, "member"),
+    to: { email: row.email, locale: row.locale },
+    template,
+    data,
+  });
 }
 
 async function reportEvent(
