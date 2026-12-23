@@ -207,6 +207,20 @@
     "ctaRetry": "Încearcă din nou",
     "cta": "Vezi verificarea"
   },
+  "homeCheck": {
+    "subject": "Casa ta este verificată",
+    "heading": "Casa ta este verificată, {you}",
+    "body": "Echipa noastră a comparat pozele tale cu anunțul: {home}. Oaspeții văd acum că este o casă verificată, iar noi am șters pozele.",
+    "bonus": "Ți-am adăugat în portofel {points, number} de puncte bonus. Sunt valabile 12 luni.",
+    "bonusLater": "Primești {points, number} de puncte bonus imediat ce o faci publică.",
+    "cta": "Vezi casa ta",
+    "failed": "Încă nu am putut verifica casa ta",
+    "failedBody": "Ne-am uitat la pozele trimise pentru {home} și nu am putut să o verificăm pe baza lor. Pozele au fost șterse. Iată ce a scris echipa noastră:",
+    "revoked": "Casa ta nu mai este verificată",
+    "revokedBody": "Am retras verificarea pentru {home}. Iată ce a scris echipa noastră:",
+    "retry": "Poți trimite oricând poze noi. Dacă ceva nu este clar, răspunde la acest e-mail.",
+    "ctaRetry": "Încearcă din nou"
+  },
   "membershipEnding": {
     "titleFree": "Lunile tale gratuite se termină pe {date}",
     "title": "Abonamentul tău se termină pe {date}",

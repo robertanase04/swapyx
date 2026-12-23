@@ -25,6 +25,12 @@ import { redactContactInfo } from "./contact-filter";
 import { membershipForPublishing } from "./membership";
 import { nightsBetween, toDateString } from "./dates";
 import { DomainError } from "./errors";
+import {
+  endOpenHomeChecks,
+  forgetHomeCheck,
+  grantHomeBonus,
+  metresBetween,
+} from "./home-checks";
 import { inTransaction, type Executor, type Tx } from "./tx";
 
 /**
@@ -205,10 +211,40 @@ function columnsFor(
   }
 }
 
+/** Putting the pin on the right side of the building isn't moving. */
+const MOVED_METRES = 200;
+
+/** Whether an edit puts the home somewhere else than where it was. */
+function moves(
+  home: OwnHome,
+  changes: Partial<typeof listings.$inferInsert>,
+): boolean {
+  const words = (text: string | null | undefined) =>
+    (text ?? "")
+      .toLowerCase()
+      .replace(/[\s,.]+/g, " ")
+      .trim();
+  for (const field of ["city", "countryCode", "streetAddress"] as const) {
+    if (field in changes && words(changes[field]) !== words(home[field])) {
+      return true;
+    }
+  }
+  if (!("latitude" in changes) || home.latitude === null) return false;
+  const { latitude, longitude } = changes;
+  if (latitude == null || longitude == null) return true;
+  return (
+    metresBetween(
+      { latitude: home.latitude / 1e5, longitude: home.longitude! / 1e5 },
+      { latitude: latitude / 1e5, longitude: longitude / 1e5 },
+    ) > MOVED_METRES
+  );
+}
+
 /**
  * Saves one section. `version` is the one the form was opened with: if the
  * home changed since, nothing is saved and the member is told. A public
- * home can't be edited into one that couldn't be published.
+ * home can't be edited into one that couldn't be published. One that moves
+ * has to be verified again.
  */
 export async function updateHome(
   db: Database,
@@ -243,10 +279,13 @@ export async function updateHome(
         );
       }
     }
+    const moved = moves(home, changes);
+    if (moved) await forgetHomeCheck(tx, home.id);
     await tx
       .update(listings)
       .set({
         ...changes,
+        ...(moved && { verifiedAt: null }),
         ...priceOf({ ...home, ...changes }),
         version: home.version + 1,
       })
@@ -390,6 +429,7 @@ export async function publishHome(
         version: home.version + 1,
       })
       .where(eq(listings.id, home.id));
+    if (home.verifiedAt) await grantHomeBonus(tx, input.ownerId, input.now);
   });
 }
 
@@ -435,6 +475,7 @@ export async function removeHome(
       );
     }
     if (rows[0]?.used) {
+      await endOpenHomeChecks(tx, { listingId: home.id });
       await tx
         .update(listings)
         .set({

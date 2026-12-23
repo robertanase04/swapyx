@@ -37,3 +37,5 @@ export * from "./search";
 export { hasAccepted, hitRateLimit, recordAcceptance } from "./legal";
 export * from "./moderation";
 export * from "./hosting";
+export * from "./home-checks";
+export * from "./admin";

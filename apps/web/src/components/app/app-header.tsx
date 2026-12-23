@@ -1,4 +1,4 @@
-import { Coins, Flag, House } from "lucide-react";
+import { Coins, House, Wrench } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Wordmark } from "@/components/landing/wordmark";
@@ -10,6 +10,9 @@ import { LanguageSelect } from "./language-select";
 export function AppHeader({ member }: { member: Member | null }) {
   const t = useTranslations("nav");
   const format = useFormatter();
+  const toDo = member
+    ? member.openReports + member.openHomeChecks + member.openCalls
+    : 0;
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
@@ -23,12 +26,12 @@ export function AppHeader({ member }: { member: Member | null }) {
           <div className="flex items-center gap-2 sm:gap-3">
             {member.isStaff && (
               <Link
-                href="/admin/reports"
+                href="/admin"
                 className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold tabular-nums transition hover:bg-accent-soft/70"
               >
-                <Flag className="size-4" aria-hidden />
-                <span className="sr-only sm:not-sr-only">Reports</span>
-                {member.openReports > 0 && member.openReports}
+                <Wrench className="size-4" aria-hidden />
+                <span className="sr-only sm:not-sr-only">Admin</span>
+                {toDo > 0 && toDo}
               </Link>
             )}
             <Link

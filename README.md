@@ -129,15 +129,22 @@ response and keeps the first answers.
 
 ## Reports and the team's screens
 
-Reports from `/legal/report` wait at `/admin/reports`. Only members with staff
-access see it; to everyone else the page doesn't exist. Give access in the
+`/admin` holds what waits for the team (homes to verify, ID video calls,
+reports), the site's main numbers, and the members. Only members with staff
+access see it; to everyone else the pages don't exist. Give access in the
 database, to an account with its own strong password:
 
 ```sql
 update users set is_staff = true where email = '…';
 ```
 
-Each new report also sends an e-mail to `OPERATOR_EMAIL`.
+Each new report, home check and request for a video call also sends an e-mail
+to `OPERATOR_EMAIL`.
+
+A home is verified from two photos its owner takes there with a code we give
+them (`packages/core/src/home-checks.ts`). The photos are kept in the database,
+not in the photo storage, which is public, and are deleted with the answer. The
+first verified and published home brings its owner 500 points, once.
 
 ## Before the page goes public
 

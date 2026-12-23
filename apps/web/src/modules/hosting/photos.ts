@@ -13,6 +13,12 @@ import { photoStorage, removeFiles } from "./storage";
 
 const LONG_SIDE_MIN = 800;
 
+const unreadable = () =>
+  new DomainError(
+    "INVALID",
+    "We couldn't read this picture. Use a JPEG, PNG or WebP file.",
+  );
+
 /**
  * Turns an upload into the two sizes the app shows. Drawing the picture
  * again is also what makes it safe: whatever else the file carried (GPS
@@ -33,10 +39,23 @@ async function resize(input: Buffer) {
       .toBuffer();
     return { large, card };
   } catch {
-    throw new DomainError(
-      "INVALID",
-      "We couldn't read this picture. Use a JPEG, PNG or WebP file.",
-    );
+    throw unreadable();
+  }
+}
+
+/**
+ * A photo of a home check, for the database: big enough to read the code,
+ * and without what the camera added, such as the GPS position.
+ */
+export async function cleanCheckPhoto(input: Buffer): Promise<Buffer> {
+  try {
+    return await sharp(input, { limitInputPixels: 60_000_000 })
+      .autoOrient()
+      .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 76 })
+      .toBuffer();
+  } catch {
+    throw unreadable();
   }
 }
 

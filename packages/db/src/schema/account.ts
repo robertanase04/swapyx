@@ -286,6 +286,7 @@ export const pointsEntryKind = pgEnum("points_entry_kind", [
   "welcome_bonus",
   "referral_bonus",
   "membership_bonus",
+  "home_bonus",
   "purchase",
   "refund",
   "expiry",
