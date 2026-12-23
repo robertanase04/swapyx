@@ -282,6 +282,13 @@ const sections: LegalSection[] = [
             to the other Member of a <strong>confirmed</strong> Exchange.
           </li>
         </ul>
+        <h3>Our team</h3>
+        <p>
+          When a Member reports a conversation they take part in, the people who
+          handle reports can read that conversation. For any report they see who
+          sent it, who it is about and earlier reports about them. We never tell
+          the reported Member who reported them, unless the law requires it.
+        </p>
         <h3>Companies that work for us (processors)</h3>
         <p>
           They process data only on our instructions, under a data processing

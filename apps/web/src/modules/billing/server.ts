@@ -106,8 +106,8 @@ export async function settleRefunds(): Promise<number> {
 }
 
 /**
- * Stops the payments of a member who is closing their account, or of all of
- * them. Never throws: the scheduled jobs try again.
+ * Stops the payments of a member whose account is closing or suspended, or
+ * of all of them. Never throws: the scheduled jobs try again.
  */
 export async function settleClosedSubscriptions(
   userId?: string,

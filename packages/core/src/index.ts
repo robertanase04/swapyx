@@ -29,11 +29,6 @@ export {
 } from "./outbox";
 export * from "./reviews";
 export * from "./search";
-export {
-  decideReport,
-  hasAccepted,
-  hitRateLimit,
-  recordAcceptance,
-  submitReport,
-} from "./legal";
+export { hasAccepted, hitRateLimit, recordAcceptance } from "./legal";
+export * from "./moderation";
 export * from "./hosting";

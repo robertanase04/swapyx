@@ -21,6 +21,7 @@ import {
   photosEnabled,
   previewCard,
 } from "@/modules/hosting/server";
+import { operator } from "@/modules/legal";
 
 export default async function EditorOverview({
   params,
@@ -66,6 +67,27 @@ export default async function EditorOverview({
                 Find where to go
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
+            </>
+          ) : home.moderationHiddenAt ? (
+            <>
+              <h2 className="text-3xl font-bold tracking-tight">
+                We hid your home
+              </h2>
+              <p className="mt-2 max-w-[46ch] text-white/75">
+                Someone reported it, and we found that it breaks our rules or
+                the law. The reasons are in the e-mail we sent you. You can
+                still edit it, and stays you agreed to go ahead.
+              </p>
+              <p className="mt-3 max-w-[46ch] text-white/75">
+                Fixed it, or think we&apos;re wrong? Write to{" "}
+                <a
+                  href={`mailto:${operator.legalEmail}`}
+                  className="font-semibold text-white underline underline-offset-2"
+                >
+                  {operator.legalEmail}
+                </a>
+                .
+              </p>
             </>
           ) : (
             <>

@@ -4,14 +4,17 @@ import {
   cancelExchange,
   closeAccount,
   completeFinishedExchanges,
+  decideReport,
   declineExchange,
   expireRequests,
+  liftMeasure,
   markRead,
   proposeDates,
   processOutbox,
   requestExchange,
   respondToReview,
   sendMessage,
+  submitReport,
   submitReview,
   withdrawExchange,
 } from "@swapyx/core";
@@ -66,6 +69,7 @@ beforeEach(() => {
     baseUrl: "https://swapyx.test",
     secret: SECRET,
     from: "Swapyx <hello@swapyx.test>",
+    operatorEmail: "operator@swapyx.test",
     keepBodies: true,
   };
 });
@@ -636,6 +640,66 @@ describe("scheduled e-mails", () => {
     expect(subjects(member.email)).toEqual([
       "Your Swapyx account closes on Tue, 9 Feb 2027",
     ]);
+  });
+
+  it("tells each side of a report only what is theirs to know", async () => {
+    const staff = await createUser("Team");
+    await db.update(users).set({ isStaff: true }).where(eq(users.id, staff.id));
+    const host = await createUser("Vlad");
+    const home = await createListing(host.id, { title: "Room by the river" });
+    const reporter = `${host.id}@reporter.test`;
+    const file = () =>
+      submitReport(db, {
+        category: "safety_risk",
+        explanation: "He told me he knows where I live.",
+        reporterName: "Dana Secret",
+        reporterEmail: reporter,
+        goodFaith: true,
+        targetUrl: `https://swapyx.test/homes/${home.id}`,
+        targetPath: `/homes/${home.id}`,
+      });
+    const decision = "On 9 January you wrote threats to another member.";
+    const { id } = await file();
+    await deliver();
+    expect(subjects(reporter)).toEqual(["We got your report"]);
+    expect(subjects("operator@swapyx.test")).toContain(
+      "Urgent: new report about Vlad",
+    );
+
+    await decideReport(db, {
+      reportId: id,
+      staffId: staff.id,
+      measure: "account_suspended",
+      decision,
+      ground: "Community Guidelines, Safety first",
+    });
+    await deliver();
+    // Goes out although the account is suspended.
+    expect(subjects(host.email)).toEqual(["Your Swapyx account is suspended"]);
+    const statement = to(host.email)[0]!.text;
+    expect(statement).toContain(decision);
+    expect(statement).toContain("Community Guidelines, Safety first");
+    expect(statement).toContain("legal@swapyx.com");
+    expect(statement).not.toContain("Dana");
+    const answer = to(reporter)[1]!;
+    expect(answer.subject).toBe("We acted on your report");
+    expect(answer.text).not.toContain(decision);
+    expect(answer.text).not.toContain("suspend");
+
+    await liftMeasure(db, { reportId: id, staffId: staff.id });
+    const second = await file();
+    await decideReport(db, {
+      reportId: second.id,
+      staffId: staff.id,
+      measure: null,
+      decision: "We read the messages and found no threat in them.",
+    });
+    await deliver();
+    expect(subjects(host.email)).toEqual([
+      "Your Swapyx account is suspended",
+      "Your Swapyx account is open again",
+    ]);
+    expect(to(reporter).at(-1)!.text).toContain("found no threat");
   });
 
   it("runs every job in one call", async () => {

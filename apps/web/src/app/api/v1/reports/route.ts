@@ -33,11 +33,14 @@ export async function POST(request: Request) {
   // Anyone may report; a signed-in reporter is linked to their account.
   const session = await getSession().catch(() => null);
   try {
-    const { id } = await saveReport({
-      ...parsed.data,
-      reporterId: session?.user.id ?? null,
-      ip: clientIp(request),
-    });
+    const { id } = await saveReport(
+      {
+        ...parsed.data,
+        reporterId: session?.user.id ?? null,
+        ip: clientIp(request),
+      },
+      request.headers.get("host"),
+    );
     return Response.json({ data: { id, status: "received" } }, { status: 201 });
   } catch {
     console.error(JSON.stringify({ event: "report.failed" }));

@@ -31,7 +31,11 @@ export default async function EditorLayout({
             tone={home.status === "published" ? "good" : "neutral"}
             className="mt-1.5"
           >
-            {homeStatusLabel(home.status, home.membershipPausedAt !== null)}
+            {homeStatusLabel(
+              home.status,
+              home.membershipPausedAt !== null,
+              home.moderationHiddenAt !== null,
+            )}
           </Pill>
         </div>
         <Link

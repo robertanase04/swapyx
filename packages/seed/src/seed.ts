@@ -29,6 +29,7 @@ import {
   respondToReview,
   sendMessage,
   stayPoints,
+  submitReport,
   submitReview,
   toDateString,
   withdrawExchange,
@@ -52,9 +53,10 @@ import {
   nightPoints,
   PRICING_VERSION,
   TERMS_VERSION,
+  type ReportCategory,
 } from "@swapyx/validation";
 import { hashPassword } from "better-auth/crypto";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { existsSync } from "node:fs";
@@ -557,6 +559,7 @@ async function main() {
   await places();
   await story();
   await crowd();
+  await reports();
   await finish();
 
   const mismatches = await auditPoints(db);
@@ -823,6 +826,13 @@ async function people() {
       name: "Best Deals",
       joinedDaysAgo: 30,
       status: "suspended",
+    },
+    {
+      key: "team",
+      email: "team@example.com",
+      name: "Swapyx team",
+      joinedDaysAgo: 900,
+      welcome: false,
     },
     {
       key: "leaving",
@@ -1939,6 +1949,57 @@ async function finish() {
   }
 }
 
+/** Three reports to decide, for the team's screen at /admin/reports. */
+async function reports() {
+  await db
+    .update(users)
+    .set({ isStaff: true })
+    .where(eq(users.id, m("team").id));
+  const { rows } = await db.execute<{ id: string }>(sql`
+    select c.id from conversations c join exchanges e on e.id = c.exchange_id
+    where e.requester_id = ${m("priya").id}::uuid
+      and e.host_id = ${m("lena").id}::uuid
+    order by c.created_at desc limit 1
+  `);
+  const file = (
+    from: { key: string } | { name: string; email: string },
+    path: string,
+    category: ReportCategory,
+    explanation: string,
+  ) => {
+    const member = "key" in from ? m(from.key) : null;
+    const sender = member ?? (from as { name: string; email: string });
+    return submitReport(db, {
+      category,
+      explanation,
+      reporterName: sender.name,
+      reporterEmail: sender.email,
+      reporterId: member?.id ?? null,
+      goodFaith: true,
+      targetUrl: `https://swapyx.com${path}`,
+      targetPath: path,
+    });
+  };
+  await file(
+    { name: "Dana", email: "dana@example.com" },
+    `/homes/${h("troll")}`,
+    "fake_listing",
+    "I know this building and there is no such room in it. The description is copied from another website.",
+  );
+  await file(
+    { key: "ana" },
+    `/homes/${h("troll")}`,
+    "safety_risk",
+    "He kept writing after I said no, and told me he knows which street I live on. I blocked him.",
+  );
+  await file(
+    { key: "priya" },
+    `/messages/${rows[0]!.id}`,
+    "scam_or_fraud",
+    "She asked me to send a deposit by bank transfer before she says yes to the dates.",
+  );
+}
+
 async function report() {
   const { rows } = await db.execute<{ what: string; n: number }>(sql`
     select 'members' as what, count(*)::int as n from users
@@ -1963,6 +2024,7 @@ async function report() {
     "pierre",
     "troll",
     "spam",
+    "team",
     "leaving",
   ];
   for (const key of shown) {

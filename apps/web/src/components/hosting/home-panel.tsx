@@ -18,10 +18,13 @@ const HOME_STATUS_LABELS = {
 export const homeStatusLabel = (
   status: keyof typeof HOME_STATUS_LABELS,
   hiddenByMembership: boolean,
+  hiddenByUs: boolean,
 ) =>
-  hiddenByMembership
-    ? "Hidden, your membership ended"
-    : HOME_STATUS_LABELS[status];
+  hiddenByUs
+    ? "Hidden by Swapyx after a report"
+    : hiddenByMembership
+      ? "Hidden, your membership ended"
+      : HOME_STATUS_LABELS[status];
 
 type Home = Awaited<ReturnType<typeof getOwnHomes>>[number];
 
@@ -46,7 +49,11 @@ export function HomePanel({ home }: { home: Home }) {
       />
       <div className="p-5 sm:p-6">
         <Pill tone={home.status === "published" ? "good" : "neutral"}>
-          {homeStatusLabel(home.status, home.membership_paused_at !== null)}
+          {homeStatusLabel(
+            home.status,
+            home.membership_paused_at !== null,
+            home.moderation_hidden_at !== null,
+          )}
         </Pill>
         <h2
           id={`home-${home.id}`}

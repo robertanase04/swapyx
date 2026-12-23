@@ -27,6 +27,15 @@ export const reportCategoryLabels: Record<ReportCategory, string> = {
   other_rules_breach: "Breaks the Community Guidelines in another way",
 };
 
+/** What we can do about a report, from the mildest to the hardest. */
+export const REPORT_MEASURES = [
+  "warning",
+  "home_hidden",
+  "account_suspended",
+] as const;
+
+export type ReportMeasure = (typeof REPORT_MEASURES)[number];
+
 /**
  * Body of POST /api/v1/reports: a notice under article 16 of the Digital
  * Services Act. It needs where the content is, why it is a problem, who

@@ -365,6 +365,12 @@ export async function publishHome(
         "Your account is closing, so its homes can't be public.",
       );
     }
+    if (home.moderationHiddenAt) {
+      throw new DomainError(
+        "FORBIDDEN",
+        "We hid this home after a report, so it can't be public. Write to us if you think that's a mistake.",
+      );
+    }
     // A home that was public before pausing already met the photo rule, or
     // predates it.
     const photos = await listPhotos(tx, home.id);

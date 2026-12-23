@@ -1,3 +1,4 @@
+import type { ReportMeasure } from "@swapyx/validation";
 import type { EmailContent } from "./layout";
 
 /**
@@ -8,6 +9,11 @@ import type { EmailContent } from "./layout";
  * English only for now; user_preferences.locale is passed in so other
  * languages can be added per template without changing the callers.
  */
+
+/** Answers complaints about our decisions; the Terms name it too. */
+const LEGAL_EMAIL = "legal@swapyx.com";
+
+const SAMPLE_ID = "0193f6a0-0000-7000-8000-000000000001";
 
 export type EmailCategory =
   | "swap_requests"
@@ -47,6 +53,8 @@ type Template<D> = {
   category: EmailCategory;
   /** Contains a secret (a code, a reset link): the body is never stored. */
   sensitive?: boolean;
+  /** Why this e-mail came, when it isn't about the reader's own account. */
+  reason?: string;
   render(data: D, url: Url): Rendered;
   sample: D;
 };
@@ -875,6 +883,188 @@ export const templates = {
           "Changed your mind, or wasn't it you? Sign in before that day and keep your account.",
         ],
         cta: { label: "Keep my account", url: url("/account/privacy") },
+      },
+    }),
+  }),
+
+  // ── Reports ────────────────────────────────────────────────────────
+  // The first two can go to people without an account, and anyone can type
+  // any address in the form: nothing they wrote is repeated to them.
+  report_received: define<{ reportId: string }>({
+    category: "security",
+    reason: "You get this e-mail because this address sent Swapyx a report.",
+    sample: { reportId: SAMPLE_ID },
+    render: () => ({
+      subject: "We got your report",
+      content: {
+        preheader: "A person will look at it and tell you what we decided.",
+        heading: "We got your report",
+        paragraphs: [
+          "Thank you for telling us. A person on our team will look at it, and we'll e-mail you what we decided.",
+          "We never tell the member who reported them, unless the law makes us.",
+          "If someone is in danger, call the local emergency number first: 112 anywhere in the EU.",
+        ],
+        footnote:
+          "Didn't send a report? Someone may have typed your address by mistake. You can ignore this e-mail.",
+      },
+    }),
+  }),
+
+  report_outcome: define<{ acted: boolean; decision: string }>({
+    category: "security",
+    reason: "You get this e-mail because this address sent Swapyx a report.",
+    sample: {
+      acted: false,
+      decision:
+        "We read the listing and the messages. The photos match the home and nobody asked for money, so we found nothing against our rules.",
+    },
+    render: (d) => ({
+      subject: d.acted
+        ? "We acted on your report"
+        : "What we decided about your report",
+      content: {
+        preheader: d.acted
+          ? "We found a breach of our rules or the law."
+          : "We looked at it and didn't take action.",
+        heading: d.acted
+          ? "We acted on your report"
+          : "We didn't take action this time",
+        paragraphs: [
+          ...(d.acted
+            ? [
+                "A person looked at what you reported and found that it breaks our rules or the law. We took measures against it. To protect everyone's privacy we don't share the details.",
+              ]
+            : [
+                "A person looked at what you reported. Here is why:",
+                d.decision,
+              ]),
+          `If you disagree, write to ${LEGAL_EMAIL} within 6 months and we'll look at it again. You can also turn to an out-of-court dispute settlement body certified under the EU Digital Services Act, or to the courts.`,
+        ],
+      },
+    }),
+  }),
+
+  /** The statement of reasons that article 17 of the DSA asks for. */
+  report_measure: define<{
+    recipientName: string;
+    measure: ReportMeasure;
+    /** The home it is about, if it is about one. */
+    home: string | null;
+    ground: string;
+    decision: string;
+  }>({
+    category: "security",
+    sample: {
+      recipientName: "Ana",
+      measure: "home_hidden",
+      home: "Bright flat with a desk",
+      ground: "Community Guidelines, Be honest",
+      decision:
+        "The photos on this page show a different home in another city.",
+    },
+    render: (d) => {
+      const about = d.home ? ` "${d.home}"` : "";
+      const texts = {
+        warning: {
+          subject: "A warning about your Swapyx account",
+          effect:
+            "This is a warning. Nothing changes on your account now, but if it happens again we may hide your home or suspend your account.",
+        },
+        home_hidden: {
+          subject: "We hid your home on Swapyx",
+          effect: `Your home${about} is hidden from other members, everywhere, until we take this decision back. You can still edit it. Stays you agreed to go ahead.`,
+        },
+        account_suspended: {
+          subject: "Your Swapyx account is suspended",
+          effect:
+            "You can't sign in, and your profile and homes are hidden, everywhere, until we take this decision back. Open requests and swaps that hadn't started are cancelled. A membership won't renew.",
+        },
+      }[d.measure];
+      return {
+        subject: texts.subject,
+        content: {
+          preheader: "What we decided, why, and how to challenge it.",
+          heading: texts.subject,
+          paragraphs: [`Hi ${d.recipientName},`, texts.effect, d.decision],
+          details: [
+            { label: "Rule or law", value: d.ground },
+            {
+              label: "How we decided",
+              value: "A person decided, after a report",
+            },
+          ],
+          footnote: `Think this is wrong? Write to ${LEGAL_EMAIL} within 6 months and tell us why: it's free, and we'll look at it again. You can also turn to an out-of-court dispute settlement body certified under the EU Digital Services Act, or to the courts.`,
+        },
+      };
+    },
+  }),
+
+  report_lifted: define<{
+    recipientName: string;
+    measure: ReportMeasure;
+    home: { id: string; title: string } | null;
+  }>({
+    category: "security",
+    sample: {
+      recipientName: "Ana",
+      measure: "account_suspended",
+      home: null,
+    },
+    render: (d, url) =>
+      d.measure === "home_hidden" && d.home
+        ? {
+            subject: "Your home can be public again",
+            content: {
+              preheader: "We took back our decision to hide it.",
+              heading: "Your home can be public again",
+              paragraphs: [
+                `Hi ${d.recipientName}, we took back our decision to hide "${d.home.title}". It's paused now: make it public whenever you want.`,
+              ],
+              cta: {
+                label: "Open your home",
+                url: url(`/homes/${d.home.id}/edit`),
+              },
+            },
+          }
+        : {
+            subject: "Your Swapyx account is open again",
+            content: {
+              preheader: "We took back our decision to suspend it.",
+              heading: "Your account is open again",
+              paragraphs: [
+                `Hi ${d.recipientName}, we took back our decision to suspend your account. You can sign in again, and homes that were public are public again.`,
+                "Swaps and requests that were cancelled don't come back, and a membership you had won't renew by itself.",
+              ],
+              cta: { label: "Sign in", url: url("/sign-in") },
+            },
+          },
+  }),
+
+  /** To Swapyx itself. */
+  report_new: define<{
+    reportId: string;
+    category: string;
+    about: string;
+    urgent: boolean;
+  }>({
+    category: "security",
+    reason: "You get this e-mail because you run Swapyx.",
+    sample: {
+      reportId: SAMPLE_ID,
+      category: "Safety risk",
+      about: "João",
+      urgent: true,
+    },
+    render: (d, url) => ({
+      subject: `${d.urgent ? "Urgent: new" : "New"} report about ${d.about}`,
+      content: {
+        preheader: d.category,
+        heading: `New report about ${d.about}`,
+        paragraphs: [`${d.category}. It waits for your decision.`],
+        cta: {
+          label: "Open the report",
+          url: url(`/admin/reports/${d.reportId}`),
+        },
       },
     }),
   }),

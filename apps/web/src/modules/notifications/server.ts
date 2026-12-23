@@ -9,6 +9,7 @@ import {
 } from "@swapyx/notifications";
 import { randomUUID } from "node:crypto";
 import { siteUrl } from "@/lib/site-url";
+import { operator } from "@/modules/legal";
 import { keepInTestInbox } from "./test-inbox";
 
 export { readTestInbox, type TestMail } from "./test-inbox";
@@ -37,6 +38,7 @@ export function getMailContext(): MailContext {
     baseUrl: siteUrl(),
     secret,
     from: env.EMAIL_FROM ?? "Swapyx <hello@swapyx.com>",
+    operatorEmail: env.OPERATOR_EMAIL || operator.email,
     keepBodies:
       env.NODE_ENV !== "production" || env.EMAIL_KEEP_BODIES === "true",
   };

@@ -51,6 +51,20 @@ describe("closing an account", () => {
     expect((await planOf(user.id)).cancelAtPeriodEnd).toBe(true);
   });
 
+  it("stops the renewal of a suspended member, and no more than that", async () => {
+    const { user, subscription } = await subscriber({ status: "active" });
+    await db
+      .update(users)
+      .set({ status: "suspended" })
+      .where(eq(users.id, user.id));
+    expect(await stopClosedSubscriptions(stripe.billing, user.id)).toBe(1);
+    expect(subscription).toMatchObject({
+      status: "active",
+      cancel_at_period_end: true,
+    });
+    expect(await stopClosedSubscriptions(stripe.billing, user.id)).toBe(0);
+  });
+
   it("cancels it when the time to come back is over", async () => {
     const { user, subscription } = await subscriber({ status: "active" });
     await closeAccount(db, { userId: user.id });

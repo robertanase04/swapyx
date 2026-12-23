@@ -139,6 +139,11 @@ export const listings = pgTable(
     membershipPausedAt: timestamp("membership_paused_at", {
       withTimezone: true,
     }),
+    /** Set while we keep the home hidden after a report. Its owner can edit
+     *  it but not make it public. */
+    moderationHiddenAt: timestamp("moderation_hidden_at", {
+      withTimezone: true,
+    }),
     /** Bumped on every edit, so two tabs editing at once can't overwrite
      *  each other: an update must name the version it started from. */
     version: integer().notNull().default(1),
@@ -149,6 +154,10 @@ export const listings = pgTable(
     check(
       "listings_membership_pause_is_paused",
       sql`${t.membershipPausedAt} is null or ${t.status} = 'paused'`,
+    ),
+    check(
+      "listings_moderation_hidden_not_public",
+      sql`${t.moderationHiddenAt} is null or ${t.status} <> 'published'`,
     ),
     index("listings_owner_idx").on(t.ownerId),
     index("listings_search_idx").on(t.status, t.countryCode, t.city),
