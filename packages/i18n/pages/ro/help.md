@@ -36,7 +36,7 @@ Intră în Cont, apoi Confidențialitate și date. Profilul și casele tale sunt
 
 ### Pot primi banii înapoi?
 
-Da, în 14 zile de la cumpărare, fără să dai un motiv: [retrage-te din contract aici](/withdraw). Pentru Pro păstrăm doar prețul zilelor folosite; punctele cumpărate pentru un sejur se rambursează integral dacă acesta este anulat înainte de check-in, oricând le-ai fi cumpărat. Vezi [secțiunea 10 din Termeni](/legal/terms#fees).
+Da, în 14 zile de la cumpărare, fără să dai un motiv: [retrage-te din contract aici](/withdraw). Pentru Pro păstrăm doar prețul zilelor folosite; punctele cumpărate pentru un sejur se rambursează integral dacă acesta este anulat înainte de sosire, oricând le-ai fi cumpărat. Vezi [secțiunea 10 din Termeni](/legal/terms#fees).
 
 ### Cine administrează Swapyx?
 
@@ -54,7 +54,7 @@ Deschide o casă, alege datele și trimite o cerere cu câteva cuvinte despre ti
 
 ### Cât timp are gazda ca să răspundă?
 
-72 de ore sau până la data de check-in, dacă aceasta vine mai devreme. După aceea cererea expiră și poți întreba pe altcineva.
+72 de ore sau până la data sosirii, dacă aceasta vine mai devreme. După aceea cererea expiră și poți întreba pe altcineva.
 
 ### De ce nu văd adresa sau numărul de telefon?
 
@@ -80,7 +80,7 @@ Swapyx calculează după locul, mărimea și dotările casei, la fel pentru toat
 
 ### Când mi se iau punctele?
 
-Când ceri, nu se ia nimic. Când gazda acceptă, punctele se rezervă; la check-in trec la celălalt membru, mai puțin taxa de serviciu de 10%, pe care nu o primește nimeni. Dacă schimbul este anulat înainte de check-in, se întorc integral.
+Când ceri, nu se ia nimic. Când gazda acceptă, punctele se rezervă; la sosire trec la celălalt membru, mai puțin taxa de serviciu de 10%, pe care nu o primește nimeni. Dacă schimbul este anulat înainte de sosire, se întorc integral.
 
 ### Ce fac dacă nu am destule puncte?
 

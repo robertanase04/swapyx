@@ -19,7 +19,7 @@ Păstrăm o copie a versiunii pe care ai acceptat-o, cu data și ora. Poți citi
 - **Casă** sau **Anunț**: o locuință pe care un Membru o oferă pe Platformă, cu descrierea, pozele, regulile și calendarul ei.
 - **Gazdă**: Membrul care oferă o Casă pentru un Sejur. **Oaspete**: Membrul care stă acolo, împreună cu persoanele pe care le aduce și pentru care răspunde.
 - **Schimb**: o înțelegere între Membri pentru unul sau mai multe Sejururi. Este **reciproc** când fiecare Membru stă în Casa celuilalt (la aceleași date sau la date diferite) și **sejur cu puncte** când Oaspetele folosește în schimb Puncte.
-- **Sejur**: nopțile pe care un Oaspete le petrece în Casa unei Gazde, de la check-in la check-out.
+- **Sejur**: nopțile pe care un Oaspete le petrece în Casa unei Gazde, de la sosire la plecare.
 - **Puncte**: creditele interne ale Platformei, descrise în [Condițiile punctelor](/legal/points). Nu sunt bani.
 - **Conținut**: tot ce pun Membrii pe Platformă: texte, poze, mesaje, recenzii, detalii din profil și din Anunțuri.
 
@@ -77,7 +77,7 @@ Putem verifica, edita ca format, reordona, ascunde sau elimina Anunțuri și put
 
 ### Cum se încheie un Schimb
 
-Un Oaspete trimite prin Platformă o cerere pentru anumite date. Gazda o poate accepta sau refuza. Cât timp o cerere este deschisă, oricare dintre Membri poate propune alte date; acestea le înlocuiesc pe cele dinainte și doar celălalt Membru le poate accepta. O cerere sau o propunere fără răspuns expiră după 72 de ore sau la check-in, dacă acesta vine mai devreme. Când un Membru acceptă datele oferite de celălalt, Schimbul este **confirmat** și devine un acord obligatoriu între Membri (**Acordul dintre Membri**). Clauzele lui sunt cererea cu datele acceptate, Anunțul așa cum era la confirmare, Regulile casei, tot ce au stabilit ambii Membri în scris în conversația lor de pe Swapyx și această secțiune 8.
+Un Oaspete trimite prin Platformă o cerere pentru anumite date. Gazda o poate accepta sau refuza. Cât timp o cerere este deschisă, oricare dintre Membri poate propune alte date; acestea le înlocuiesc pe cele dinainte și doar celălalt Membru le poate accepta. O cerere sau o propunere fără răspuns expiră după 72 de ore sau la sosire, dacă aceasta vine mai devreme. Când un Membru acceptă datele oferite de celălalt, Schimbul este **confirmat** și devine un acord obligatoriu între Membri (**Acordul dintre Membri**). Clauzele lui sunt cererea cu datele acceptate, Anunțul așa cum era la confirmare, Regulile casei, tot ce au stabilit ambii Membri în scris în conversația lor de pe Swapyx și această secțiune 8.
 
 ### Ce promite Gazda
 
@@ -139,7 +139,7 @@ Ca să te retragi online, folosește [Retrageți-vă din contract aici](/withdra
 Îți confirmăm prin e-mail, fără întârziere, ce ne-ai trimis și când, și îți returnăm banii în 14 zile de la primire, prin aceeași metodă de plată, fără niciun cost pentru tine. Dacă cele 14 zile pentru retragere se termină în weekend sau într-o sărbătoare legală din România, ai timp până la sfârșitul următoarei zile lucrătoare.
 
 - Un abonament din care te retragi se încheie imediat. Dacă ne-ai cerut să îl începem imediat, reținem partea din preț pentru zilele pe care le-ai folosit deja. Punctele bonus primite odată cu plata se retrag.
-- Punctele se vând doar pentru un Sejur cu care Gazda a fost de acord, iar cumpărarea lor îl confirmă. Dacă te retragi înainte de check-in, ceea ce anulează și Sejurul, sau dacă oricare dintre Membri anulează Sejurul înainte de check-in, rambursăm integral prețul Punctelor cumpărate pentru el. La check-in, Punctele trec la Gazdă: din acel moment sunt folosite și nu mai pot fi returnate.
+- Punctele se vând doar pentru un Sejur cu care Gazda a fost de acord, iar cumpărarea lor îl confirmă. Dacă te retragi înainte de sosire, ceea ce anulează și Sejurul, sau dacă oricare dintre Membri anulează Sejurul înainte de sosire, rambursăm integral prețul Punctelor cumpărate pentru el. La sosire, Punctele trec la Gazdă: din acel moment sunt folosite și nu mai pot fi returnate.
 
 Când cumperi, îți cerem să confirmi că dorești acces imediat și că înțelegi aceste consecințe.
 
@@ -184,7 +184,7 @@ Confirmi că ai dreptul să acorzi această licență și că acest Conținut nu
 
 ### Recenzii
 
-Doar Membrii care au încheiat un Sejur prin Platformă pot scrie o recenzie despre el, în 14 zile de la check-out; recenziile se publică după ce ambii Membri le-au scris pe ale lor sau când se încheie perioada. Nu plătim pentru recenzii și nu lăsăm pe nimeni să plătească pentru modificarea uneia. Recenziile trebuie să fie oneste și relevante. Eliminăm recenziile care încalcă acești Termeni sau Regulile comunității, dar nu pentru că sunt negative. În rest, nu verificăm dacă recenziile sunt adevărate.
+Doar Membrii care au încheiat un Sejur prin Platformă pot scrie o recenzie despre el, în 14 zile de la plecare; recenziile se publică după ce ambii Membri le-au scris pe ale lor sau când se încheie perioada. Nu plătim pentru recenzii și nu lăsăm pe nimeni să plătească pentru modificarea uneia. Recenziile trebuie să fie oneste și relevante. Eliminăm recenziile care încalcă acești Termeni sau Regulile comunității, dar nu pentru că sunt negative. În rest, nu verificăm dacă recenziile sunt adevărate.
 
 ## Cum sunt ordonate rezultatele căutării {#ranking}
 
