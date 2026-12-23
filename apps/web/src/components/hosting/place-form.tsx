@@ -2,6 +2,7 @@
 
 import type { HomeSectionInput } from "@swapyx/validation";
 import { Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Panel } from "@/components/account/ui";
 import { CityPicker, type ChosenCity } from "./city-picker";
@@ -24,6 +25,7 @@ export function PlaceForm({
   /** The middle of the home's town. */
   center: Pin;
 }) {
+  const t = useTranslations("editor");
   const form = useSection(home, "place", initial);
   const { values, change, errors } = form;
   const [city, setCity] = useState<ChosenCity | null>({
@@ -57,21 +59,18 @@ export function PlaceForm({
           />
           <TextField
             name="neighborhood"
-            label="Neighbourhood"
+            label={t("neighborhood")}
             optional
             value={values.neighborhood}
             onChange={(neighborhood) => change({ neighborhood })}
             max={60}
             error={errors.neighborhood}
-            placeholder="Such as Old Town"
-            hint="Shown to everyone, next to the city."
+            placeholder={t("neighborhoodExample")}
+            hint={t("neighborhoodHint")}
           />
         </div>
       </Panel>
-      <Panel
-        title="On the map"
-        description="Others see a spot about 100 metres off, never the exact building."
-      >
+      <Panel title={t("onMap")} description={t("onMapHint")}>
         <PinMap
           pin={values.pin}
           center={middle}
@@ -83,32 +82,34 @@ export function PlaceForm({
       <Panel>
         <TextField
           name="streetAddress"
-          label="Street address"
+          label={t("street")}
           value={values.streetAddress}
           onChange={(streetAddress) => change({ streetAddress })}
           max={160}
           error={errors.streetAddress}
           autoComplete="street-address"
-          placeholder="Street, number, floor, door"
+          placeholder={t("streetExample")}
           hint={
             <span className="inline-flex items-start gap-1.5">
               <Lock className="mt-px size-3.5 shrink-0" aria-hidden />
-              Private. Your guest gets it only once you both confirm a stay.
+              {t("streetHint")}
             </span>
           }
         />
       </Panel>
       <p className="px-1 text-xs text-muted-foreground">
-        Town names from{" "}
-        <a
-          href="https://www.geonames.org"
-          target="_blank"
-          rel="noreferrer"
-          className="underline underline-offset-2"
-        >
-          GeoNames
-        </a>
-        , CC BY 4.0.
+        {t.rich("credit", {
+          link: (words) => (
+            <a
+              href="https://www.geonames.org"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2"
+            >
+              {words}
+            </a>
+          ),
+        })}
       </p>
     </SectionForm>
   );

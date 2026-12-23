@@ -16,7 +16,9 @@ import {
   users,
 } from "@swapyx/db";
 import { and, desc, eq, gt, sql } from "drizzle-orm";
-import { formatDate, formatStay } from "@/lib/format";
+import { getLocale, getTranslations } from "next-intl/server";
+import { datesIn } from "@/lib/dates";
+import { getKnown } from "@/lib/known-server";
 import {
   channels,
   notificationCategories,
@@ -70,13 +72,13 @@ export async function getNotificationSwitches(
     rows.map((row) => [`${row.category}:${row.channel}`, row.enabled]),
   );
   return Object.fromEntries(
-    notificationCategories.map(({ id }) => [
-      id,
+    notificationCategories.map((category) => [
+      category,
       Object.fromEntries(
         channels.map((channel) => [
-          channel.id,
-          changed.get(`${id}:${channel.id}`) ??
-            notificationDefaults[id].includes(channel.id),
+          channel,
+          changed.get(`${category}:${channel}`) ??
+            notificationDefaults[category].includes(channel),
         ]),
       ),
     ]),
@@ -127,31 +129,20 @@ export async function getVerification(userId: string) {
 
 // ── Security ────────────────────────────────────────────────────────────
 
-const EVENT_LABELS: Record<
-  (typeof securityEvents.$inferSelect)["type"],
-  { label: string; alert?: boolean }
-> = {
-  sign_in: { label: "Signed in" },
-  sign_in_failed: { label: "Failed sign-in", alert: true },
-  sign_out: { label: "Signed out" },
-  new_device: { label: "New device", alert: true },
-  password_changed: { label: "Password changed" },
-  email_changed: { label: "Email changed" },
-  two_factor_enabled: { label: "Two-step sign-in turned on" },
-  two_factor_disabled: { label: "Two-step sign-in turned off", alert: true },
-  passkey_added: { label: "Passkey added" },
-  passkey_removed: { label: "Passkey removed" },
-  session_revoked: { label: "Device signed out" },
-  data_export_requested: { label: "Copy of your data requested" },
-  deletion_requested: { label: "Account closing requested" },
-  deletion_cancelled: { label: "Account closing cancelled" },
-};
+/** Events the member should look at twice. */
+const ALERTS = new Set<(typeof securityEvents.$inferSelect)["type"]>([
+  "sign_in_failed",
+  "new_device",
+  "two_factor_disabled",
+]);
+
+type SecurityTexts = Awaited<ReturnType<typeof getTranslations<"security">>>;
 
 /** "Chrome on macOS" from a browser's user agent. */
-export function deviceName(userAgent: string | null): {
-  name: string;
-  phone: boolean;
-} {
+function deviceName(
+  userAgent: string | null,
+  t: SecurityTexts,
+): { name: string; phone: boolean } {
   const ua = userAgent ?? "";
   const phone = /iPhone|iPad|Android|Mobile/i.test(ua);
   // Seeded events hold the finished name already.
@@ -166,7 +157,7 @@ export function deviceName(userAgent: string | null): {
           ? "Chrome"
           : /Safari\//.test(ua)
             ? "Safari"
-            : "Unknown browser";
+            : t("unknownBrowser");
   const system = /iPhone/.test(ua)
     ? "iPhone"
     : /iPad/.test(ua)
@@ -180,11 +171,16 @@ export function deviceName(userAgent: string | null): {
             : /Linux/.test(ua)
               ? "Linux"
               : null;
-  return { name: system ? `${browser} on ${system}` : browser, phone };
+  return {
+    name: system ? t("deviceOn", { browser, system }) : browser,
+    phone,
+  };
 }
 
 export async function getSecurity(userId: string, currentToken: string | null) {
   const db = getDb();
+  const t = await getTranslations("security");
+  const eventNames = await getTranslations("securityEvents");
   const [[user], open, logins, keys, events] = await Promise.all([
     db.select().from(users).where(eq(users.id, userId)),
     db
@@ -220,16 +216,16 @@ export async function getSecurity(userId: string, currentToken: string | null) {
     sessions: open
       .map((session) => ({
         id: session.id,
-        device: deviceName(session.userAgent),
+        device: deviceName(session.userAgent, t),
         lastActive: session.updatedAt,
         current: session.token === currentToken,
       }))
       .sort((a, b) => Number(b.current) - Number(a.current)),
     activity: events.map((event) => ({
       id: event.id,
-      label: EVENT_LABELS[event.type].label,
-      alert: EVENT_LABELS[event.type].alert ?? false,
-      detail: [deviceName(event.userAgent).name, event.location]
+      label: eventNames(event.type),
+      alert: ALERTS.has(event.type),
+      detail: [deviceName(event.userAgent, t).name, event.location]
         .filter(Boolean)
         .join(" · "),
       when: event.createdAt,
@@ -275,21 +271,24 @@ export async function getLedger(
     order by l.created_at desc, l.id desc
     limit ${limit}
   `);
+  const t = await getTranslations("wallet");
+  const known = await getKnown();
+  const dates = datesIn(await getLocale());
   return rows.map((row) => {
-    const other = row.other_name ?? "a member";
+    const other = row.other_name ?? t("aMember");
     const label =
       row.kind === "hosting_earned"
-        ? `Hosted ${other}`
+        ? t("hosted", { name: other })
         : row.kind === "stay_spent"
-          ? `Stayed with ${other} in ${row.city}`
-          : row.description;
+          ? t("stayed", { name: other, city: row.city ?? "" })
+          : known(row.description);
     return {
       id: row.id,
       label,
       detail:
         row.check_in && row.check_out
-          ? formatStay(row.check_in, row.check_out)
-          : formatDate(row.created_at),
+          ? dates.stay(row.check_in, row.check_out)
+          : dates.date(row.created_at),
       amount: row.amount,
       kind: /bonus|adjustment|refund/.test(row.kind)
         ? "bonus"
@@ -328,13 +327,14 @@ export async function getWallet(userId: string) {
     pointsExpiringBy(db, userId, new Date(Date.now() + 90 * 86_400_000)),
     db.select().from(subscriptions).where(eq(subscriptions.userId, userId)),
   ]);
+  const dates = datesIn(await getLocale());
   return {
     ledger,
     points,
     holds: holds.rows.map((hold) => ({
       id: hold.id,
       amount: hold.amount,
-      label: `${hold.city}, ${formatStay(hold.check_in, hold.check_out)}`,
+      label: `${hold.city}, ${dates.stay(hold.check_in, hold.check_out)}`,
     })),
     expiringSoon: expiring,
     plan:

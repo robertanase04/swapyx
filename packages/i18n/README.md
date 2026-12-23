@@ -18,6 +18,17 @@ Never build a sentence from pieces: word order changes between languages.
 Put values inside the text, and use `{count, plural, …}` for amounts.
 Numbers, dates and country names come from `useFormatter` and `Intl`.
 
+## Texts written in the packages
+
+Rules (`DomainError`), form checks, automatic messages in conversations and
+points history stay in English in `packages/*`: they are thrown or stored
+before anyone knows who will read them. They are translated where they are
+shown, with `useKnown()` or `getKnown()` in the web app, from the `known`
+part of the messages. The key is the English text in lower case, with `n`
+for each number: "Add at least 5 photos." is `add_at_least_n_photos`, and
+its numbers are `{n}` and `{m}`. Changing an English text changes its key;
+`test/known.test.ts` lists every text without a translation.
+
 ## Words we keep the same
 
 | English | ro       | fr       | de           | it         | es          | zh   |

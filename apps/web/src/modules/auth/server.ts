@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import { signUpIsOpen } from "@/lib/email-mode";
+import { getKnown } from "@/lib/known-server";
 import { siteUrl } from "@/lib/site-url";
 import { turnstileKeys } from "@/lib/turnstile";
 import type { Member } from "@/modules/account";
@@ -93,12 +94,13 @@ export async function asMember(
   change: (member: Member) => Promise<unknown>,
 ): Promise<ActionResult> {
   const member = await getMember();
-  if (!member) return { ok: false, error: "Sign in again to do this." };
+  const failed = async (error: string): Promise<ActionResult> => ({
+    ok: false,
+    error: (await getKnown())(error),
+  });
+  if (!member) return failed("Sign in again to do this.");
   if (!member.acceptedTerms) {
-    return {
-      ok: false,
-      error: "Accept our terms first: open your account to read them.",
-    };
+    return failed("Accept our terms first: open your account to read them.");
   }
   try {
     await change(member);
@@ -106,10 +108,10 @@ export async function asMember(
     if (isDomainError(error)) {
       // Such as an answer already given in another tab: show what is true now.
       if (error.code === "STATE_CHANGED") refresh();
-      return { ok: false, error: error.message };
+      return failed(error.message);
     }
     console.error("Member action failed", error);
-    return { ok: false, error: "Something went wrong. Try again." };
+    return failed("Something went wrong. Try again.");
   }
   refresh();
   return { ok: true };

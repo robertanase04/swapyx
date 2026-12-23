@@ -1,7 +1,7 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import type { ActionResult } from "@/lib/action-result";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { PHOTO_ROOMS, PHOTOS_MAX, PHOTOS_MIN } from "@swapyx/validation";
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -19,27 +20,26 @@ import { cn } from "cn";
 import {
   deletePhoto,
   labelPhoto,
-  PHOTO_ROOM_LABELS,
   reorderPhotos,
   type EditorPhoto,
 } from "@/modules/hosting";
-import { OFFLINE } from "./form";
 
 const LONG_SIDE = 2400;
 const AT_ONCE = 3;
+
+/** What went wrong with a photo, in the member's language. */
+type Problems = { cantOpen: string; offline: string };
 
 /**
  * Makes a phone photo small enough to send: 12 megapixels become about
  * 1 MB. Browsers that can't open the file (HEIC outside Safari) say so.
  */
-async function shrink(file: File): Promise<Blob> {
+async function shrink(file: File, problems: Problems): Promise<Blob> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    throw new Error(
-      `${file.name} can't be opened here. Save it as JPEG and try again.`,
-    );
+    throw new Error(problems.cantOpen);
   }
   const scale = Math.min(1, LONG_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -49,22 +49,27 @@ async function shrink(file: File): Promise<Blob> {
   bitmap.close();
   return new Promise((resolve, reject) =>
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error(OFFLINE))),
+      (blob) => (blob ? resolve(blob) : reject(new Error(problems.offline))),
       "image/jpeg",
       0.86,
     ),
   );
 }
 
-async function send(listingId: string, file: File): Promise<EditorPhoto> {
-  const body = await shrink(file);
+async function send(
+  listingId: string,
+  file: File,
+  problems: Problems,
+): Promise<EditorPhoto> {
+  const body = await shrink(file, problems);
   const response = await fetch(`/api/v1/me/listings/${listingId}/photos`, {
     method: "POST",
     headers: { "Content-Type": body.type },
     body,
   }).catch(() => null);
   const answer = await response?.json().catch(() => null);
-  if (!response?.ok) throw new Error(answer?.error?.message ?? OFFLINE);
+  if (!response?.ok)
+    throw new Error(answer?.error?.message ?? problems.offline);
   return answer.data as EditorPhoto;
 }
 
@@ -79,6 +84,11 @@ export function PhotoManager({
   initial: EditorPhoto[];
   city: string;
 }) {
+  const t = useTranslations("editor");
+  const rooms = useTranslations("rooms");
+  const listing = useTranslations("home");
+  const failures = useTranslations("errors");
+  const actionFailed = useActionFailed();
   const router = useRouter();
   const [photos, setPhotos] = useState(initial);
   const [uploads, setUploads] = useState<Upload[]>([]);
@@ -100,7 +110,7 @@ export function PhotoManager({
     const chosen = pictures.slice(0, Math.max(0, room));
     setProblems(
       pictures.length > chosen.length
-        ? [`A home can have up to ${PHOTOS_MAX} photos, so some were left out.`]
+        ? [t("tooManyPhotos", { max: PHOTOS_MAX })]
         : [],
     );
     const queue = chosen.map((file) => {
@@ -114,7 +124,10 @@ export function PhotoManager({
       for (let item = queue.shift(); item; item = queue.shift()) {
         const { file, upload } = item;
         try {
-          const photo = await send(listingId, file);
+          const photo = await send(listingId, file, {
+            cantOpen: t("cantOpen", { file: file.name }),
+            offline: failures("connection"),
+          });
           setPhotos((now) => [...now, photo]);
         } catch (error) {
           setProblems((now) => [...now, (error as Error).message]);
@@ -181,11 +194,10 @@ export function PhotoManager({
           <ImagePlus className="size-7" aria-hidden />
         </span>
         <p className="mt-3 font-display text-xl font-semibold">
-          {photos.length ? "Add more photos" : "Add photos of your home"}
+          {t(photos.length ? "addMorePhotos" : "addPhotos")}
         </p>
         <p className="mx-auto mt-1 max-w-[46ch] text-sm text-muted-foreground">
-          Between {PHOTOS_MIN} and {PHOTOS_MAX}, taken by day with the lights
-          on. We remove the location your phone saves inside them.
+          {t("photoTips", { min: PHOTOS_MIN, max: PHOTOS_MAX })}
         </p>
         <input
           ref={input}
@@ -194,7 +206,7 @@ export function PhotoManager({
           multiple
           className="sr-only"
           tabIndex={-1}
-          aria-label="Choose photos"
+          aria-label={t("choosePhotos")}
           onChange={(event) => {
             const files = [...(event.target.files ?? [])];
             // So choosing the same file again still counts as a change.
@@ -208,10 +220,10 @@ export function PhotoManager({
           onClick={() => input.current?.click()}
           className="mt-4 inline-flex h-11 items-center rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
         >
-          Choose photos
+          {t("choosePhotos")}
         </button>
         <ul
-          aria-label="Photos guests look for"
+          aria-label={t("photosWanted")}
           className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-1.5"
         >
           {PHOTO_ROOMS.map((word) => {
@@ -227,8 +239,8 @@ export function PhotoManager({
                 )}
               >
                 {done && <Check className="size-3.5" aria-hidden />}
-                {PHOTO_ROOM_LABELS[word]}
-                {done && <span className="sr-only">, added</span>}
+                {rooms(word)}
+                {done && <span className="sr-only">{t("added")}</span>}
               </li>
             );
           })}
@@ -248,16 +260,16 @@ export function PhotoManager({
       {(photos.length > 0 || uploads.length > 0) && (
         <>
           <p className="flex justify-between gap-4 px-1 text-sm text-muted-foreground">
-            <span>The first photo is the cover. Drag to change the order.</span>
+            <span>{t("photoOrder")}</span>
             <span className="shrink-0 tabular-nums">
-              {photos.length} of {PHOTOS_MAX}
+              {t("photoCount", { count: photos.length, max: PHOTOS_MAX })}
             </span>
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {photos.map((photo, index) => {
               const name = photo.room
-                ? PHOTO_ROOM_LABELS[photo.room]
-                : `Photo ${index + 1}`;
+                ? rooms(photo.room)
+                : listing("photo", { number: index + 1 });
               return (
                 <li
                   key={photo.id}
@@ -287,7 +299,7 @@ export function PhotoManager({
                   <div className="relative min-h-0 flex-1 cursor-grab active:cursor-grabbing">
                     <Image
                       src={photo.url}
-                      alt={`${name}, home in ${city}`}
+                      alt={listing("photoAlt", { label: name, city })}
                       width={900}
                       height={675}
                       unoptimized
@@ -303,12 +315,12 @@ export function PhotoManager({
                           className="size-3.5 fill-accent text-accent"
                           aria-hidden
                         />
-                        Cover
+                        {t("cover")}
                       </span>
                     )}
                     <button
                       type="button"
-                      aria-label={`Delete ${name.toLowerCase()}`}
+                      aria-label={t("deletePhoto", { photo: name })}
                       onClick={() =>
                         apply(
                           photos.filter((p) => p.id !== photo.id),
@@ -322,7 +334,7 @@ export function PhotoManager({
                     <div className="absolute right-2 bottom-2 flex gap-1.5">
                       <button
                         type="button"
-                        aria-label={`Move ${name.toLowerCase()} earlier`}
+                        aria-label={t("earlier", { photo: name })}
                         disabled={index === 0}
                         onClick={() => move(photo.id, index - 1)}
                         className={iconButton}
@@ -331,7 +343,7 @@ export function PhotoManager({
                       </button>
                       <button
                         type="button"
-                        aria-label={`Move ${name.toLowerCase()} later`}
+                        aria-label={t("later", { photo: name })}
                         disabled={index === photos.length - 1}
                         onClick={() => move(photo.id, index + 1)}
                         className={iconButton}
@@ -341,7 +353,7 @@ export function PhotoManager({
                     </div>
                   </div>
                   <select
-                    aria-label={`What photo ${index + 1} shows`}
+                    aria-label={t("photoShows", { number: index + 1 })}
                     value={photo.room ?? ""}
                     onChange={(event) => {
                       const next = (event.target.value ||
@@ -358,10 +370,10 @@ export function PhotoManager({
                       !photo.room && "text-muted-foreground",
                     )}
                   >
-                    <option value="">What does it show?</option>
+                    <option value="">{t("whatShows")}</option>
                     {PHOTO_ROOMS.map((word) => (
                       <option key={word} value={word}>
-                        {PHOTO_ROOM_LABELS[word]}
+                        {rooms(word)}
                       </option>
                     ))}
                   </select>
@@ -386,7 +398,7 @@ export function PhotoManager({
                     className="size-4 animate-spin text-primary"
                     aria-hidden
                   />
-                  Uploading…
+                  {t("uploading")}
                 </p>
               </li>
             ))}

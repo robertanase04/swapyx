@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { AccountHeading } from "@/components/account/ui";
-import { formatDate, formatStay } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { getReviewStates } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 import { coverFor } from "@/modules/search";
@@ -8,10 +9,17 @@ import { listCompletedSwaps } from "@/modules/swaps/server";
 import { reviewsCloseAt } from "@swapyx/core";
 import { HistoryList, type HistoryItem } from "./history-list";
 
-export const metadata: Metadata = { title: "History · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account");
+  return { title: `${t("history")} · Swapyx` };
+}
 
 export default async function HistoryPage() {
   const member = await requireMember("/account/history");
+  const t = await getTranslations("history");
+  const sections = await getTranslations("account");
+  const format = await getFormatter();
+  const dates = datesIn(await getLocale());
   const swaps = await listCompletedSwaps(member.id);
   const reviews = await getReviewStates(
     member.id,
@@ -29,17 +37,28 @@ export default async function HistoryPage() {
       {
         id: swap.id,
         role: myStay && theirStay ? "both" : myStay ? "guest" : "host",
-        title:
+        title: t(
           myStay && theirStay
-            ? `Swapped homes with ${other.name}`
+            ? "titleBoth"
             : myStay
-              ? `Stayed with ${other.name}`
-              : `Hosted ${other.name}`,
+              ? "titleGuest"
+              : "titleHost",
+          { name: other.name },
+        ),
         lines: [
           myStay &&
-            `${myStay.city}, ${formatStay(myStay.checkIn, myStay.checkOut)} · ${myStay.nights} nights`,
+            t("myStay", {
+              city: myStay.city,
+              dates: dates.stay(myStay.checkIn, myStay.checkOut),
+              nights: myStay.nights,
+            }),
           theirStay &&
-            `${other.name} at your home in ${theirStay.city}, ${formatStay(theirStay.checkIn, theirStay.checkOut)} · ${theirStay.nights} nights`,
+            t("theirStay", {
+              name: other.name,
+              city: theirStay.city,
+              dates: dates.stay(theirStay.checkIn, theirStay.checkOut),
+              nights: theirStay.nights,
+            }),
         ].filter((line): line is string => Boolean(line)),
         points:
           swap.pointsTotal > 0
@@ -53,7 +72,7 @@ export default async function HistoryPage() {
         received: review?.received ?? null,
         canReview: !review?.mine && now < closesAt,
         theirsWritten: review?.theirsWritten ?? false,
-        closesOn: formatDate(closesAt),
+        closesOn: dates.date(closesAt),
       },
     ];
   });
@@ -63,23 +82,20 @@ export default async function HistoryPage() {
 
   return (
     <>
-      <AccountHeading
-        title="History"
-        description="Every finished swap and stay, as a guest and as a host."
-      />
+      <AccountHeading title={sections("history")} description={t("intro")} />
       <dl className="mb-6 grid grid-cols-3 gap-3">
         {[
-          { label: "Swaps", value: swaps.length },
+          { label: t("swaps"), value: swaps.length },
           {
-            label: "Nights hosted",
+            label: t("nightsHosted"),
             value: nights(swaps.map((s) => s.theirStay)),
           },
-          { label: "Nights away", value: nights(swaps.map((s) => s.myStay)) },
+          { label: t("nightsAway"), value: nights(swaps.map((s) => s.myStay)) },
         ].map((stat) => (
           <div key={stat.label} className="rounded-2xl bg-card p-4 shadow-card">
             <dt className="text-sm text-muted-foreground">{stat.label}</dt>
             <dd className="font-display text-3xl font-bold tabular-nums">
-              {stat.value}
+              {format.number(stat.value)}
             </dd>
           </div>
         ))}
@@ -88,7 +104,7 @@ export default async function HistoryPage() {
         <HistoryList items={items} />
       ) : (
         <p className="rounded-2xl border border-dashed bg-card px-5 py-10 text-center text-muted-foreground">
-          Your first finished stay will show up here.
+          {t("empty")}
         </p>
       )}
     </>

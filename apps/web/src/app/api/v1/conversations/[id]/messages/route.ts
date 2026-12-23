@@ -2,6 +2,7 @@ import { sendMessage } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import { z } from "zod";
 import { apiError, domainApiError } from "@/lib/api-response";
+import { getKnown } from "@/lib/known-server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getMember } from "@/modules/auth/server";
 import { MESSAGE_MAX } from "@/modules/messages";
@@ -92,7 +93,7 @@ export async function POST(
       ...parsed.data,
     });
     return Response.json(
-      { data: toThreadMessage(message, member.id) },
+      { data: toThreadMessage(message, member.id, await getKnown()) },
       { status: duplicate ? 200 : 201 },
     );
   } catch (error) {

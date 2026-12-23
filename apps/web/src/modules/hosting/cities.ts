@@ -1,6 +1,7 @@
 import "server-only";
 
 import { countryCodeFor, foldText } from "@swapyx/core";
+import { getLocale } from "next-intl/server";
 import { countryName } from "@/modules/search";
 
 /**
@@ -24,7 +25,7 @@ type City = {
 export type CitySuggestion = {
   name: string;
   countryCode: string;
-  /** "Romania", or with the state: "IL, United States". */
+  /** In the member's language: "Romania", or "IL, United States". */
   area: string;
   latitude: number;
   longitude: number;
@@ -54,10 +55,12 @@ function cities(): Promise<City[]> {
   return loading;
 }
 
-const toSuggestion = (city: City): CitySuggestion => ({
+const toSuggestion = (city: City, locale: string): CitySuggestion => ({
   name: city.name,
   countryCode: city.countryCode,
-  area: [city.region, countryName(city.countryCode)].filter(Boolean).join(", "),
+  area: [city.region, countryName(city.countryCode, locale)]
+    .filter(Boolean)
+    .join(", "),
   latitude: city.lat,
   longitude: city.lng,
 });
@@ -83,7 +86,11 @@ export async function searchCities(
       found[2]!.push(city);
     }
   }
-  return found.flat().slice(0, limit).map(toSuggestion);
+  const locale = await getLocale();
+  return found
+    .flat()
+    .slice(0, limit)
+    .map((city) => toSuggestion(city, locale));
 }
 
 /** A town as written on a home, or the largest of its country when it's
@@ -98,7 +105,9 @@ export async function cityFor(
       c.countryCode === countryCode &&
       (c.folded === folded || c.others.includes(folded)),
   );
-  return city ? toSuggestion(city) : largestCity(countryCode);
+  return city
+    ? toSuggestion(city, await getLocale())
+    : largestCity(countryCode);
 }
 
 /** A country's largest town. */
@@ -106,7 +115,7 @@ export async function largestCity(
   countryCode: string,
 ): Promise<CitySuggestion | null> {
   const city = (await cities()).find((c) => c.countryCode === countryCode);
-  return city ? toSuggestion(city) : null;
+  return city ? toSuggestion(city, await getLocale()) : null;
 }
 
 /** The time zone of the nearest town, in the same country if it has any. */

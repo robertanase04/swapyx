@@ -6,10 +6,10 @@ import {
   type HomeSectionInput,
 } from "@swapyx/validation";
 import { DoorClosed, Laptop } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { cn } from "cn";
 import { Panel } from "@/components/account/ui";
-import { AMENITY_LABELS } from "@/modules/search";
 import {
   ChipPicker,
   ChoiceCard,
@@ -31,6 +31,8 @@ export function WorkForm({
   initial: HomeSectionInput["work"];
   tested: string | null;
 }) {
+  const t = useTranslations("editor");
+  const amenityNames = useTranslations("amenities");
   const form = useSection(home, "work", initial);
   const { values, change, errors } = form;
   const speedId = useId();
@@ -50,11 +52,9 @@ export function WorkForm({
         >
           <div>
             <label htmlFor={speedId} className="font-medium">
-              Not at home now?
+              {t("notHome")}
             </label>
-            <p className="text-sm text-muted-foreground">
-              Type the speed you know, and test it later.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("notHomeHint")}</p>
             <FieldError>{errors.wifiMbps}</FieldError>
           </div>
           <span className="flex items-center gap-2">
@@ -73,17 +73,14 @@ export function WorkForm({
           </span>
         </div>
       </Panel>
-      <Panel
-        title="A place to work"
-        description="Skip this if there isn't one. The kitchen table counts, if you'd work a week at it."
-      >
+      <Panel title={t("workplace")} description={t("workplaceHint")}>
         <div className="grid gap-3 sm:grid-cols-2">
           <ChoiceCard
             type="checkbox"
             name="hasWorkspace"
             icon={Laptop}
-            label="A proper desk"
-            hint="A table and chair for a full day"
+            label={t("desk")}
+            hint={t("deskHint")}
             checked={values.hasWorkspace}
             onChange={(hasWorkspace) =>
               change({
@@ -96,8 +93,8 @@ export function WorkForm({
             type="checkbox"
             name="hasOfficeWithDoor"
             icon={DoorClosed}
-            label="A room with a door"
-            hint="Calls without waking anyone"
+            label={t("door")}
+            hint={t("doorHint")}
             checked={values.hasOfficeWithDoor}
             onChange={(hasOfficeWithDoor) =>
               change({
@@ -108,12 +105,12 @@ export function WorkForm({
           />
         </div>
         <div className="mt-6">
-          <p className="mb-2.5 font-medium">What&apos;s on it</p>
+          <p className="mb-2.5 font-medium">{t("onDesk")}</p>
           <ChipPicker<Amenity>
-            label="Work equipment"
+            label={t("workGear")}
             options={WORK_AMENITIES.map((word) => ({
               value: word,
-              label: AMENITY_LABELS[word],
+              label: amenityNames(word),
             }))}
             value={values.amenities}
             onChange={(amenities) => change({ amenities })}
@@ -122,13 +119,13 @@ export function WorkForm({
         <div className="mt-6">
           <TextField
             name="workspaceNote"
-            label="In your words"
+            label={t("ownWords")}
             optional
             value={values.workspaceNote}
             onChange={(workspaceNote) => change({ workspaceNote })}
             max={160}
             error={errors.workspaceNote}
-            placeholder="Desk by the window, 27-inch monitor, quiet until 5 pm"
+            placeholder={t("ownWordsExample")}
           />
         </div>
       </Panel>

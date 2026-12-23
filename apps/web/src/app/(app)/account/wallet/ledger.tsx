@@ -1,18 +1,18 @@
 "use client";
 
 import { ArrowDownLeft, ArrowUpRight, Gift } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "cn";
 import type { LedgerEntry } from "@/modules/account/server";
 
-const filters = [
-  { id: "all", label: "All" },
-  { id: "earned", label: "Earned" },
-  { id: "spent", label: "Spent" },
-] as const;
+const filters = ["all", "earned", "spent"] as const;
 
 export function Ledger({ entries }: { entries: LedgerEntry[] }) {
-  const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
+  const t = useTranslations("wallet");
+  const controls = useTranslations("controls");
+  const format = useFormatter();
+  const [filter, setFilter] = useState<(typeof filters)[number]>("all");
   const shown = entries.filter((entry) =>
     filter === "all"
       ? true
@@ -23,27 +23,31 @@ export function Ledger({ entries }: { entries: LedgerEntry[] }) {
 
   return (
     <>
-      <div role="radiogroup" aria-label="Show" className="mb-4 flex gap-2">
+      <div
+        role="radiogroup"
+        aria-label={controls("show")}
+        className="mb-4 flex gap-2"
+      >
         {filters.map((option) => (
           <button
-            key={option.id}
+            key={option}
             type="button"
             role="radio"
-            aria-checked={filter === option.id}
-            onClick={() => setFilter(option.id)}
+            aria-checked={filter === option}
+            onClick={() => setFilter(option)}
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
-              filter === option.id
+              filter === option
                 ? "border-ink bg-ink text-white"
                 : "hover:border-ink/40",
             )}
           >
-            {option.label}
+            {option === "all" ? controls("all") : t(option)}
           </button>
         ))}
       </div>
       {shown.length === 0 && (
-        <p className="text-sm text-muted-foreground">Nothing here yet.</p>
+        <p className="text-sm text-muted-foreground">{t("empty")}</p>
       )}
       <ul>
         {shown.map((entry) => {
@@ -79,7 +83,7 @@ export function Ledger({ entries }: { entries: LedgerEntry[] }) {
                 )}
               >
                 {entry.amount > 0 ? "+" : "−"}
-                {Math.abs(entry.amount).toLocaleString("en")}
+                {format.number(Math.abs(entry.amount))}
               </span>
             </li>
           );

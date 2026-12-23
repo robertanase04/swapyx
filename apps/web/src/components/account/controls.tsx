@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionFailed } from "@/lib/use-action-failed";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { cn } from "cn";
 import type { ActionResult } from "@/lib/action-result";
@@ -142,7 +143,7 @@ export function EditableRow({
   label,
   value,
   display,
-  empty = "Not added",
+  empty,
   hint,
   type = "text",
   multiline = false,
@@ -159,6 +160,7 @@ export function EditableRow({
   multiline?: boolean;
   action: (value: string) => Promise<ActionResult>;
 }) {
+  const t = useTranslations("controls");
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, start] = useTransition();
@@ -191,21 +193,26 @@ export function EditableRow({
                   !value && "text-muted-foreground",
                 )}
               >
-                {value ? (display ?? value) : empty}
+                {value ? (display ?? value) : (empty ?? t("notAdded"))}
               </p>
             </>
           )}
         </div>
         <button
           type="button"
-          aria-label={`${editing ? "Cancel" : value ? "Edit" : "Add"} ${label.toLowerCase()}`}
+          aria-label={t(
+            editing ? "cancelField" : value ? "editField" : "addField",
+            {
+              label,
+            },
+          )}
           onClick={() => {
             setError(null);
             setEditing((open) => !open);
           }}
           className="shrink-0 text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
-          {editing ? "Cancel" : value ? "Edit" : "Add"}
+          {t(editing ? "cancel" : value ? "edit" : "add")}
         </button>
       </div>
       {editing && (
@@ -251,7 +258,7 @@ export function EditableRow({
             disabled={saving}
             className={actionClass("primary", "mt-3")}
           >
-            {saving ? "Saving…" : "Save"}
+            {t(saving ? "saving" : "save")}
           </button>
         </form>
       )}

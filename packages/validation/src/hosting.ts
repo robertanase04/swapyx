@@ -38,17 +38,17 @@ const line = (max: number, message: string) =>
 const optionalLine = (max: number, message: string) =>
   line(max, message).transform((value) => value || null);
 
-const count = (min: number, max: number, what: string) =>
+const count = (min: number, max: number) =>
   z
-    .number({ error: `Enter ${what}.` })
+    .number({ error: "Enter a number." })
     .int({ error: "Use a whole number." })
     .min(min, `At least ${min}.`)
     .max(max, `At most ${max}.`);
 
 const rooms = {
   homeType: z.enum(HOME_TYPES),
-  bedrooms: count(0, 20, "the number of bedrooms"),
-  sleeps: count(1, 30, "how many people can sleep there"),
+  bedrooms: count(0, 20),
+  sleeps: count(1, 30),
 };
 
 const place = {
@@ -76,8 +76,8 @@ export const homeAboutSchema = z.object({
     .string()
     .trim()
     .max(DESCRIPTION_MAX, `Use at most ${DESCRIPTION_MAX} characters.`),
-  beds: count(1, 40, "the number of beds").nullable(),
-  sizeM2: count(8, 2000, "the size").nullable(),
+  beds: count(1, 40).nullable(),
+  sizeM2: count(8, 2000).nullable(),
 });
 
 export const homePlaceSchema = z.object({
@@ -92,7 +92,7 @@ export const homeWorkSchema = z.object({
   hasWorkspace: z.boolean(),
   hasOfficeWithDoor: z.boolean(),
   workspaceNote: optionalLine(160, "Use at most 160 characters."),
-  wifiMbps: count(1, 10_000, "the speed").nullable(),
+  wifiMbps: count(1, 10_000).nullable(),
   amenities: z.array(z.enum(AMENITIES)).max(AMENITIES.length),
 });
 
@@ -108,8 +108,8 @@ export const homeTermsSchema = z
   .object({
     acceptsSwaps: z.boolean(),
     acceptsPoints: z.boolean(),
-    minNights: count(1, 365, "the shortest stay"),
-    maxNights: count(1, 365, "the longest stay"),
+    minNights: count(1, 365),
+    maxNights: count(1, 365),
   })
   .refine((terms) => terms.acceptsSwaps || terms.acceptsPoints, {
     path: ["acceptsSwaps"],

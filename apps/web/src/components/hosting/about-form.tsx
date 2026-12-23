@@ -7,6 +7,7 @@ import {
   TITLE_MIN,
   type HomeSectionInput,
 } from "@swapyx/validation";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { cn } from "cn";
 import { Panel } from "@/components/account/ui";
@@ -28,6 +29,7 @@ export function AboutForm({
   home: EditedHome;
   initial: HomeSectionInput["about"];
 }) {
+  const t = useTranslations("editor");
   const form = useSection(home, "about", initial);
   const { values, change, errors } = form;
   const sizeId = useId();
@@ -38,30 +40,30 @@ export function AboutForm({
         <div className="space-y-5">
           <TextField
             name="title"
-            label="Title"
+            label={t("title")}
             value={values.title}
             onChange={(title) => change({ title })}
             min={TITLE_MIN}
             max={TITLE_MAX}
             error={errors.title}
-            placeholder="Sunny flat by the park, with a real desk"
-            hint="The one thing you'd tell a friend about it."
+            placeholder={t("titleExample")}
+            hint={t("titleHint")}
           />
           <TextField
             name="description"
-            label="Description"
+            label={t("description")}
             value={values.description}
             onChange={(description) => change({ description })}
             min={DESCRIPTION_MIN}
             max={DESCRIPTION_MAX}
             error={errors.description}
             multiline
-            placeholder="The light in the morning, the street at night, where you buy bread, what a normal week there feels like…"
-            hint="Say the less perfect things too, like stairs or a noisy street. Guests who know are guests who are happy."
+            placeholder={t("descriptionExample")}
+            hint={t("descriptionHint")}
           />
         </div>
       </Panel>
-      <Panel title="Type and size">
+      <Panel title={t("typeSize")}>
         <HomeTypePicker
           value={values.homeType}
           onChange={(type) => change(withType(type, values.bedrooms))}
@@ -70,8 +72,8 @@ export function AboutForm({
           <RoomSteppers value={values} onChange={change} errors={errors} />
           <Stepper
             name="beds"
-            label="Beds"
-            hint="A sofa bed counts"
+            label={t("beds")}
+            hint={t("bedsHint")}
             value={values.beds ?? Math.max(1, values.bedrooms)}
             min={1}
             max={40}
@@ -84,9 +86,9 @@ export function AboutForm({
           >
             <div>
               <label htmlFor={sizeId} className="font-medium">
-                Size{" "}
+                {t("size")}{" "}
                 <span className="font-normal text-muted-foreground">
-                  (optional)
+                  {t("optionalNote")}
                 </span>
               </label>
               <FieldError>{errors.sizeM2}</FieldError>

@@ -1,5 +1,14 @@
-import { BadgeCheck, Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getKnown } from "@/lib/known-server";
 import { cn } from "cn";
 import {
   IdentityCheck,
@@ -8,60 +17,63 @@ import {
 import { AccountHeading, Panel, Pill } from "@/components/account/ui";
 import { getVerification, type CheckStatus } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
-import { formatDate } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { getIdentityCheck, identityIsOn } from "@/modules/identity/server";
 
-export const metadata: Metadata = { title: "Verification · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account");
+  return { title: `${t("verification")} · Swapyx` };
+}
 
 type StepStatus =
   "verified" | "pending" | "rejected" | "todo" | "locked" | "optional";
 
-const status: Record<StepStatus, { pill: React.ReactNode; dot: string }> = {
+const status: Record<
+  StepStatus,
+  {
+    tone: "good" | "warn" | "accent" | "neutral";
+    icon?: LucideIcon;
+    dot: string;
+  }
+> = {
   verified: {
-    pill: (
-      <Pill tone="good">
-        <Check className="size-3" aria-hidden /> Verified
-      </Pill>
-    ),
+    tone: "good",
+    icon: Check,
     dot: "bg-success text-white",
   },
   pending: {
-    pill: <Pill tone="warn">Being checked</Pill>,
+    tone: "warn",
     dot: "bg-warning-soft text-warning",
   },
   rejected: {
-    pill: <Pill tone="warn">Didn&apos;t work</Pill>,
+    tone: "warn",
     dot: "bg-warning-soft text-warning",
   },
   todo: {
-    pill: <Pill tone="accent">To do</Pill>,
+    tone: "accent",
     dot: "bg-accent text-ink",
   },
   locked: {
-    pill: (
-      <Pill tone="neutral">
-        <Lock className="size-3" aria-hidden /> After ID
-      </Pill>
-    ),
+    tone: "neutral",
+    icon: Lock,
     dot: "bg-secondary text-muted-foreground",
   },
   optional: {
-    pill: <Pill tone="neutral">Optional</Pill>,
+    tone: "neutral",
     dot: "bg-secondary text-muted-foreground",
   },
 };
 
-const levels = [
-  { name: "Basic", body: "Email and phone confirmed" },
-  { name: "Verified", body: "ID checked. Blue badge on your profile" },
-  { name: "Trusted", body: "Address confirmed too" },
-];
+const levels = ["basic", "verified", "trusted"] as const;
 
 const stepStatus = (check: CheckStatus, otherwise: StepStatus): StepStatus =>
   check === "none" ? otherwise : check;
 
 export default async function VerificationPage() {
   const member = await requireMember("/account/verification");
+  const t = await getTranslations("verification");
+  const known = await getKnown();
+  const sections = await getTranslations("account");
   // First, so that a result that just arrived shows below.
   const check = await getIdentityCheck(member.id);
   const canStart = identityIsOn();
@@ -72,7 +84,7 @@ export default async function VerificationPage() {
     check?.providerDataDueAt && !check.providerDataRequestedAt
       ? check.providerDataDueAt
       : null;
-  const photosUntil = hasPhotos && formatDate(hasPhotos);
+  const photosUntil = hasPhotos && datesIn(await getLocale()).date(hasPhotos);
   const stage: IdentityStage =
     check?.status === "verified"
       ? "verified"
@@ -102,23 +114,23 @@ export default async function VerificationPage() {
   }[] = [
     {
       id: "email",
-      label: "Email address",
+      label: t("email"),
       detail: email.value,
       status: email.verified ? "verified" : "todo",
     },
     {
       id: "phone",
-      label: "Phone number",
-      detail: phone.value ?? "Not added yet. You can add it in your profile.",
+      label: t("phone"),
+      detail: phone.value ?? t("phoneMissing"),
       status: phone.verified ? "verified" : "todo",
     },
     {
       id: "identity",
-      label: "Government ID",
+      label: t("identity"),
       detail:
         identity.status === "rejected" && identity.failureReason
-          ? identity.failureReason
-          : "Passport, ID card or driving licence.",
+          ? known(identity.failureReason)
+          : t("identityBody"),
       status:
         identity.status === "pending" && !check?.submittedAt
           ? "todo"
@@ -126,29 +138,29 @@ export default async function VerificationPage() {
     },
     {
       id: "address",
-      label: "Proof of address",
-      detail: "A bill or bank statement from the last 6 months, in your name.",
+      label: t("address"),
+      detail: t("addressBody"),
       status: stepStatus(address.status, idChecked ? "todo" : "locked"),
     },
     {
       id: "linkedin",
       label: "LinkedIn",
-      detail: "Shows your work on your profile.",
+      detail: t("linkedinBody"),
       status: stepStatus(linkedin.status, "optional"),
     },
   ];
   return (
     <>
       <AccountHeading
-        title="Verification"
-        description="Verified members get more answers, show higher in search and can ask for verified-only swaps."
+        title={sections("verification")}
+        description={t("intro")}
       />
 
       <Panel>
         <ol className="grid gap-3 sm:grid-cols-3">
           {levels.map((level, index) => (
             <li
-              key={level.name}
+              key={level}
               className={cn(
                 "rounded-xl border p-4",
                 index === current && "border-primary bg-primary-soft",
@@ -162,14 +174,16 @@ export default async function VerificationPage() {
                 {index === 2 && (
                   <Sparkles className="size-4 text-accent" aria-hidden />
                 )}
-                {level.name}
+                {t(level)}
                 {index === current && (
                   <span className="ml-auto text-xs font-semibold text-primary">
-                    You are here
+                    {t("here")}
                   </span>
                 )}
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">{level.body}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t(`${level}Body`)}
+              </p>
             </li>
           ))}
         </ol>
@@ -177,49 +191,51 @@ export default async function VerificationPage() {
 
       <Panel
         className="mt-6"
-        title="Steps"
-        description={
-          canStart
-            ? "Phone, address and LinkedIn checks can't be started here yet."
-            : "Phone, ID, address and LinkedIn checks can't be started here yet."
-        }
+        title={t("steps")}
+        description={t(canStart ? "notYet" : "notYetId")}
       >
         <ol className="space-y-1">
-          {steps.map((step, index) => (
-            <li
-              key={step.id}
-              className="flex gap-4 border-t py-4 first:border-t-0 first:pt-0 last:pb-0"
-            >
-              <span
-                className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                  status[step.status].dot,
-                )}
+          {steps.map((step, index) => {
+            const { tone, icon: Icon, dot } = status[step.status];
+            return (
+              <li
+                key={step.id}
+                className="flex gap-4 border-t py-4 first:border-t-0 first:pt-0 last:pb-0"
               >
-                {step.status === "verified" ? (
-                  <Check className="size-4" aria-hidden />
-                ) : (
-                  index + 1
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold">{step.label}</p>
-                  {status[step.status].pill}
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+                    dot,
+                  )}
+                >
+                  {step.status === "verified" ? (
+                    <Check className="size-4" aria-hidden />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold">{step.label}</p>
+                    <Pill tone={tone}>
+                      {Icon && <Icon className="size-3" aria-hidden />}{" "}
+                      {t(step.status)}
+                    </Pill>
+                  </div>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {step.detail}
+                  </p>
+                  {step.id === "identity" && (
+                    <IdentityCheck
+                      canStart={canStart}
+                      stage={stage}
+                      photosUntil={photosUntil}
+                    />
+                  )}
                 </div>
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                  {step.detail}
-                </p>
-                {step.id === "identity" && (
-                  <IdentityCheck
-                    canStart={canStart}
-                    stage={stage}
-                    photosUntil={photosUntil}
-                  />
-                )}
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ol>
       </Panel>
 
@@ -228,8 +244,7 @@ export default async function VerificationPage() {
           className="mt-0.5 size-4 shrink-0 text-success"
           aria-hidden
         />
-        Swapyx keeps only the result, never a copy of your ID or your selfie.
-        The badge says who a member is. It says nothing about their home.
+        {t("keepsOnly")}
       </p>
     </>
   );

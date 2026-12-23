@@ -6,6 +6,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cn } from "cn";
 import {
   AccountHeading,
@@ -16,12 +17,15 @@ import {
   actionClass,
 } from "@/components/account/ui";
 import { ActionButton } from "@/components/app/action-button";
-import { ago } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { signOutDevice, signOutOtherDevices } from "@/modules/account";
 import { getSecurity } from "@/modules/account/server";
 import { getSession, requireMember } from "@/modules/auth/server";
 
-export const metadata: Metadata = { title: "Login and security · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account");
+  return { title: `${t("security")} · Swapyx` };
+}
 
 const providers = [
   { id: "google", label: "Google" },
@@ -31,22 +35,22 @@ const providers = [
 
 export default async function SecurityPage() {
   const member = await requireMember("/account/security");
+  const t = await getTranslations("security");
+  const sections = await getTranslations("account");
+  const { ago } = datesIn(await getLocale());
   const session = await getSession();
   const security = await getSecurity(member.id, session?.session.token ?? null);
   const checks = [
-    { label: "Password", done: security.hasPassword },
-    { label: "Two-step sign-in", done: security.twoFactor },
-    { label: "A passkey", done: security.passkeys > 0 },
-    { label: "Verified email", done: security.emailVerified },
+    { label: t("password"), done: security.hasPassword },
+    { label: t("twoStep"), done: security.twoFactor },
+    { label: t("aPasskey"), done: security.passkeys > 0 },
+    { label: t("verifiedEmail"), done: security.emailVerified },
   ];
   const score = checks.filter((check) => check.done).length;
 
   return (
     <>
-      <AccountHeading
-        title="Login and security"
-        description="How you sign in, and where you're signed in now."
-      />
+      <AccountHeading title={sections("security")} description={t("intro")} />
 
       <Panel>
         <div className="flex flex-wrap items-center gap-5">
@@ -55,7 +59,7 @@ export default async function SecurityPage() {
           </div>
           <div className="flex-1">
             <p className="font-display text-xl font-semibold">
-              Security checkup: {score} of {checks.length}
+              {t("checkup", { score, total: checks.length })}
             </p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {checks.map((check) => (
@@ -68,31 +72,27 @@ export default async function SecurityPage() {
         </div>
       </Panel>
 
-      <Panel className="mt-6" title="Signing in">
+      <Panel className="mt-6" title={t("signingIn")}>
         <Row
-          label="Password"
-          value={security.hasPassword ? "Set" : "Not set"}
+          label={t("password")}
+          value={t(security.hasPassword ? "set" : "notSet")}
           muted
           action={<ComingSoon />}
         />
         <Row
-          label="Passkeys"
+          label={t("passkeys")}
           value={
             security.passkeys
-              ? `${security.passkeys} saved`
-              : "Sign in with your fingerprint or face, no password needed"
+              ? t("passkeysSaved", { count: security.passkeys })
+              : t("passkeysHint")
           }
           muted
           action={<ComingSoon />}
         />
         <Row
           id="two-factor"
-          label="Two-step sign-in"
-          value={
-            security.twoFactor
-              ? "On"
-              : "Off. Add a code from an authenticator app."
-          }
+          label={t("twoStep")}
+          value={t(security.twoFactor ? "on" : "off")}
           muted
           action={<ComingSoon />}
         />
@@ -100,18 +100,18 @@ export default async function SecurityPage() {
 
       <Panel
         className="mt-6"
-        title="Connected accounts"
-        description="Sign in with these instead of a password."
+        title={t("connected")}
+        description={t("connectedHint")}
       >
         {providers.map((provider) => (
           <Row
             key={provider.id}
             label={provider.label}
-            value={
+            value={t(
               security.providers.has(provider.id)
-                ? "Connected"
-                : "Not connected"
-            }
+                ? "isConnected"
+                : "notConnected",
+            )}
             muted
             action={<ComingSoon />}
           />
@@ -120,14 +120,14 @@ export default async function SecurityPage() {
 
       <Panel
         className="mt-6"
-        title="Where you're signed in"
+        title={t("where")}
         action={
           security.sessions.length > 1 && (
             <ActionButton
               action={signOutOtherDevices}
               className={actionClass("outline")}
             >
-              Sign out everywhere else
+              {t("signOutElsewhere")}
             </ActionButton>
           )
         }
@@ -146,18 +146,22 @@ export default async function SecurityPage() {
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-medium">
                     {session.device.name}
-                    {session.current && <Pill tone="brand">This device</Pill>}
+                    {session.current && (
+                      <Pill tone="brand">{t("thisDevice")}</Pill>
+                    )}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {session.current
-                      ? "Active now"
-                      : `Last used ${ago(session.lastActive)}`}
+                      ? t("activeNow")
+                      : t("lastUsed", { when: ago(session.lastActive) })}
                   </p>
                 </div>
                 {!session.current && (
                   <ActionButton
                     action={signOutDevice.bind(null, session.id)}
-                    label={`Sign out ${session.device.name}`}
+                    label={t("signOutDevice", {
+                      device: session.device.name,
+                    })}
                     className={actionClass("ghost", "px-3")}
                   >
                     <LogOut className="size-4" aria-hidden />
@@ -169,14 +173,10 @@ export default async function SecurityPage() {
         </ul>
       </Panel>
 
-      <Panel
-        className="mt-6"
-        title="Recent activity"
-        description="Something you don't recognise? Sign out everywhere else, then contact us."
-      >
+      <Panel className="mt-6" title={t("recent")} description={t("recentHint")}>
         <ol className="relative space-y-4 border-l pl-6">
           {security.activity.length === 0 && (
-            <li className="text-sm text-muted-foreground">Nothing yet.</li>
+            <li className="text-sm text-muted-foreground">{t("nothing")}</li>
           )}
           {security.activity.map((item) => (
             <li key={item.id} className="relative">
@@ -192,7 +192,7 @@ export default async function SecurityPage() {
                 {item.alert && (
                   <AlertTriangle
                     className="size-4 text-warning"
-                    aria-label="Worth a look"
+                    aria-label={t("worthALook")}
                   />
                 )}
               </p>

@@ -1,5 +1,6 @@
 import { ExternalLink, Lock } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { EditableRow } from "@/components/account/controls";
 import {
@@ -11,33 +12,35 @@ import {
   actionClass,
 } from "@/components/account/ui";
 import { Avatar } from "@/components/app/avatar";
-import { formatDate } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { savePersonalField, saveProfileField } from "@/modules/account";
 import { getProfile } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 
-export const metadata: Metadata = {
-  title: "Profile and personal info · Swapyx",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account");
+  return { title: `${t("profile")} · Swapyx` };
+}
 
 export default async function ProfileSettings() {
   const member = await requireMember("/account/profile");
   const { profile, personal } = await getProfile(member.id);
+  const t = await getTranslations("profile");
+  const sections = await getTranslations("account");
+  const controls = await getTranslations("controls");
+  const dates = datesIn(await getLocale());
   const address = personal?.address;
   const contact = personal?.emergencyContact;
 
   return (
     <>
-      <AccountHeading
-        title="Profile and personal info"
-        description="Your public profile helps hosts say yes. Personal info stays private and is only used to keep swaps safe."
-      >
+      <AccountHeading title={sections("profile")} description={t("intro")}>
         <Link href="/profile" className={actionClass("outline")}>
-          <ExternalLink className="size-4" aria-hidden /> View public profile
+          <ExternalLink className="size-4" aria-hidden /> {t("view")}
         </Link>
       </AccountHeading>
 
-      <Panel title="Public profile" description="Shown to every member.">
+      <Panel title={t("public")} description={t("publicHint")}>
         <div className="mb-5 flex items-center gap-4">
           <Avatar
             initials={member.initials}
@@ -46,38 +49,38 @@ export default async function ProfileSettings() {
           />
           <div className="text-sm text-muted-foreground">
             <p className="mb-1.5 flex items-center gap-2 font-medium text-foreground">
-              Photo <ComingSoon />
+              {t("photo")} <ComingSoon />
             </p>
-            Until then, others see your initials.
+            {t("initials")}
           </div>
         </div>
         <EditableRow
-          label="Display name"
+          label={t("displayName")}
           value={member.name}
-          hint="Your first name is enough."
+          hint={t("displayNameHint")}
           action={saveProfileField.bind(null, "displayName")}
         />
         <EditableRow
-          label="What you do"
+          label={t("work")}
           value={profile?.work ?? null}
           action={saveProfileField.bind(null, "work")}
         />
         <EditableRow
-          label="About you"
+          label={t("bio")}
           value={profile?.bio ?? null}
           multiline
           action={saveProfileField.bind(null, "bio")}
         />
         <EditableRow
-          label="Languages"
+          label={t("languages")}
           value={profile?.languages.join(", ") || null}
-          hint="Separate them with commas."
+          hint={t("commas")}
           action={saveProfileField.bind(null, "languages")}
         />
         <EditableRow
-          label="Places you'd like to go"
+          label={t("places")}
           value={profile?.wantsToVisit.join(", ") || null}
-          hint="Cities, separated with commas. Members there see you as a match."
+          hint={t("placesHint")}
           action={saveProfileField.bind(null, "wantsToVisit")}
         />
       </Panel>
@@ -85,48 +88,50 @@ export default async function ProfileSettings() {
       <Panel
         id="private"
         className="mt-6"
-        title="Personal info"
-        description="Never shown on your profile."
+        title={t("personal")}
+        description={t("personalHint")}
         action={
           <Pill tone="neutral">
-            <Lock className="size-3" aria-hidden /> Private
+            <Lock className="size-3" aria-hidden /> {t("private")}
           </Pill>
         }
       >
         <EditableRow
-          label="Legal name"
+          label={t("legalName")}
           value={personal?.legalName ?? null}
-          hint="As it appears on your ID. Used for verification only."
+          hint={t("legalNameHint")}
           action={savePersonalField.bind(null, "legalName")}
         />
-        <Row label="Email" value={member.email} action={<ComingSoon />} />
+        <Row label={t("email")} value={member.email} action={<ComingSoon />} />
         <EditableRow
-          label="Phone number"
+          label={t("phone")}
           value={personal?.phone ?? null}
           type="tel"
-          hint="With the country code, such as +40. A new number has to be confirmed again."
+          hint={t("phoneHint")}
           action={savePersonalField.bind(null, "phone")}
         />
         <EditableRow
-          label="Date of birth"
+          label={t("birthDate")}
           value={personal?.birthDate ?? null}
-          display={personal?.birthDate && formatDate(personal.birthDate)}
+          display={personal?.birthDate && dates.date(personal.birthDate)}
           type="date"
           action={savePersonalField.bind(null, "birthDate")}
         />
         <Row
-          label="Address"
+          label={t("address")}
           value={
             address
               ? [address.line1, address.city, address.country].join(", ")
-              : "Not added"
+              : controls("notAdded")
           }
           muted={!address}
           action={<ComingSoon />}
         />
         <Row
-          label="Emergency contact"
-          value={contact ? `${contact.name}, ${contact.phone}` : "Not added"}
+          label={t("emergency")}
+          value={
+            contact ? `${contact.name}, ${contact.phone}` : controls("notAdded")
+          }
           muted={!contact}
           action={<ComingSoon />}
         />

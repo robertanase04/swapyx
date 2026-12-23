@@ -2,16 +2,12 @@
 
 import { HOME_TYPES } from "@swapyx/validation";
 import { Building2, DoorOpen, House } from "lucide-react";
-import { HOME_TYPE_LABELS } from "@/modules/search";
+import { useTranslations } from "next-intl";
 import { ChoiceCard, Stepper, type FieldErrors } from "./form";
 
 type HomeType = (typeof HOME_TYPES)[number];
 
-const TYPES = {
-  apartment: { icon: Building2, hint: "In a building with others" },
-  house: { icon: House, hint: "With its own front door" },
-  studio: { icon: DoorOpen, hint: "One room for everything" },
-};
+const ICONS = { apartment: Building2, house: House, studio: DoorOpen };
 
 export function HomeTypePicker({
   value,
@@ -20,10 +16,12 @@ export function HomeTypePicker({
   value: HomeType;
   onChange: (value: HomeType) => void;
 }) {
+  const t = useTranslations("editor");
+  const types = useTranslations("homeTypes");
   return (
     <div
       role="radiogroup"
-      aria-label="Type of home"
+      aria-label={t("homeType")}
       className="grid gap-3 sm:grid-cols-3"
     >
       {HOME_TYPES.map((type) => (
@@ -31,9 +29,9 @@ export function HomeTypePicker({
           key={type}
           type="radio"
           name="homeType"
-          icon={TYPES[type].icon}
-          label={HOME_TYPE_LABELS[type]}
-          hint={TYPES[type].hint}
+          icon={ICONS[type]}
+          label={types(type)}
+          hint={t(`${type}Hint`)}
           checked={value === type}
           onChange={() => onChange(type)}
         />
@@ -64,12 +62,13 @@ export function RoomSteppers({
   onChange: (patch: Partial<Rooms>) => void;
   errors: FieldErrors;
 }) {
+  const t = useTranslations("editor");
   return (
     <>
       {value.homeType !== "studio" && (
         <Stepper
           name="bedrooms"
-          label="Bedrooms"
+          label={t("bedrooms")}
           value={value.bedrooms}
           min={1}
           max={20}
@@ -79,8 +78,8 @@ export function RoomSteppers({
       )}
       <Stepper
         name="sleeps"
-        label="Guests"
-        hint="How many people can sleep there"
+        label={t("guests")}
+        hint={t("guestsHint")}
         value={value.sleeps}
         min={1}
         max={30}

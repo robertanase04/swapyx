@@ -218,11 +218,8 @@ export async function saveNotification(
       .insert(notificationPreferences)
       .values({
         userId: member.id,
-        category: check(
-          z.enum(notificationCategories.map((c) => c.id)),
-          category,
-        ),
-        channel: check(z.enum(channels.map((c) => c.id)), channel),
+        category: check(z.enum(notificationCategories), category),
+        channel: check(z.enum(channels), channel),
         enabled,
       })
       .onConflictDoUpdate({

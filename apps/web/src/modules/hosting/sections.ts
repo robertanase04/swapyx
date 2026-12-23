@@ -27,13 +27,3 @@ export function nextPath(listingId: string, section: EditorSection): string {
     EDITOR_SECTIONS[EDITOR_SECTIONS.indexOf(section) + 1],
   );
 }
-
-export const PHOTO_ROOM_LABELS: Record<PhotoRoom, string> = {
-  living_room: "Living room",
-  bedroom: "Bedroom",
-  workspace: "Desk",
-  kitchen: "Kitchen",
-  bathroom: "Bathroom",
-  outside: "Outside",
-  view: "View",
-};

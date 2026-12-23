@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useMapLabels } from "@/lib/use-map-labels";
 import { RATING, type MapResult } from "@/modules/search";
 
 /**
@@ -51,6 +52,7 @@ export function SearchMap({
 }) {
   const t = useTranslations();
   const format = useFormatter();
+  const labels = useMapLabels();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markers = useRef(
@@ -82,6 +84,7 @@ export function SearchMap({
         const map = new maplibre.Map({
           container: container.current,
           style: STYLE,
+          locale: labels,
           center: [10, 30],
           zoom: 1.4,
           minZoom: 1,
@@ -126,7 +129,7 @@ export function SearchMap({
       created?.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [labels]);
 
   // Move to the area the search asks for.
   useEffect(() => {

@@ -1,9 +1,10 @@
 import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeCover } from "@/components/brand/home-cover";
-import { formatDate, formatStay } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { requireMember } from "@/modules/auth/server";
 import { coverFor } from "@/modules/search";
 import { getCompletedSwap } from "@/modules/swaps/server";
@@ -11,7 +12,10 @@ import { getExchangeReviews } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import { ReviewForm } from "./review-form";
 
-export const metadata: Metadata = { title: "Write a review · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("review");
+  return { title: `${t("metaTitle")} · Swapyx` };
+}
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -29,13 +33,17 @@ export default async function ReviewPage({
   });
   if (!state.closesAt || (!state.canWrite && !state.mine)) notFound();
 
+  const t = await getTranslations("review");
+  const sections = await getTranslations("account");
+  const dates = datesIn(await getLocale());
+
   return (
     <>
       <Link
         href="/account/history"
         className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" aria-hidden /> History
+        <ChevronLeft className="size-4" aria-hidden /> {sections("history")}
       </Link>
 
       <header className="mb-8 flex items-center gap-4">
@@ -45,15 +53,18 @@ export default async function ReviewPage({
         />
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">
-            {formatStay(main.checkIn, main.checkOut)} · {main.nights} nights
+            {t("when", {
+              dates: dates.stay(main.checkIn, main.checkOut),
+              nights: main.nights,
+            })}
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-[-0.025em] sm:text-4xl">
-            {!swap.myStay
-              ? `How was hosting ${swap.other.name}?`
-              : `How was your stay with ${swap.other.name}?`}
+            {t(swap.myStay ? "titleGuest" : "titleHost", {
+              name: swap.other.name,
+            })}
           </h1>
           <p className="mt-1 text-muted-foreground">
-            {swap.myStay ? main.city : `Your home in ${main.city}`}
+            {swap.myStay ? main.city : t("yourHome", { city: main.city })}
           </p>
         </div>
       </header>
@@ -62,7 +73,7 @@ export default async function ReviewPage({
         exchangeId={swap.id}
         other={swap.other}
         rates={state.rates}
-        closesOn={formatDate(state.closesAt)}
+        closesOn={dates.date(state.closesAt)}
         theirsWritten={state.theirsWritten}
         alreadySent={state.mine !== null}
       />

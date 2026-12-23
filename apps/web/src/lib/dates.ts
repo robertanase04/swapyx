@@ -20,6 +20,13 @@ function build(locale: string) {
   const full = format({ day: "numeric", month: "short", year: "numeric" });
   const monthYear = format({ month: "long", year: "numeric" });
   const month = format({ month: "short" });
+  const weekday = format({ weekday: "short" });
+  const longDate = format({
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const relative = new Intl.RelativeTimeFormat(tag, { numeric: "auto" });
   const ahead = new Intl.RelativeTimeFormat(tag, { numeric: "always" });
   const short = (amount: number, unit: "minute" | "hour" | "day") =>
@@ -37,9 +44,19 @@ function build(locale: string) {
     /** "Feb", for a month from 1 to 12. */
     monthName: (number: number) =>
       month.format(new Date(Date.UTC(2027, number - 1, 1))),
+    /** "Mon" to "Sun": 4 January 2027 is a Monday. */
+    weekdays: Array.from({ length: 7 }, (_, day) =>
+      weekday.format(new Date(Date.UTC(2027, 0, 4 + day))),
+    ),
+    /** "Friday, 5 February 2027" */
+    longDay: (value: DateLike) => longDate.format(new Date(value)),
     /** "5 Feb – 5 Mar 2027", or with both years when they differ. */
     stay: (checkIn: string, checkOut: string) =>
-      full.formatRange(new Date(checkIn), new Date(checkOut)),
+      // The server and the browser may not agree on which space to use
+      // around the dash, and React compares the two.
+      full
+        .formatRange(new Date(checkIn), new Date(checkOut))
+        .replace(/[\u2009\u202f\u00a0]/g, " "),
     /** "3 hours ago", "yesterday", then the date. */
     ago(value: DateLike): string {
       const minutes = Math.floor(

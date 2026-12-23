@@ -1,6 +1,7 @@
 "use client";
 
 import { Coins, Lock, PenLine, Star } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { cn } from "cn";
@@ -26,16 +27,18 @@ export type HistoryItem = {
   closesOn: string;
 };
 
-const roleLabels = { host: "Hosted", guest: "Stayed", both: "Swapped" };
-
-const filters = [
-  { id: "all", label: "All" },
-  { id: "guest", label: "As a guest" },
-  { id: "host", label: "As a host" },
-] as const;
+const roleLabels = {
+  host: "roleHost",
+  guest: "roleGuest",
+  both: "roleBoth",
+} as const;
+const filters = ["all", "guest", "host"] as const;
 
 export function HistoryList({ items }: { items: HistoryItem[] }) {
-  const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
+  const t = useTranslations("history");
+  const controls = useTranslations("controls");
+  const format = useFormatter();
+  const [filter, setFilter] = useState<(typeof filters)[number]>("all");
   const shown = items.filter(
     (item) => filter === "all" || item.role === filter || item.role === "both",
   );
@@ -43,22 +46,28 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
 
   return (
     <>
-      <div role="radiogroup" aria-label="Show" className="mb-6 flex gap-2">
+      <div
+        role="radiogroup"
+        aria-label={controls("show")}
+        className="mb-6 flex gap-2"
+      >
         {filters.map((option) => (
           <button
-            key={option.id}
+            key={option}
             type="button"
             role="radio"
-            aria-checked={filter === option.id}
-            onClick={() => setFilter(option.id)}
+            aria-checked={filter === option}
+            onClick={() => setFilter(option)}
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
-              filter === option.id
+              filter === option
                 ? "border-ink bg-ink text-white"
                 : "bg-card hover:border-ink/40",
             )}
           >
-            {option.label}
+            {option === "all"
+              ? controls("all")
+              : t(option === "guest" ? "asGuest" : "asHost")}
           </button>
         ))}
       </div>
@@ -82,7 +91,7 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
                   />
                   <div className="min-w-0 flex-1">
                     <Pill tone={item.role === "guest" ? "accent" : "brand"}>
-                      {roleLabels[item.role]}
+                      {t(roleLabels[item.role])}
                     </Pill>
                     <p className="mt-1.5 font-display text-lg font-semibold">
                       {item.title}
@@ -102,13 +111,17 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
                         >
                           <Coins className="size-4" aria-hidden />
                           {item.points > 0 ? "+" : "−"}
-                          {Math.abs(item.points).toLocaleString("en")}
+                          {format.number(Math.abs(item.points))}
                         </span>
                       )}
                       {item.received !== null && (
                         <span className="inline-flex items-center gap-1">
                           <Star className="size-4 fill-ink" aria-hidden />{" "}
-                          {item.received}.0 from them
+                          {t("received", {
+                            stars: format.number(item.received, {
+                              minimumFractionDigits: 1,
+                            }),
+                          })}
                         </span>
                       )}
                       {item.canReview && (
@@ -116,8 +129,8 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
                           href={`/account/history/${item.id}/review`}
                           className={actionClass("primary", "px-3 py-1.5")}
                         >
-                          <PenLine className="size-4" aria-hidden /> Write your
-                          review
+                          <PenLine className="size-4" aria-hidden />{" "}
+                          {t("write")}
                         </Link>
                       )}
                     </div>
@@ -125,8 +138,11 @@ export function HistoryList({ items }: { items: HistoryItem[] }) {
                       <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
                         <Lock className="mt-px size-3.5 shrink-0" aria-hidden />
                         {item.theirsWritten
-                          ? `${item.otherName} has reviewed you. Write yours to read it, by ${item.closesOn}.`
-                          : `Open until ${item.closesOn}. Neither of you sees the other's review until both are in.`}
+                          ? t("theirsWritten", {
+                              name: item.otherName,
+                              date: item.closesOn,
+                            })
+                          : t("open", { date: item.closesOn })}
                       </p>
                     )}
                   </div>

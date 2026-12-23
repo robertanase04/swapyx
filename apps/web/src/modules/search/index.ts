@@ -1,4 +1,3 @@
-import type { Amenity } from "@swapyx/validation";
 import { listings as sampleHomes, type CoverScene } from "@/modules/listings";
 
 export type {
@@ -75,39 +74,4 @@ export function countryName(code: string, locale = "en"): string {
 export const RATING = {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
-} as const;
-
-export const AMENITY_LABELS: Record<Amenity, string> = {
-  washing_machine: "Washing machine",
-  dryer: "Dryer",
-  dishwasher: "Dishwasher",
-  air_conditioning: "Air conditioning",
-  heating: "Heating",
-  balcony: "Balcony",
-  terrace: "Terrace",
-  garden: "Garden",
-  pool: "Pool",
-  parking: "Parking",
-  ev_charger: "EV charger",
-  elevator: "Lift",
-  bikes: "Bikes",
-  gym: "Gym",
-  fireplace: "Fireplace",
-  full_kitchen: "Full kitchen",
-  pets_allowed: "Pets welcome",
-  kid_friendly: "Kid friendly",
-  step_free_access: "Step-free access",
-  monitor: "External monitor",
-  ergonomic_chair: "Ergonomic chair",
-  standing_desk: "Standing desk",
-  fiber_internet: "Fibre internet",
-  backup_internet: "Backup internet",
-  sea_view: "Sea view",
-  mountain_view: "Mountain view",
-};
-
-export const HOME_TYPE_LABELS = {
-  apartment: "Apartment",
-  house: "House",
-  studio: "Studio",
 } as const;

@@ -1,12 +1,13 @@
 "use client";
 
-import { actionFailed } from "@/lib/action-failed";
 import type { HomeCalendarEntry } from "@swapyx/core";
 import { ChevronDown, X } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { cn } from "cn";
 import { actionClass } from "@/components/account/ui";
-import { formatDate, formatStay } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
+import { useActionFailed } from "@/lib/use-action-failed";
 import { setDates } from "@/modules/hosting";
 import { SaveBar } from "./form";
 
@@ -16,19 +17,6 @@ const addDays = (date: string, days: number) =>
 const nightsIn = (from: string, to: string) =>
   Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 
-const monthName = new Intl.DateTimeFormat("en-GB", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const longDay = new Intl.DateTimeFormat("en-GB", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS_AT_FIRST = 6;
 
 type Kind = HomeCalendarEntry["kind"];
@@ -57,6 +45,11 @@ export function CalendarEditor({
   months: string[];
   entries: HomeCalendarEntry[];
 }) {
+  const t = useTranslations("editor");
+  const controls = useTranslations("controls");
+  const actionFailed = useActionFailed();
+  const format = useFormatter();
+  const dates = datesIn(useLocale());
   const [first, setFirst] = useState<string | null>(null);
   const [last, setLast] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -143,14 +136,7 @@ export function CalendarEditor({
   return (
     <div className="space-y-4">
       <ul className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-sm">
-        {(
-          [
-            ["free", "Free"],
-            ["closed", "Closed by you"],
-            ["request", "Asked for"],
-            ["stay", "Agreed stay"],
-          ] as const
-        ).map(([kind, label]) => (
+        {(["free", "closed", "request", "stay"] as const).map((kind) => (
           <li key={kind} className="inline-flex items-center gap-2">
             <span
               aria-hidden
@@ -160,7 +146,7 @@ export function CalendarEditor({
                 kind === "free" && "ring-1 ring-border",
               )}
             />
-            {label}
+            {t(kind)}
           </li>
         ))}
       </ul>
@@ -181,16 +167,16 @@ export function CalendarEditor({
           return (
             <section
               key={month}
-              aria-label={monthName.format(new Date(`${month}-01`))}
+              aria-label={dates.month(`${month}-01`)}
               className="rounded-2xl bg-card p-4 shadow-card sm:p-5"
             >
               <h2 className="mb-3 font-display text-lg font-semibold">
-                {monthName.format(new Date(`${month}-01`))}
+                {dates.month(`${month}-01`)}
               </h2>
               <div className="grid grid-cols-7 gap-1">
-                {WEEKDAYS.map((day) => (
+                {dates.weekdays.map((day, i) => (
                   <span
-                    key={day}
+                    key={i}
                     aria-hidden
                     className="pb-1 text-center text-xs font-medium text-muted-foreground"
                   >
@@ -205,12 +191,14 @@ export function CalendarEditor({
                   const entry = nights.get(date);
                   const past = date < today;
                   const chosen = inRange(date);
-                  const says = {
-                    free: "free",
-                    closed: "closed",
-                    request: `asked for by ${entry?.guestName ?? "a member"}`,
-                    stay: `agreed stay with ${entry?.guestName ?? "a member"}`,
-                  }[entry?.kind ?? "free"];
+                  const says = (
+                    {
+                      free: "dayFree",
+                      closed: "dayClosed",
+                      request: "dayRequest",
+                      stay: "dayStay",
+                    } as const
+                  )[entry?.kind ?? "free"];
                   return (
                     <button
                       key={date}
@@ -219,7 +207,10 @@ export function CalendarEditor({
                       disabled={past}
                       tabIndex={date === focusable ? 0 : -1}
                       aria-pressed={chosen}
-                      aria-label={`${longDay.format(new Date(date))}, ${says}`}
+                      aria-label={t(says, {
+                        date: dates.longDay(date),
+                        name: entry?.guestName ?? t("aMember"),
+                      })}
                       onClick={() => pick(date)}
                       onMouseEnter={() => setHovered(date)}
                       className={cn(
@@ -234,7 +225,7 @@ export function CalendarEditor({
                           "underline underline-offset-4",
                       )}
                     >
-                      {i + 1}
+                      {format.number(i + 1)}
                     </button>
                   );
                 })}
@@ -250,13 +241,15 @@ export function CalendarEditor({
           onClick={() => setVisible((now) => now + MONTHS_AT_FIRST)}
           className={actionClass("outline", "h-11 w-full")}
         >
-          <ChevronDown className="size-4" aria-hidden /> Show later months
+          <ChevronDown className="size-4" aria-hidden /> {t("laterMonths")}
         </button>
       )}
 
       {upcoming.length > 0 && (
         <section className="rounded-2xl bg-card p-5 shadow-card">
-          <h2 className="font-display text-lg font-semibold">Coming up</h2>
+          <h2 className="font-display text-lg font-semibold">
+            {t("comingUp")}
+          </h2>
           <ul className="mt-2 divide-y">
             {upcoming.map((entry) => (
               <li
@@ -265,10 +258,10 @@ export function CalendarEditor({
               >
                 <span>
                   <span className="font-medium">
-                    {entry.guestName ?? "A member"}
+                    {entry.guestName ?? t("aMember")}
                   </span>{" "}
                   <span className="text-muted-foreground">
-                    {formatStay(entry.checkIn, entry.checkOut)}
+                    {dates.stay(entry.checkIn, entry.checkOut)}
                   </span>
                 </span>
                 <span
@@ -277,7 +270,7 @@ export function CalendarEditor({
                     LOOKS[entry.kind],
                   )}
                 >
-                  {entry.kind === "stay" ? "Agreed" : "Waiting for an answer"}
+                  {t(entry.kind === "stay" ? "agreed" : "waiting")}
                 </span>
               </li>
             ))}
@@ -291,17 +284,17 @@ export function CalendarEditor({
             {error || stay ? (
               <p className="text-destructive" role="alert">
                 {error ??
-                  `${stay!.guestName ?? "A member"} has an agreed stay in these dates.`}
+                  t("stayInDates", { name: stay!.guestName ?? t("aMember") })}
               </p>
             ) : (
               <>
                 <p className="font-semibold tabular-nums">
-                  {first === end ? formatDate(first) : formatStay(first, end)}
+                  {first === end ? dates.date(first) : dates.stay(first, end)}
                 </p>
                 <p className="text-muted-foreground">
                   {last
-                    ? `${nightsIn(first, checkOut)} ${first === end ? "night" : "nights"}`
-                    : "Now choose the last night"}
+                    ? t("lengthNights", { count: nightsIn(first, checkOut) })
+                    : t("chooseLast")}
                 </p>
               </>
             )}
@@ -310,7 +303,7 @@ export function CalendarEditor({
             <button
               type="button"
               onClick={clear}
-              aria-label="Clear the selection"
+              aria-label={t("clear")}
               className="flex size-10 items-center justify-center rounded-xl hover:bg-secondary"
             >
               <X className="size-5" aria-hidden />
@@ -322,7 +315,7 @@ export function CalendarEditor({
                 onClick={() => save(false)}
                 className={actionClass(anyFree ? "outline" : "primary", "h-11")}
               >
-                Open
+                {t("openDates")}
               </button>
             )}
             {anyFree && !stay && (
@@ -332,7 +325,7 @@ export function CalendarEditor({
                 onClick={() => save(true)}
                 className={actionClass("primary", "h-11")}
               >
-                {saving ? "Saving…" : "Close"}
+                {saving ? controls("saving") : t("closeDates")}
               </button>
             )}
           </div>

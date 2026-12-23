@@ -1,91 +1,78 @@
 import { CLOSING_DAYS, closingPreview } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Toggle } from "@/components/account/controls";
 import { CloseAccount, KeepAccount } from "@/components/account/close-account";
 import { AccountHeading, ComingSoon, Panel } from "@/components/account/ui";
-import { formatDate } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import { saveSwitch } from "@/modules/account";
 import { getPreferences, getWallet } from "@/modules/account/server";
 import { requireMember } from "@/modules/auth/server";
 
-export const metadata: Metadata = { title: "Privacy and data · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account");
+  return { title: `${t("privacy")} · Swapyx` };
+}
 
-const switches = [
-  {
-    name: "profileInSearchEngines",
-    label: "Show my profile in search engines",
-    hint: "Google and others can list your public profile and home",
-  },
-  {
-    name: "readReceipts",
-    label: "Read receipts",
-    hint: "Others see when you've read their messages",
-  },
-] as const;
+const switches = ["profileInSearchEngines", "readReceipts"] as const;
 
 export default async function PrivacyPage() {
   const member = await requireMember("/account/privacy");
+  const t = await getTranslations("privacy");
+  const sections = await getTranslations("account");
+  const dates = datesIn(await getLocale());
   const closing = member.deleteAfter !== null;
   const [preferences, { plan }, ending] = await Promise.all([
     getPreferences(member.id),
     getWallet(member.id),
     closing ? null : closingPreview(getDb(), member.id),
   ]);
-  const planEnds = plan.pro && plan.until ? formatDate(plan.until) : null;
+  const planEnds = plan.pro && plan.until ? dates.date(plan.until) : null;
 
   return (
     <>
-      <AccountHeading
-        title="Privacy and data"
-        description="You decide what others see. Your data is yours to take or delete."
-      />
+      <AccountHeading title={sections("privacy")} description={t("intro")} />
 
-      <Panel title="Visibility">
-        {switches.map((item) => (
+      <Panel title={t("visibility")}>
+        {switches.map((name) => (
           <div
-            key={item.name}
+            key={name}
             className="flex items-center justify-between gap-4 border-t py-4 first:border-t-0 first:pt-0 last:pb-0"
           >
             <div>
-              <p className="font-medium">{item.label}</p>
-              <p className="text-sm text-muted-foreground">{item.hint}</p>
+              <p className="font-medium">{t(name)}</p>
+              <p className="text-sm text-muted-foreground">
+                {t(`${name}Hint`)}
+              </p>
             </div>
             <Toggle
               hideLabel
-              label={item.label}
-              defaultOn={preferences[item.name]}
-              action={saveSwitch.bind(null, item.name)}
+              label={t(name)}
+              defaultOn={preferences[name]}
+              action={saveSwitch.bind(null, name)}
             />
           </div>
         ))}
       </Panel>
 
-      <Panel
-        className="mt-6"
-        title="Download your data"
-        action={<ComingSoon />}
-      >
-        <p className="text-sm text-muted-foreground">
-          Your profile, homes, swaps, messages, reviews and points history, in
-          one file.
-        </p>
+      <Panel className="mt-6" title={t("download")} action={<ComingSoon />}>
+        <p className="text-sm text-muted-foreground">{t("downloadHint")}</p>
       </Panel>
 
       <Panel
         className="mt-6 ring-1 ring-destructive/20"
         id="close"
-        title="Close your account"
+        title={t("close")}
       >
         {member.deleteAfter ? (
           <>
             <p className="rounded-xl bg-warning-soft p-4 text-sm text-warning">
-              Your account closes on {formatDate(member.deleteAfter)}. Until
-              then you can keep it: your profile and homes show again.
+              {t("closing", { date: dates.date(member.deleteAfter) })}
               {plan.pro &&
                 plan.ends &&
                 planEnds &&
-                ` Your membership ends on ${planEnds} and isn't charged again; to keep that too, turn renewing back on under Membership.`}
+                ` ${t("closingPlan", { date: planEnds })}`}
             </p>
             <div className="mt-4">
               <KeepAccount />
@@ -94,9 +81,7 @@ export default async function PrivacyPage() {
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              Your profile and homes are hidden at once, and you have{" "}
-              {CLOSING_DAYS} days to change your mind. After that your personal
-              data is deleted.
+              {t("hidden", { days: CLOSING_DAYS })}
             </p>
             <div className="mt-4">
               <CloseAccount

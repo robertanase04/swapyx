@@ -1,9 +1,11 @@
 "use client";
 
 import { MapPin } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
-import { COUNTRIES, type CitySuggestion } from "@/modules/hosting";
+import { countriesIn, type CitySuggestion } from "@/modules/hosting";
+import { countryName } from "@/modules/search";
 import { FieldError, fieldClass } from "./form";
 
 export type ChosenCity = Pick<
@@ -30,9 +32,11 @@ export function CityPicker({
   onChange: (city: ChosenCity | null) => void;
   error?: string;
 }) {
+  const t = useTranslations("editor");
+  const locale = useLocale();
   const [byHand, setByHand] = useState(false);
   const [text, setText] = useState(
-    value ? `${value.name}, ${countryOf(value.countryCode)}` : "",
+    value ? `${value.name}, ${countryName(value.countryCode, locale)}` : "",
   );
   const [options, setOptions] = useState<CitySuggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -101,7 +105,7 @@ export function CityPicker({
       }}
     >
       <label htmlFor={id} className="font-medium">
-        Town or city
+        {t("town")}
       </label>
       <div className="relative mt-1.5">
         <MapPin
@@ -119,7 +123,7 @@ export function CityPicker({
           }
           aria-invalid={Boolean(error)}
           autoComplete="off"
-          placeholder="Start typing its name"
+          placeholder={t("townExample")}
           value={text}
           onChange={(event) => type(event.target.value)}
           onKeyDown={(event) => {
@@ -140,12 +144,10 @@ export function CityPicker({
           className={cn(fieldClass, "h-12 pl-11")}
         />
       </div>
-      <FieldError>
-        {failed ? "The list of towns didn't load. Type again to retry." : error}
-      </FieldError>
+      <FieldError>{failed ? t("noList") : error}</FieldError>
       {open && (
         <div className="absolute inset-x-0 z-30 mt-2 overflow-hidden rounded-2xl bg-card shadow-lift ring-1 ring-border">
-          <ul id={`${id}-list`} role="listbox" aria-label="Towns">
+          <ul id={`${id}-list`} role="listbox" aria-label={t("towns")}>
             {options.map((city, index) => (
               <li
                 key={`${city.name}-${city.latitude}-${city.longitude}`}
@@ -178,17 +180,13 @@ export function CityPicker({
             }}
             className="w-full border-t px-4 py-3 text-left text-sm font-semibold text-primary hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
           >
-            {options.length ? "It isn't in this list" : "Not found."} Add it by
-            hand
+            {t(options.length ? "notInList" : "notFound")}
           </button>
         </div>
       )}
     </div>
   );
 }
-
-const countryOf = (code: string) =>
-  COUNTRIES.find((country) => country.code === code)?.name ?? code;
 
 function TownByHand({
   start,
@@ -203,6 +201,9 @@ function TownByHand({
   error?: string;
   onBack: () => void;
 }) {
+  const t = useTranslations("editor");
+  const locale = useLocale();
+  const countries = useMemo(() => countriesIn(locale), [locale]);
   const [name, setName] = useState(value?.name ?? start);
   const [country, setCountry] = useState(value?.countryCode ?? "");
   /** The country's largest town: somewhere to open the map. */
@@ -228,7 +229,7 @@ function TownByHand({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`${id}-name`} className="font-medium">
-            Town or village
+            {t("village")}
           </label>
           <input
             id={`${id}-name`}
@@ -244,7 +245,7 @@ function TownByHand({
         </div>
         <div>
           <label htmlFor={`${id}-country`} className="font-medium">
-            Country
+            {t("country")}
           </label>
           <select
             id={`${id}-country`}
@@ -267,9 +268,9 @@ function TownByHand({
             className={cn(fieldClass, "mt-1.5 h-12")}
           >
             <option value="" disabled>
-              Choose
+              {t("choose")}
             </option>
-            {COUNTRIES.map(({ code, name: label }) => (
+            {countries.map(({ code, name: label }) => (
               <option key={code} value={code}>
                 {label}
               </option>
@@ -277,15 +278,13 @@ function TownByHand({
           </select>
         </div>
       </div>
-      <FieldError>
-        {failed ? "That didn't load. Choose the country again." : error}
-      </FieldError>
+      <FieldError>{failed ? t("countryFailed") : error}</FieldError>
       <button
         type="button"
         onClick={onBack}
         className="mt-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
       >
-        Search the list instead
+        {t("searchList")}
       </button>
     </div>
   );

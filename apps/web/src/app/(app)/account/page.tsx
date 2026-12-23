@@ -9,11 +9,12 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { AccountList } from "@/components/account/account-nav";
 import { Pill, PlanPill } from "@/components/account/ui";
 import { Avatar } from "@/components/app/avatar";
-import { formatDate, formatMonth } from "@/lib/format";
+import { datesIn } from "@/lib/dates";
 import {
   getOwnHomes,
   getProfile,
@@ -24,7 +25,10 @@ import {
 import { requireMember } from "@/modules/auth/server";
 import { editorPath } from "@/modules/hosting";
 
-export const metadata: Metadata = { title: "Account · Swapyx" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account");
+  return { title: `${t("navLabel")} · Swapyx` };
+}
 
 function Ring({ value }: { value: number }) {
   const r = 26;
@@ -57,6 +61,10 @@ function Ring({ value }: { value: number }) {
 
 export default async function AccountOverview() {
   const member = await requireMember("/account");
+  const t = await getTranslations("overview");
+  const sections = await getTranslations("account");
+  const format = await getFormatter();
+  const dates = datesIn(await getLocale());
   const [{ profile, personal }, verification, security, homes, { plan }] =
     await Promise.all([
       getProfile(member.id),
@@ -98,22 +106,20 @@ export default async function AccountOverview() {
   const todo = [
     (draft || homes.length === 0) && {
       icon: House,
-      title: draft ? "Finish and publish your home" : "Add your home",
-      body: draft
-        ? `Your home in ${draft.city} is a draft that only you can see.`
-        : "With a home you can swap directly and earn points by hosting.",
+      title: t(draft ? "finishHome" : "addHome"),
+      body: draft ? t("draftBody", { city: draft.city }) : t("addHomeBody"),
       href: draft ? editorPath(draft.id) : "/homes/new",
     },
     !(profile?.bio && profile.work) && {
       icon: Sparkles,
-      title: "Tell others about yourself",
-      body: "Hosts say yes more often when they know who's asking.",
+      title: t("aboutTitle"),
+      body: t("aboutBody"),
       href: "/account/profile",
     },
     !personal?.phone && {
       icon: Phone,
-      title: "Add your phone number",
-      body: "Your swap partner sees it only once a swap is confirmed.",
+      title: t("phoneTitle"),
+      body: t("phoneBody"),
       href: "/account/profile#private",
     },
   ].filter(Boolean) as {
@@ -127,13 +133,17 @@ export default async function AccountOverview() {
     <>
       {member.deleteAfter && (
         <p className="mb-4 rounded-2xl bg-warning-soft px-5 py-4 text-warning">
-          Your account closes on {formatDate(member.deleteAfter)}.{" "}
-          <Link
-            href="/account/privacy#close"
-            className="font-semibold underline underline-offset-2"
-          >
-            Keep it
-          </Link>
+          {t.rich("closes", {
+            date: dates.date(member.deleteAfter),
+            link: (words) => (
+              <Link
+                href="/account/privacy#close"
+                className="font-semibold underline underline-offset-2"
+              >
+                {words}
+              </Link>
+            ),
+          })}
         </p>
       )}
       <section className="relative overflow-hidden rounded-2xl bg-ink p-6 text-white sm:p-8">
@@ -145,10 +155,10 @@ export default async function AccountOverview() {
           />
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Hi, {member.name}
+              {t("hi", { name: member.name })}
             </h1>
             <p className="text-white/70">
-              Member since {formatMonth(member.joinedAt)}
+              {t("memberSince", { date: dates.month(member.joinedAt) })}
             </p>
           </div>
           <div className="relative hidden sm:block">
@@ -160,8 +170,8 @@ export default async function AccountOverview() {
         </div>
         <p className="mt-5 max-w-[52ch] text-white/80">
           {completeness === 100
-            ? "Your account is all set up."
-            : `Your account is ${completeness}% set up. A complete account gets more swap answers.`}
+            ? t("allSet")
+            : t("setUp", { percent: completeness })}
         </p>
       </section>
 
@@ -171,15 +181,15 @@ export default async function AccountOverview() {
           className="rounded-2xl bg-card p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
         >
           <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Coins className="size-4" aria-hidden /> Points
+            <Coins className="size-4" aria-hidden /> {t("points")}
           </p>
           <p className="mt-2 font-display text-3xl font-bold tabular-nums">
-            {member.points.available.toLocaleString("en")}
+            {format.number(member.points.available)}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {member.points.held > 0
-              ? `Plus ${member.points.held.toLocaleString("en")} set aside for a stay`
-              : "Ready to use"}
+              ? t("held", { held: member.points.held })
+              : t("ready")}
           </p>
         </Link>
         <Link
@@ -187,7 +197,8 @@ export default async function AccountOverview() {
           className="rounded-2xl bg-card p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
         >
           <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <BadgeCheck className="size-4" aria-hidden /> Verification
+            <BadgeCheck className="size-4" aria-hidden />{" "}
+            {sections("verification")}
           </p>
           <p className="mt-2 font-display text-3xl font-bold tabular-nums">
             {verified}
@@ -196,14 +207,16 @@ export default async function AccountOverview() {
             </span>
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {
-              {
-                verified: "ID checked",
-                pending: "We're checking your ID",
-                rejected: "ID check didn't work",
-                none: "ID check is next",
-              }[verification.identity.status]
-            }
+            {t(
+              (
+                {
+                  verified: "idVerified",
+                  pending: "idPending",
+                  rejected: "idRejected",
+                  none: "idNone",
+                } as const
+              )[verification.identity.status],
+            )}
           </p>
         </Link>
         <Link
@@ -211,7 +224,7 @@ export default async function AccountOverview() {
           className="rounded-2xl bg-card p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
         >
           <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <ShieldAlert className="size-4" aria-hidden /> Security
+            <ShieldAlert className="size-4" aria-hidden /> {t("security")}
           </p>
           <p className="mt-2 font-display text-3xl font-bold tabular-nums">
             {securityScore}
@@ -223,9 +236,7 @@ export default async function AccountOverview() {
             <Pill
               tone={securityScore < securityChecks.length ? "warn" : "good"}
             >
-              {securityScore < securityChecks.length
-                ? "Could be stronger"
-                : "Strong"}
+              {t(securityScore < securityChecks.length ? "weak" : "strong")}
             </Pill>
           </p>
         </Link>
@@ -240,14 +251,10 @@ export default async function AccountOverview() {
         </span>
         <span className="flex-1">
           <span className="flex flex-wrap items-center gap-2 font-semibold">
-            Membership <PlanPill plan={plan} />
+            {sections("membership")} <PlanPill plan={plan} />
           </span>
           <span className="block text-sm text-muted-foreground">
-            {plan.pastDue
-              ? "Your last payment didn't go through."
-              : plan.pro
-                ? "See your plan and when it renews."
-                : "See what Swapyx Pro adds and how to start."}
+            {t(plan.pastDue ? "pastDue" : plan.pro ? "seePlan" : "seePro")}
           </span>
         </span>
         <ArrowRight
@@ -259,7 +266,7 @@ export default async function AccountOverview() {
       {todo.length > 0 && (
         <section className="mt-8" aria-labelledby="todo-title">
           <h2 id="todo-title" className="text-xl font-bold tracking-tight">
-            Recommended for you
+            {t("recommended")}
           </h2>
           <ul className="mt-3 space-y-2">
             {todo.map(({ icon: Icon, title, body, href }) => (

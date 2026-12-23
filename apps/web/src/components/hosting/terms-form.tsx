@@ -2,10 +2,10 @@
 
 import type { HomeSectionInput, NightPoints } from "@swapyx/validation";
 import { ArrowLeftRight, Coins } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
 import { cn } from "cn";
 import { Panel } from "@/components/account/ui";
-import { AMENITY_LABELS } from "@/modules/search";
 import {
   ChoiceCard,
   FieldError,
@@ -17,37 +17,47 @@ import {
 
 const STAYS = [7, 14, 21, 30, 60, 90, 180, 365];
 
-function stayLabel(nights: number): string {
-  if (nights === 365) return "1 year";
-  if (nights >= 60 && nights % 30 === 0) return `${nights / 30} months`;
-  if (nights === 30) return "1 month";
-  if (nights % 7 === 0) return nights === 7 ? "1 week" : `${nights / 7} weeks`;
-  return nights === 1 ? "1 night" : `${nights} nights`;
-}
+type Texts = ReturnType<typeof useTranslations<"editor">>;
 
-const EXTRA_LABELS = { ...AMENITY_LABELS, office: "Office with a door" };
+function stayLabel(nights: number, t: Texts): string {
+  if (nights === 365) return t("lengthYear");
+  if (nights % 30 === 0) return t("lengthMonths", { count: nights / 30 });
+  if (nights % 7 === 0) return t("lengthWeeks", { count: nights / 7 });
+  return t("lengthNights", { count: nights });
+}
 
 /** What the home is worth a night, and why. Nobody types it in. */
 function NightPrice({ price, city }: { price: NightPoints; city: string }) {
+  const t = useTranslations("editor");
+  const amenityNames = useTranslations("amenities");
+  const format = useFormatter();
   const signed = (points: number) =>
-    `${points < 0 ? "−" : "+"}${Math.abs(points).toLocaleString("en")}`;
+    `${points < 0 ? "−" : "+"}${format.number(Math.abs(points))}`;
   const lines = [
-    { label: `A one-bedroom in ${city}`, value: String(price.placePoints) },
+    {
+      label: t("oneBedroom", { city }),
+      value: format.number(price.placePoints),
+    },
     price.sizePoints !== 0 && {
-      label: "Size and type of your home",
+      label: t("sizeType"),
       value: signed(price.sizePoints),
     },
     price.extraPoints !== 0 && {
-      label: price.extras.map((word) => EXTRA_LABELS[word]).join(", "),
+      label: format.list(
+        price.extras.map((word) =>
+          word === "office" ? t("officeDoor") : amenityNames(word),
+        ),
+        { type: "unit" },
+      ),
       value: signed(price.extraPoints),
     },
   ].filter((line) => line !== false);
   return (
     <div>
       <div className="flex items-end justify-between gap-4">
-        <h3 className="font-medium">Points per night</h3>
+        <h3 className="font-medium">{t("perNight")}</h3>
         <p className="font-display text-4xl font-bold tabular-nums">
-          {price.perNight.toLocaleString("en")}
+          {format.number(price.perNight)}
         </p>
       </div>
       <dl className="mt-3 space-y-1.5 text-sm">
@@ -58,17 +68,14 @@ function NightPrice({ price, city }: { price: NightPoints; city: string }) {
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-sm text-muted-foreground">
-        Swapyx works this out the same way for every home, from its place, size
-        and features. It changes when you change those.
-      </p>
+      <p className="mt-3 text-sm text-muted-foreground">{t("perNightHint")}</p>
       <p className="mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm">
-        A guest who stays 30 nights brings you{" "}
-        <strong className="font-semibold tabular-nums">
-          {(price.perNight * 30).toLocaleString("en")} points
-        </strong>
-        , to spend on any other home. In a swap, it decides the difference
-        between the two stays.
+        {t.rich("thirtyNights", {
+          points: price.perNight * 30,
+          b: (words) => (
+            <strong className="font-semibold tabular-nums">{words}</strong>
+          ),
+        })}
       </p>
     </div>
   );
@@ -85,6 +92,7 @@ export function TermsForm({
   price: NightPoints;
   city: string;
 }) {
+  const t = useTranslations("editor");
   const form = useSection(home, "terms", initial);
   const { values, change, errors } = form;
   const id = useId();
@@ -94,17 +102,14 @@ export function TermsForm({
 
   return (
     <SectionForm home={home} form={form}>
-      <Panel
-        title="How can others stay?"
-        description="Offering both brings the most requests. You always decide on each one."
-      >
+      <Panel title={t("howStay")} description={t("howStayHint")}>
         <div data-field="acceptsSwaps" className="grid gap-3 sm:grid-cols-2">
           <ChoiceCard
             type="checkbox"
             name="acceptsSwaps"
             icon={ArrowLeftRight}
-            label="Swap homes"
-            hint="You stay at theirs while they stay at yours"
+            label={t("swapHomes")}
+            hint={t("swapHomesHint")}
             checked={values.acceptsSwaps}
             onChange={(acceptsSwaps) => change({ acceptsSwaps })}
           />
@@ -112,8 +117,8 @@ export function TermsForm({
             type="checkbox"
             name="acceptsPoints"
             icon={Coins}
-            label="For points"
-            hint="They stay, you earn points for any other home"
+            label={t("forPoints")}
+            hint={t("forPointsHint")}
             checked={values.acceptsPoints}
             onChange={(acceptsPoints) =>
               // The message about choosing one sits under the other card.
@@ -126,20 +131,17 @@ export function TermsForm({
           <NightPrice price={price} city={city} />
         </div>
       </Panel>
-      <Panel
-        title="How long can they stay?"
-        description="Requests outside these lengths can't be sent."
-      >
+      <Panel title={t("howLong")} description={t("howLongHint")}>
         <div data-field="maxNights" className="grid grid-cols-2 gap-4">
           {(
             [
-              ["minNights", "At least"],
-              ["maxNights", "At most"],
+              ["minNights", "atLeast"],
+              ["maxNights", "atMost"],
             ] as const
           ).map(([key, label]) => (
             <div key={key}>
               <label htmlFor={`${id}-${key}`} className="font-medium">
-                {label}
+                {t(label)}
               </label>
               <select
                 id={`${id}-${key}`}
@@ -163,7 +165,7 @@ export function TermsForm({
               >
                 {options(values[key]).map((nights) => (
                   <option key={nights} value={nights}>
-                    {stayLabel(nights)}
+                    {stayLabel(nights, t)}
                   </option>
                 ))}
               </select>
