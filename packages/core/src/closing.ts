@@ -3,17 +3,15 @@ import { and, eq, sql } from "drizzle-orm";
 import { toDateString } from "./dates";
 import { DomainError, isDomainError } from "./errors";
 import { cancelExchange, declineExchange, withdrawExchange } from "./exchanges";
+import { endOpenHomeChecks } from "./home-checks";
 import { enqueue } from "./outbox";
 import { inTransaction, type Executor } from "./tx";
 
 /**
  * Closing an account. The profile and homes are hidden at once (everything
  * public asks for users.status = 'active'), and the member can come back
- * for CLOSING_DAYS. packages/billing stops the subscription.
- *
- * Nothing erases the data after that yet. Whatever does must run after the
- * subscription is cancelled at Stripe: deleting the user also deletes the
- * record of it.
+ * for CLOSING_DAYS. packages/billing stops the subscription, and then
+ * ./erasing.ts erases the data.
  */
 export const CLOSING_DAYS = 30;
 
@@ -83,6 +81,7 @@ export async function closeAccount(
       type: "deletion_requested",
       userAgent: input.userAgent,
     });
+    await endOpenHomeChecks(tx, { ownerId: input.userId });
     await enqueue(tx, "account.closing", { userId: input.userId });
   });
   await endSwapsOfClosingAccounts(db, input.userId, now);

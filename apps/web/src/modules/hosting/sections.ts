@@ -20,6 +20,10 @@ export type EditorPhoto = { id: string; url: string; room: PhotoRoom | null };
 export const editorPath = (listingId: string, section?: EditorSection) =>
   `/homes/${listingId}/edit${section ? `/${section}` : ""}`;
 
+/** The page where the owner has the home verified. */
+export const verifyPath = (listingId: string) =>
+  `/homes/${listingId}/edit/verify`;
+
 /** Where "Save and continue" goes; after the last section, the overview. */
 export function nextPath(listingId: string, section: EditorSection): string {
   return editorPath(

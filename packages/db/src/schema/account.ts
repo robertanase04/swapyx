@@ -48,6 +48,9 @@ export const accountStatus = pgEnum("account_status", [
   "suspended",
   /** Deletion requested; recoverable until deleteAfter. */
   "pending_deletion",
+  /** The data is gone. The row stays, without anything about the person,
+   *  only while exchanges with other members point to it. */
+  "erased",
 ]);
 
 export const users = pgTable(
@@ -286,6 +289,7 @@ export const pointsEntryKind = pgEnum("points_entry_kind", [
   "welcome_bonus",
   "referral_bonus",
   "membership_bonus",
+  "home_bonus",
   "purchase",
   "refund",
   "expiry",

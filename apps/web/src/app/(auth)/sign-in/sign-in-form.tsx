@@ -2,6 +2,7 @@
 
 import { authClient } from "@swapyx/auth/client";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { actionClass } from "@/components/account/ui";
 import {
@@ -9,6 +10,7 @@ import {
   sendConfirmation,
   withNext,
 } from "@/components/auth/confirmation";
+import { authLinkClass } from "@/components/auth/auth-shell";
 import { FormError, PasswordField, TextField } from "@/components/auth/fields";
 
 function problemOf(error: { status: number; code?: string }) {
@@ -86,7 +88,13 @@ export function SignInForm({ next }: { next: string | null }) {
         required
         aria-invalid={error !== null}
         aria-describedby={error ? "sign-in-error" : undefined}
-      />
+      >
+        <p className="mt-2 text-sm">
+          <Link href="/forgot-password" className={authLinkClass}>
+            {t("signIn.forgot")}
+          </Link>
+        </p>
+      </PasswordField>
       {error && <FormError id="sign-in-error">{error}</FormError>}
       <button
         type="submit"

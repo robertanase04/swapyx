@@ -6,3 +6,4 @@ export * from "./legal";
 export * from "./points";
 export * from "./pricing";
 export * from "./hosting";
+export * from "./home-check";

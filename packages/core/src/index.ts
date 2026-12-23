@@ -13,6 +13,7 @@ export * from "./bonuses";
 export * from "./bookings";
 export * from "./membership";
 export * from "./closing";
+export * from "./erasing";
 export * from "./calendar";
 export * from "./exchanges";
 export {
@@ -37,3 +38,5 @@ export * from "./search";
 export { hasAccepted, hitRateLimit, recordAcceptance } from "./legal";
 export * from "./moderation";
 export * from "./hosting";
+export * from "./home-checks";
+export * from "./admin";

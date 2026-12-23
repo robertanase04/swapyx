@@ -207,6 +207,20 @@
     "ctaRetry": "Réessayer",
     "cta": "Voir votre vérification"
   },
+  "homeCheck": {
+    "subject": "Votre logement est vérifié",
+    "heading": "Votre logement est vérifié, {you}",
+    "body": "Notre équipe a comparé vos photos avec votre annonce : {home}. Les voyageurs voient maintenant que c’est un logement vérifié, et nous avons supprimé les photos.",
+    "bonus": "Nous avons ajouté {points, number} points bonus à votre portefeuille. Ils sont valables 12 mois.",
+    "bonusLater": "Vous recevrez {points, number} points bonus dès que vous le rendrez public.",
+    "cta": "Voir votre logement",
+    "failed": "Nous n’avons pas encore pu vérifier votre logement",
+    "failedBody": "Nous avons regardé les photos envoyées pour {home}, et elles ne nous ont pas permis de le vérifier. Les photos sont supprimées. Voici ce que notre équipe a écrit :",
+    "revoked": "Votre logement n’est plus vérifié",
+    "revokedBody": "Nous avons retiré la vérification de {home}. Voici ce que notre équipe a écrit :",
+    "retry": "Vous pouvez envoyer de nouvelles photos à tout moment. Si quelque chose n’est pas clair, répondez à cet e-mail.",
+    "ctaRetry": "Réessayer"
+  },
   "membershipEnding": {
     "titleFree": "Vos mois gratuits se terminent le {date}",
     "title": "Votre abonnement se termine le {date}",
@@ -243,6 +257,10 @@
     "resetBody": "Quelqu’un a demandé à réinitialiser votre mot de passe. Si c’est vous, ouvrez ce lien dans l’heure :",
     "resetNote": "Sinon, ignorez cet e-mail ; votre mot de passe reste le même.",
     "resetCta": "Choisir un nouveau mot de passe",
+    "changedSubject": "Votre mot de passe Swapyx a été modifié",
+    "changedBody": "Le mot de passe de votre compte Swapyx vient d’être modifié et tous vos appareils ont été déconnectés. Si c’était vous, vous n’avez rien d’autre à faire. Sinon, choisissez tout de suite un nouveau mot de passe :",
+    "changedNote": "Besoin d’aide ? Répondez à cet e-mail.",
+    "changedCta": "Choisir un nouveau mot de passe",
     "existsSubject": "Vous avez déjà un compte Swapyx",
     "existsBody": "Quelqu’un, sans doute vous, a essayé de rejoindre Swapyx avec cette adresse, qui a déjà un compte. Connectez-vous plutôt :",
     "existsNote": "Si ce n’était pas vous, ignorez cet e-mail ; rien n’a changé.",

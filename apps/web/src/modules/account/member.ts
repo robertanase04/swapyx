@@ -24,8 +24,10 @@ export type Member = {
   joinedAt: string;
   /** Works for Swapyx: may open /admin. */
   isStaff: boolean;
-  /** Reports waiting for a decision; always 0 for anyone but staff. */
+  /** What waits for the team; always 0 for anyone but staff. */
   openReports: number;
+  openHomeChecks: number;
+  openCalls: number;
   /** Has accepted the Terms now in force. */
   acceptedTerms: boolean;
   name: string;
@@ -55,6 +57,8 @@ export async function loadMember(
     created_at: string;
     is_staff: boolean;
     open_reports: number;
+    open_home_checks: number;
+    open_calls: number;
     accepted_terms: boolean;
     display_name: string | null;
     locale: string | null;
@@ -67,6 +71,11 @@ export async function loadMember(
     select u.id, u.email, u.status, u.delete_after, u.created_at, u.is_staff,
            case when u.is_staff then (select count(*)::int from content_reports c
              where c.status in ('received', 'reviewing')) else 0 end as open_reports,
+           case when u.is_staff then (select count(*)::int from home_checks c
+             where c.status = 'submitted') else 0 end as open_home_checks,
+           case when u.is_staff then (select count(*)::int from identity_verifications v
+             where v.provider = 'swapyx' and v.status = 'pending'
+               and v.user_id is not null) else 0 end as open_calls,
            p.display_name, pref.locale, a.available, a.held,
            exists (select 1 from legal_acceptances t
              where t.user_id = u.id and t.document = 'terms'
@@ -108,6 +117,8 @@ export async function loadMember(
     joinedAt: row.created_at,
     isStaff: row.is_staff,
     openReports: row.open_reports,
+    openHomeChecks: row.open_home_checks,
+    openCalls: row.open_calls,
     acceptedTerms: row.accepted_terms,
     name,
     initials: initialsOf(name),

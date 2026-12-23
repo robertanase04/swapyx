@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cn } from "cn";
+import { adminPage, adminTitle } from "@/components/admin/ui";
 import { Pill } from "@/components/account/ui";
 import { datesIn } from "@/lib/dates";
 import { requireStaff } from "@/modules/auth/server";
@@ -38,10 +39,8 @@ export default async function ReportsPage({
   const reports = await listReports(getDb(), { open });
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 lg:pt-12">
-      <h1 className="text-3xl font-bold tracking-[-0.025em] sm:text-4xl">
-        Reports
-      </h1>
+    <main className={adminPage}>
+      <h1 className={adminTitle}>Reports</h1>
       <nav aria-label="Which reports" className="mt-6 flex gap-2">
         {[
           {

@@ -38,6 +38,7 @@ export type ListingSummary = {
   hasOfficeWithDoor: boolean;
   /** The first photo, or null while the home has none. */
   photoUrl: string | null;
+  homeVerified: boolean;
   acceptsSwaps: boolean;
   acceptsPoints: boolean;
   pointsPerNight: number;
@@ -55,6 +56,7 @@ export type ListingSummary = {
     id: string;
     displayName: string;
     avatarUrl: string | null;
+    /** Their ID; whether the home is, is homeVerified. */
     verified: boolean;
     wantsToVisit: string[];
   };
@@ -374,6 +376,7 @@ type Row = {
   display_name: string;
   avatar_url: string | null;
   verified: boolean;
+  home_verified: boolean;
   wants_to_visit: string[];
   wants_viewer_city: boolean;
   photo_url: string | null;
@@ -392,7 +395,7 @@ function columns(filters: Filters, viewer: SearchViewer, sortExpr: SQL): SQL {
     round(l.longitude_e5 / 100.0) / 1000.0 as lng,
     ${filters.near ? distanceExpr(filters) : sql`null::float8`} as distance_km,
     l.owner_id, p.display_name, p.avatar_url,
-    ${hostVerified} as verified,
+    ${hostVerified} as verified, l.verified_at is not null as home_verified,
     p.wants_to_visit,
     ${viewer ? wantsViewerCity(viewer) : sql`false`} as wants_viewer_city,
     ${coverPhotoSql("l")} as photo_url,
@@ -416,6 +419,7 @@ function toSummary(row: Row): ListingSummary {
     hasWorkspace: row.has_workspace,
     hasOfficeWithDoor: row.has_office_with_door,
     photoUrl: row.photo_url,
+    homeVerified: row.home_verified,
     acceptsSwaps: row.accepts_swaps,
     acceptsPoints: row.accepts_points,
     pointsPerNight: row.points_per_night,

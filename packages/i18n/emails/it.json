@@ -207,6 +207,20 @@
     "ctaRetry": "Riprova",
     "cta": "Vedi la verifica"
   },
+  "homeCheck": {
+    "subject": "La tua casa è verificata",
+    "heading": "La tua casa è verificata, {you}",
+    "body": "Il nostro team ha confrontato le tue foto con l’annuncio: {home}. Ora gli ospiti vedono che è una casa verificata, e abbiamo eliminato le foto.",
+    "bonus": "Abbiamo aggiunto {points, number} punti bonus al tuo portafoglio. Valgono 12 mesi.",
+    "bonusLater": "Ricevi {points, number} punti bonus appena la rendi pubblica.",
+    "cta": "Vedi la tua casa",
+    "failed": "Non siamo ancora riusciti a verificare la tua casa",
+    "failedBody": "Abbiamo guardato le foto inviate per {home} e non ci sono bastate per verificarla. Le foto sono state eliminate. Ecco cosa ha scritto il nostro team:",
+    "revoked": "La tua casa non è più verificata",
+    "revokedBody": "Abbiamo ritirato la verifica di {home}. Ecco cosa ha scritto il nostro team:",
+    "retry": "Puoi inviare nuove foto in qualsiasi momento. Se qualcosa non è chiaro, rispondi a questa e-mail.",
+    "ctaRetry": "Riprova"
+  },
   "membershipEnding": {
     "titleFree": "I tuoi mesi gratuiti finiscono il {date}",
     "title": "Il tuo abbonamento finisce il {date}",
@@ -243,6 +257,10 @@
     "resetBody": "Qualcuno ha chiesto di reimpostare la tua password. Se eri tu, apri questo link entro un’ora:",
     "resetNote": "Altrimenti ignora questa email; la password resta la stessa.",
     "resetCta": "Scegli una nuova password",
+    "changedSubject": "La tua password Swapyx è stata cambiata",
+    "changedBody": "La password del tuo account Swapyx è appena stata cambiata e l’accesso è stato chiuso su tutti i tuoi dispositivi. Se eri tu, non devi fare altro. Altrimenti scegli subito una nuova password:",
+    "changedNote": "Ti serve aiuto? Rispondi a questa email.",
+    "changedCta": "Scegli una nuova password",
     "existsSubject": "Hai già un account Swapyx",
     "existsBody": "Qualcuno, probabilmente tu, ha provato a iscriversi a Swapyx con questo indirizzo, che ha già un account. Accedi invece:",
     "existsNote": "Se non eri tu, ignora questa email; non è cambiato nulla.",

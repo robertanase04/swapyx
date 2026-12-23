@@ -207,6 +207,20 @@
     "ctaRetry": "Intentar de nuevo",
     "cta": "Ver tu verificación"
   },
+  "homeCheck": {
+    "subject": "Tu casa está verificada",
+    "heading": "Tu casa está verificada, {you}",
+    "body": "Nuestro equipo ha comparado tus fotos con tu anuncio: {home}. Los huéspedes ya ven que es una casa verificada, y hemos borrado las fotos.",
+    "bonus": "Hemos añadido {points, number} puntos de regalo a tu monedero. Duran 12 meses.",
+    "bonusLater": "Recibirás {points, number} puntos de regalo en cuanto la hagas pública.",
+    "cta": "Ver tu casa",
+    "failed": "Todavía no hemos podido verificar tu casa",
+    "failedBody": "Hemos mirado las fotos que enviaste de {home} y no hemos podido verificarla con ellas. Las fotos están borradas. Esto es lo que ha escrito nuestro equipo:",
+    "revoked": "Tu casa ya no está verificada",
+    "revokedBody": "Hemos retirado la verificación de {home}. Esto es lo que ha escrito nuestro equipo:",
+    "retry": "Puedes enviar fotos nuevas cuando quieras. Si algo no está claro, responde a este correo.",
+    "ctaRetry": "Volver a intentarlo"
+  },
   "membershipEnding": {
     "titleFree": "Tus meses gratis terminan el {date}",
     "title": "Tu suscripción termina el {date}",
@@ -243,6 +257,10 @@
     "resetBody": "Alguien ha pedido restablecer tu contraseña. Si fuiste tú, abre este enlace en menos de una hora:",
     "resetNote": "Si no, ignora este correo; tu contraseña sigue siendo la misma.",
     "resetCta": "Elegir una contraseña nueva",
+    "changedSubject": "Tu contraseña de Swapyx ha cambiado",
+    "changedBody": "La contraseña de tu cuenta de Swapyx acaba de cambiar y se ha cerrado la sesión en todos tus dispositivos. Si fuiste tú, no tienes que hacer nada más. Si no, elige ahora una contraseña nueva:",
+    "changedNote": "¿Necesitas ayuda? Responde a este correo.",
+    "changedCta": "Elegir una contraseña nueva",
     "existsSubject": "Ya tienes una cuenta de Swapyx",
     "existsBody": "Alguien, seguramente tú, ha intentado unirse a Swapyx con esta dirección, que ya tiene cuenta. Inicia sesión:",
     "existsNote": "Si no fuiste tú, ignora este correo; no ha cambiado nada.",

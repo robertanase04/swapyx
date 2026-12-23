@@ -207,6 +207,20 @@
     "ctaRetry": "重试",
     "cta": "查看验证"
   },
+  "homeCheck": {
+    "subject": "你的房源已通过验证",
+    "heading": "{you}，你的房源已通过验证",
+    "body": "我们的团队已将你的照片与房源信息进行了比对：{home}。房客现在可以看到这是已验证的房源，照片也已删除。",
+    "bonus": "我们已向你的钱包添加 {points, number} 奖励积分，有效期 12 个月。",
+    "bonusLater": "房源公开后，你将立即获得 {points, number} 奖励积分。",
+    "cta": "查看你的房源",
+    "failed": "我们暂时无法验证你的房源",
+    "failedBody": "我们查看了你为 {home} 发送的照片，但无法据此完成验证。照片已删除。以下是我们团队的说明：",
+    "revoked": "你的房源不再是已验证状态",
+    "revokedBody": "我们撤回了对 {home} 的验证。以下是我们团队的说明：",
+    "retry": "你可以随时发送新照片。如有不清楚的地方，直接回复此邮件即可。",
+    "ctaRetry": "重试"
+  },
   "membershipEnding": {
     "titleFree": "你的免费月份将于 {date} 结束",
     "title": "你的会员将于 {date} 结束",
@@ -243,6 +257,10 @@
     "resetBody": "有人请求重置你的密码。如果是你本人，请在一小时内打开此链接：",
     "resetNote": "如果不是，请忽略此邮件，你的密码不会改变。",
     "resetCta": "设置新密码",
+    "changedSubject": "你的 Swapyx 密码已更改",
+    "changedBody": "你的 Swapyx 账户密码刚刚已更改，所有设备均已退出登录。如果是你本人操作，无需再做任何事。如果不是，请立即设置新密码：",
+    "changedNote": "需要帮助？请直接回复此邮件。",
+    "changedCta": "设置新密码",
     "existsSubject": "你已有 Swapyx 账户",
     "existsBody": "有人（很可能是你）尝试用此邮箱注册 Swapyx，但该邮箱已有账户。请直接登录：",
     "existsNote": "如果不是你，请忽略此邮件，一切保持不变。",

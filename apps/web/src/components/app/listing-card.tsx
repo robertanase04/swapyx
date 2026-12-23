@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   Coins,
   DoorClosed,
+  ShieldCheck,
   Star,
 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -121,6 +122,12 @@ export function ListingCard({
           )}
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+          {listing.homeVerified && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 font-medium text-success">
+              <ShieldCheck className="size-3.5" aria-hidden />
+              {t("homeVerified")}
+            </span>
+          )}
           {listing.wifiMbps !== null && <WifiBadge mbps={listing.wifiMbps} />}
           {listing.hasOfficeWithDoor && (
             <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 font-medium">

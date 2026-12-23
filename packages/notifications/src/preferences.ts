@@ -30,7 +30,8 @@ export type Recipient = {
   status: "active" | "suspended" | "pending_deletion";
 };
 
-/** What we need to e-mail a member, or null if they don't exist. */
+/** What we need to e-mail a member, or null if they don't exist or their
+ *  data was erased. */
 export async function loadRecipient(
   db: Executor,
   userId: string,
@@ -48,7 +49,7 @@ export async function loadRecipient(
     from users u
     left join user_profiles p on p.user_id = u.id
     left join user_preferences pref on pref.user_id = u.id
-    where u.id = ${userId}::uuid
+    where u.id = ${userId}::uuid and u.status <> 'erased'
   `);
   const row = rows[0];
   if (!row) return null;

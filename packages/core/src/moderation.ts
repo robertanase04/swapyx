@@ -13,7 +13,9 @@ import type {
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { endSwapsOfClosingAccounts } from "./closing";
 import { DomainError } from "./errors";
+import { endOpenHomeChecks } from "./home-checks";
 import { enqueue } from "./outbox";
+import { requireStaff } from "./staff";
 import { inTransaction, type Executor, type Tx } from "./tx";
 
 /**
@@ -109,17 +111,6 @@ export async function submitReport(
 
 // ── Deciding ────────────────────────────────────────────────────────────
 
-/** Asked again here, whatever the caller checked before. */
-async function requireStaff(tx: Executor, userId: string): Promise<void> {
-  const [user] = await tx
-    .select({ isStaff: users.isStaff, status: users.status })
-    .from(users)
-    .where(eq(users.id, userId));
-  if (!user?.isStaff || user.status === "suspended") {
-    throw new DomainError("FORBIDDEN", "Only the Swapyx team can do this.");
-  }
-}
-
 async function lockReport(tx: Tx, reportId: string) {
   const [report] = await tx
     .select()
@@ -164,8 +155,10 @@ async function suspendAccount(tx: Tx, userId: string): Promise<void> {
     .update(users)
     // Also one that was closing, or closing would be a way out of it.
     .set({ status: "suspended", deleteAfter: null })
-    .where(eq(users.id, userId));
+    // An erased one has nobody left to keep out.
+    .where(and(eq(users.id, userId), ne(users.status, "erased")));
   await tx.delete(sessions).where(eq(sessions.userId, userId));
+  await endOpenHomeChecks(tx, { ownerId: userId });
 }
 
 /**
@@ -380,7 +373,7 @@ export type ReportedMember = {
   id: string;
   name: string;
   email: string;
-  status: "active" | "suspended" | "pending_deletion";
+  status: (typeof users.$inferSelect)["status"];
   joinedAt: Date;
   verified: boolean;
   publicHomes: number;

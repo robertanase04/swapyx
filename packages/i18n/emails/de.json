@@ -207,6 +207,20 @@
     "ctaRetry": "Noch einmal versuchen",
     "cta": "Verifizierung ansehen"
   },
+  "homeCheck": {
+    "subject": "Dein Zuhause ist verifiziert",
+    "heading": "Dein Zuhause ist verifiziert, {you}",
+    "body": "Unser Team hat deine Fotos mit deinem Inserat verglichen: {home}. Gäste sehen jetzt, dass es eine verifizierte Unterkunft ist, und wir haben die Fotos gelöscht.",
+    "bonus": "Wir haben deinem Guthaben {points, number} Bonuspunkte gutgeschrieben. Sie gelten 12 Monate.",
+    "bonusLater": "Du bekommst {points, number} Bonuspunkte, sobald du es veröffentlichst.",
+    "cta": "Dein Zuhause ansehen",
+    "failed": "Wir konnten dein Zuhause noch nicht verifizieren",
+    "failedBody": "Wir haben uns die Fotos für {home} angesehen und konnten es damit nicht verifizieren. Die Fotos sind gelöscht. Das hat unser Team geschrieben:",
+    "revoked": "Dein Zuhause ist nicht mehr verifiziert",
+    "revokedBody": "Wir haben die Verifizierung von {home} zurückgenommen. Das hat unser Team geschrieben:",
+    "retry": "Du kannst jederzeit neue Fotos schicken. Wenn etwas unklar ist, antworte einfach auf diese E-Mail.",
+    "ctaRetry": "Noch einmal versuchen"
+  },
   "membershipEnding": {
     "titleFree": "Deine Gratismonate enden am {date}",
     "title": "Deine Mitgliedschaft endet am {date}",
@@ -243,6 +257,10 @@
     "resetBody": "Jemand möchte dein Passwort zurücksetzen. Wenn du das warst, öffne diesen Link innerhalb einer Stunde:",
     "resetNote": "Wenn nicht, ignoriere diese E-Mail; dein Passwort bleibt gleich.",
     "resetCta": "Neues Passwort wählen",
+    "changedSubject": "Dein Swapyx-Passwort wurde geändert",
+    "changedBody": "Das Passwort deines Swapyx-Kontos wurde gerade geändert und du wurdest auf allen Geräten abgemeldet. Wenn du das warst, musst du nichts weiter tun. Wenn nicht, wähle jetzt ein neues Passwort:",
+    "changedNote": "Brauchst du Hilfe? Antworte auf diese E-Mail.",
+    "changedCta": "Neues Passwort wählen",
     "existsSubject": "Du hast bereits ein Swapyx-Konto",
     "existsBody": "Jemand, vermutlich du, wollte sich mit dieser Adresse bei Swapyx registrieren. Sie hat aber schon ein Konto. Melde dich stattdessen an:",
     "existsNote": "Wenn du das nicht warst, ignoriere diese E-Mail; es hat sich nichts geändert.",

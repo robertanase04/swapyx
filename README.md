@@ -47,7 +47,7 @@ delete that folder to start fresh.
 
 `/api/v1/cron/tick` does everything that runs on a clock: it expires requests
 and points, completes stays, publishes reviews, returns money, has identity
-photos deleted and sends e-mails. [Vercel Schedules](https://vercel.com/docs/schedules)
+photos deleted, sends e-mails and erases accounts closed for 30 days. [Vercel Schedules](https://vercel.com/docs/schedules)
 calls it every 20 minutes, as set in `apps/web/vercel.json`.
 
 - **`CRON_SECRET`** must be in Vercel (Settings > Environment Variables) for
@@ -129,15 +129,22 @@ response and keeps the first answers.
 
 ## Reports and the team's screens
 
-Reports from `/legal/report` wait at `/admin/reports`. Only members with staff
-access see it; to everyone else the page doesn't exist. Give access in the
+`/admin` holds what waits for the team (homes to verify, ID video calls,
+reports), the site's main numbers, and the members. Only members with staff
+access see it; to everyone else the pages don't exist. Give access in the
 database, to an account with its own strong password:
 
 ```sql
 update users set is_staff = true where email = '…';
 ```
 
-Each new report also sends an e-mail to `OPERATOR_EMAIL`.
+Each new report, home check and request for a video call also sends an e-mail
+to `OPERATOR_EMAIL`.
+
+A home is verified from two photos its owner takes there with a code we give
+them (`packages/core/src/home-checks.ts`). The photos are kept in the database,
+not in the photo storage, which is public, and are deleted with the answer. The
+first verified and published home brings its owner 500 points, once.
 
 ## Version notes
 
@@ -160,8 +167,8 @@ Each new report also sends an e-mail to `OPERATOR_EMAIL`.
   published with their drawn cover. `cities.json` holds towns from
   [GeoNames](https://www.geonames.org) (CC BY 4.0, credited in the editor).
 - `packages/auth`: sign-in on Better Auth (e-mail and password, e-mail code,
-  Google, Apple, LinkedIn, passkeys, two-step verification). Sign-up asks
-  for a Cloudflare Turnstile check once its keys are set.
+  Google, Apple, LinkedIn, passkeys, two-step verification). Sign-up and
+  password resets ask for a Cloudflare Turnstile check once its keys are set.
 
 ## Tests
 
