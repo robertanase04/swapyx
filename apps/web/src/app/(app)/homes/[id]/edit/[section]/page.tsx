@@ -1,4 +1,4 @@
-import type { Amenity } from "@swapyx/validation";
+import { nightPoints, type Amenity } from "@swapyx/validation";
 import { ArrowRight, ImageOff } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,10 +21,8 @@ import {
   cityFor,
   getCalendar,
   getEditor,
-  getPointsComparison,
   photosEnabled,
 } from "@/modules/hosting/server";
-import { countryName } from "@/modules/search";
 
 export default async function EditorSectionPage({
   params,
@@ -155,12 +153,11 @@ async function SectionBody({
           initial={{
             acceptsSwaps: home.acceptsSwaps,
             acceptsPoints: home.acceptsPoints,
-            pointsPerNight: home.pointsPerNight,
             minNights: home.minNights,
             maxNights: home.maxNights,
           }}
-          others={await getPointsComparison(home)}
-          country={countryName(home.countryCode)}
+          price={nightPoints(home)}
+          city={home.city}
         />
       );
     case "calendar":

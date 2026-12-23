@@ -9,6 +9,7 @@ import {
   isDomainError,
   postEntry,
   returnBoughtPoints,
+  showHomesAgain,
   type Tx,
 } from "@swapyx/core";
 import {
@@ -59,7 +60,7 @@ function toStatus(status: Stripe.Subscription.Status): SubscriptionStatus {
   }
 }
 
-async function syncSubscription(
+export async function syncSubscription(
   tx: Tx,
   stripe: Stripe,
   customerId: string,
@@ -112,6 +113,8 @@ async function syncSubscription(
       trialUsedAt: row.trialUsedAt ?? toDate(subscription.trial_start),
     })
     .where(eq(subscriptions.userId, row.userId));
+  // Homes hidden when an earlier membership ended. Hiding is a timed job.
+  if (status !== "canceled") await showHomesAgain(tx, row.userId);
 }
 
 /**
@@ -244,7 +247,7 @@ async function confirmBooking(
   booking: {
     checkoutId: string;
     exchangeId: string;
-    guestId: string;
+    payerId: string;
     offerNumber: number;
   },
 ): Promise<void> {
@@ -253,7 +256,7 @@ async function confirmBooking(
     await tx.transaction((inner) =>
       acceptExchangeIn(inner, {
         exchangeId: booking.exchangeId,
-        memberId: booking.guestId,
+        memberId: booking.payerId,
         offerNumber: booking.offerNumber,
       }),
     );
@@ -339,7 +342,7 @@ async function syncCheckout(
     await confirmBooking(tx, {
       checkoutId: row.id,
       exchangeId: row.exchangeId,
-      guestId: row.userId,
+      payerId: row.userId,
       offerNumber: row.offerNumber!,
     });
   }

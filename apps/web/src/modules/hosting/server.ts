@@ -1,7 +1,6 @@
 import "server-only";
 
 import {
-  comparePoints,
   getOwnHome,
   homeCalendar,
   publishBlockers,
@@ -113,8 +112,4 @@ export async function getCalendar(ownerId: string, listingId: string) {
     to,
   });
   return { today, months, entries };
-}
-
-export function getPointsComparison(home: Parameters<typeof comparePoints>[1]) {
-  return comparePoints(getDb(), home);
 }

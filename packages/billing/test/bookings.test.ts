@@ -13,7 +13,14 @@ import { billingCheckouts, exchanges, outboxEvents, users } from "@swapyx/db";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { confirmCheckout, sendDueRefunds } from "../src";
-import { FakeStripe, awaitingPayment, createMember, day, db } from "./helpers";
+import {
+  FakeStripe,
+  awaitingPayment,
+  createHome,
+  createMember,
+  day,
+  db,
+} from "./helpers";
 
 let stripe: FakeStripe;
 beforeEach(() => {
@@ -127,6 +134,37 @@ describe("buying the points missing for a stay", () => {
     expect(await statusOf(exchangeId)).toBe("confirmed");
   });
 
+  it("lets a host pay the difference in a swap, and refunds it", async () => {
+    // Ten nights each: the guest's home is worth 700, the host's 500.
+    const { host: guest, home: guestHome } = await createHome(700);
+    const { host, home } = await createHome(500);
+    const { exchangeId } = await requestExchange(db, {
+      kind: "reciprocal",
+      requesterId: guest.id,
+      hostListingId: home.id,
+      requesterListingId: guestHome.id,
+      settleDifference: true,
+      checkIn: day(30),
+      checkOut: day(40),
+      message: "Hi! I would love to swap homes for a while.",
+      mayBuyPoints: true,
+    });
+    await pay(await stripe.openBooking(host, exchangeId, 440 * 5 + 1760 * 8));
+    expect(await statusOf(exchangeId)).toBe("confirmed");
+    expect(await getBalance(db, host.id)).toEqual({ available: 0, held: 2200 });
+    // 2,000 points at 700 a night.
+    expect(await boughtNights(db, host.id)).toBeCloseTo(2000 / 700, 4);
+
+    await cancelExchange(db, {
+      exchangeId,
+      actorId: guest.id,
+      reason: "Plans changed",
+    });
+    expect(await getBalance(db, host.id)).toEqual({ available: 0, held: 0 });
+    expect(await sendDueRefunds(stripe.billing)).toBe(1);
+    expect(await auditPoints(db)).toEqual([]);
+  });
+
   it("sells nothing before the host agrees, to others, or at an old price", async () => {
     const { guest, host, home, exchangeId } = await awaitingPayment();
     await expect(
@@ -134,8 +172,11 @@ describe("buying the points missing for a stay", () => {
     ).rejects.toMatchObject({ code: "STATE_CHANGED" });
     await expect(
       stripe.openBooking(host, exchangeId, FULL_PRICE),
-    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    ).rejects.toMatchObject({ code: "STATE_CHANGED" });
     const other = await createMember();
+    await expect(
+      stripe.openBooking(other, exchangeId, FULL_PRICE),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
     const early = await requestExchange(db, {
       kind: "points",
       requesterId: other.id,

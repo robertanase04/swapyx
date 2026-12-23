@@ -4,9 +4,10 @@ import { actionFailed } from "@/lib/action-failed";
 import { ArrowRight, CalendarClock, X } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { cn } from "cn";
-import { stayPoints } from "@swapyx/validation";
+import { stayPoints, swapPoints } from "@swapyx/validation";
 import { actionClass } from "@/components/account/ui";
 import { formatStay } from "@/lib/format";
+import { DifferenceChoice } from "@/components/app/difference-choice";
 import { suggestDates } from "@/modules/swaps";
 
 /** One home in the swap and the dates now on the table for it. */
@@ -133,6 +134,7 @@ export function SuggestDates({
   viewerIsGuest,
   pointsTotal,
   pointsFee,
+  homePoints,
   className,
 }: {
   exchangeId: string;
@@ -145,11 +147,12 @@ export function SuggestDates({
   /** At the requester's home; null for a points stay. */
   hostStay: EditableStay | null;
   viewerIsGuest: boolean;
-  /** For the current dates; 0 in a swap of homes. */
-  /** What the viewer pays or earns for the dates on the table. */
+  /** What the viewer pays or gets for the dates on the table. */
   pointsTotal: number;
   /** The service fee inside it; 0 when they pay none. */
   pointsFee: number;
+  /** Swaps: points a night of each home. */
+  homePoints: { atHost: number; atRequester: number } | null;
   className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -157,6 +160,7 @@ export function SuggestDates({
   const [guest, setGuest] = useState<Dates>(guestStay);
   const [host, setHost] = useState<Dates>(hostStay ?? guestStay);
   const [together, setTogether] = useState(true);
+  const [settle, setSettle] = useState(pointsTotal > 0);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<Busy>([]);
   const [error, setError] = useState<string | null>(null);
@@ -169,6 +173,19 @@ export function SuggestDates({
     (pointsTotal - pointsFee) / nightsOf(guestStay),
     Math.max(0, nightsOf(guest)),
   );
+  const difference =
+    hostStay && homePoints
+      ? swapPoints(
+          {
+            perNight: homePoints.atHost,
+            nights: Math.max(0, nightsOf(guest)),
+          },
+          {
+            perNight: homePoints.atRequester,
+            nights: Math.max(0, nightsOf(hostDates)),
+          },
+        )
+      : null;
   const cost = pointsFee > 0 ? price.total : price.hostEarns;
 
   function open() {
@@ -183,6 +200,7 @@ export function SuggestDates({
     setGuest(current);
     setHost(back);
     setTogether(sameDates(current, back));
+    setSettle(pointsTotal > 0);
     setError(null);
     dialog.current?.showModal();
     // Only a help while choosing, so a failure here stays quiet.
@@ -197,8 +215,11 @@ export function SuggestDates({
       problemWith(guestStay, guest, takenFor(guestStay)) ??
       (hostStay && problemWith(hostStay, hostDates, takenFor(hostStay))) ??
       (sameDates(guest, guestStay) &&
-      (!hostStay || sameDates(hostDates, hostStay))
-        ? "Those are the dates you have now."
+      (!hostStay ||
+        (sameDates(hostDates, hostStay) && settle === pointsTotal > 0))
+        ? hostStay
+          ? "That is the offer you have now."
+          : "Those are the dates you have now."
         : null);
     if (problem) return setError(problem);
     setError(null);
@@ -209,7 +230,11 @@ export function SuggestDates({
         checkIn: guest.checkIn,
         checkOut: guest.checkOut,
         ...(hostStay
-          ? { hostCheckIn: hostDates.checkIn, hostCheckOut: hostDates.checkOut }
+          ? {
+              hostCheckIn: hostDates.checkIn,
+              hostCheckOut: hostDates.checkOut,
+              settleDifference: settle,
+            }
           : {}),
         note,
       }).catch(actionFailed);
@@ -227,6 +252,14 @@ export function SuggestDates({
       ? `You in ${stay.city}`
       : `${otherName} in ${stay.city}`;
 
+  const title = hostStay
+    ? own
+      ? "Change your offer"
+      : "Suggest a change"
+    : own
+      ? "Change your dates"
+      : "Suggest other dates";
+
   return (
     <>
       <button
@@ -235,7 +268,7 @@ export function SuggestDates({
         className={actionClass("outline", cn("py-2.5", className))}
       >
         <CalendarClock className="size-4" aria-hidden />
-        {own ? "Change your dates" : "Suggest other dates"}
+        {title}
       </button>
 
       <dialog
@@ -259,7 +292,7 @@ export function SuggestDates({
               id={`${ids}-title`}
               className="text-2xl font-bold tracking-tight"
             >
-              {own ? "Change your dates" : "Suggest other dates"}
+              {title}
             </h2>
             <button
               type="button"
@@ -271,8 +304,9 @@ export function SuggestDates({
             </button>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            These replace the dates you have now. Once {otherName} accepts them,
-            the swap is confirmed.
+            {hostStay
+              ? `This replaces the offer you have now. Once ${otherName} accepts it, the swap is confirmed.`
+              : `These replace the dates you have now. Once ${otherName} accepts them, the swap is confirmed.`}
           </p>
 
           <div className="mt-5 space-y-5">
@@ -320,7 +354,18 @@ export function SuggestDates({
             )}
           </div>
 
-          {pointsTotal > 0 && (
+          {difference && (
+            <DifferenceChoice
+              className="mt-5"
+              otherName={otherName}
+              difference={difference}
+              viewerPays={difference.fromHost !== viewerIsGuest}
+              settle={settle}
+              onChange={setSettle}
+            />
+          )}
+
+          {!hostStay && pointsTotal > 0 && (
             <p className="mt-4 flex items-center justify-between rounded-xl bg-secondary/60 px-4 py-3 text-sm">
               <span className="text-muted-foreground">
                 {viewerIsGuest ? "You pay" : "You earn"}
@@ -357,7 +402,11 @@ export function SuggestDates({
             onChange={(event) => setNote(event.target.value)}
             rows={2}
             maxLength={4000}
-            placeholder="Why these dates suit you better"
+            placeholder={
+              hostStay
+                ? "Why this suits you better"
+                : "Why these dates suit you better"
+            }
             className={cn(fieldClass, "mt-1 py-2.5")}
           />
 
@@ -371,7 +420,7 @@ export function SuggestDates({
             disabled={sending}
             className={actionClass("primary", "mt-4 h-12 w-full text-base")}
           >
-            {sending ? "Sending…" : `Send dates to ${otherName}`}
+            {sending ? "Sending…" : `Send to ${otherName}`}
           </button>
         </form>
       </dialog>

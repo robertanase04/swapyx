@@ -225,6 +225,7 @@ export async function startBookingCheckout(
   billing: Billing,
   input: Start & {
     exchangeId: string;
+    membershipRequired?: boolean;
     /** The price on their screen, in cents: they pay that or are told. */
     amountShown: number;
   },
@@ -233,7 +234,8 @@ export async function startBookingCheckout(
   const { member, exchangeId } = input;
   const quote = await quoteBooking(billing.db, {
     exchangeId,
-    guestId: member.id,
+    memberId: member.id,
+    membershipRequired: input.membershipRequired,
   });
   if (quote.amount !== input.amountShown) {
     throw new DomainError(

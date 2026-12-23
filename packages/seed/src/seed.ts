@@ -48,7 +48,11 @@ import {
   userProfiles,
   users,
 } from "@swapyx/db";
-import { TERMS_VERSION } from "@swapyx/validation";
+import {
+  nightPoints,
+  PRICING_VERSION,
+  TERMS_VERSION,
+} from "@swapyx/validation";
 import { hashPassword } from "better-auth/crypto";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -279,13 +283,15 @@ type HomeSpec = {
   houseRules?: string[];
   acceptsSwaps?: boolean;
   acceptsPoints?: boolean;
-  pointsPerNight: number;
   minNights?: number;
   maxNights?: number;
   publishedDaysAgo?: number;
 };
 
-const homes = new Map<string, { id: string; spec: HomeSpec; place: Place }>();
+const homes = new Map<
+  string,
+  { id: string; spec: HomeSpec; place: Place; pointsPerNight: number }
+>();
 const STREETS = [
   "Main Street",
   "Garden Lane",
@@ -302,6 +308,14 @@ async function createHome(spec: HomeSpec) {
   const jitter = () => (random() - 0.5) * 0.011;
   const status = spec.status ?? "published";
   const created = at(-(spec.publishedDaysAgo ?? 200) - 2, 12);
+  const { perNight: pointsPerNight } = nightPoints({
+    homeType: spec.homeType,
+    bedrooms: spec.bedrooms,
+    city: place.city,
+    countryCode: place.countryCode,
+    hasOfficeWithDoor: spec.hasOfficeWithDoor ?? false,
+    amenities: spec.amenities ?? [],
+  });
   const [row] = await db
     .insert(listings)
     .values({
@@ -330,7 +344,8 @@ async function createHome(spec: HomeSpec) {
       houseRules: spec.houseRules ?? [],
       acceptsSwaps: spec.acceptsSwaps ?? true,
       acceptsPoints: spec.acceptsPoints ?? true,
-      pointsPerNight: spec.pointsPerNight,
+      pointsPerNight,
+      pointsFormula: PRICING_VERSION,
       minNights: spec.minNights ?? 7,
       maxNights: spec.maxNights ?? 90,
       publishedAt:
@@ -339,7 +354,7 @@ async function createHome(spec: HomeSpec) {
       updatedAt: created,
     })
     .returning({ id: listings.id });
-  homes.set(spec.key, { id: row!.id, spec, place });
+  homes.set(spec.key, { id: row!.id, spec, place, pointsPerNight });
   return row!.id;
 }
 const h = (key: string) => {
@@ -371,6 +386,8 @@ type Plan = {
   /** Days before check-in the request was sent. */
   leadDays?: number;
   note?: string;
+  /** Reciprocal: whoever gets the better stay pays the difference. */
+  settle?: boolean;
 };
 
 type Made = {
@@ -401,6 +418,8 @@ async function request(plan: Plan): Promise<Made> {
             (plan.hostCheckIn ?? plan.checkIn) +
               (plan.hostNights ?? plan.nights),
           ),
+          settleDifference: plan.settle ?? false,
+          mayBuyPoints: plan.settle,
         }
       : {}),
     message: plan.note ?? pick(NOTES),
@@ -578,7 +597,7 @@ async function people() {
       languages: ["Romanian", "English", "Spanish"],
       wantsToVisit: ["Lisbon", "Mexico City", "Tokyo", "Cape Town"],
       phone: "+40 712 000 001",
-      boughtPoints: 5000,
+      boughtPoints: 100000,
     },
     {
       key: "joao",
@@ -614,7 +633,7 @@ async function people() {
       work: "Data engineer",
       languages: ["English"],
       wantsToVisit: ["Cluj-Napoca", "Kraków", "Tallinn"],
-      boughtPoints: 2000,
+      boughtPoints: 40000,
     },
     {
       key: "wayan",
@@ -682,7 +701,7 @@ async function people() {
       work: "ML engineer",
       languages: ["English", "Hindi"],
       wantsToVisit: ["Cluj-Napoca", "Tbilisi"],
-      boughtPoints: 3000,
+      boughtPoints: 60000,
     },
     {
       key: "thandi",
@@ -745,7 +764,7 @@ async function people() {
       bio: "Between homes this year, paying with points.",
       work: "Software engineer",
       languages: ["Italian", "English"],
-      boughtPoints: 4000,
+      boughtPoints: 40000,
     },
     // Set up, but never had Pro or paid: for trying out checkout.
     {
@@ -812,7 +831,7 @@ async function people() {
       joinedDaysAgo: 700,
       status: "pending_deletion",
       wantsToVisit: [],
-      boughtPoints: 500,
+      boughtPoints: 20000,
     },
     {
       key: "ro",
@@ -858,7 +877,6 @@ async function places() {
         "bikes",
       ],
       houseRules: ["No smoking", "Quiet after 22:00"],
-      pointsPerNight: 45,
       minNights: 14,
       maxNights: 120,
       publishedDaysAgo: 400,
@@ -889,7 +907,6 @@ async function places() {
         "bikes",
       ],
       houseRules: ["No smoking", "Plants need water twice a week"],
-      pointsPerNight: 60,
       minNights: 21,
       maxNights: 84,
       publishedDaysAgo: 580,
@@ -916,7 +933,6 @@ async function places() {
         "full_kitchen",
         "bikes",
       ],
-      pointsPerNight: 55,
       minNights: 7,
       maxNights: 60,
       publishedDaysAgo: 480,
@@ -946,7 +962,6 @@ async function places() {
         "parking",
       ],
       acceptsSwaps: true,
-      pointsPerNight: 40,
       minNights: 14,
       maxNights: 180,
       publishedDaysAgo: 360,
@@ -965,7 +980,6 @@ async function places() {
       wifiMbps: 100,
       hasWorkspace: true,
       amenities: ["balcony", "heating", "washing_machine", "full_kitchen"],
-      pointsPerNight: 30,
       minNights: 14,
       maxNights: 120,
       publishedDaysAgo: 250,
@@ -986,7 +1000,6 @@ async function places() {
       hasOfficeWithDoor: true,
       workspaceNote: "Studio with a door and a drafting table",
       amenities: [...office, "terrace", "washing_machine", "full_kitchen"],
-      pointsPerNight: 40,
       minNights: 14,
       maxNights: 90,
       publishedDaysAgo: 330,
@@ -1013,7 +1026,6 @@ async function places() {
         "washing_machine",
       ],
       acceptsSwaps: true,
-      pointsPerNight: 70,
       minNights: 7,
       maxNights: 60,
       publishedDaysAgo: 440,
@@ -1032,7 +1044,6 @@ async function places() {
       wifiMbps: 200,
       hasWorkspace: true,
       amenities: ["balcony", "washing_machine", "full_kitchen"],
-      pointsPerNight: 45,
       publishedDaysAgo: 210,
     },
     {
@@ -1058,7 +1069,6 @@ async function places() {
         "washing_machine",
         "dishwasher",
       ],
-      pointsPerNight: 80,
       minNights: 7,
       maxNights: 60,
       publishedDaysAgo: 150,
@@ -1078,7 +1088,6 @@ async function places() {
       wifiMbps: 80,
       hasWorkspace: true,
       amenities: ["garden", "mountain_view", "parking", "backup_internet"],
-      pointsPerNight: 35,
       minNights: 14,
       maxNights: 120,
       publishedDaysAgo: 300,
@@ -1103,7 +1112,6 @@ async function places() {
         "elevator",
         "kid_friendly",
       ],
-      pointsPerNight: 65,
       publishedDaysAgo: 270,
     },
     {
@@ -1120,7 +1128,6 @@ async function places() {
       wifiMbps: 500,
       hasWorkspace: true,
       amenities: ["bikes", "heating", "washing_machine", "fiber_internet"],
-      pointsPerNight: 75,
       publishedDaysAgo: 320,
     },
     {
@@ -1138,7 +1145,6 @@ async function places() {
       hasWorkspace: true,
       hasOfficeWithDoor: true,
       amenities: [...office, "balcony", "air_conditioning"],
-      pointsPerNight: 35,
       publishedDaysAgo: 390,
     },
     {
@@ -1155,7 +1161,6 @@ async function places() {
       wifiMbps: 150,
       hasWorkspace: true,
       amenities: ["washing_machine", "heating"],
-      pointsPerNight: 85,
       publishedDaysAgo: 110,
     },
     {
@@ -1180,7 +1185,6 @@ async function places() {
         "pets_allowed",
         "kid_friendly",
       ],
-      pointsPerNight: 50,
       minNights: 7,
       maxNights: 120,
       publishedDaysAgo: 190,
@@ -1196,7 +1200,6 @@ async function places() {
       homeType: "apartment",
       bedrooms: 1,
       sleeps: 2,
-      pointsPerNight: 40,
     },
     {
       key: "pierre-paused",
@@ -1212,7 +1215,6 @@ async function places() {
       wifiMbps: 200,
       hasWorkspace: true,
       amenities: ["full_kitchen", "elevator"],
-      pointsPerNight: 90,
       publishedDaysAgo: 500,
     },
     {
@@ -1225,7 +1227,6 @@ async function places() {
       homeType: "apartment",
       bedrooms: 2,
       sleeps: 4,
-      pointsPerNight: 50,
       publishedDaysAgo: 600,
     },
     // The suspended member's home must never show up anywhere.
@@ -1239,7 +1240,6 @@ async function places() {
       homeType: "apartment",
       bedrooms: 1,
       sleeps: 2,
-      pointsPerNight: 5,
       publishedDaysAgo: 25,
     },
     {
@@ -1253,7 +1253,6 @@ async function places() {
       bedrooms: 1,
       sleeps: 1,
       wifiMbps: 50,
-      pointsPerNight: 20,
       publishedDaysAgo: 50,
     },
   ];
@@ -1409,6 +1408,7 @@ async function story() {
     checkIn: 120,
     nights: 21,
     leadDays: 0,
+    settle: true,
     note: "Ciao Ana! I'd love to spend some weeks in Cluj in spring, and you could have my Porto flat at the same time.",
   });
   await request({
@@ -1676,7 +1676,7 @@ async function crowd() {
       ],
       wantsToVisit: wants,
       bio: `${pick(jobs)} who likes to live somewhere new for a month or two.`,
-      boughtPoints: 3000,
+      boughtPoints: 60000,
     });
     const homeType = pick([
       "apartment",
@@ -1740,7 +1740,6 @@ async function crowd() {
       amenities: sample(amenityPool, between(2, 8)),
       acceptsSwaps: random() < 0.85,
       acceptsPoints: true,
-      pointsPerNight: between(5, 18) * 5,
       minNights: pick([7, 7, 14, 21, 30]),
       maxNights: pick([30, 60, 90, 180]),
       publishedDaysAgo: between(20, 500),
@@ -1760,10 +1759,8 @@ async function crowd() {
       await grantPoints(db, {
         userId: m(guest).id,
         kind: "purchase",
-        amount: stayPoints(
-          homes.get(host)!.spec.pointsPerNight,
-          stayLength(host),
-        ).total,
+        amount: stayPoints(homes.get(host)!.pointsPerNight, stayLength(host))
+          .total,
         description: "Bought points",
         idempotencyKey: `seed:topup:${guest}:${host}:${s}`,
       });

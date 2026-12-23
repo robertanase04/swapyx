@@ -1,6 +1,7 @@
 import {
   REVIEW_WINDOW_DAYS,
   bonusesLeft,
+  endingMemberships,
   type OutboxEvent,
   type OutboxTopic,
 } from "@swapyx/core";
@@ -27,6 +28,7 @@ type ExchangeRow = {
   requester_id: string;
   host_id: string;
   points_total: number;
+  points_from_host: boolean;
   points_fee: number;
   offer_number: number;
   /** Bought for this stay and returned as money: points and cents. */
@@ -51,7 +53,7 @@ type ExchangeRow = {
 
 async function loadExchange(ctx: MailContext, exchangeId: string) {
   const { rows } = await ctx.db.execute<ExchangeRow>(sql`
-    select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total, e.points_fee,
+    select e.id, e.kind, e.status, e.requester_id, e.host_id, e.points_total, e.points_fee, e.points_from_host,
            e.offer_number, coalesce(o.proposer_id, e.requester_id) as proposer_id,
            r.points::int as refunded_points, r.amount::int as refunded_amount,
            e.close_reason, e.expires_at, e.created_at, e.completed_at,
@@ -87,6 +89,11 @@ async function loadExchange(ctx: MailContext, exchangeId: string) {
   return rows[0];
 }
 
+/** The guest pays, or in a swap whoever gets the better stay. */
+const paysPoints = (e: ExchangeRow, userId: string) =>
+  e.points_total > 0 &&
+  userId === (e.points_from_host ? e.host_id : e.requester_id);
+
 function swapData(e: ExchangeRow, recipient: Recipient): SwapData {
   const recipientIsHost = recipient.userId === e.host_id;
   return {
@@ -101,9 +108,10 @@ function swapData(e: ExchangeRow, recipient: Recipient): SwapData {
     otherHomeCity: e.requester_city,
     otherCheckIn: e.host_check_in,
     otherCheckOut: e.host_check_out,
-    pointsTotal: recipientIsHost
-      ? e.points_total - e.points_fee
-      : e.points_total,
+    pointsTotal: paysPoints(e, recipient.userId)
+      ? e.points_total
+      : e.points_total - e.points_fee,
+    youPay: paysPoints(e, recipient.userId),
   };
 }
 
@@ -205,13 +213,17 @@ export async function handleEvent(
         return;
       }
       case "exchange.payment_returned": {
-        const { rows } = await ctx.db.execute<{ amount: number }>(sql`
-          select amount from billing_checkouts
+        const { rows } = await ctx.db.execute<{
+          amount: number;
+          user_id: string | null;
+        }>(sql`
+          select amount, user_id from billing_checkouts
           where id = ${String(payload.checkoutId)}::uuid
         `);
-        if (!rows[0]) return;
-        await sendToUser(ctx, requester, {
-          dedupeKey: key("exchange_payment_returned", requester),
+        const buyer = rows[0]?.user_id;
+        if (!buyer) return;
+        await sendToUser(ctx, buyer, {
+          dedupeKey: key("exchange_payment_returned", buyer),
           template: "exchange_payment_returned",
           data: (user) => ({
             ...swapData(exchange, user),
@@ -297,7 +309,7 @@ export async function handleEvent(
       case "exchange.cancelled": {
         for (const userId of [requester, host]) {
           if (userId === actor) continue;
-          const payer = exchange.kind === "points" && userId === requester;
+          const payer = paysPoints(exchange, userId);
           await sendToUser(ctx, userId, {
             dedupeKey: key("exchange_cancelled", userId),
             template: "exchange_cancelled",
@@ -477,6 +489,50 @@ export async function handleEvent(
         data: (user) => ({
           recipientName: user.name,
           reason: check.status === "rejected" ? check.failure_reason : null,
+        }),
+      });
+      return;
+    }
+
+    case "membership.homes_hidden": {
+      const userId = String(payload.userId);
+      // They may have paid, or started to close their account, since.
+      const { rows } = await ctx.db.execute<{ homes: number }>(sql`
+        select count(*)::int as homes
+        from listings l join users u on u.id = l.owner_id
+        where l.owner_id = ${userId}::uuid and u.status = 'active'
+          and l.membership_paused_at is not null
+      `);
+      const homes = rows[0]?.homes ?? 0;
+      if (homes === 0) return;
+      await sendToUser(ctx, userId, {
+        dedupeKey: key("membership_ended", userId),
+        template: "membership_ended",
+        data: (user) => ({ recipientName: user.name, homes }),
+      });
+      return;
+    }
+
+    case "account.closing": {
+      const userId = String(payload.userId);
+      const { rows } = await ctx.db.execute<{
+        closes_on: string;
+        member: boolean;
+      }>(sql`
+        select to_char(u.delete_after at time zone 'UTC', 'YYYY-MM-DD') as closes_on,
+               coalesce(s.plan = 'pro' and s.status <> 'canceled', false) as member
+        from users u left join subscriptions s on s.user_id = u.id
+        where u.id = ${userId}::uuid and u.status = 'pending_deletion'
+      `);
+      const closing = rows[0];
+      if (!closing) return;
+      await sendToUser(ctx, userId, {
+        dedupeKey: key("account_closing", userId),
+        template: "account_closing",
+        data: (user) => ({
+          recipientName: user.name,
+          closesOn: closing.closes_on,
+          hasMembership: closing.member,
         }),
       });
       return;
@@ -695,6 +751,55 @@ export async function sendExpiryReminders(
       }),
     });
     if (result.status === "sent") sent++;
+  }
+  return sent;
+}
+
+/** How many days before a membership ends its member hears about it. */
+const MEMBERSHIP_REMINDER_DAYS = [14, 3];
+
+/**
+ * Two e-mails before a membership ends that won't renew by itself: the free
+ * months of the first homes, or a plan the member cancelled. Stripe sends
+ * the ones about a payment to come.
+ */
+export async function sendMembershipReminders(
+  ctx: MailContext,
+  now: Date = new Date(),
+): Promise<number> {
+  const inDays = (days: number) => new Date(now.getTime() + days * DAY_MS);
+  const ending = await endingMemberships(
+    ctx.db,
+    inDays(Math.max(...MEMBERSHIP_REMINDER_DAYS)),
+    now,
+  );
+  let sent = 0;
+  const failed: unknown[] = [];
+  for (const { userId, endsAt, free, publicHomes } of ending) {
+    // Only the nearest one, for a plan cancelled in its last days.
+    const days = Math.min(
+      ...MEMBERSHIP_REMINDER_DAYS.filter((d) => endsAt <= inDays(d)),
+    );
+    const endsOn = endsAt.toISOString().slice(0, 10);
+    try {
+      const result = await sendToUser(ctx, userId, {
+        dedupeKey: `membership-ending:${userId}:${endsOn}:${days}d`,
+        template: "membership_ending",
+        data: (user) => ({
+          recipientName: user.name,
+          endsOn,
+          free,
+          homes: publicHomes,
+        }),
+      });
+      if (result.status === "sent") sent++;
+    } catch (error) {
+      // One address that fails must not keep the others from hearing.
+      failed.push(error);
+    }
+  }
+  if (failed.length > 0) {
+    throw new AggregateError(failed, "Some reminders were not sent");
   }
   return sent;
 }

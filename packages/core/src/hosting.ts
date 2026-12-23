@@ -7,16 +7,19 @@ import {
 } from "@swapyx/db";
 import {
   DESCRIPTION_MIN,
+  nightPoints,
   PHOTOS_MAX,
   PHOTOS_MIN,
+  PRICING_VERSION,
   TITLE_MIN,
   WORK_AMENITIES,
   type HomeSection,
   type HomeSectionValues,
   type HomeStart,
   type PhotoRoom,
+  type PricedHome,
 } from "@swapyx/validation";
-import { and, asc, eq, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, lt, ne, sql, type SQL } from "drizzle-orm";
 import { lockListings, rethrowOverlap } from "./calendar";
 import { redactContactInfo } from "./contact-filter";
 import { membershipForPublishing } from "./membership";
@@ -136,12 +139,16 @@ export async function createHome(
         timeZone: input.timeZone,
         bedrooms: input.bedrooms,
         sleeps: input.sleeps,
-        pointsPerNight: 40,
+        ...priceOf({ ...input, hasOfficeWithDoor: false, amenities: [] }),
       })
       .returning({ id: listings.id });
     return home!.id;
   });
 }
+
+/** Hidden homes come back by themselves, so they have to stay complete. */
+const isOrWillBePublic = (home: OwnHome) =>
+  home.status === "published" || home.membershipPausedAt !== null;
 
 type SectionUpdate = {
   [S in HomeSection]: { section: S; values: HomeSectionValues[S] };
@@ -222,7 +229,7 @@ export async function updateHome(
       );
     }
     const changes = columnsFor(home, input, input.timeZone);
-    if (home.status === "published") {
+    if (isOrWillBePublic(home)) {
       const before = new Set(missingDetails(home).map((item) => item.id));
       const broken = missingDetails({ ...home, ...changes }).find(
         (item) => !before.has(item.id),
@@ -230,13 +237,19 @@ export async function updateHome(
       if (broken) {
         throw new DomainError(
           "INVALID",
-          `${broken.message} Your home is public, so this can't be empty.`,
+          home.status === "published"
+            ? `${broken.message} Your home is public, so this can't be empty.`
+            : `${broken.message} Your home becomes public again with your membership, so this can't be empty.`,
         );
       }
     }
     await tx
       .update(listings)
-      .set({ ...changes, version: home.version + 1 })
+      .set({
+        ...changes,
+        ...priceOf({ ...home, ...changes }),
+        version: home.version + 1,
+      })
       .where(eq(listings.id, home.id));
   });
 }
@@ -366,6 +379,7 @@ export async function publishHome(
       .update(listings)
       .set({
         status: "published",
+        membershipPausedAt: null,
         publishedAt: home.publishedAt ?? input.now ?? new Date(),
         version: home.version + 1,
       })
@@ -417,7 +431,11 @@ export async function removeHome(
     if (rows[0]?.used) {
       await tx
         .update(listings)
-        .set({ status: "archived", version: home.version + 1 })
+        .set({
+          status: "archived",
+          membershipPausedAt: null,
+          version: home.version + 1,
+        })
         .where(eq(listings.id, home.id));
       return { archived: true, files: [] };
     }
@@ -537,7 +555,7 @@ export async function removePhoto(
     const photos = await listPhotos(tx, home.id);
     const photo = photos.find((item) => item.id === input.photoId);
     if (!photo) return [];
-    if (home.status === "published" && photos.length === PHOTOS_MIN) {
+    if (isOrWillBePublic(home) && photos.length === PHOTOS_MIN) {
       throw new DomainError(
         "INVALID",
         `A public home keeps at least ${PHOTOS_MIN} photos. Add a new one, then remove this.`,
@@ -689,42 +707,37 @@ export async function setClosedDates(
 
 // ── Points ──────────────────────────────────────────────────────────────
 
-export type PointsComparison = {
-  homes: number;
-  low: number;
-  middle: number;
-  high: number;
-  /** Where they are: the same country if there are enough, else anywhere. */
-  inCountry: boolean;
-};
-
-const COMPARISON_MIN = 5;
-
-/** What public homes of about this size ask for a night, or null when
- *  there are too few to compare with. */
-export async function comparePoints(
-  db: Database,
-  home: Pick<OwnHome, "ownerId" | "countryCode" | "bedrooms">,
-): Promise<PointsComparison | null> {
-  const compare = async (inCountry: boolean) => {
-    const { rows } = await db.execute<{
-      homes: number;
-      low: number;
-      middle: number;
-      high: number;
-    }>(sql`
-      select count(*)::int as homes,
-             percentile_disc(0.25) within group (order by l.points_per_night) as low,
-             percentile_disc(0.5) within group (order by l.points_per_night) as middle,
-             percentile_disc(0.75) within group (order by l.points_per_night) as high
-      from listings l join users u on u.id = l.owner_id and u.status = 'active'
-      where l.status = 'published' and l.accepts_points
-        and l.owner_id <> ${home.ownerId}::uuid
-        and l.bedrooms between ${home.bedrooms - 1}::int and ${home.bedrooms + 1}::int
-        ${inCountry ? sql`and l.country_code = ${home.countryCode}` : sql``}
-    `);
-    const row = rows[0];
-    return row && row.homes >= COMPARISON_MIN ? { ...row, inCountry } : null;
+/** The price columns of a home, for every write that changes the home. */
+function priceOf(home: PricedHome) {
+  return {
+    pointsPerNight: nightPoints(home).perNight,
+    pointsFormula: PRICING_VERSION,
   };
-  return (await compare(true)) ?? (await compare(false));
+}
+
+/**
+ * Works out again the homes priced with older figures. A home its owner
+ * saves meanwhile is skipped, because that already gave it the new price.
+ * Requests that were already sent keep the price they were sent with.
+ */
+export async function repriceHomes(db: Database, batch = 500): Promise<number> {
+  const old = await db
+    .select()
+    .from(listings)
+    .where(lt(listings.pointsFormula, PRICING_VERSION))
+    .orderBy(asc(listings.id))
+    .limit(batch);
+  for (const home of old) {
+    await db
+      .update(listings)
+      .set(priceOf(home))
+      .where(
+        and(
+          eq(listings.id, home.id),
+          eq(listings.version, home.version),
+          lt(listings.pointsFormula, PRICING_VERSION),
+        ),
+      );
+  }
+  return old.length;
 }

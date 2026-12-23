@@ -38,7 +38,9 @@ export type SwapData = {
   otherHomeCity?: string | null;
   otherCheckIn?: string | null;
   otherCheckOut?: string | null;
+  /** What the recipient pays, or gets; in a swap the difference. */
   pointsTotal: number;
+  youPay: boolean;
 };
 
 type Template<D> = {
@@ -93,9 +95,18 @@ function swapDetails(data: SwapData): EmailContent["details"] {
       label: `In ${data.otherHomeCity}`,
       value: stay(data.otherCheckIn, data.otherCheckOut),
     });
+    if (data.pointsTotal > 0) {
+      rows.push({
+        label: "Difference",
+        value: `You ${data.youPay ? "pay" : "get"} ${data.pointsTotal.toLocaleString("en")} points`,
+      });
+    }
   }
   return rows;
 }
+
+/** "home is" or "homes are". */
+const homesWord = (homes: number) => (homes === 1 ? "home is" : "homes are");
 
 const swapUrl = (data: { exchangeId: string }, url: Url) =>
   url(`/swaps?exchange=${data.exchangeId}`);
@@ -113,6 +124,7 @@ const sampleSwap: SwapData = {
   otherCheckIn: "2027-04-05",
   otherCheckOut: "2027-05-03",
   pointsTotal: 0,
+  youPay: false,
 };
 
 function define<D>(template: Template<D>): Template<D> {
@@ -157,16 +169,25 @@ export const templates = {
       note: "The first week of March is hard for me. Would these dates work for you?",
     },
     render: (d, url) => ({
-      subject: `${d.otherName} suggested other dates`,
+      // In a swap the points may have changed instead of the dates.
+      subject:
+        d.kind === "points"
+          ? `${d.otherName} suggested other dates`
+          : `${d.otherName} suggested a change to your swap`,
       content: {
-        preheader: `${stay(d.checkIn, d.checkOut)}. Accept them or suggest your own.`,
-        heading: `${d.otherName} suggested other dates`,
+        preheader: `${stay(d.checkIn, d.checkOut)}. Accept or suggest your own.`,
+        heading:
+          d.kind === "points"
+            ? `${d.otherName} suggested other dates`
+            : `${d.otherName} suggested a change`,
         paragraphs: [
-          `Hi ${d.recipientName}, ${d.otherName} would like these dates instead. If they suit you, accept them and the swap is confirmed.`,
+          d.kind === "points"
+            ? `Hi ${d.recipientName}, ${d.otherName} would like these dates instead. If they suit you, accept them and the swap is confirmed.`
+            : `Hi ${d.recipientName}, ${d.otherName} would like to swap like this instead. If it suits you, accept it and the swap is confirmed.`,
         ],
         details: swapDetails(d),
         quote: d.note ? { text: d.note, by: d.otherName } : undefined,
-        cta: { label: "See the dates", url: swapUrl(d, url) },
+        cta: { label: "See the offer", url: swapUrl(d, url) },
         footnote: "The request closes by itself if nobody answers in time.",
       },
     }),
@@ -285,11 +306,11 @@ export const templates = {
         details: swapDetails(d),
         cta: { label: "Plan the handover", url: swapUrl(d, url) },
         footnote:
-          d.kind !== "points"
+          d.pointsTotal === 0
             ? undefined
-            : d.youWereHost
-              ? "The points are set aside now and paid to you at check-in."
-              : "Your points are set aside now and paid to the host at check-in.",
+            : d.youPay
+              ? `Your points are set aside now and paid to ${d.otherName} at check-in.`
+              : "The points are set aside now and paid to you at check-in.",
       },
     }),
   }),
@@ -570,10 +591,10 @@ export const templates = {
     render: (d, url) => ({
       subject: `You earned ${d.amount.toLocaleString("en")} points`,
       content: {
-        preheader: `${d.guestName} checked in. Your balance is ${d.balance.toLocaleString("en")} points.`,
+        preheader: `The stay has begun. Your balance is ${d.balance.toLocaleString("en")} points.`,
         heading: `+${d.amount.toLocaleString("en")} points`,
         paragraphs: [
-          `${d.guestName} checked in, so the points for their stay are now yours. Spend them on a stay anywhere on Swapyx, no swap needed.`,
+          `Your stay or swap with ${d.guestName} has begun, so the points are now yours. Spend them on a stay anywhere on Swapyx, no swap needed.`,
         ],
         details: [
           {
@@ -763,6 +784,97 @@ export const templates = {
           label: d.reason ? "Try again" : "See your verification",
           url: url("/account/verification"),
         },
+      },
+    }),
+  }),
+
+  // Sent whatever the settings say: they are about what the member pays for.
+  membership_ending: define<{
+    recipientName: string;
+    endsOn: string;
+    /** The free months of one of the first homes, not a cancelled plan. */
+    free: boolean;
+    /** Public homes that will be hidden. */
+    homes: number;
+  }>({
+    category: "security",
+    sample: {
+      recipientName: "Ana",
+      endsOn: "2027-07-10",
+      free: true,
+      homes: 1,
+    },
+    render: (d, url) => ({
+      subject: `Your ${d.free ? "free months end" : "membership ends"} on ${formatDate(d.endsOn)}`,
+      content: {
+        preheader: "Nothing is charged. Swaps you've agreed go ahead.",
+        heading: `Your ${d.free ? "free months end" : "membership ends"} on ${formatDate(d.endsOn)}`,
+        paragraphs: [
+          d.free
+            ? `Hi ${d.recipientName}, your home was one of the first on Swapyx, and the free months that came with it are almost over. Nothing renews by itself and nothing is charged.`
+            : `Hi ${d.recipientName}, you cancelled your membership, so it won't renew and nothing more is charged.`,
+          `After that day ${
+            d.homes > 0
+              ? `your ${homesWord(d.homes)} hidden from other members, and you can't`
+              : "you can't"
+          } ask for or confirm new stays. Swaps that are already confirmed go ahead as agreed.`,
+          d.free
+            ? "To carry on without a break, start a membership before then."
+            : "Changed your mind? Turn renewing back on before then.",
+        ],
+        cta: {
+          label: d.free ? "See the membership" : "Keep your membership",
+          url: url("/account/membership"),
+        },
+      },
+    }),
+  }),
+
+  membership_ended: define<{ recipientName: string; homes: number }>({
+    category: "security",
+    sample: { recipientName: "Ana", homes: 1 },
+    render: (d, url) => ({
+      subject: `Your membership ended, and your ${homesWord(d.homes)} hidden`,
+      content: {
+        preheader: "Nothing is lost: it all comes back with your membership.",
+        heading: `Your ${homesWord(d.homes)} hidden for now`,
+        paragraphs: [
+          `Hi ${d.recipientName}, your membership has ended, so other members can't find your ${d.homes === 1 ? "home" : "homes"} any more.`,
+          "Swaps that are already confirmed go ahead as agreed. Photos, texts and calendar are kept.",
+          `Start your membership again and your ${d.homes === 1 ? "home is" : "homes are"} public again right away.`,
+        ],
+        cta: {
+          label: "Start your membership",
+          url: url("/account/membership"),
+        },
+      },
+    }),
+  }),
+
+  account_closing: define<{
+    recipientName: string;
+    closesOn: string;
+    hasMembership: boolean;
+  }>({
+    category: "security",
+    sample: {
+      recipientName: "Ana",
+      closesOn: "2027-02-09",
+      hasMembership: true,
+    },
+    render: (d, url) => ({
+      subject: `Your Swapyx account closes on ${formatDate(d.closesOn)}`,
+      content: {
+        preheader: "You can keep it until then.",
+        heading: `Your account closes on ${formatDate(d.closesOn)}`,
+        paragraphs: [
+          `Hi ${d.recipientName}, you asked us to close your account. Your profile and homes are hidden, and open requests and swaps that hadn't started are cancelled.`,
+          ...(d.hasMembership
+            ? ["Your membership won't renew, so you aren't charged again."]
+            : []),
+          "Changed your mind, or wasn't it you? Sign in before that day and keep your account.",
+        ],
+        cta: { label: "Keep my account", url: url("/account/privacy") },
       },
     }),
   }),

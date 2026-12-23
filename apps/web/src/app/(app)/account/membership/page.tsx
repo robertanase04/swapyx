@@ -86,6 +86,12 @@ export default async function MembershipPage({
               ? `${plan.ends ? "Pro ends" : plan.trial ? "Your trial ends" : "Pro renews"} on ${formatDate(plan.until)}.`
               : "You're on Pro."}
         </p>
+        {isRequired && (plan.pro ? plan.ends : plan.freeUntil) && (
+          <p className="mt-2 text-muted-foreground">
+            After that your public homes are hidden until you have a membership
+            again. Confirmed swaps go ahead.
+          </p>
+        )}
         {plan.pastDue && (
           <p role="alert" className="mt-3 text-sm text-destructive">
             The last payment didn&apos;t go through. Update your card to keep

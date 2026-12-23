@@ -49,6 +49,11 @@ const sections: LegalSection[] = [
           fee the guest paid.
         </li>
         <li>
+          <strong>Swapping</strong>: when you and another member settle the
+          difference between two stays and theirs is worth more, the difference
+          moves to you when the first stay begins.
+        </li>
+        <li>
           <strong>Bonuses</strong>: for example with your first membership
           payment, or your first payment for a yearly plan. Those two are given
           once per member and once per card, and are taken back if the payment
@@ -72,11 +77,18 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          Each home has a price in points per night. The total for a stay is
-          nights × that price, plus a service fee of {SERVICE_FEE_PERCENT}%,
-          calculated by Swapyx and shown before you send a request. Nobody
-          receives the fee: those points leave the platform, which keeps points
-          worth having.
+          Each home has a price in points per night, worked out by Swapyx from
+          its place, size and features, not set by the host. The total for a
+          stay is nights × that price, plus a service fee of{" "}
+          {SERVICE_FEE_PERCENT}%, calculated by Swapyx and shown before you send
+          a request. Nobody receives the fee: those points leave the platform,
+          which keeps points worth having.
+        </li>
+        <li>
+          In a swap, each stay is worth nights × the home&apos;s price. You can
+          settle the difference in points, paid by the member whose stay is
+          worth more, plus the same service fee, or swap without any points.
+          Both of you have to agree to the same choice.
         </li>
         <li>
           Sending a request holds nothing. When the host accepts, the total is
@@ -91,8 +103,9 @@ const sections: LegalSection[] = [
           we refund it in full.
         </li>
         <li>
-          At check-in, the held points move to the host, without the service
-          fee. That is final, except as described in the{" "}
+          At check-in, or in a swap when the first stay begins, the held points
+          move to the other member, without the service fee. That is final,
+          except as described in the{" "}
           <Link href="/legal/cancellations">Cancellation Policy</Link>.
         </li>
         <li>
@@ -215,13 +228,13 @@ export default function PointsPage() {
       intro={
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
-            Points let you stay without hosting at the same time. They have no
-            cash value.
+            Points let you stay without hosting at the same time, or settle the
+            difference in a swap. They have no cash value.
           </li>
           <li>
-            They are held when a host accepts, move to the host at check-in, and
-            come back in full if the swap is cancelled before then. What you
-            paid for missing points comes back as money.
+            They are held when a host accepts, move to the other member at
+            check-in, and come back in full if the swap is cancelled before
+            then. What you paid for missing points comes back as money.
           </li>
           <li>
             Bonus points expire after 12 months; earned points only after 24

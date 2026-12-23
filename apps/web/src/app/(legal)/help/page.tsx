@@ -36,7 +36,11 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
       },
       {
         q: "How do I cancel Swapyx Pro?",
-        a: "Go to Account, then Membership. You keep Pro until the end of the trial or of the period you paid for, and you aren't charged again.",
+        a: `Go to Account, then Membership. You keep Pro until the end of the trial or of the period you paid for, and you aren't charged again.${membershipIsRequired() ? " After that your homes are hidden until you have a membership again; confirmed swaps go ahead." : ""}`,
+      },
+      {
+        q: "How do I close my account?",
+        a: "Go to Account, then Privacy and data. Your profile and homes are hidden at once, your membership stops renewing, and swaps that haven't started are cancelled. You have 30 days to change your mind.",
       },
       {
         q: "Can I get my money back?",
@@ -103,8 +107,16 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
         a: "Credits that let you stay without hosting at the same time. You earn them by hosting and spend them on stays. They have no cash value.",
       },
       {
+        q: "What if one home is worth more than the other?",
+        a: "You choose together. Swap straight, without points, or settle the difference: whoever gets the better stay pays it in points. You see the exact number before you send or accept anything, and either of you can suggest leaving it out.",
+      },
+      {
+        q: "Who decides how many points a home costs?",
+        a: "Swapyx works it out from the home's place, size and features, the same way for everyone. Hosts don't set it.",
+      },
+      {
         q: "When are my points taken?",
-        a: "Nothing is taken when you ask. When the host accepts, the points are held; at check-in they move to the host, except the 10% service fee, which nobody receives. If the swap is cancelled before check-in, they come back in full.",
+        a: "Nothing is taken when you ask. When the host accepts, the points are held; at check-in they move to the other member, except the 10% service fee, which nobody receives. If the swap is cancelled before check-in, they come back in full.",
       },
       {
         q: "What if I don't have enough points?",

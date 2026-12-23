@@ -14,7 +14,7 @@ import { getDb } from "@swapyx/db";
 import { after } from "next/server";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
-import { asMember } from "@/modules/auth/server";
+import { asMember, asStayingMember } from "@/modules/auth/server";
 import {
   getBilling,
   membershipIsRequired,
@@ -44,7 +44,7 @@ export async function acceptSwap(
   exchangeId: string,
   offerNumber: number,
 ): Promise<ActionResult> {
-  return asMember((member) =>
+  return asStayingMember((member) =>
     acceptExchange(getDb(), {
       exchangeId: parse(id, exchangeId),
       memberId: member.id,
@@ -61,13 +61,14 @@ const datesSchema = z.object({
   checkOut: z.iso.date(),
   hostCheckIn: z.iso.date().optional(),
   hostCheckOut: z.iso.date().optional(),
+  settleDifference: z.boolean().optional(),
   note: z.string().max(4000),
 });
 
 export async function suggestDates(
   input: z.input<typeof datesSchema>,
 ): Promise<ActionResult> {
-  return asMember((member) =>
+  return asStayingMember((member) =>
     proposeDates(getDb(), {
       ...parse(datesSchema, input),
       memberId: member.id,
@@ -113,6 +114,7 @@ const requestSchema = z.object({
   hostListingId: id,
   kind: z.enum(["reciprocal", "points"]),
   requesterListingId: id.optional(),
+  settleDifference: z.boolean().optional(),
   checkIn: z.iso.date(),
   checkOut: z.iso.date(),
   message: z.string().max(4000),
@@ -121,7 +123,7 @@ const requestSchema = z.object({
 export async function requestSwap(
   input: z.input<typeof requestSchema>,
 ): Promise<ActionResult> {
-  return asMember(async (member) => {
+  return asStayingMember(async (member) => {
     await requireIdentity(member.id);
     await requestExchange(getDb(), {
       ...parse(requestSchema, input),

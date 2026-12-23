@@ -2,13 +2,16 @@ import {
   completeFinishedExchanges,
   expireBonuses,
   expireRequests,
+  matchHomesToMemberships,
   processOutbox,
   publishDueReviews,
+  repriceHomes,
   toDateString,
 } from "@swapyx/core";
 import {
   handleEvent,
   sendExpiryReminders,
+  sendMembershipReminders,
   sendReviewReminders,
   sendTripReminders,
 } from "./dispatch";
@@ -49,13 +52,18 @@ export async function runSteps(
 export function scheduledJobs(
   ctx: MailContext,
   now: Date = new Date(),
+  /** Whether a public home needs a membership (see the web app). */
+  membershipRequired = false,
 ): Record<string, () => Promise<number>> {
   const today = toDateString(now);
   let outboxFailed = 0;
   return {
     expired: () => expireRequests(ctx.db, now),
     completed: () => completeFinishedExchanges(ctx.db, today),
+    homesRepriced: () => repriceHomes(ctx.db),
     pointsExpired: () => expireBonuses(ctx.db, now),
+    homesMatched: () =>
+      matchHomesToMemberships(ctx.db, membershipRequired, now),
     reviewsPublished: () => publishDueReviews(ctx.db, now),
     // Deliver what the steps above (and the app since the last run) queued.
     outboxDelivered: async () => {
@@ -74,6 +82,8 @@ export function scheduledJobs(
     tripReminders: () => sendTripReminders(ctx, today),
     reviewReminders: () => sendReviewReminders(ctx, now),
     expiryReminders: () => sendExpiryReminders(ctx, now),
+    membershipReminders: async () =>
+      membershipRequired ? sendMembershipReminders(ctx, now) : 0,
     // Once a day is enough; it's cheap to run every time.
     pruned: () => pruneEmailDeliveries(ctx.db),
   };

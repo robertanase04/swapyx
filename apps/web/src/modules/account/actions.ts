@@ -1,6 +1,6 @@
 "use server";
 
-import { DomainError } from "@swapyx/core";
+import { closeAccount, DomainError, reopenAccount } from "@swapyx/core";
 import {
   getDb,
   notificationPreferences,
@@ -13,9 +13,14 @@ import {
 import { and, eq } from "drizzle-orm";
 import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { asMember, getAuth } from "@/modules/auth/server";
+import {
+  settleClosedSubscriptions,
+  settleRefunds,
+} from "@/modules/billing/server";
 import {
   channels,
   notificationCategories,
@@ -265,4 +270,27 @@ export async function signOutOtherDevices(): Promise<ActionResult> {
       .insert(securityEvents)
       .values({ userId: member.id, type: "session_revoked" });
   });
+}
+
+// ── Closing the account ─────────────────────────────────────────────────
+
+export async function startClosing(): Promise<ActionResult> {
+  return asMember(async (member) => {
+    await closeAccount(getDb(), {
+      userId: member.id,
+      userAgent: (await headers()).get("user-agent"),
+    });
+    // Before the page is drawn again, so that it shows the end of the plan.
+    await settleClosedSubscriptions(member.id);
+    after(settleRefunds);
+  });
+}
+
+export async function keepAccount(): Promise<ActionResult> {
+  return asMember(async (member) =>
+    reopenAccount(getDb(), {
+      userId: member.id,
+      userAgent: (await headers()).get("user-agent"),
+    }),
+  );
 }

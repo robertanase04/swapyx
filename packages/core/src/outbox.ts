@@ -20,7 +20,9 @@ export type OutboxTopic =
   | "review.responded"
   | "report.received"
   | "report.decided"
-  | "identity.decided";
+  | "identity.decided"
+  | "membership.homes_hidden"
+  | "account.closing";
 
 /** Call inside the transaction that makes the change. */
 export async function enqueue(
