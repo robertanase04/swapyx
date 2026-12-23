@@ -62,7 +62,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocumentMeta> = {
     title: "Cancellation Policy",
     summary: "What happens when plans change before or during a stay.",
     href: "/legal/cancellations",
-    version: "2026-12-21",
+    version: "2026-12-23",
     requiresAcceptance: false,
   },
   points: {

@@ -25,6 +25,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
             label: "Reports",
             waiting: member.openReports,
           },
+          {
+            href: "/admin/withdrawals",
+            label: "Withdrawals",
+            waiting: member.openWithdrawals,
+          },
           { href: "/admin/members", label: "Members" },
         ]}
       />

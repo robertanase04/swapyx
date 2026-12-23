@@ -28,6 +28,7 @@ export type Member = {
   openReports: number;
   openHomeChecks: number;
   openCalls: number;
+  openWithdrawals: number;
   /** Has accepted the Terms now in force. */
   acceptedTerms: boolean;
   name: string;
@@ -59,6 +60,7 @@ export async function loadMember(
     open_reports: number;
     open_home_checks: number;
     open_calls: number;
+    open_withdrawals: number;
     accepted_terms: boolean;
     display_name: string | null;
     locale: string | null;
@@ -76,6 +78,8 @@ export async function loadMember(
            case when u.is_staff then (select count(*)::int from identity_verifications v
              where v.provider = 'swapyx' and v.status = 'pending'
                and v.user_id is not null) else 0 end as open_calls,
+           case when u.is_staff then (select count(*)::int from contract_withdrawals w
+             where w.settled_at is null and w.checkout_id is null) else 0 end as open_withdrawals,
            p.display_name, pref.locale, a.available, a.held,
            exists (select 1 from legal_acceptances t
              where t.user_id = u.id and t.document = 'terms'
@@ -119,6 +123,7 @@ export async function loadMember(
     openReports: row.open_reports,
     openHomeChecks: row.open_home_checks,
     openCalls: row.open_calls,
+    openWithdrawals: row.open_withdrawals,
     acceptedTerms: row.accepted_terms,
     name,
     initials: initialsOf(name),

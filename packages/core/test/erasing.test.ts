@@ -108,11 +108,13 @@ describe("erasing closed accounts", () => {
         "listings.owner_id",
         // Kept without the link to the member.
         "billing_checkouts.user_id",
+        "contract_withdrawals.user_id",
         "identity_verifications.user_id",
         "membership_bonuses.user_id",
         // Kept, linked to the emptied row.
         "calendar_entries.guest_id",
         "content_reports.decided_by",
+        "contract_withdrawals.handled_by",
         "content_reports.reported_id",
         "content_reports.reporter_id",
         "conversation_participants.user_id",

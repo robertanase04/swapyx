@@ -252,6 +252,28 @@
     "undo": "Hai cambiato idea, o non eri tu? Accedi prima di quel giorno e mantieni il tuo account.",
     "cta": "Mantieni il mio account"
   },
+  "withdrawal": {
+    "subject": "Abbiamo ricevuto il tuo recesso",
+    "preheader": "Conserva questa e-mail come prova.",
+    "body": "Confermiamo che hai receduto da un contratto con Swapyx. Ecco cosa ci hai inviato; conserva questa e-mail come prova.",
+    "unpaid": "Swapyx Pro è terminato. Non è stato addebitato nulla, quindi non c’è nulla da rimborsare.",
+    "pro": "Swapyx Pro è terminato. Ti rimborsiamo {amount}: quanto hai pagato, esclusi i giorni usati.",
+    "stay": "Il soggiorno è annullato e l’altro membro lo sa. Ti rimborsiamo l’intero prezzo dei punti, {amount}.",
+    "refundHow": "Il denaro torna con lo stesso metodo di pagamento, entro 14 giorni al massimo. Le banche impiegano di solito da 5 a 10 giorni.",
+    "open": "Una persona del nostro team sta cercando questo acquisto e ti scriverà per il rimborso. Conta l’ora indicata qui sotto.",
+    "foundSubject": "Il tuo recesso è completato",
+    "foundBody": "Abbiamo trovato l’acquisto da cui hai receduto.",
+    "name": "Nome",
+    "contract": "Contratto",
+    "ordered": "Acquistato il",
+    "sent": "Inviato il",
+    "sentTo": "Conferma a",
+    "pro_monthly": "Swapyx Pro, piano mensile",
+    "pro_yearly": "Swapyx Pro, piano annuale",
+    "booking": "Punti per il soggiorno a {city}",
+    "otherReason": "Ha receduto dall’acquisto dei punti per questo soggiorno.",
+    "footnote": "Non l’hai inviato tu? Rispondi a questa e-mail e faccelo sapere."
+  },
   "account": {
     "resetSubject": "Reimposta la tua password Swapyx",
     "resetBody": "Qualcuno ha chiesto di reimpostare la tua password. Se eri tu, apri questo link entro un’ora:",

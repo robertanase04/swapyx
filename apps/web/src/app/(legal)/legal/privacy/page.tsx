@@ -97,7 +97,8 @@ const sections: LegalSection[] = [
               bought, the amount, date and payment reference, and the name and
               billing address on the invoice (never your full card number); a
               code from Stripe that stands for your card, so that a bonus is
-              given once per card
+              given once per card; if you withdraw from a purchase, the name,
+              e-mail and details you gave, and when
             </td>
             <td>The Platform; you and Stripe, when you pay</td>
           </tr>
@@ -602,7 +603,7 @@ const sections: LegalSection[] = [
               </td>
             </tr>
             <tr>
-              <td>Payments and invoices</td>
+              <td>Payments, invoices and withdrawals from a purchase</td>
               <td>
                 As Romanian accounting law requires, currently up to 10 years
               </td>

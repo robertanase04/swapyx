@@ -252,6 +252,28 @@
     "undo": "Anders überlegt, oder warst du das nicht? Melde dich vorher an und behalte dein Konto.",
     "cta": "Konto behalten"
   },
+  "withdrawal": {
+    "subject": "Wir haben deinen Widerruf erhalten",
+    "preheader": "Bewahre diese E-Mail als Nachweis auf.",
+    "body": "Hiermit bestätigen wir, dass du einen Vertrag mit Swapyx widerrufen hast. Das hast du uns gesendet; bewahre diese E-Mail als Nachweis auf.",
+    "unpaid": "Swapyx Pro ist beendet. Es wurde nichts abgebucht, also gibt es nichts zu erstatten.",
+    "pro": "Swapyx Pro ist beendet. Wir erstatten {amount}: den gezahlten Preis ohne die genutzten Tage.",
+    "stay": "Der Aufenthalt ist storniert und das andere Mitglied weiß Bescheid. Wir erstatten den vollen Preis der Punkte, {amount}.",
+    "refundHow": "Das Geld geht auf demselben Zahlungsweg zurück, spätestens in 14 Tagen. Banken brauchen meist 5 bis 10 Tage.",
+    "open": "Jemand aus unserem Team sucht diesen Kauf heraus und schreibt dir wegen der Erstattung. Es zählt der unten genannte Zeitpunkt.",
+    "foundSubject": "Dein Widerruf ist bearbeitet",
+    "foundBody": "Wir haben den Kauf gefunden, den du widerrufen hast.",
+    "name": "Name",
+    "contract": "Vertrag",
+    "ordered": "Gekauft am",
+    "sent": "Gesendet am",
+    "sentTo": "Bestätigung an",
+    "pro_monthly": "Swapyx Pro, Monatstarif",
+    "pro_yearly": "Swapyx Pro, Jahrestarif",
+    "booking": "Punkte für den Aufenthalt in {city}",
+    "otherReason": "Der Kauf der Punkte für diesen Aufenthalt wurde widerrufen.",
+    "footnote": "Das warst du nicht? Antworte auf diese E-Mail und sag uns Bescheid."
+  },
   "account": {
     "resetSubject": "Setze dein Swapyx-Passwort zurück",
     "resetBody": "Jemand möchte dein Passwort zurücksetzen. Wenn du das warst, öffne diesen Link innerhalb einer Stunde:",

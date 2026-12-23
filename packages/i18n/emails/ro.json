@@ -252,6 +252,28 @@
     "undo": "Te-ai răzgândit sau nu ai cerut tu asta? Intră în cont înainte de acea zi și păstrează-l.",
     "cta": "Păstrează contul"
   },
+  "withdrawal": {
+    "subject": "Am primit retragerea ta din contract",
+    "preheader": "Păstrează acest e-mail ca dovadă.",
+    "body": "Confirmăm că te-ai retras dintr-un contract cu Swapyx. Mai jos e ce ne-ai trimis; păstrează acest e-mail ca dovadă.",
+    "unpaid": "Swapyx Pro s-a încheiat. Nu s-a plătit nimic, deci nu e nimic de returnat.",
+    "pro": "Swapyx Pro s-a încheiat. Îți returnăm {amount}: cât ai plătit, fără zilele folosite.",
+    "stay": "Sejurul este anulat, iar celălalt membru știe. Îți returnăm toată suma plătită pentru puncte, {amount}.",
+    "refundHow": "Banii se întorc pe aceeași cale pe care ai plătit, în cel mult 14 zile. De obicei băncile au nevoie de 5 până la 10 zile.",
+    "open": "Un om din echipa noastră caută această cumpărătură și îți scrie despre rambursare. Contează ora de mai jos.",
+    "foundSubject": "Retragerea ta e finalizată",
+    "foundBody": "Am găsit cumpărătura din care te-ai retras.",
+    "name": "Nume",
+    "contract": "Contract",
+    "ordered": "Cumpărat pe",
+    "sent": "Trimisă pe",
+    "sentTo": "Confirmare la",
+    "pro_monthly": "Swapyx Pro, abonament lunar",
+    "pro_yearly": "Swapyx Pro, abonament anual",
+    "booking": "Punctele pentru sejurul în {city}",
+    "otherReason": "S-a retras din cumpărarea punctelor pentru acest sejur.",
+    "footnote": "Nu ai trimis tu cererea? Răspunde la acest e-mail și spune-ne."
+  },
   "account": {
     "resetSubject": "Schimbă-ți parola Swapyx",
     "resetBody": "Cineva a cerut schimbarea parolei tale. Dacă ai fost tu, deschide linkul în cel mult o oră:",

@@ -428,8 +428,11 @@ const sections: LegalSection[] = [
           of your first payment.
         </p>
         <p>
-          To withdraw, tell us so clearly before the 14 days end, for example by
-          e-mail to{" "}
+          To withdraw online, use{" "}
+          <Link href="/withdraw">Withdraw from contract here</Link>, linked at
+          the bottom of every page: choose the purchase, then press “Confirm
+          withdrawal”. You do not need to sign in. You can also tell us in any
+          other clear way before the 14 days end, for example by e-mail to{" "}
           <a href={`mailto:${operator.supportEmail}`}>
             {operator.supportEmail}
           </a>
@@ -443,21 +446,26 @@ const sections: LegalSection[] = [
           My name, address and account e-mail: [details]. Date: [date].
         </blockquote>
         <p>
-          We confirm by e-mail that we received it, and refund you within 14
-          days of receiving it, using the same payment method, at no cost to
-          you.
+          We confirm by e-mail, without delay, what you sent us and when, and
+          refund you within 14 days of receiving it, using the same payment
+          method, at no cost to you. If the 14 days to withdraw end on a weekend
+          or a public holiday in Romania, you have until the end of the next
+          working day.
         </p>
         <ul>
           <li>
-            If you asked us to start a subscription straight away, we deduct the
-            part of the price for the days you already used.
+            A subscription you withdraw from ends at once. If you asked us to
+            start it straight away, we deduct the part of the price for the days
+            you already used. Bonus Points that came with the payment are taken
+            back.
           </li>
           <li>
             Points are sold only for a Stay the Host has agreed to, and buying
-            them confirms it. If you withdraw before check-in, or the Stay is
-            cancelled before check-in by either Member, we refund the full price
-            of the Points bought for it. At check-in the Points pass to the
-            Host: they are then used, and can no longer be returned.
+            them confirms it. If you withdraw before check-in, which also
+            cancels the Stay, or the Stay is cancelled before check-in by either
+            Member, we refund the full price of the Points bought for it. At
+            check-in the Points pass to the Host: they are then used, and can no
+            longer be returned.
           </li>
         </ul>
         <p>

@@ -1,6 +1,7 @@
 import {
   billingCheckouts,
   calendarEntries,
+  contractWithdrawals,
   emailDeliveries,
   emailSuppressions,
   exchanges,
@@ -161,6 +162,7 @@ async function eraseMember(
   // photos of an identity check are deleted by its own job once it is cut.
   for (const table of [
     billingCheckouts,
+    contractWithdrawals,
     membershipBonuses,
     identityVerifications,
   ]) {

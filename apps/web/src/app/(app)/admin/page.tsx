@@ -1,6 +1,6 @@
 import { COVERAGE_LIMIT_MONTHS, siteNumbers } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
-import { ChevronRight, Flag, House, Video } from "lucide-react";
+import { ChevronRight, Flag, House, Undo2, Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cn } from "cn";
@@ -36,6 +36,12 @@ export default async function AdminPage() {
       label: "Reports to decide",
       count: member.openReports,
     },
+    {
+      href: "/admin/withdrawals",
+      icon: Undo2,
+      label: "Withdrawals to settle",
+      count: member.openWithdrawals,
+    },
   ];
 
   return (
@@ -45,7 +51,7 @@ export default async function AdminPage() {
       <h2 className="mt-8 font-display text-xl font-semibold">
         Waiting for you
       </h2>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {waiting.map(({ href, icon: Icon, label, count }) => (
           <li key={href}>
             <Link
