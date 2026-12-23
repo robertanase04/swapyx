@@ -130,8 +130,8 @@ const sections: LegalSection[] = [
             <td>Error reports</td>
             <td>
               When something on Swapyx breaks: what went wrong, the page, the
-              browser and device type, and the time. Not your name, e-mail or IP
-              address, and not what you typed
+              browser and device type, the country and the time. Not your name,
+              e-mail or IP address, and not what you typed
             </td>
             <td>Your device and our servers</td>
           </tr>
