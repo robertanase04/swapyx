@@ -50,6 +50,16 @@
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe"
   },
+  "newPassword": {
+    "length": "Au moins {count} caractères",
+    "uppercase": "Une majuscule",
+    "lowercase": "Une minuscule",
+    "digit": "Un chiffre",
+    "symbol": "Un symbole, par exemple !",
+    "again": "Répétez le mot de passe",
+    "weak": "Votre mot de passe ne respecte pas encore toutes les règles.",
+    "different": "Les deux mots de passe ne sont pas identiques."
+  },
   "signIn": {
     "metaTitle": "Se connecter",
     "title": "Heureux de vous revoir",
@@ -89,14 +99,12 @@
     "firstName": "Prénom",
     "firstNameHint": "Les autres membres voient ce nom.",
     "firstNameMissing": "Saisissez votre prénom.",
-    "passwordRule": "Au moins {count} caractères",
     "submit": "Créer le compte",
     "sending": "Création de votre compte…",
     "privacy": "Notre <link>politique de confidentialité</link> explique comment nous utilisons ces informations.",
     "alreadyMember": "Déjà membre ?",
     "signIn": "Se connecter",
     "badEmail": "Vérifiez l’adresse e-mail : elle semble incomplète.",
-    "passwordTooShort": "Votre mot de passe doit contenir au moins {count} caractères.",
     "checkFailed": "Nous n’avons pas pu confirmer que vous êtes une personne réelle. Réessayez.",
     "checkBlocked": "Impossible de vérifier que vous êtes une personne réelle. Désactivez votre bloqueur de publicités sur cette page, rechargez-la et réessayez.",
     "nextTitle": "La suite",
@@ -113,7 +121,7 @@
   "verifyEmail": {
     "metaTitle": "Confirmez votre e-mail",
     "title": "Consultez votre boîte mail",
-    "intro": "Nous avons écrit à <address></address>. Ouvrez le lien dans cet e-mail pour terminer votre inscription.",
+    "intro": "Nous avons écrit à <address></address>. Ouvrez le lien dans cet e-mail, puis revenez ici pour vous connecter.",
     "yourAddress": "votre adresse e-mail",
     "failedTitle": "Ce lien ne fonctionne plus",
     "failedBody": "Un lien est valable 24 heures, et un nouveau remplace l’ancien. Envoyez-vous-en un nouveau.",
@@ -131,7 +139,15 @@
     "testTitle": "Aucun e-mail n’est envoyé ici, voici donc le vôtre",
     "testTo": "À {address}",
     "testConfirm": "Confirmer mon e-mail",
-    "testSignIn": "Se connecter"
+    "testSignIn": "Se connecter",
+    "confirmed": "J’ai confirmé l’e-mail, me connecter",
+    "notYet": "Cette adresse n’est pas encore confirmée. Ouvrez le lien dans l’e-mail que nous vous avons envoyé, puis connectez-vous."
+  },
+  "emailConfirmed": {
+    "metaTitle": "E-mail confirmé",
+    "title": "Votre e-mail est confirmé",
+    "body": "Revenez à la page où vous avez créé votre compte, ou connectez-vous ici.",
+    "signIn": "Se connecter"
   },
   "welcome": {
     "metaTitle": "Bienvenue",

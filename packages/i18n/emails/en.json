@@ -252,7 +252,7 @@
     "existsNote": "If it wasn't you, ignore this e-mail; nothing has changed.",
     "existsCta": "Sign in",
     "confirmSubject": "Confirm your e-mail for Swapyx",
-    "confirmBody": "Welcome to Swapyx! Confirm your e-mail address to finish joining. The link works for 24 hours:",
+    "confirmBody": "Welcome to Swapyx! Confirm that this e-mail address is yours, then sign in on Swapyx. The link works for 24 hours:",
     "confirmNote": "If you didn't sign up, ignore this e-mail.",
     "confirmCta": "Confirm my e-mail",
     "codeSubject": "{code} is your Swapyx code",

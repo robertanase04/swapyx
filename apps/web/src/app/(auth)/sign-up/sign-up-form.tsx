@@ -7,8 +7,8 @@ import { actionClass } from "@/components/account/ui";
 import { rememberAddress, withNext } from "@/components/auth/confirmation";
 import {
   FormError,
-  NewPasswordField,
-  PASSWORD_MIN,
+  NewPasswordFields,
+  newPasswordProblem,
   TextField,
 } from "@/components/auth/fields";
 import { TurnstileError, useTurnstile } from "@/components/auth/turnstile";
@@ -20,8 +20,8 @@ function problemOf(error: { status: number; code?: string }) {
   if (error.code === "INVALID_EMAIL") {
     return "signUp.badEmail" as const;
   }
-  if (error.code === "PASSWORD_TOO_SHORT") {
-    return "signUp.passwordTooShort" as const;
+  if (error.code === "PASSWORD_TOO_WEAK") {
+    return "newPassword.weak" as const;
   }
   if (error.code === "VERIFICATION_FAILED") {
     return "signUp.checkFailed" as const;
@@ -44,6 +44,8 @@ export function SignUpForm({
   async function signUp(form: FormData) {
     const name = String(form.get("name")).trim();
     if (!name) return setError(t("signUp.firstNameMissing"));
+    const problem = newPasswordProblem(form);
+    if (problem) return setError(t(problem));
     setSending(true);
     setError(null);
     try {
@@ -53,7 +55,7 @@ export function SignUpForm({
         name,
         email,
         password: String(form.get("password")),
-        callbackURL: withNext("/welcome", next),
+        callbackURL: withNext("/email-confirmed", next),
         fetchOptions: token
           ? { headers: { "x-captcha-response": token } }
           : undefined,
@@ -63,7 +65,7 @@ export function SignUpForm({
         window.location.assign(withNext("/verify-email", next));
         return;
       }
-      setError(t(problemOf(result.error), { count: PASSWORD_MIN }));
+      setError(t(problemOf(result.error)));
     } catch (problem) {
       setError(
         problem instanceof TurnstileError
@@ -102,7 +104,7 @@ export function SignUpForm({
         autoComplete="username"
         required
       />
-      <NewPasswordField />
+      <NewPasswordFields />
       {check}
       {error && <FormError>{error}</FormError>}
       <button

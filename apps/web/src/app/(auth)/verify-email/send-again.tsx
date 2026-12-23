@@ -54,7 +54,7 @@ export function SendAgain({
     return () => clearTimeout(timer);
   }, [wait]);
 
-  // Confirmed in another tab? Coming back here moves this one on too.
+  // Signed in from another tab? Coming back here moves this one on too.
   useEffect(() => {
     const check = () => {
       if (document.visibilityState === "visible") router.refresh();
@@ -73,7 +73,7 @@ export function SendAgain({
         rememberAddress(email);
         setSent(true);
         setWait(WAIT_SECONDS);
-        // Drops ?problem=link, and shows the new e-mail on the test version.
+        // Drops ?problem=, and shows the new e-mail on the test version.
         router.replace(withNext("/verify-email", next));
         router.refresh();
       } else {
@@ -92,7 +92,7 @@ export function SendAgain({
   return (
     <form
       method="post"
-      className="mt-8 space-y-4"
+      className={failed ? "mt-8 space-y-4" : "mt-3 space-y-4"}
       onSubmit={(event) => {
         event.preventDefault();
         const typed = new FormData(event.currentTarget).get("email");

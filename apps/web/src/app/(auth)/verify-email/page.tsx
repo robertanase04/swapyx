@@ -10,7 +10,11 @@ import {
   AuthShell,
   authLinkClass,
 } from "@/components/auth/auth-shell";
-import { withNext } from "@/components/auth/confirmation";
+import {
+  firstSignIn,
+  firstSteps,
+  withNext,
+} from "@/components/auth/confirmation";
 import { emailIsSimulated } from "@/lib/email-mode";
 import { safeNext } from "@/lib/safe-next";
 import { getMember } from "@/modules/auth/server";
@@ -61,8 +65,8 @@ export default async function VerifyEmailPage({
 }: PageProps<"/verify-email">) {
   const query = await searchParams;
   const next = safeNext(query.next, "") || null;
-  // Also how this tab moves on after the link was opened in another one.
-  if (await getMember()) redirect(withNext("/welcome", next));
+  // Also how this tab moves on after signing in from another one.
+  if (await getMember()) redirect(firstSteps(next));
   const failed = query.problem === "link";
   const mail = await readTestInbox();
   const t = await getTranslations("verifyEmail");
@@ -84,6 +88,22 @@ export default async function VerifyEmailPage({
       )}
       {mail && !failed && (
         <TestInbox mail={mail} subject={await accountMailSubject(mail)} />
+      )}
+      {query.problem === "unconfirmed" && (
+        <p
+          role="status"
+          className="mt-6 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning"
+        >
+          {t("notYet")}
+        </p>
+      )}
+      {!failed && (
+        <Link
+          href={firstSignIn(next)}
+          className={actionClass("primary", "mt-8 h-12 w-full text-base")}
+        >
+          {t("confirmed")}
+        </Link>
       )}
       {(failed || mail?.kind !== "account_exists") && (
         <SendAgain next={next} failed={failed} simulated={emailIsSimulated()} />

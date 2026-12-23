@@ -50,6 +50,16 @@
     "showPassword": "Arată parola",
     "hidePassword": "Ascunde parola"
   },
+  "newPassword": {
+    "length": "{count, plural, one {Cel puțin un caracter} few {Cel puțin # caractere} other {Cel puțin # de caractere}}",
+    "uppercase": "O literă mare",
+    "lowercase": "O literă mică",
+    "digit": "O cifră",
+    "symbol": "Un simbol, de exemplu !",
+    "again": "Repetă parola",
+    "weak": "Parola nu îndeplinește încă toate condițiile.",
+    "different": "Cele două parole nu sunt la fel."
+  },
   "signIn": {
     "metaTitle": "Intră în cont",
     "title": "Bine ai revenit",
@@ -89,14 +99,12 @@
     "firstName": "Prenume",
     "firstNameHint": "Ceilalți membri văd acest nume.",
     "firstNameMissing": "Scrie-ți prenumele.",
-    "passwordRule": "{count, plural, one {Cel puțin un caracter} few {Cel puțin # caractere} other {Cel puțin # de caractere}}",
     "submit": "Creează contul",
     "sending": "Se creează contul…",
     "privacy": "<link>Politica de confidențialitate</link> explică cum folosim aceste informații.",
     "alreadyMember": "Ai deja cont?",
     "signIn": "Intră în cont",
     "badEmail": "Verifică adresa de e-mail: nu pare completă.",
-    "passwordTooShort": "{count, plural, one {Parola trebuie să aibă cel puțin un caracter.} few {Parola trebuie să aibă cel puțin # caractere.} other {Parola trebuie să aibă cel puțin # de caractere.}}",
     "checkFailed": "Verificarea că ești o persoană reală nu a reușit. Încearcă din nou.",
     "checkBlocked": "Nu am putut verifica dacă ești o persoană reală. Oprește programul de blocare a reclamelor pe această pagină, reîncarc-o și încearcă din nou.",
     "nextTitle": "Ce urmează",
@@ -113,7 +121,7 @@
   "verifyEmail": {
     "metaTitle": "Confirmă-ți e-mailul",
     "title": "Verifică-ți e-mailul",
-    "intro": "Ți-am scris la <address></address>. Deschide linkul din acel e-mail ca să termini înscrierea.",
+    "intro": "Ți-am scris la <address></address>. Deschide linkul din acel e-mail, apoi întoarce-te aici și intră în cont.",
     "yourAddress": "adresa ta de e-mail",
     "failedTitle": "Linkul nu mai este valabil",
     "failedBody": "Un link este valabil 24 de ore, iar unul mai nou îl înlocuiește pe cel vechi. Trimite-ți unul nou.",
@@ -131,7 +139,15 @@
     "testTitle": "Aici nu se trimit e-mailuri, așa că îl ai mai jos",
     "testTo": "Către {address}",
     "testConfirm": "Confirmă e-mailul",
-    "testSignIn": "Intră în cont"
+    "testSignIn": "Intră în cont",
+    "confirmed": "Am confirmat e-mailul, vreau să intru în cont",
+    "notYet": "Adresa nu este confirmată încă. Deschide linkul din e-mailul pe care ți l-am trimis, apoi intră în cont."
+  },
+  "emailConfirmed": {
+    "metaTitle": "E-mail confirmat",
+    "title": "E-mailul tău este confirmat",
+    "body": "Întoarce-te la pagina în care ți-ai creat contul sau intră în cont de aici.",
+    "signIn": "Intră în cont"
   },
   "welcome": {
     "metaTitle": "Bun venit",

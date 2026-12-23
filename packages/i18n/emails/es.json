@@ -252,7 +252,7 @@
     "existsNote": "Si no fuiste tú, ignora este correo; no ha cambiado nada.",
     "existsCta": "Iniciar sesión",
     "confirmSubject": "Confirma tu correo para Swapyx",
-    "confirmBody": "¡Te damos la bienvenida a Swapyx! Confirma tu correo para terminar el registro. El enlace funciona durante 24 horas:",
+    "confirmBody": "¡Te damos la bienvenida a Swapyx! Confirma que esta dirección de correo es tuya y después inicia sesión en Swapyx. El enlace funciona durante 24 horas:",
     "confirmNote": "Si no te has registrado, ignora este correo.",
     "confirmCta": "Confirmar mi correo",
     "codeSubject": "{code} es tu código de Swapyx",

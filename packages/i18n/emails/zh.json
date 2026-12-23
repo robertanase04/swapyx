@@ -252,7 +252,7 @@
     "existsNote": "如果不是你，请忽略此邮件，一切保持不变。",
     "existsCta": "登录",
     "confirmSubject": "确认你的 Swapyx 邮箱",
-    "confirmBody": "欢迎加入 Swapyx！请确认邮箱地址以完成注册。链接 24 小时内有效：",
+    "confirmBody": "欢迎加入 Swapyx！请确认此邮箱属于你，然后登录 Swapyx。链接 24 小时内有效：",
     "confirmNote": "如果你没有注册，请忽略此邮件。",
     "confirmCta": "确认邮箱",
     "codeSubject": "{code} 是你的 Swapyx 验证码",

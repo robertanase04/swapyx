@@ -50,6 +50,16 @@
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort verbergen"
   },
+  "newPassword": {
+    "length": "Mindestens {count} Zeichen",
+    "uppercase": "Ein Großbuchstabe",
+    "lowercase": "Ein Kleinbuchstabe",
+    "digit": "Eine Ziffer",
+    "symbol": "Ein Sonderzeichen, zum Beispiel !",
+    "again": "Passwort wiederholen",
+    "weak": "Dein Passwort erfüllt noch nicht alle Regeln.",
+    "different": "Die beiden Passwörter stimmen nicht überein."
+  },
   "signIn": {
     "metaTitle": "Anmelden",
     "title": "Willkommen zurück",
@@ -89,14 +99,12 @@
     "firstName": "Vorname",
     "firstNameHint": "Diesen Namen sehen andere Mitglieder.",
     "firstNameMissing": "Gib deinen Vornamen ein.",
-    "passwordRule": "Mindestens {count} Zeichen",
     "submit": "Konto erstellen",
     "sending": "Konto wird erstellt…",
     "privacy": "Unsere <link>Datenschutzerklärung</link> erklärt, wie wir diese Angaben verwenden.",
     "alreadyMember": "Schon Mitglied?",
     "signIn": "Anmelden",
     "badEmail": "Prüf die E-Mail-Adresse: Sie sieht unvollständig aus.",
-    "passwordTooShort": "Dein Passwort braucht mindestens {count} Zeichen.",
     "checkFailed": "Wir konnten nicht bestätigen, dass du ein Mensch bist. Versuch es noch einmal.",
     "checkBlocked": "Wir konnten nicht prüfen, ob du ein Mensch bist. Schalte Werbeblocker für diese Seite aus, lade sie neu und versuch es noch einmal.",
     "nextTitle": "So geht es weiter",
@@ -113,7 +121,7 @@
   "verifyEmail": {
     "metaTitle": "E-Mail bestätigen",
     "title": "Sieh in dein Postfach",
-    "intro": "Wir haben an <address></address> geschrieben. Öffne den Link in dieser E-Mail, um die Registrierung abzuschließen.",
+    "intro": "Wir haben an <address></address> geschrieben. Öffne den Link in dieser E-Mail, komm dann hierher zurück und melde dich an.",
     "yourAddress": "deine E-Mail-Adresse",
     "failedTitle": "Dieser Link funktioniert nicht mehr",
     "failedBody": "Links gelten 24 Stunden, und ein neuer ersetzt den alten. Schick dir einen neuen.",
@@ -131,7 +139,15 @@
     "testTitle": "Hier werden keine E-Mails verschickt, deshalb steht deine hier",
     "testTo": "An {address}",
     "testConfirm": "Meine E-Mail bestätigen",
-    "testSignIn": "Anmelden"
+    "testSignIn": "Anmelden",
+    "confirmed": "E-Mail bestätigt, jetzt anmelden",
+    "notYet": "Diese Adresse ist noch nicht bestätigt. Öffne den Link in der E-Mail, die wir dir geschickt haben, und melde dich dann an."
+  },
+  "emailConfirmed": {
+    "metaTitle": "E-Mail bestätigt",
+    "title": "Deine E-Mail-Adresse ist bestätigt",
+    "body": "Geh zurück zu der Seite, auf der du dein Konto erstellt hast, oder melde dich hier an.",
+    "signIn": "Anmelden"
   },
   "welcome": {
     "metaTitle": "Willkommen",

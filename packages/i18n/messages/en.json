@@ -50,6 +50,16 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password"
   },
+  "newPassword": {
+    "length": "At least {count} characters",
+    "uppercase": "One capital letter",
+    "lowercase": "One small letter",
+    "digit": "One number",
+    "symbol": "One symbol, such as !",
+    "again": "Repeat the password",
+    "weak": "Your password doesn't meet all the rules yet.",
+    "different": "The two passwords aren't the same."
+  },
   "signIn": {
     "metaTitle": "Sign in",
     "title": "Welcome back",
@@ -89,14 +99,12 @@
     "firstName": "First name",
     "firstNameHint": "Other members see this name.",
     "firstNameMissing": "Enter your first name.",
-    "passwordRule": "At least {count} characters",
     "submit": "Create account",
     "sending": "Creating your account…",
     "privacy": "Our <link>Privacy Policy</link> explains how we use this information.",
     "alreadyMember": "Already a member?",
     "signIn": "Sign in",
     "badEmail": "Check the email address: it doesn't look complete.",
-    "passwordTooShort": "Use at least {count} characters for your password.",
     "checkFailed": "The check that you're a person didn't pass. Try again.",
     "checkBlocked": "We couldn't check that you're a person. Turn off any ad blocker for this page, reload it and try again.",
     "nextTitle": "What happens next",
@@ -113,7 +121,7 @@
   "verifyEmail": {
     "metaTitle": "Confirm your email",
     "title": "Check your inbox",
-    "intro": "We wrote to <address></address>. Open the link in that email to finish joining.",
+    "intro": "We wrote to <address></address>. Open the link in that email, then come back here and sign in.",
     "yourAddress": "your email address",
     "failedTitle": "That link no longer works",
     "failedBody": "Links last 24 hours, and a newer one replaces the older. Send yourself a new one.",
@@ -131,7 +139,15 @@
     "testTitle": "Emails aren't sent here, so here's yours",
     "testTo": "To {address}",
     "testConfirm": "Confirm my email",
-    "testSignIn": "Sign in"
+    "testSignIn": "Sign in",
+    "confirmed": "I confirmed the email, let me sign in",
+    "notYet": "This address isn't confirmed yet. Open the link in the email we sent you, then sign in."
+  },
+  "emailConfirmed": {
+    "metaTitle": "Email confirmed",
+    "title": "Your email is confirmed",
+    "body": "Go back to the page where you created your account, or sign in here.",
+    "signIn": "Sign in"
   },
   "welcome": {
     "metaTitle": "Welcome",

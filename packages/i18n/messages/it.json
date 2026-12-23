@@ -50,6 +50,16 @@
     "showPassword": "Mostra la password",
     "hidePassword": "Nascondi la password"
   },
+  "newPassword": {
+    "length": "Almeno {count} caratteri",
+    "uppercase": "Una lettera maiuscola",
+    "lowercase": "Una lettera minuscola",
+    "digit": "Un numero",
+    "symbol": "Un simbolo, per esempio !",
+    "again": "Ripeti la password",
+    "weak": "La password non rispetta ancora tutte le regole.",
+    "different": "Le due password non coincidono."
+  },
   "signIn": {
     "metaTitle": "Accedi",
     "title": "Che bello rivederti",
@@ -89,14 +99,12 @@
     "firstName": "Nome",
     "firstNameHint": "Gli altri membri vedono questo nome.",
     "firstNameMissing": "Inserisci il tuo nome.",
-    "passwordRule": "Almeno {count} caratteri",
     "submit": "Crea account",
     "sending": "Creazione dell’account…",
     "privacy": "La nostra <link>informativa sulla privacy</link> spiega come usiamo queste informazioni.",
     "alreadyMember": "Hai già un account?",
     "signIn": "Accedi",
     "badEmail": "Controlla l’indirizzo email: sembra incompleto.",
-    "passwordTooShort": "La password deve avere almeno {count} caratteri.",
     "checkFailed": "Non siamo riusciti a confermare che sei una persona reale. Riprova.",
     "checkBlocked": "Non siamo riusciti a verificare che sei una persona reale. Disattiva il blocco degli annunci su questa pagina, ricaricala e riprova.",
     "nextTitle": "Cosa succede dopo",
@@ -113,7 +121,7 @@
   "verifyEmail": {
     "metaTitle": "Conferma la tua email",
     "title": "Controlla la posta",
-    "intro": "Abbiamo scritto a <address></address>. Apri il link in quell’email per completare l’iscrizione.",
+    "intro": "Abbiamo scritto a <address></address>. Apri il link in quell’email, poi torna qui e accedi.",
     "yourAddress": "il tuo indirizzo email",
     "failedTitle": "Questo link non funziona più",
     "failedBody": "I link durano 24 ore e uno nuovo sostituisce il precedente. Inviatene uno nuovo.",
@@ -131,7 +139,15 @@
     "testTitle": "Qui non si inviano email, quindi ecco la tua",
     "testTo": "A {address}",
     "testConfirm": "Conferma la mia email",
-    "testSignIn": "Accedi"
+    "testSignIn": "Accedi",
+    "confirmed": "Ho confermato l’email, voglio accedere",
+    "notYet": "Questo indirizzo non è ancora confermato. Apri il link nell’email che ti abbiamo inviato, poi accedi."
+  },
+  "emailConfirmed": {
+    "metaTitle": "Email confermata",
+    "title": "La tua email è confermata",
+    "body": "Torna alla pagina in cui hai creato l’account oppure accedi da qui.",
+    "signIn": "Accedi"
   },
   "welcome": {
     "metaTitle": "Ti diamo il benvenuto",
