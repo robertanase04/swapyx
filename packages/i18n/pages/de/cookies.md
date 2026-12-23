@@ -12,7 +12,7 @@ Wir verwenden **nur unbedingt erforderliche Cookies**: Ohne sie könntest du dic
 | --- | --- | --- |
 | `swapyx.session_token` | Hält dich angemeldet. Enthält ein zufälliges Token, nicht dein Passwort. | 30 Tage, verlängert, solange du Swapyx nutzt |
 | `swapyx.dont_remember` | Wird gesetzt, wenn du dich ohne „Angemeldet bleiben“ anmeldest, damit die Sitzung beim Schließen des Browsers endet. | Bis du den Browser schließt |
-| `swapyx.two_factor` | Merkt sich für einige Minuten, dass du dein Passwort eingegeben hast und noch deinen Code für die Zwei-Faktor-Anmeldung brauchst. | 10 Minuten |
+| `swapyx.two_factor` | Merkt sich für einige Minuten, dass du dein Passwort eingegeben hast und noch deinen Code für die Anmeldung in zwei Schritten brauchst. | 10 Minuten |
 | `swapyx.state`, `swapyx.oauth_state` | Schützt die Anmeldung mit Google, Apple oder LinkedIn vor gefälschten Anfragen. | 10 Minuten |
 | `swapyx.better-auth-passkey` | Enthält die einmalige Prüfaufgabe, während du einen Passkey verwendest. | 5 Minuten |
 | `swapyx.locale` | Merkt sich die Sprache, die du für die Website gewählt hast. | 1 Jahr |

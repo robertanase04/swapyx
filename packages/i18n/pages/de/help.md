@@ -36,7 +36,7 @@ Geh zu Konto, dann Datenschutz und Daten. Dein Profil und deine Unterkünfte wer
 
 ### Kann ich mein Geld zurückbekommen?
 
-Ja, innerhalb von 14 Tagen nach dem Kauf und ohne Angabe von Gründen: [Vertrag hier widerrufen](/withdraw). Bei Pro behalten wir nur den Preis der genutzten Tage; Punkte, die für einen Aufenthalt gekauft wurden, werden vollständig erstattet, wenn er vor dem Check-in storniert wird, egal wann du sie gekauft hast. Siehe [Abschnitt 10 der Nutzungsbedingungen](/legal/terms#fees).
+Ja, innerhalb von 14 Tagen nach dem Kauf und ohne Angabe von Gründen: [Vertrag hier widerrufen](/withdraw). Bei Pro behalten wir nur den Preis der genutzten Tage; Punkte, die für einen Aufenthalt gekauft wurden, werden vollständig erstattet, wenn er vor der Anreise storniert wird, egal wann du sie gekauft hast. Siehe [Abschnitt 10 der Nutzungsbedingungen](/legal/terms#fees).
 
 ### Wer betreibt Swapyx?
 
@@ -54,7 +54,7 @@ Nein. Der Tausch ist eine Vereinbarung zwischen dir und dem anderen Mitglied; Sw
 
 ### Wie lange hat der Gastgeber Zeit zu antworten?
 
-72 Stunden, oder bis zum Check-in-Tag, wenn dieser früher ist. Danach verfällt die Anfrage, und du kannst anderswo anfragen.
+72 Stunden, oder bis zum Anreisetag, wenn dieser früher ist. Danach verfällt die Anfrage, und du kannst anderswo anfragen.
 
 ### Warum sehe ich die Adresse oder die Telefonnummer nicht?
 
@@ -80,7 +80,7 @@ Swapyx berechnet es aus Lage, Größe und Ausstattung der Unterkunft, für alle 
 
 ### Wann werden meine Punkte abgezogen?
 
-Bei der Anfrage wird nichts abgezogen. Wenn der Gastgeber annimmt, werden die Punkte reserviert; beim Check-in gehen sie an das andere Mitglied, außer der Servicegebühr von 10%, die niemand erhält. Wird der Tausch vor dem Check-in storniert, kommen sie vollständig zurück.
+Bei der Anfrage wird nichts abgezogen. Wenn der Gastgeber annimmt, werden die Punkte reserviert; bei der Anreise gehen sie an das andere Mitglied, außer der Servicegebühr von 10%, die niemand erhält. Wird der Tausch vor der Anreise storniert, kommen sie vollständig zurück.
 
 ### Was ist, wenn ich nicht genug Punkte habe?
 
@@ -142,7 +142,7 @@ Ein sauberes Zuhause, frische Bettwäsche, den versprochenen Arbeitsplatz, funkt
 
 ### Wie melde ich mich an?
 
-Mit deiner E-Mail-Adresse und einem Passwort oder einem Einmalcode, mit Google, Apple oder LinkedIn oder mit einem Passkey (Face ID, Touch ID, Windows Hello). Wir empfehlen, die Zwei-Faktor-Anmeldung einzuschalten.
+Mit deiner E-Mail-Adresse und einem Passwort oder einem Einmalcode, mit Google, Apple oder LinkedIn oder mit einem Passkey (Face ID, Touch ID, Windows Hello). Wir empfehlen, die Anmeldung in zwei Schritten einzuschalten.
 
 ### Wer sieht meine Angaben?
 

@@ -19,7 +19,7 @@ Wir bewahren eine Kopie der Fassung auf, die du angenommen hast, mit Datum und U
 - **Unterkunft** oder **Inserat**: ein Ort, den ein Mitglied auf der Plattform anbietet, mit Beschreibung, Fotos, Regeln und Kalender.
 - **Gastgeber**: das Mitglied, das eine Unterkunft für einen Aufenthalt anbietet. **Gast**: das Mitglied, das dort wohnt, zusammen mit allen Personen, die es mitbringt und für die es verantwortlich ist.
 - **Tausch**: eine Absprache zwischen Mitgliedern über einen oder mehrere Aufenthalte. Er ist **gegenseitig**, wenn jedes Mitglied in der Unterkunft des anderen wohnt (zu denselben oder zu verschiedenen Zeiten), und ein **Aufenthalt mit Punkten**, wenn der Gast stattdessen Punkte verwendet.
-- **Aufenthalt**: die Nächte, die ein Gast in der Unterkunft eines Gastgebers verbringt, vom Check-in bis zum Check-out.
+- **Aufenthalt**: die Nächte, die ein Gast in der Unterkunft eines Gastgebers verbringt, von der Anreise bis zur Abreise.
 - **Punkte**: das interne Guthaben der Plattform, beschrieben in den [Punktebedingungen](/legal/points). Es ist kein Geld.
 - **Inhalte**: alles, was Mitglieder auf die Plattform stellen: Texte, Fotos, Nachrichten, Bewertungen, Angaben in Profil und Inserat.
 
@@ -50,7 +50,7 @@ Du darfst ein Konto haben. Es ist persönlich: Du darfst es nicht verkaufen, ver
 
 Mach richtige, aktuelle und vollständige Angaben und halte sie aktuell, auch deinen Namen, deine E-Mail-Adresse und deine Telefonnummer.
 
-Halte deine Anmeldedaten geheim. Wir empfehlen einen Passkey oder die Zwei-Faktor-Anmeldung. Du bist dafür verantwortlich, was mit deinem Konto geschieht, außer du zeigst, dass es ohne dein Verschulden genutzt wurde. Sag uns sofort unter {safetyEmail} Bescheid, wenn du glaubst, dass jemand anderes Zugriff darauf hatte.
+Halte deine Anmeldedaten geheim. Wir empfehlen einen Passkey oder die Anmeldung in zwei Schritten. Du bist dafür verantwortlich, was mit deinem Konto geschieht, außer du zeigst, dass es ohne dein Verschulden genutzt wurde. Sag uns sofort unter {safetyEmail} Bescheid, wenn du glaubst, dass jemand anderes Zugriff darauf hatte.
 
 Wir können dich bitten, dich erneut anzumelden, deine Identität zu bestätigen oder dein Passwort zu ändern, wenn wir ein Risiko für dein Konto oder für andere Mitglieder sehen.
 
@@ -77,7 +77,7 @@ Wir können Inserate prüfen, formatieren, anders anordnen, ausblenden oder entf
 
 ### Wie ein Tausch zustande kommt
 
-Ein Gast sendet über die Plattform eine Anfrage für bestimmte Daten. Der Gastgeber kann annehmen oder ablehnen. Solange eine Anfrage offen ist, kann jedes der beiden Mitglieder andere Daten vorschlagen; sie ersetzen die früheren, und nur das andere Mitglied kann sie annehmen. Eine Anfrage oder ein Vorschlag ohne Antwort verfällt nach 72 Stunden, oder beim Check-in, wenn dieser früher ist. Wenn ein Mitglied die vom anderen vorgeschlagenen Daten annimmt, ist der Tausch **bestätigt** und wird zu einer verbindlichen Vereinbarung zwischen den Mitgliedern (die **Mitgliedervereinbarung**). Ihr Inhalt ist die Anfrage mit den angenommenen Daten, das Inserat im Stand der Bestätigung, die Hausregeln, alles, was beide Mitglieder in ihrem Swapyx-Gespräch schriftlich vereinbart haben, und dieser Abschnitt 8.
+Ein Gast sendet über die Plattform eine Anfrage für bestimmte Daten. Der Gastgeber kann annehmen oder ablehnen. Solange eine Anfrage offen ist, kann jedes der beiden Mitglieder andere Daten vorschlagen; sie ersetzen die früheren, und nur das andere Mitglied kann sie annehmen. Eine Anfrage oder ein Vorschlag ohne Antwort verfällt nach 72 Stunden, oder bei der Anreise, wenn diese früher ist. Wenn ein Mitglied die vom anderen vorgeschlagenen Daten annimmt, ist der Tausch **bestätigt** und wird zu einer verbindlichen Vereinbarung zwischen den Mitgliedern (die **Mitgliedervereinbarung**). Ihr Inhalt ist die Anfrage mit den angenommenen Daten, das Inserat im Stand der Bestätigung, die Hausregeln, alles, was beide Mitglieder in ihrem Swapyx-Gespräch schriftlich vereinbart haben, und dieser Abschnitt 8.
 
 ### Was der Gastgeber verspricht
 
@@ -139,7 +139,7 @@ Um online zu widerrufen, nutze [Vertrag widerrufen](/withdraw), verlinkt am Ende
 Wir bestätigen dir unverzüglich per E-Mail, was du uns wann geschickt hast, und erstatten dir das Geld innerhalb von 14 Tagen nach Eingang über dieselbe Zahlungsmethode, ohne Kosten für dich. Enden die 14 Tage für den Widerruf an einem Wochenende oder einem gesetzlichen Feiertag in Rumänien, hast du bis zum Ende des nächsten Werktags Zeit.
 
 - Ein Abo, das du widerrufst, endet sofort. Wenn du uns gebeten hast, sofort damit zu beginnen, ziehen wir den Teil des Preises für die schon genutzten Tage ab. Bonuspunkte, die es mit der Zahlung gab, werden zurückgenommen.
-- Punkte werden nur für einen Aufenthalt verkauft, dem der Gastgeber zugestimmt hat, und ihr Kauf bestätigt ihn. Wenn du vor dem Check-in widerrufst, was auch den Aufenthalt storniert, oder wenn eines der Mitglieder den Aufenthalt vor dem Check-in storniert, erstatten wir den vollen Preis der dafür gekauften Punkte. Beim Check-in gehen die Punkte an den Gastgeber: Dann sind sie verbraucht und können nicht mehr zurückgegeben werden.
+- Punkte werden nur für einen Aufenthalt verkauft, dem der Gastgeber zugestimmt hat, und ihr Kauf bestätigt ihn. Wenn du vor der Anreise widerrufst, was auch den Aufenthalt storniert, oder wenn eines der Mitglieder den Aufenthalt vor der Anreise storniert, erstatten wir den vollen Preis der dafür gekauften Punkte. Bei der Anreise gehen die Punkte an den Gastgeber: Dann sind sie verbraucht und können nicht mehr zurückgegeben werden.
 
 Beim Kauf bitten wir dich zu bestätigen, dass du sofortigen Zugang möchtest und diese Folgen verstehst.
 
@@ -184,7 +184,7 @@ Du bestätigst, dass du diese Lizenz erteilen darfst und dass deine Inhalte wede
 
 ### Bewertungen
 
-Nur Mitglieder, die einen Aufenthalt über die Plattform abgeschlossen haben, können ihn bewerten, innerhalb von 14 Tagen nach dem Check-out; Bewertungen werden veröffentlicht, wenn beide Mitglieder geschrieben haben oder wenn die Frist endet. Wir bezahlen nicht für Bewertungen und lassen niemanden dafür bezahlen, eine zu ändern. Bewertungen müssen ehrlich sein und zur Sache gehören. Wir entfernen Bewertungen, die gegen diese Bedingungen oder die Community-Richtlinien verstoßen, aber nicht, weil sie negativ sind. Darüber hinaus prüfen wir nicht, ob Bewertungen wahr sind.
+Nur Mitglieder, die einen Aufenthalt über die Plattform abgeschlossen haben, können ihn bewerten, innerhalb von 14 Tagen nach der Abreise; Bewertungen werden veröffentlicht, wenn beide Mitglieder geschrieben haben oder wenn die Frist endet. Wir bezahlen nicht für Bewertungen und lassen niemanden dafür bezahlen, eine zu ändern. Bewertungen müssen ehrlich sein und zur Sache gehören. Wir entfernen Bewertungen, die gegen diese Bedingungen oder die Community-Richtlinien verstoßen, aber nicht, weil sie negativ sind. Darüber hinaus prüfen wir nicht, ob Bewertungen wahr sind.
 
 ## Wie Suchergebnisse sortiert werden {#ranking}
 

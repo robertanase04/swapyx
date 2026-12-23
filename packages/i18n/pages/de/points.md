@@ -1,5 +1,5 @@
 - Mit Punkten kannst du irgendwo wohnen, ohne gleichzeitig Gastgeber zu sein, oder die Differenz bei einem Tausch ausgleichen. Sie haben keinen Geldwert.
-- Sie werden reserviert, wenn ein Gastgeber annimmt, gehen beim Check-in an das andere Mitglied und kommen vollständig zurück, wenn der Tausch davor storniert wird. Was du für fehlende Punkte bezahlt hast, bekommst du als Geld zurück.
+- Sie werden reserviert, wenn ein Gastgeber annimmt, gehen bei der Anreise an das andere Mitglied und kommen vollständig zurück, wenn der Tausch davor storniert wird. Was du für fehlende Punkte bezahlt hast, bekommst du als Geld zurück.
 - Bonuspunkte verfallen nach 12 Monaten, verdiente Punkte erst nach 24 Monaten Inaktivität, gekaufte Punkte nie. Wir warnen dich 30 Tage vorher.
 
 ## Was Punkte sind {#what}
@@ -12,7 +12,7 @@ Punkte haben **keinen Geldwert**. Sie sind kein Geld, kein E-Geld, keine Einlage
 
 ## Wie du Punkte bekommst {#earning}
 
-- **Als Gastgeber**: Wenn ein Gast für einen Aufenthalt mit Punkten bei dir eincheckt, gehen die Punkte dieses Aufenthalts an dich, ohne die Servicegebühr, die der Gast bezahlt hat.
+- **Als Gastgeber**: Wenn ein Gast für einen Aufenthalt mit Punkten bei dir ankommt, gehen die Punkte dieses Aufenthalts an dich, ohne die Servicegebühr, die der Gast bezahlt hat.
 - **Durch Tauschen**: Wenn du mit einem anderen Mitglied die Differenz zwischen zwei Aufenthalten ausgleichst und seiner mehr wert ist, geht die Differenz an dich, sobald der erste Aufenthalt beginnt.
 - **Durch Boni**: zum Beispiel mit deiner ersten Zahlung für eine Mitgliedschaft oder deiner ersten Zahlung für einen Jahrestarif. Diese beiden gibt es einmal pro Mitglied und einmal pro Karte, und sie werden zurückgenommen, wenn die Zahlung erstattet wird. Einen weiteren gibt es für die erste Unterkunft, die du sowohl verifiziert als auch veröffentlicht hast, einmal pro Mitglied. Die Bedingungen jedes Bonus stehen dort, wo er angeboten wird.
 - **Durch Kaufen**: Wo es angeboten wird, kannst du die Punkte kaufen, die dir für einen Aufenthalt fehlen, nachdem der Gastgeber ihm zugestimmt hat. Punkte werden zu keinem anderen Zweck verkauft. Du kannst Punkte für höchstens {maxBoughtNights} Nächte in 12 Monaten kaufen. Der Endpreis wird vor der Zahlung angezeigt, und die Zahlung bestätigt den Aufenthalt. Zu deinem Widerrufsrecht siehe Abschnitt 10 der Nutzungsbedingungen.
@@ -22,9 +22,9 @@ Punkte haben **keinen Geldwert**. Sie sind kein Geld, kein E-Geld, keine Einlage
 - Jede Unterkunft hat einen Preis in Punkten pro Nacht, den Swapyx aus Lage, Größe und Ausstattung berechnet und nicht der Gastgeber festlegt. Die Summe für einen Aufenthalt ist Nächte × dieser Preis, plus eine Servicegebühr von {serviceFeePercent}%, von Swapyx berechnet und angezeigt, bevor du eine Anfrage sendest. Niemand erhält die Gebühr: Diese Punkte verlassen die Plattform, damit Punkte ihren Wert behalten.
 - Bei einem Tausch ist jeder Aufenthalt Nächte × der Preis der Unterkunft wert. Ihr könnt die Differenz in Punkten ausgleichen, bezahlt vom Mitglied, dessen Aufenthalt mehr wert ist, plus dieselbe Servicegebühr, oder ganz ohne Punkte tauschen. Beide müssen derselben Wahl zustimmen.
 - Eine Anfrage reserviert nichts. Wenn der Gastgeber annimmt, wird die Summe **reserviert**: Du kannst sie nicht anderswo einsetzen, aber sie gehört noch dir.
-- Wenn du beim Annehmen nicht genug Punkte hast, hast du 24 Stunden, oder bis zum Check-in, wenn dieser früher ist, um die fehlenden zu kaufen. So lange bleiben die Daten für dich frei, und mit der Zahlung ist der Aufenthalt bestätigt. Kann der Aufenthalt beim Eingang deiner Zahlung nicht mehr bestätigt werden, erstatten wir sie vollständig.
-- Beim Check-in, oder bei einem Tausch zu Beginn des ersten Aufenthalts, gehen die reservierten Punkte ohne die Servicegebühr an das andere Mitglied. Das ist endgültig, außer in den Fällen, die in den [Stornierungsbedingungen](/legal/cancellations) stehen.
-- Wird der Tausch vor dem Check-in storniert, bekommst du die reservierten Punkte vollständig und sofort zurück. Der Teil, den du für diesen Aufenthalt gekauft hast, kommt stattdessen als Geld zurück, auf die Karte oder das Konto, mit dem du bezahlt hast.
+- Wenn du beim Annehmen nicht genug Punkte hast, hast du 24 Stunden, oder bis zur Anreise, wenn diese früher ist, um die fehlenden zu kaufen. So lange bleiben die Daten für dich frei, und mit der Zahlung ist der Aufenthalt bestätigt. Kann der Aufenthalt beim Eingang deiner Zahlung nicht mehr bestätigt werden, erstatten wir sie vollständig.
+- Bei der Anreise, oder bei einem Tausch zu Beginn des ersten Aufenthalts, gehen die reservierten Punkte ohne die Servicegebühr an das andere Mitglied. Das ist endgültig, außer in den Fällen, die in den [Stornierungsbedingungen](/legal/cancellations) stehen.
+- Wird der Tausch vor der Anreise storniert, bekommst du die reservierten Punkte vollständig und sofort zurück. Der Teil, den du für diesen Aufenthalt gekauft hast, kommt stattdessen als Geld zurück, auf die Karte oder das Konto, mit dem du bezahlt hast.
 
 ## Wann Punkte verfallen {#expiry}
 
@@ -37,7 +37,7 @@ Punkte haben **keinen Geldwert**. Sie sind kein Geld, kein E-Geld, keine Einlage
 
 ## Hinweis vor dem Verfall {#notice}
 
-Wir schreiben dir mindestens 30 Tage, bevor Punkte verfallen, eine E-Mail und zeigen kommende Verfallstermine in deiner Wallet. Punkte werden in dieser Reihenfolge eingesetzt: zuerst Bonuspunkte, dann verdiente Punkte, dann gekaufte Punkte. So gehen die zuerst, die am frühesten verfallen.
+Wir schreiben dir mindestens 30 Tage, bevor Punkte verfallen, eine E-Mail und zeigen kommende Verfallstermine unter Konto › Guthaben. Punkte werden in dieser Reihenfolge eingesetzt: zuerst Bonuspunkte, dann verdiente Punkte, dann gekaufte Punkte. So gehen die zuerst, die am frühesten verfallen.
 
 ## Korrekturen und Missbrauch {#corrections}
 

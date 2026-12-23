@@ -1,18 +1,18 @@
 - Anfragen können frei zurückgezogen oder abgelehnt werden.
-- Ein bestätigter Tausch kann von beiden Mitgliedern vor dem Check-in storniert werden; reservierte Punkte gehen vollständig an die Person zurück, die sie bezahlt hat.
+- Ein bestätigter Tausch kann von beiden Mitgliedern vor der Anreise storniert werden; reservierte Punkte gehen vollständig an die Person zurück, die sie bezahlt hat.
 - Späte oder wiederholte Stornierungen erscheinen in deinem Profil und können dein Konto einschränken, außer etwas Schwerwiegendes außerhalb deiner Kontrolle war der Grund.
 
 ## Bevor eine Anfrage angenommen wird {#requests}
 
 - Ein Gast kann eine Anfrage jederzeit zurückziehen, bevor der Gastgeber sie annimmt, ohne Folgen.
 - Ein Gastgeber kann jede Anfrage ablehnen, aber nie aus diskriminierenden Gründen (siehe die [Community-Richtlinien](/legal/community)).
-- Eine Anfrage ohne Antwort verfällt nach 72 Stunden, oder beim Check-in, wenn dieser früher ist. Wenn ein Gastgeber eine Anfrage annimmt, schließen sich andere Anfragen für diese Unterkunft mit überschneidenden Daten automatisch.
+- Eine Anfrage ohne Antwort verfällt nach 72 Stunden, oder bei der Anreise, wenn diese früher ist. Wenn ein Gastgeber eine Anfrage annimmt, schließen sich andere Anfragen für diese Unterkunft mit überschneidenden Daten automatisch.
 - Wenn der Gastgeber annimmt und der Gast noch Punkte kaufen muss, ist der Tausch erst mit dem Kauf bestätigt. Ohne Kauf innerhalb von 24 Stunden schließt sich die Anfrage, ohne Folgen für beide.
 - Punkte werden erst reserviert, wenn eine Anfrage angenommen ist.
 
 ## Einen bestätigten Tausch stornieren {#confirmed}
 
-Beide Mitglieder können einen bestätigten Tausch jederzeit vor dem ersten Check-in in der App stornieren und dabei einen Grund angeben. Wenn das passiert:
+Beide Mitglieder können einen bestätigten Tausch jederzeit vor der ersten Anreise in der App stornieren und dabei einen Grund angeben. Wenn das passiert:
 
 - werden die Daten in beiden Kalendern wieder frei;
 - gehen Punkte, die für den Tausch reserviert sind, vollständig und sofort an das Mitglied zurück, das sie bezahlt hat;
@@ -23,11 +23,11 @@ Eine Stornierung schadet dem anderen Mitglied, das vielleicht Reisen gebucht ode
 
 ## Den Kauf von Punkten widerrufen {#withdrawal}
 
-Wenn du Punkte für einen Aufenthalt gekauft hast, kannst du [diesen Kauf widerrufen](/withdraw), innerhalb von 14 Tagen, vor dem Check-in und ohne Angabe von Gründen. Damit wird auch der Aufenthalt storniert, und du bekommst den vollen Preis zurück. Das ist dein Recht als Verbraucher und zählt deshalb nie als späte oder wiederholte Stornierung.
+Wenn du Punkte für einen Aufenthalt gekauft hast, kannst du [diesen Kauf widerrufen](/withdraw), innerhalb von 14 Tagen, vor der Anreise und ohne Angabe von Gründen. Damit wird auch der Aufenthalt storniert, und du bekommst den vollen Preis zurück. Das ist dein Recht als Verbraucher und zählt deshalb nie als späte oder wiederholte Stornierung.
 
 ## Späte und wiederholte Stornierungen {#consequences}
 
-Die Stornierung ist 12 Monate lang im Profil des Mitglieds zu sehen, das storniert hat („hat einen bestätigten Tausch storniert“). Bei Stornierungen weniger als 14 Tage vor dem Check-in oder bei mehr als zwei in 12 Monaten können wir, wie in Abschnitt 17 der [Nutzungsbedingungen](/legal/terms) beschrieben:
+Die Stornierung ist 12 Monate lang im Profil des Mitglieds zu sehen, das storniert hat („hat einen bestätigten Tausch storniert“). Bei Stornierungen weniger als 14 Tage vor der Anreise oder bei mehr als zwei in 12 Monaten können wir, wie in Abschnitt 17 der [Nutzungsbedingungen](/legal/terms) beschrieben:
 
 - die Unterkünfte des Mitglieds für eine Zeit weiter unten in der Suche anzeigen;
 - die stornierten Daten für neue Anfragen sperren;

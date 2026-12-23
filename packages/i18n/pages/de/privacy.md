@@ -14,7 +14,7 @@ Schreib zu allem rund um deine Daten an {privacyEmail}. Wir haben keinen Datensc
 
 | Kategorie | Beispiele | Woher es kommt |
 | --- | --- | --- |
-| Konto | Name, E-Mail-Adresse, Passwort (nur als nicht umkehrbarer Hash gespeichert), Passkeys (nur öffentliche Schlüssel), Einstellungen der Zwei-Faktor-Anmeldung | Von dir oder von Google, Apple oder LinkedIn, wenn du dich damit anmeldest |
+| Konto | Name, E-Mail-Adresse, Passwort (nur als nicht umkehrbarer Hash gespeichert), Passkeys (nur öffentliche Schlüssel), Einstellungen der Anmeldung in zwei Schritten | Von dir oder von Google, Apple oder LinkedIn, wenn du dich damit anmeldest |
 | Öffentliches Profil | Anzeigename, Foto, Beschreibung, Beruf, Sprachen, Orte, die du besuchen möchtest, Verifizierungsabzeichen, Bewertungen | Von dir und anderen Mitgliedern |
 | Private Angaben | Amtlicher Name, Telefon, Geburtsdatum, Adresse, Notfallkontakt | Von dir |
 | Unterkünfte | Beschreibung, Fotos, ungefähre und genaue Lage, Ausstattung, WLAN-Geschwindigkeit, Kalender, Hausregeln | Von dir |
@@ -174,7 +174,7 @@ Wir brauchen deinen Namen und deine E-Mail-Adresse, um ein Konto zu eröffnen, u
 ## Wie wir sie schützen {#security}
 
 - Der gesamte Datenverkehr ist verschlüsselt (HTTPS); die Datenbank ist im Ruhezustand verschlüsselt.
-- Passwörter werden nur als starke, nicht umkehrbare Hashes gespeichert; wir unterstützen Passkeys und die Zwei-Faktor-Anmeldung und begrenzen wiederholte Anmeldeversuche.
+- Passwörter werden nur als starke, nicht umkehrbare Hashes gespeichert; wir unterstützen Passkeys und die Anmeldung in zwei Schritten und begrenzen wiederholte Anmeldeversuche.
 - Private Angaben werden getrennt von öffentlichen Profilen gespeichert, und Kontaktdaten werden nur bei bestätigten Tauschen freigegeben.
 - Der Zugriff bei Swapyx ist auf Personen beschränkt, die ihn brauchen, und wird protokolliert.
 - Wenn eine Datenpanne ein hohes Risiko für deine Rechte bedeutet, sagen wir es dir ohne unangemessene Verzögerung, und wir melden sie innerhalb von 72 Stunden der Aufsichtsbehörde, wenn das Gesetz es verlangt.
