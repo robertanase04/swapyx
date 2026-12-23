@@ -1,6 +1,7 @@
 "use client";
 
 import type { ActionResult } from "@/lib/action-result";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { useActionFailed } from "@/lib/use-action-failed";
 import { PHOTO_ROOMS, PHOTOS_MAX, PHOTOS_MIN } from "@swapyx/validation";
 import {
@@ -30,38 +31,14 @@ const AT_ONCE = 3;
 /** What went wrong with a photo, in the member's language. */
 type Problems = { cantOpen: string; offline: string };
 
-/**
- * Makes a phone photo small enough to send: 12 megapixels become about
- * 1 MB. Browsers that can't open the file (HEIC outside Safari) say so.
- */
-async function shrink(file: File, problems: Problems): Promise<Blob> {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    throw new Error(problems.cantOpen);
-  }
-  const scale = Math.min(1, LONG_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error(problems.offline))),
-      "image/jpeg",
-      0.86,
-    ),
-  );
-}
-
 async function send(
   listingId: string,
   file: File,
   problems: Problems,
 ): Promise<EditorPhoto> {
-  const body = await shrink(file, problems);
+  const body = await shrinkPhoto(file, LONG_SIDE).catch(() => {
+    throw new Error(problems.cantOpen);
+  });
   const response = await fetch(`/api/v1/me/listings/${listingId}/photos`, {
     method: "POST",
     headers: { "Content-Type": body.type },

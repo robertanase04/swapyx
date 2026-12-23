@@ -1,7 +1,7 @@
 "use client";
 
 import type { HomeSectionInput } from "@swapyx/validation";
-import { Lock } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Panel } from "@/components/account/ui";
@@ -19,13 +19,17 @@ export function PlaceForm({
   home,
   initial,
   center,
+  verified,
 }: {
   home: EditedHome;
   initial: HomeSectionInput["place"];
   /** The middle of the home's town. */
   center: Pin;
+  /** The home is verified, which moving it would end. */
+  verified: boolean;
 }) {
   const t = useTranslations("editor");
+  const check = useTranslations("homeCheck");
   const form = useSection(home, "place", initial);
   const { values, change, errors } = form;
   const [city, setCity] = useState<ChosenCity | null>({
@@ -37,6 +41,15 @@ export function PlaceForm({
 
   return (
     <SectionForm home={home} form={form}>
+      {verified && (
+        <p className="flex items-start gap-2 rounded-2xl bg-success-soft px-5 py-4 text-sm">
+          <ShieldCheck
+            className="mt-0.5 size-4 shrink-0 text-success"
+            aria-hidden
+          />
+          {check("changesEnd")}
+        </p>
+      )}
       <Panel>
         <div className="space-y-5">
           <CityPicker

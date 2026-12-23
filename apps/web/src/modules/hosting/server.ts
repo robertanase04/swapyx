@@ -18,7 +18,7 @@ import type { EditorPhoto, EditorSection, HomeProgress } from "./sections";
 import { photoStorage } from "./storage";
 
 export { cityFor, largestCity, searchCities } from "./cities";
-export { storePhoto } from "./photos";
+export { cleanCheckPhoto, storePhoto } from "./photos";
 export { localPhotoPath, photoStorage } from "./storage";
 
 export const photosEnabled = () => photoStorage() !== null;
@@ -82,6 +82,7 @@ export function previewCard(
     ...home,
     title: home.title || "Your title goes here",
     photoUrl: photoUrl ?? null,
+    homeVerified: home.verifiedAt !== null,
     lat: null,
     lng: null,
     distanceKm: null,

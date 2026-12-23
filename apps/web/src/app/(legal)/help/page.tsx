@@ -157,6 +157,20 @@ const topics: { id: string; title: string; faqs: Faq[] }[] = [
         ),
       },
       {
+        q: "How do I verify my home?",
+        a: (
+          <>
+            Open your home&apos;s editor and choose to verify it. We give you a
+            code: write it on paper and take two photos with it, one in a room
+            and one at the front door. A person at Swapyx compares them with
+            your listing, then the photos are deleted. The badge means that the
+            home is real and that you can get into it; it doesn&apos;t prove who
+            owns it. See the{" "}
+            <Link href="/legal/privacy#home-check">Privacy Policy</Link>.
+          </>
+        ),
+      },
+      {
         q: "Someone asked me to pay a deposit. Is that normal?",
         a: "Members never pay each other. The only payment for a stay is for points you're missing: you make it to Swapyx, from your swaps page, after the host says yes. Anyone asking you to pay, use a booking link or move to WhatsApp before confirming is very likely a scammer. Report them.",
       },

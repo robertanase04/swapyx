@@ -89,9 +89,36 @@ export async function getNotificationSwitches(
 
 export type CheckStatus = "verified" | "pending" | "rejected" | "none";
 
+/** The home of theirs that got the furthest, and where its check is. */
+async function homeVerification(
+  userId: string,
+): Promise<{ status: CheckStatus; listingId: string | null }> {
+  const { rows } = await getDb().execute<{
+    id: string;
+    verified: boolean;
+    check: string | null;
+  }>(sql`
+    select l.id, l.verified_at is not null as verified,
+           (select c.status from home_checks c where c.listing_id = l.id
+             order by c.created_at desc, c.id desc limit 1) as check
+    from listings l
+    where l.owner_id = ${userId}::uuid and l.status <> 'archived'
+    order by l.status = 'published' desc, l.created_at, l.id
+  `);
+  const verified = rows.find((row) => row.verified);
+  if (verified) return { status: "verified", listingId: verified.id };
+  const waiting = rows.find((row) => row.check === "submitted");
+  if (waiting) return { status: "pending", listingId: waiting.id };
+  const failed = rows.find(
+    (row) => row.check === "rejected" || row.check === "revoked",
+  );
+  if (failed) return { status: "rejected", listingId: failed.id };
+  return { status: "none", listingId: rows[0]?.id ?? null };
+}
+
 export async function getVerification(userId: string) {
   const db = getDb();
-  const [[user], rows] = await Promise.all([
+  const [[user], rows, home] = await Promise.all([
     db
       .select({
         email: users.email,
@@ -107,8 +134,9 @@ export async function getVerification(userId: string) {
       .from(identityVerifications)
       .where(eq(identityVerifications.userId, userId))
       .orderBy(desc(identityVerifications.createdAt)),
+    homeVerification(userId),
   ]);
-  const check = (kind: "identity" | "address" | "linkedin") => {
+  const check = (kind: "identity" | "linkedin") => {
     const own = rows.filter((row) => row.kind === kind);
     const latest = own.find((row) => row.status === "verified") ?? own[0];
     const status: CheckStatus =
@@ -122,7 +150,7 @@ export async function getVerification(userId: string) {
       verified: user?.phoneVerified ?? false,
     },
     identity: check("identity"),
-    address: check("address"),
+    home,
     linkedin: check("linkedin"),
   };
 }

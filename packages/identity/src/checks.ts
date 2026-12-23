@@ -5,7 +5,12 @@ import {
   type Executor,
   type Tx,
 } from "@swapyx/core";
-import { identityVerifications, users, type Database } from "@swapyx/db";
+import {
+  identityVerifications,
+  userProfiles,
+  users,
+  type Database,
+} from "@swapyx/db";
 import {
   and,
   asc,
@@ -16,6 +21,7 @@ import {
   isNull,
   lte,
   or,
+  sql,
 } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { BIOMETRIC_CONSENT, KEEP_PHOTOS_DAYS } from "./consent";
@@ -195,6 +201,7 @@ export async function askForCall(
       providerRef: id,
       submittedAt: new Date(),
     });
+    await enqueue(tx, "identity.call_requested", { checkId: id });
   });
 }
 
@@ -233,9 +240,16 @@ export async function decideCall(
 /** Members waiting for a call, the longest first. */
 export function waitingCalls(db: Database) {
   return db
-    .select({ id: t.id, email: users.email, askedAt: t.createdAt })
+    .select({
+      id: t.id,
+      userId: users.id,
+      name: sql<string>`coalesce(${userProfiles.displayName}, split_part(${users.email}, '@', 1))`,
+      email: users.email,
+      askedAt: t.createdAt,
+    })
     .from(t)
     .innerJoin(users, eq(users.id, t.userId))
+    .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
     .where(and(eq(t.provider, BY_HAND), eq(t.status, "pending")))
     .orderBy(asc(t.createdAt));
 }

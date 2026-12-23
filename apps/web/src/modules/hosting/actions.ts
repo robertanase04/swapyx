@@ -3,15 +3,19 @@
 import {
   createHome,
   DomainError,
+  getOwnHome,
   orderPhotos,
   pauseHome,
+  publishBlockers,
   publishHome,
   recordWifiTest,
   removeHome,
   removePhoto,
   setClosedDates,
   setPhotoRoom,
+  startHomeCheck,
   updateHome,
+  withdrawHomeCheck,
 } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import {
@@ -25,7 +29,7 @@ import {
 } from "@swapyx/validation";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
-import { asMember } from "@/modules/auth/server";
+import { asMember, asStayingMember } from "@/modules/auth/server";
 import { membershipIsRequired } from "@/modules/billing/server";
 import { requireIdentity } from "@/modules/identity/server";
 import { timeZoneAt, timeZoneOf } from "./cities";
@@ -159,6 +163,35 @@ export async function remove(listingId: string): Promise<ActionResult> {
     });
     await removeFiles(files);
   });
+}
+
+// ── Verifying the home ──────────────────────────────────────────────────
+
+/** Gives the owner a code to take photos with. */
+export async function startCheck(listingId: string): Promise<ActionResult> {
+  return asStayingMember(async (member) => {
+    const own = { ownerId: member.id, listingId: parse(id, listingId) };
+    const db = getDb();
+    const found = await getOwnHome(db, own);
+    if (
+      found &&
+      publishBlockers(found.home, found.photos.length, {
+        photosRequired: photoStorage() !== null,
+      }).length > 0
+    ) {
+      throw new DomainError("INVALID", "Finish your listing first.");
+    }
+    await startHomeCheck(db, own);
+  });
+}
+
+export async function withdrawCheck(listingId: string): Promise<ActionResult> {
+  return asMember((member) =>
+    withdrawHomeCheck(getDb(), {
+      ownerId: member.id,
+      listingId: parse(id, listingId),
+    }),
+  );
 }
 
 // ── Photos ──────────────────────────────────────────────────────────────

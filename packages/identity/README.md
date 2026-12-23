@@ -23,8 +23,8 @@ with the profile, and says nothing about the home.
 
 ## Video calls
 
-Nothing tells you about a new request yet, so look from time to time. With
-`DATABASE_URL` set:
+`OPERATOR_EMAIL` gets an e-mail about each request, and they wait at
+`/admin/calls`. The same from a terminal, with `DATABASE_URL` set:
 
     pnpm --filter @swapyx/identity calls
     pnpm --filter @swapyx/identity calls pass <id>

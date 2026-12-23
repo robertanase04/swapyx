@@ -1,7 +1,7 @@
-import { ArrowRight, Check, PartyPopper } from "lucide-react";
+import { ArrowRight, Check, PartyPopper, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { Panel, Row } from "@/components/account/ui";
+import { actionClass, Panel, Row } from "@/components/account/ui";
 import { ListingCard } from "@/components/app/listing-card";
 import { EditorList } from "@/components/hosting/editor-nav";
 import {
@@ -10,14 +10,16 @@ import {
   RemoveButton,
 } from "@/components/hosting/home-actions";
 import {
+  BONUS_POINTS,
   FOUNDING_HOMES,
   FOUNDING_MONTHS,
   hasFoundingOffer,
+  ownHomeCheck,
 } from "@swapyx/core";
 import { getDb } from "@swapyx/db";
 import { getKnown } from "@/lib/known-server";
 import { missingMembership } from "@/modules/billing/server";
-import { EDITOR_SECTIONS, editorPath } from "@/modules/hosting";
+import { EDITOR_SECTIONS, editorPath, verifyPath } from "@/modules/hosting";
 import {
   getEditor,
   photosEnabled,
@@ -31,6 +33,8 @@ export default async function EditorOverview({
   const { id } = await params;
   const { member, home, photos, blockers, progress } = await getEditor(id);
   const t = await getTranslations("publishing");
+  const tCheck = await getTranslations("homeCheck");
+  const check = await ownHomeCheck(getDb(), home.id);
   const known = await getKnown();
   const isPublic = home.status === "published";
   const ready = blockers.length === 0;
@@ -182,6 +186,40 @@ export default async function EditorOverview({
       </div>
 
       <EditorList listingId={home.id} progress={progress} />
+
+      <Panel
+        title={tCheck(check.state === "verified" ? "verifiedTitle" : "title")}
+        action={
+          <Link
+            href={verifyPath(home.id)}
+            className={actionClass(
+              check.state === "verified" || check.state === "submitted"
+                ? "outline"
+                : "primary",
+            )}
+          >
+            <ShieldCheck className="size-4" aria-hidden />
+            {tCheck("open")}
+          </Link>
+        }
+      >
+        <p className="text-muted-foreground">
+          {tCheck(
+            check.state === "verified"
+              ? "cardVerified"
+              : check.state === "submitted"
+                ? "cardWaiting"
+                : check.state === "rejected" || check.state === "revoked"
+                  ? "cardFailed"
+                  : "cardNone",
+          )}
+        </p>
+        {check.bonusLeft && check.state !== "verified" && (
+          <p className="mt-2 text-sm font-semibold">
+            {tCheck("bonus", { points: BONUS_POINTS })}
+          </p>
+        )}
+      </Panel>
 
       {better.length > 0 && (
         <Panel title={t("better")} description={t("betterHint")}>

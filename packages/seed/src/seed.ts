@@ -18,6 +18,7 @@ import {
   blockMember,
   cancelExchange,
   completeFinishedExchanges,
+  decideHomeCheck,
   declineExchange,
   expireRequests,
   grantPoints,
@@ -28,7 +29,9 @@ import {
   requestExchange,
   respondToReview,
   sendMessage,
+  startHomeCheck,
   stayPoints,
+  submitHomeCheck,
   submitReport,
   submitReview,
   toDateString,
@@ -37,6 +40,7 @@ import {
 import {
   accounts,
   dataRequests,
+  homeChecks,
   identityVerifications,
   listings,
   notificationPreferences,
@@ -59,7 +63,7 @@ import { hashPassword } from "better-auth/crypto";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool } from "pg";
 import { PLACES, type Place } from "./places";
@@ -209,20 +213,25 @@ async function createMember(spec: MemberSpec): Promise<Member> {
     });
   }
   if (spec.verification) {
+    const asked = at(
+      spec.verification === "pending" ? -2 : 1 - spec.joinedDaysAgo,
+    );
     await db.insert(identityVerifications).values({
       userId: id,
       kind: "identity",
       status: spec.verification,
-      provider: "seed",
+      // By hand is how the team's video calls are kept.
+      provider: spec.verification === "pending" ? "swapyx" : "seed",
+      method: spec.verification === "pending" ? "video_call" : null,
       providerRef: `seed-${spec.key}`,
       failureReason:
         spec.verification === "rejected"
           ? "The photo of the document was blurry."
           : null,
-      submittedAt: at(-spec.joinedDaysAgo + 1),
+      submittedAt: asked,
       verifiedAt:
         spec.verification === "verified" ? at(-spec.joinedDaysAgo + 2) : null,
-      createdAt: at(-spec.joinedDaysAgo + 1),
+      createdAt: asked,
     });
   }
   if (spec.plan) {
@@ -560,6 +569,7 @@ async function main() {
   await story();
   await crowd();
   await reports();
+  await homesVerified();
   await finish();
 
   const mismatches = await auditPoints(db);
@@ -1998,6 +2008,63 @@ async function reports() {
     "scam_or_fraud",
     "She asked me to send a deposit by bank transfer before she says yes to the dates.",
   );
+}
+
+/** The code in packages/seed/photos. */
+const PHOTO_CODE = "K7RP4M";
+
+/** Verified homes, and Lena's waiting for the team at /admin/homes. */
+async function homesVerified() {
+  const photo = (kind: string) =>
+    readFileSync(path.resolve(import.meta.dirname, `../photos/${kind}.webp`));
+  const photos = { inside: photo("inside"), door: photo("door") };
+  const send = async (home: string, now: Date, metres: number) => {
+    const { id: listingId, spec } = homes.get(home)!;
+    const ownerId = m(spec.owner).id;
+    await startHomeCheck(db, { ownerId, listingId, now });
+    const [check] = await db
+      .update(homeChecks)
+      .set({ code: PHOTO_CODE })
+      .where(eq(homeChecks.listingId, listingId))
+      .returning({ id: homeChecks.id });
+    const [pin] = await db
+      .select({ latitude: listings.latitude, longitude: listings.longitude })
+      .from(listings)
+      .where(eq(listings.id, listingId));
+    await submitHomeCheck(db, {
+      ownerId,
+      listingId,
+      photos,
+      // A degree of latitude is about 111 km.
+      position: {
+        latitude: pin!.latitude! / 1e5 + metres / 111_195,
+        longitude: pin!.longitude! / 1e5,
+      },
+      now,
+    });
+    return check!.id;
+  };
+  const crowded = [...homes.keys()].filter((key) => key.startsWith("crowd"));
+  for (const home of [
+    "ana",
+    "joao",
+    "mira",
+    "kenji",
+    ...crowded.filter((_, i) => i % 3 === 0),
+  ]) {
+    const checkId = await send(home, at(-15), 20);
+    await decideHomeCheck(db, {
+      checkId,
+      staffId: m("team").id,
+      passed: true,
+      now: at(-14),
+    });
+  }
+  await db.execute(sql`
+    update points_ledger set created_at = ${at(-14).toISOString()}::timestamptz
+    where kind = 'home_bonus'
+  `);
+  await send("lena", at(-1, 7), 35);
 }
 
 async function report() {

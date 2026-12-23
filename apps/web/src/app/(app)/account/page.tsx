@@ -78,7 +78,7 @@ export default async function AccountOverview() {
     verification.email.verified,
     verification.phone.verified,
     verification.identity.status === "verified",
-    verification.address.status === "verified",
+    verification.home.status === "verified",
   ];
   const verified = checks.filter(Boolean).length;
   const securityChecks = [
