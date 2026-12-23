@@ -3,10 +3,12 @@ import {
   renderHtml,
   renderTemplate,
   templates,
+  wordsIn,
   type TemplateId,
 } from "@swapyx/notifications";
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cn } from "cn";
@@ -48,18 +50,27 @@ export default async function DevMailbox({
   if (selectedTemplate) {
     const url = (path: string) =>
       new URL(path, "http://localhost:3000").toString();
+    const words = wordsIn(await getLocale());
     const { subject, content } = renderTemplate(
       selectedTemplate,
       templates[selectedTemplate].sample as never,
       url,
+      words,
     );
     preview = {
       title: `${selectedTemplate}: ${subject}`,
-      html: renderHtml(subject, content, {
-        reason: "You get this e-mail because this is a preview.",
-        unsubscribeUrl: url("/api/v1/notifications/unsubscribe?token=preview"),
-        preferencesUrl: url("/account/notifications"),
-      }),
+      html: renderHtml(
+        subject,
+        content,
+        {
+          reason: words.t("reason.security"),
+          unsubscribeUrl: url(
+            "/api/v1/notifications/unsubscribe?token=preview",
+          ),
+          preferencesUrl: url("/account/notifications"),
+        },
+        words,
+      ),
     };
   } else if (selectedId) {
     const [row] = await db

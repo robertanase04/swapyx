@@ -3,13 +3,16 @@ import "server-only";
 import type { Mail } from "@swapyx/auth";
 import { getDb } from "@swapyx/db";
 import {
+  renderTemplate,
   sendTemplate,
   transportFromEnv,
+  wordsIn,
   type MailContext,
 } from "@swapyx/notifications";
+import { getLocale } from "next-intl/server";
 import { randomUUID } from "node:crypto";
 import { siteUrl } from "@/lib/site-url";
-import { keepInTestInbox } from "./test-inbox";
+import { keepInTestInbox, type TestMail } from "./test-inbox";
 
 export { readTestInbox, type TestMail } from "./test-inbox";
 
@@ -48,8 +51,14 @@ export async function sendAccountMail(mail: Mail): Promise<void> {
   await keepInTestInbox(mail);
   await sendTemplate(getMailContext(), {
     dedupeKey: `account:${randomUUID()}`,
-    to: { email: mail.to },
+    to: { email: mail.to, locale: await getLocale() },
     template: "account_email",
-    data: { subject: mail.subject, text: mail.text },
+    data: mail,
   });
+}
+
+/** What such an e-mail says in the inbox list, for the test inbox. */
+export async function accountMailSubject(mail: TestMail): Promise<string> {
+  const words = wordsIn(await getLocale());
+  return renderTemplate("account_email", mail, String, words).subject;
 }

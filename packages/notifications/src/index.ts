@@ -12,7 +12,6 @@ export {
   type EmailContent,
 } from "./layout";
 export {
-  formatDate,
   renderTemplate,
   templates,
   type EmailCategory,
@@ -44,3 +43,4 @@ export {
   sendTripReminders,
 } from "./dispatch";
 export { runSteps, scheduledJobs, type JobsResult } from "./jobs";
+export { wordsIn, type Words } from "./words";

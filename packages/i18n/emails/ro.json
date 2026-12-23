@@ -1,0 +1,256 @@
+{
+  "layout": {
+    "unsubscribe": "Dezabonează-te",
+    "settings": "Setări e-mail",
+    "tagline": "Locuiește oriunde, fă schimb de case."
+  },
+  "reason": {
+    "security": "Primești acest e-mail pentru că a fost activitate în contul tău Swapyx.",
+    "swap_requests": "Primești acest e-mail pentru că ai activate e-mailurile despre cererile de schimb.",
+    "messages": "Primești acest e-mail pentru că ai activate e-mailurile despre mesaje.",
+    "trip_reminders": "Primești acest e-mail pentru că ai activate amintirile despre călătorii.",
+    "matches": "Primești acest e-mail pentru că ai activate alertele despre potriviri.",
+    "reviews": "Primești acest e-mail pentru că ai activate e-mailurile despre recenzii.",
+    "points": "Primești acest e-mail pentru că ai activate e-mailurile despre puncte.",
+    "news": "Primești acest e-mail pentru că ai activate noutățile prin e-mail."
+  },
+  "details": {
+    "home": "Casa",
+    "dates": "Date",
+    "stay": "{from} → {to} ({nights, plural, one {# noapte} few {# nopți} other {# de nopți}})",
+    "points": "Puncte",
+    "amount": "{points, plural, one {# punct} few {# puncte} other {# de puncte}}",
+    "otherHome": "În {city}",
+    "difference": "Diferența",
+    "youPay": "Plătești {points, plural, one {# punct} few {# puncte} other {# de puncte}}",
+    "youGet": "Primești {points, plural, one {# punct} few {# puncte} other {# de puncte}}"
+  },
+  "actions": {
+    "openSwaps": "Vezi schimburile tale",
+    "homesIn": "Case în {city}",
+    "writeReview": "Scrie recenzia"
+  },
+  "requested": {
+    "subjectPoints": "{name} vrea să stea în casa ta",
+    "subjectSwap": "{name} vrea să facă schimb cu casa ta",
+    "preheader": "{stay}. Răspunde în {hours, plural, one {# oră} few {# ore} other {# de ore}}.",
+    "heading": "Cerere nouă de la {name}",
+    "bodyPoints": "Bună, {you}! {name} ar vrea să stea în casa ta și să plătească în puncte.",
+    "bodySwap": "Bună, {you}! {name} ar vrea să stea în casa ta și o oferă în schimb pe a sa.",
+    "cta": "Vezi cererea",
+    "footnote": "Cererea se închide singură dacă nu răspunzi în {hours, plural, one {# oră} few {# ore} other {# de ore}}."
+  },
+  "proposed": {
+    "subjectPoints": "{name} a propus alte date",
+    "subjectSwap": "{name} a propus o modificare a schimbului",
+    "preheader": "{stay}. Acceptă sau propune altele.",
+    "headingSwap": "{name} a propus o modificare",
+    "bodyPoints": "Bună, {you}! {name} ar prefera aceste date. Dacă ți se potrivesc, acceptă-le și schimbul e confirmat.",
+    "bodySwap": "Bună, {you}! {name} ar vrea ca schimbul să arate așa. Dacă ți se potrivește, acceptă și schimbul e confirmat.",
+    "cta": "Vezi oferta",
+    "footnote": "Cererea se închide singură dacă nu răspunde nimeni la timp."
+  },
+  "awaitingPayment": {
+    "subjectMembership": "{name} a acceptat. Plătește abonamentul ca să confirmi",
+    "subjectPoints": "{name} a acceptat. Cumpără punctele care lipsesc ca să confirmi",
+    "preheader": "Ai {hours, plural, one {# oră} few {# ore} other {# de ore}}. Până atunci sejurul nu e confirmat.",
+    "heading": "{name} a acceptat!",
+    "bodyMembership": "Bună, {you}! Poți sta în {city} la aceste date. Mai trebuie făcută prima plată a abonamentului. Pagina cu schimburile tale îți arată ce mai e de făcut până la confirmare.",
+    "bodyPoints": "Bună, {you}! Poți sta în {city} la aceste date. Încă nu ai destule puncte, așa că cumpără-le pe cele care lipsesc ca să confirmi sejurul.",
+    "cta": "Vezi ce mai e de făcut",
+    "footnote": "Dacă nu o faci în {hours, plural, one {# oră} few {# ore} other {# de ore}}, cererea se închide și nu plătești nimic. Până atunci îți păstrăm datele."
+  },
+  "paymentReturned": {
+    "subject": "Suma de {amount} e pe drum înapoi",
+    "preheader": "Sejurul nu a mai putut fi confirmat.",
+    "heading": "Îți returnăm plata",
+    "why": "Plata pentru {city} a ajuns, dar sejurul nu a mai putut fi confirmat: între timp se schimbaseră datele sau cererea.",
+    "how": "Trimitem înapoi toată suma de {amount}, pe aceeași cale pe care ai plătit. De obicei băncile au nevoie de 5 până la 10 zile."
+  },
+  "notPaid": {
+    "subjectHost": "Sejurul lui {name} nu a fost confirmat",
+    "subjectGuest": "Cererea ta pentru {city} a expirat",
+    "preheader": "Ce mai era de plătit nu s-a plătit la timp.",
+    "heading": "Sejurul nu a fost confirmat",
+    "bodyHost": "Ai acceptat, dar {name} nu a plătit la timp, așa că cererea s-a închis. Datele tale sunt din nou libere.",
+    "bodyGuest": "{name} a acceptat, dar ce mai era de plătit nu s-a plătit la timp, așa că cererea s-a închis. Poți cere din nou."
+  },
+  "confirmed": {
+    "subject": "Confirmat: {what}, {date}",
+    "preheaderPaid": "S-a stabilit. Adresele și datele de contact sunt acum vizibile.",
+    "preheaderAccepted": "{name} a acceptat. Adresele și datele de contact sunt acum vizibile.",
+    "headingHost": "{name} vine în {city}!",
+    "headingGuest": "Mergi în {city}!",
+    "bodyPaid": "{name} a făcut ultimul pas pentru sejurul stabilit. Datele sunt fixate și acum vă puteți vedea datele de contact.",
+    "bodyDates": "{name} a acceptat datele tale. Datele sunt fixate și acum vă puteți vedea datele de contact.",
+    "bodyRequest": "{name} a acceptat cererea ta. Datele sunt fixate și acum vă puteți vedea datele de contact.",
+    "cta": "Stabiliți predarea cheilor",
+    "footnotePay": "Punctele tale sunt rezervate acum și ajung la {name} la sosire.",
+    "footnoteGet": "Punctele sunt rezervate acum și le primești la sosire."
+  },
+  "declined": {
+    "subject": "{name} nu te poate primi de data aceasta",
+    "preheader": "Alte case din același loc sunt libere la datele tale.",
+    "heading": "Nu de data aceasta",
+    "why": "{name} a refuzat cererea ta pentru {city}. Se întâmplă, de multe ori pentru că s-au schimbat planurile.",
+    "others": "Pot fi libere alte case la aceleași date."
+  },
+  "withdrawn": {
+    "subject": "{name} a retras cererea",
+    "datesFree": "Datele tale sunt din nou libere.",
+    "heading": "Cerere retrasă",
+    "body": "{name} a retras cererea de a sta în casa ta. Nu ai nimic de făcut: datele sunt din nou libere."
+  },
+  "expired": {
+    "guestMissedPreheader": "Datele propuse de {name} nu au primit răspuns la timp.",
+    "guestMissedHeading": "Celelalte date nu au primit răspuns",
+    "guestMissedBody": "{name} a propus alte date pentru {city} și nu a primit răspuns la timp, așa că cererea s-a închis. Poți cere din nou.",
+    "hostUnansweredSubject": "{name} nu a răspuns la datele tale",
+    "hostUnansweredPreheader": "Cererea s-a închis. Calendarul tău e din nou liber.",
+    "noAnswer": "Niciun răspuns la timp",
+    "hostUnansweredBody": "{name} nu a răspuns la datele propuse de tine, așa că cererea s-a închis. Nu ai nimic de făcut.",
+    "hostMissedSubject": "Ai ratat o cerere de la {name}",
+    "hostMissedPreheader": "Cererile se închid după 72 de ore fără răspuns.",
+    "hostMissedHeading": "O cerere s-a închis fără răspuns",
+    "hostMissedBody": "Cererea de la {name} s-a închis pentru că nu a primit răspuns la timp. Dacă răspunzi repede, chiar și cu un refuz, casa ta apare mai sus în căutări.",
+    "takenSubject": "Datele acelea din {city} s-au ocupat",
+    "takenHeading": "Altcineva a fost mai rapid",
+    "takenBody": "{name} a confirmat alt schimb la aceste date, așa că cererea ta s-a închis.",
+    "unansweredBody": "{name} nu a răspuns la timp, așa că cererea ta s-a închis. Poți cere din nou sau poți încerca altă casă."
+  },
+  "cancelled": {
+    "subject": "{name} a anulat schimbul",
+    "heading": "Schimb anulat",
+    "body": "{name} a anulat schimbul vostru confirmat. Ne pare rău: știm că ți-ai făcut planuri în jurul lui.",
+    "pointsBack": "{points, plural, one {# punct s-a întors} few {# puncte s-au întors} other {# de puncte s-au întors}} în portofelul tău.",
+    "moneyBack": "Îți returnăm și suma de {amount} plătită pentru punctele acestui sejur. De obicei băncile au nevoie de 5 până la 10 zile.",
+    "closingReason": "Își închide contul Swapyx.",
+    "cta": "Găsește altă casă",
+    "footnote": "Dacă rămâi fără un loc unde să stai, răspunde la acest e-mail și te ajutăm."
+  },
+  "completed": {
+    "subject": "Cum a fost în {city}? Scrie o recenzie despre {name}",
+    "preheader": "Ai {days, plural, one {# zi} few {# zile} other {# de zile}}. Recenziile rămân ascunse până scrieți amândoi.",
+    "heading": "Bine ai revenit",
+    "body": "Schimbul cu {name} s-a încheiat. Câteva rânduri sincere îi ajută pe următorii membri, iar {name} nu vede recenzia ta până nu o scrie pe a sa.",
+    "footnote": "Recenziile se pot scrie timp de {days, plural, one {# zi} few {# zile} other {# de zile}}."
+  },
+  "trip": {
+    "guestSubject": "{city} {days, plural, one {mâine} few {peste # zile} other {peste # de zile}}: detalii pentru sosire",
+    "guestPreheader": "Sejurul la {name} începe {days, plural, one {mâine} few {peste # zile} other {peste # de zile}}.",
+    "guestHeading": "{city}, {days, plural, one {mâine} few {peste # zile} other {peste # de zile}}",
+    "guestBody": "Sejurul la {name} începe {days, plural, one {mâine} few {peste # zile} other {peste # de zile}}. Verifică adresa și stabiliți cum primești cheile.",
+    "guestCta": "Adresa și cheile",
+    "hostSubject": "{name} ajunge {days, plural, one {mâine} few {peste # zile} other {peste # de zile}}",
+    "hostPreheader": "E timpul să pregătești casa și să stabilești cum dai cheile.",
+    "hostHeading": "Oaspetele tău ajunge {days, plural, one {mâine} few {peste # zile} other {peste # de zile}}",
+    "hostBody": "{name} ajunge la tine {days, plural, one {mâine} few {peste # zile} other {peste # de zile}}. O casă curată, indicații clare și o predare simplă a cheilor fac cea mai bună primă impresie.",
+    "hostCta": "Scrie-i oaspetelui"
+  },
+  "message": {
+    "subject": "Mesaj nou de la {name}",
+    "heading": "{name} ți-a scris",
+    "about": "Despre schimbul din {city}.",
+    "cta": "Răspunde",
+    "footnote": "Răspunde pe Swapyx: dacă răspunzi la acest e-mail, mesajul nu ajunge."
+  },
+  "pointsEarned": {
+    "subject": "Ai câștigat {points, plural, one {# punct} few {# puncte} other {# de puncte}}",
+    "preheader": "Sejurul a început. Soldul tău e de {points, plural, one {# punct} few {# puncte} other {# de puncte}}.",
+    "heading": "+{points, plural, one {# punct} few {# puncte} other {# de puncte}}",
+    "body": "Sejurul sau schimbul cu {name} a început, așa că punctele sunt acum ale tale. Le poți folosi pentru un sejur oriunde pe Swapyx, fără schimb.",
+    "balance": "Sold",
+    "cta": "Deschide portofelul"
+  },
+  "pointsExpiring": {
+    "subject": "{points, plural, one {# punct expiră} few {# puncte expiră} other {# de puncte expiră}} pe {date}",
+    "preheader": "Folosește-le pentru un sejur până atunci.",
+    "heading": "{points, plural, one {# punct expiră} few {# puncte expiră} other {# de puncte expiră}} în curând",
+    "body": "Bună, {you}! {points, plural, one {# punct bonus expiră} few {# puncte bonus expiră} other {# de puncte bonus expiră}} pe {date}. Punctele rezervate pentru un sejur confirmat sunt în siguranță.",
+    "cta": "Găsește o casă"
+  },
+  "reviewReceived": {
+    "subject": "{name} a scris o recenzie despre tine. Scrie-o pe a ta ca s-o citești",
+    "preheader": "Recenziile apar împreună după ce o scrii pe a ta sau peste {days, plural, one {# zi} few {# zile} other {# de zile}}.",
+    "heading": "{name} a scris o recenzie",
+    "body": "Pe Swapyx recenziile rămân ascunse până scrieți amândoi, ca nimeni să nu fie influențat de celălalt. Scrie-o pe a ta și le vedeți amândoi imediat.",
+    "footnote": "Dacă nu scrii, recenzia lui {name} se publică peste {days, plural, one {# zi} few {# zile} other {# de zile}}."
+  },
+  "reviewReminder": {
+    "subject": "Mai ai {days, plural, one {# zi} few {# zile} other {# de zile}} să scrii despre {name}",
+    "preheader": "Ajung câteva rânduri.",
+    "heading": "Mai e timp să scrii recenzia",
+    "body": "Mai poți scrie recenzia despre {name} ({city}) încă {days, plural, one {# zi} few {# zile} other {# de zile}}. Ajung câteva rânduri sincere."
+  },
+  "reviewsPublished": {
+    "subjectAbout": "Recenzia scrisă de {name} despre tine e publică",
+    "subjectMine": "Recenzia ta despre {name} e publică",
+    "headingAbout": "{name} a scris o recenzie despre tine",
+    "headingMine": "Recenzia ta e publicată",
+    "bodyAbout": "Recenziile pentru schimbul vostru sunt acum publice. Poți răspunde public, o singură dată.",
+    "bodyMine": "{name} nu a scris o recenzie la timp, așa că a ta a fost publicată singură.",
+    "ctaAbout": "Citește și răspunde",
+    "ctaMine": "Vezi recenziile tale"
+  },
+  "reviewResponse": {
+    "subject": "{name} a răspuns la recenzia ta",
+    "cta": "Vezi răspunsul în profil"
+  },
+  "identity": {
+    "failed": "Încă nu ți-am putut verifica identitatea",
+    "subject": "Identitatea ta e verificată",
+    "preheader": "Profilul tău are acum insigna Verificat.",
+    "heading": "Gata, {you}, identitatea ta e verificată",
+    "body": "Profilul tău are acum insigna Verificat. Ea le spune celorlalți membri că am verificat cine ești.",
+    "retry": "Poți încerca din nou sau poți cere un apel video cu cineva din echipă.",
+    "ctaRetry": "Încearcă din nou",
+    "cta": "Vezi verificarea"
+  },
+  "membershipEnding": {
+    "titleFree": "Lunile tale gratuite se termină pe {date}",
+    "title": "Abonamentul tău se termină pe {date}",
+    "preheader": "Nu se încasează nimic. Schimburile stabilite rămân valabile.",
+    "introFree": "Bună, {you}! Casa ta a fost printre primele de pe Swapyx, iar lunile gratuite primite pentru asta sunt aproape gata. Nimic nu se reînnoiește singur și nu se încasează nimic.",
+    "intro": "Bună, {you}! Ți-ai anulat abonamentul, așa că nu se reînnoiește și nu se mai încasează nimic.",
+    "afterHomes": "După acea zi, {homes, plural, one {casa ta nu mai apare} few {casele tale nu mai apar} other {casele tale nu mai apar}} pentru ceilalți membri și nu mai poți cere sau confirma sejururi noi. Schimburile deja confirmate rămân cum le-ați stabilit.",
+    "after": "După acea zi nu mai poți cere sau confirma sejururi noi. Schimburile deja confirmate rămân cum le-ați stabilit.",
+    "carryOnFree": "Ca să continui fără pauză, începe un abonament până atunci.",
+    "carryOn": "Te-ai răzgândit? Repornește reînnoirea până atunci.",
+    "ctaFree": "Vezi abonamentul",
+    "cta": "Păstrează abonamentul"
+  },
+  "membershipEnded": {
+    "subject": "Abonamentul s-a terminat, iar {homes, plural, one {casa ta e ascunsă} few {casele tale sunt ascunse} other {casele tale sunt ascunse}}",
+    "preheader": "Nu se pierde nimic: totul revine odată cu abonamentul.",
+    "heading": "{homes, plural, one {Casa ta e ascunsă} few {Casele tale sunt ascunse} other {Casele tale sunt ascunse}} deocamdată",
+    "body": "Bună, {you}! Abonamentul tău s-a terminat, așa că ceilalți membri nu mai pot găsi {homes, plural, one {casa ta} few {casele tale} other {casele tale}}.",
+    "kept": "Schimburile deja confirmate rămân cum le-ați stabilit. Pozele, textele și calendarul se păstrează.",
+    "back": "Repornește abonamentul și {homes, plural, one {casa ta redevine publică} few {casele tale redevin publice} other {casele tale redevin publice}} imediat.",
+    "cta": "Începe abonamentul"
+  },
+  "closing": {
+    "subject": "Contul tău Swapyx se închide pe {date}",
+    "preheader": "Îl poți păstra până atunci.",
+    "heading": "Contul tău se închide pe {date}",
+    "body": "Bună, {you}! Ne-ai cerut să-ți închidem contul. Profilul și casele tale sunt ascunse, iar cererile deschise și schimburile care nu începuseră sunt anulate.",
+    "membership": "Abonamentul nu se reînnoiește, așa că nu mai plătești nimic.",
+    "undo": "Te-ai răzgândit sau nu ai cerut tu asta? Intră în cont înainte de acea zi și păstrează-l.",
+    "cta": "Păstrează contul"
+  },
+  "account": {
+    "resetSubject": "Schimbă-ți parola Swapyx",
+    "resetBody": "Cineva a cerut schimbarea parolei tale. Dacă ai fost tu, deschide linkul în cel mult o oră:",
+    "resetNote": "Dacă nu, ignoră acest e-mail; parola rămâne aceeași.",
+    "resetCta": "Alege o parolă nouă",
+    "existsSubject": "Ai deja un cont Swapyx",
+    "existsBody": "Cineva, probabil tu, a încercat să se înscrie pe Swapyx cu această adresă, care are deja un cont. Intră în el:",
+    "existsNote": "Dacă nu ai fost tu, ignoră acest e-mail; nu s-a schimbat nimic.",
+    "existsCta": "Intră în cont",
+    "confirmSubject": "Confirmă-ți e-mailul pentru Swapyx",
+    "confirmBody": "Bun venit la Swapyx! Confirmă-ți adresa de e-mail ca să termini înscrierea. Linkul e valabil 24 de ore:",
+    "confirmNote": "Dacă nu te-ai înscris tu, ignoră acest e-mail.",
+    "confirmCta": "Confirmă e-mailul",
+    "codeSubject": "{code} este codul tău Swapyx",
+    "codeBody": "Codul tău de intrare este {code}. E valabil 10 minute. Dacă nu l-ai cerut tu, ignoră acest e-mail."
+  }
+}

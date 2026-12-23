@@ -14,7 +14,11 @@ import { withNext } from "@/components/auth/confirmation";
 import { emailIsSimulated } from "@/lib/email-mode";
 import { safeNext } from "@/lib/safe-next";
 import { getMember } from "@/modules/auth/server";
-import { readTestInbox, type TestMail } from "@/modules/notifications/server";
+import {
+  accountMailSubject,
+  readTestInbox,
+  type TestMail,
+} from "@/modules/notifications/server";
 import { listings } from "@/modules/listings";
 import { ConfirmationAddress, SendAgain } from "./send-again";
 
@@ -24,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Stands in for the inbox while e-mails aren't sent (test version only). */
-function TestInbox({ mail }: { mail: TestMail }) {
+function TestInbox({ mail, subject }: { mail: TestMail; subject: string }) {
   const t = useTranslations("verifyEmail");
   return (
     <section
@@ -39,7 +43,7 @@ function TestInbox({ mail }: { mail: TestMail }) {
         <p className="truncate text-sm text-muted-foreground">
           {t("testTo", { address: mail.to })}
         </p>
-        <p className="mt-0.5 font-semibold">{mail.subject}</p>
+        <p className="mt-0.5 font-semibold">{subject}</p>
         {/* A plain link: it leaves for the sign-in service, as from an inbox. */}
         <a
           href={mail.link}
@@ -78,7 +82,9 @@ export default async function VerifyEmailPage({
           {t.rich("intro", { address: () => <ConfirmationAddress /> })}
         </AuthHeading>
       )}
-      {mail && !failed && <TestInbox mail={mail} />}
+      {mail && !failed && (
+        <TestInbox mail={mail} subject={await accountMailSubject(mail)} />
+      )}
       {(failed || mail?.kind !== "account_exists") && (
         <SendAgain next={next} failed={failed} simulated={emailIsSimulated()} />
       )}

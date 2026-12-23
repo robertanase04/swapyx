@@ -90,7 +90,10 @@ const email = () => `Member.${Date.now()}.${n++}@Example.com`;
 const PASSWORD = "correct horse battery";
 
 const lastMail = () => outbox.at(-1)!;
-const linkIn = (mail: Mail) => mail.text.match(/https?:\/\/\S+/)![0];
+const linkIn = (mail: Mail) => {
+  if (mail.kind === "sign_in_code") throw new Error("No link in this e-mail");
+  return mail.link;
+};
 
 async function verifiedMember() {
   const address = email();
@@ -151,7 +154,7 @@ describe("e-mail and password", () => {
       .where(eq(userProfiles.userId, user!.id));
     expect(profile?.displayName).toBe("Ana Pop");
 
-    expect(lastMail().subject).toMatch(/Confirm your e-mail/);
+    expect(lastMail().kind).toBe("confirm_email");
     const blocked = await browser()("/sign-in/email", {
       email: address,
       password: PASSWORD,
@@ -275,7 +278,7 @@ describe("signing up", () => {
       signUp(address, { password: "someone else's password" }),
     );
     expect(lastMail()).toMatchObject({ kind: "account_exists", to: address });
-    expect(lastMail().text).toContain(`${ORIGIN}/sign-in`);
+    expect(linkIn(lastMail())).toBe(`${ORIGIN}/sign-in`);
 
     const fresh = await browser()("/sign-up/email", signUp(email()));
     expect(taken.status).toBe(fresh.status);
@@ -440,7 +443,8 @@ describe("e-mail code", () => {
       email: address,
       type: "sign-in",
     });
-    const code = lastMail().subject.slice(0, 6);
+    const mail = lastMail();
+    const code = mail.kind === "sign_in_code" ? mail.code : "";
     expect(code).toMatch(/^\d{6}$/);
 
     expect(

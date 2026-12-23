@@ -1,0 +1,256 @@
+{
+  "layout": {
+    "unsubscribe": "退订",
+    "settings": "邮件设置",
+    "tagline": "换房而居，随处生活。"
+  },
+  "reason": {
+    "security": "你收到此邮件是因为你的 Swapyx 账户有新动态。",
+    "swap_requests": "你收到此邮件是因为你在设置中开启了换房申请邮件。",
+    "messages": "你收到此邮件是因为你在设置中开启了消息邮件。",
+    "trip_reminders": "你收到此邮件是因为你在设置中开启了行程提醒。",
+    "matches": "你收到此邮件是因为你在设置中开启了匹配提醒。",
+    "reviews": "你收到此邮件是因为你在设置中开启了评价邮件。",
+    "points": "你收到此邮件是因为你在设置中开启了积分邮件。",
+    "news": "你收到此邮件是因为你在设置中开启了新闻邮件。"
+  },
+  "details": {
+    "home": "房源",
+    "dates": "日期",
+    "stay": "{from} → {to}（{nights} 晚）",
+    "points": "积分",
+    "amount": "{points, plural, other {# 积分}}",
+    "otherHome": "{city}",
+    "difference": "差额",
+    "youPay": "你支付 {points, plural, other {# 积分}}",
+    "youGet": "你获得 {points, plural, other {# 积分}}"
+  },
+  "actions": {
+    "openSwaps": "查看你的换房",
+    "homesIn": "{city}的房源",
+    "writeReview": "撰写评价"
+  },
+  "requested": {
+    "subjectPoints": "{name} 想入住你的家",
+    "subjectSwap": "{name} 想与你换房",
+    "preheader": "{stay}。请在 {hours} 小时内答复。",
+    "heading": "{name} 的新申请",
+    "bodyPoints": "{you}，你好！{name} 想入住你的家，并用积分支付。",
+    "bodySwap": "{you}，你好！{name} 想入住你的家，并愿意提供自己的家作为交换。",
+    "cta": "查看申请",
+    "footnote": "如果你在 {hours} 小时内未答复，申请将自动关闭。"
+  },
+  "proposed": {
+    "subjectPoints": "{name} 建议了其他日期",
+    "subjectSwap": "{name} 建议更改你们的换房",
+    "preheader": "{stay}。接受，或提出你的日期。",
+    "headingSwap": "{name} 提出了更改",
+    "bodyPoints": "{you}，你好！{name} 希望改为这些日期。如果合适，接受后换房即确认。",
+    "bodySwap": "{you}，你好！{name} 希望这样换房。如果合适，接受后换房即确认。",
+    "cta": "查看方案",
+    "footnote": "如无人及时答复，申请将自动关闭。"
+  },
+  "awaitingPayment": {
+    "subjectMembership": "{name} 已同意。支付会员费即可确认",
+    "subjectPoints": "{name} 已同意。购买所缺积分即可确认",
+    "preheader": "你有 {hours} 小时。在此之前住宿尚未确认。",
+    "heading": "{name} 同意了！",
+    "bodyMembership": "{you}，你好！你可以在这些日期入住{city}。你的会员还需完成首次付款。换房页面会显示确认前还需完成的步骤。",
+    "bodyPoints": "{you}，你好！你可以在这些日期入住{city}。你的积分还不够，请购买所缺积分以确认住宿。",
+    "cta": "查看剩余步骤",
+    "footnote": "如果未在 {hours} 小时内完成，申请将关闭，你无需支付任何费用。在此之前日期会为你保留。"
+  },
+  "paymentReturned": {
+    "subject": "你的 {amount} 正在退回",
+    "preheader": "住宿已无法确认。",
+    "heading": "我们正在退还你的付款",
+    "why": "你为{city}支付的款项已到账，但住宿已无法确认：期间日期或申请发生了变化。",
+    "how": "我们会将全部 {amount} 按原支付方式退回。银行通常需要 5 至 10 天。"
+  },
+  "notPaid": {
+    "subjectHost": "{name} 的住宿未确认",
+    "subjectGuest": "你对{city}的申请已过期",
+    "preheader": "剩余款项未按时支付。",
+    "heading": "住宿未确认",
+    "bodyHost": "你已同意，但 {name} 未按时付款，申请因此关闭。你的日期已重新开放。",
+    "bodyGuest": "{name} 已同意，但剩余款项未按时支付，申请因此关闭。你可以重新申请。"
+  },
+  "confirmed": {
+    "subject": "已确认：{what}，{date}",
+    "preheaderPaid": "一切就绪。现在可以看到地址和联系方式。",
+    "preheaderAccepted": "{name} 已接受。现在可以看到地址和联系方式。",
+    "headingHost": "{name} 要来{city}了！",
+    "headingGuest": "你要去{city}了！",
+    "bodyPaid": "{name} 已完成你们约定住宿的最后一步。日期已确定，你们现在可以看到彼此的联系方式。",
+    "bodyDates": "{name} 接受了你的日期。日期已确定，你们现在可以看到彼此的联系方式。",
+    "bodyRequest": "{name} 接受了你的申请。日期已确定，你们现在可以看到彼此的联系方式。",
+    "cta": "安排交接",
+    "footnotePay": "你的积分现已预留，入住时支付给 {name}。",
+    "footnoteGet": "积分现已预留，入住时支付给你。"
+  },
+  "declined": {
+    "subject": "{name} 这次无法接待你",
+    "preheader": "同一地点还有其他房源在你的日期可用。",
+    "heading": "这次不行",
+    "why": "{name} 拒绝了你对{city}的申请。这很常见，往往是因为计划有变。",
+    "others": "同样日期可能还有其他房源可用。"
+  },
+  "withdrawn": {
+    "subject": "{name} 撤回了申请",
+    "datesFree": "你的日期已重新开放。",
+    "heading": "申请已撤回",
+    "body": "{name} 撤回了入住你家的申请。你无需操作：这些日期已重新开放。"
+  },
+  "expired": {
+    "guestMissedPreheader": "{name} 提出的日期未及时得到答复。",
+    "guestMissedHeading": "其他日期未得到答复",
+    "guestMissedBody": "{name} 为{city}建议了其他日期，但未及时收到答复，申请因此关闭。你可以重新申请。",
+    "hostUnansweredSubject": "{name} 未答复你的日期",
+    "hostUnansweredPreheader": "申请已关闭。你的日历已重新开放。",
+    "noAnswer": "未及时答复",
+    "hostUnansweredBody": "{name} 未答复你建议的日期，申请因此关闭。你无需操作。",
+    "hostMissedSubject": "你错过了 {name} 的申请",
+    "hostMissedPreheader": "申请在 72 小时无人答复后关闭。",
+    "hostMissedHeading": "一项申请因无人答复已关闭",
+    "hostMissedBody": "{name} 的申请因未及时答复而关闭。及时答复（哪怕是拒绝）有助于提高你的房源排名。",
+    "takenSubject": "{city}的这些日期已被占用",
+    "takenHeading": "有人抢先一步",
+    "takenBody": "{name} 已在这些日期确认了另一个换房，你的申请因此关闭。",
+    "unansweredBody": "{name} 未及时答复，你的申请因此关闭。你可以重新申请，或试试其他房源。"
+  },
+  "cancelled": {
+    "subject": "{name} 取消了换房",
+    "heading": "换房已取消",
+    "body": "{name} 取消了你们已确认的换房。很抱歉，我们知道你已为此做了安排。",
+    "pointsBack": "{points, plural, other {# 积分已}}退回你的钱包。",
+    "moneyBack": "我们也会退还你为此次住宿购买积分所付的 {amount}。银行通常需要 5 至 10 天。",
+    "closingReason": "对方正在注销 Swapyx 账户。",
+    "cta": "寻找其他房源",
+    "footnote": "如果你因此没有住处，请回复此邮件，我们会提供帮助。"
+  },
+  "completed": {
+    "subject": "{city}怎么样？评价一下 {name}",
+    "preheader": "你有 {days} 天时间。双方都写完前，评价不会显示。",
+    "heading": "欢迎回来",
+    "body": "你与 {name} 的换房已完成。几句真诚的话能帮助后来的会员，而 {name} 在写完自己的评价前看不到你的。",
+    "footnote": "评价开放 {days} 天。"
+  },
+  "trip": {
+    "guestSubject": "{days, plural, =1 {明天} other {# 天后}}前往{city}：入住信息",
+    "guestPreheader": "你在 {name} 家的住宿{days, plural, =1 {明天} other { # 天后}}开始。",
+    "guestHeading": "{city}，{days, plural, =1 {明天} other {# 天后}}",
+    "guestBody": "你在 {name} 家的住宿{days, plural, =1 {明天} other { # 天后}}开始。请确认地址，并商定如何取钥匙。",
+    "guestCta": "地址与交接",
+    "hostSubject": "{name} {days, plural, =1 {明天} other {# 天后}}到达",
+    "hostPreheader": "该整理房子并安排钥匙了。",
+    "hostHeading": "你的客人{days, plural, =1 {明天} other { # 天后}}到达",
+    "hostBody": "{name} {days, plural, =1 {明天} other {# 天后}}入住你家。整洁的房子、清楚的说明和顺利的钥匙交接，会留下最好的第一印象。",
+    "hostCta": "给客人发消息"
+  },
+  "message": {
+    "subject": "{name} 的新消息",
+    "heading": "{name} 给你写了消息",
+    "about": "关于{city}的换房。",
+    "cta": "回复",
+    "footnote": "请在 Swapyx 上回复：直接回复此邮件对方收不到。"
+  },
+  "pointsEarned": {
+    "subject": "你赚取了 {points, plural, other {# 积分}}",
+    "preheader": "住宿已开始。你的余额为 {points, plural, other {# 积分}}。",
+    "heading": "+{points, plural, other {# 积分}}",
+    "body": "你与 {name} 的住宿或换房已开始，积分现已归你。可用于 Swapyx 上任何地方的住宿，无需换房。",
+    "balance": "余额",
+    "cta": "打开钱包"
+  },
+  "pointsExpiring": {
+    "subject": "{points, plural, other {# 积分将}}于 {date} 到期",
+    "preheader": "请在此之前用于住宿。",
+    "heading": "{points, plural, other {# 积分}}即将到期",
+    "body": "{you}，你好！你有 {points, plural, other {# 奖励积分}}将于 {date} 到期。为已确认住宿预留的积分不受影响。",
+    "cta": "寻找房源"
+  },
+  "reviewReceived": {
+    "subject": "{name} 评价了你。写下你的评价即可查看",
+    "preheader": "写完你的评价后，或 {days} 天后，两篇评价会同时公开。",
+    "heading": "{name} 写了评价",
+    "body": "在 Swapyx 上，双方都写完之前评价不会显示，这样谁都不会受对方影响。写下你的评价，你们就能立刻看到彼此的评价。",
+    "footnote": "如果你不写，{name} 的评价将在 {days} 天后公开。"
+  },
+  "reviewReminder": {
+    "subject": "还剩 {days} 天可以评价 {name}",
+    "preheader": "几句话就够了。",
+    "heading": "还来得及写评价",
+    "body": "你对 {name}（{city}）的评价将在 {days} 天后截止。几句真诚的话就够了。"
+  },
+  "reviewsPublished": {
+    "subjectAbout": "{name} 对你的评价已公开",
+    "subjectMine": "你对 {name} 的评价已公开",
+    "headingAbout": "{name} 评价了你",
+    "headingMine": "你的评价已发布",
+    "bodyAbout": "你们换房的评价现已公开。你可以公开回复一次。",
+    "bodyMine": "{name} 未按时撰写评价，因此只发布了你的评价。",
+    "ctaAbout": "阅读并回复",
+    "ctaMine": "查看你的评价"
+  },
+  "reviewResponse": {
+    "subject": "{name} 回复了你的评价",
+    "cta": "在对方资料中查看"
+  },
+  "identity": {
+    "failed": "我们尚未能验证你的身份",
+    "subject": "你的身份已验证",
+    "preheader": "你的资料现已显示“已验证”徽章。",
+    "heading": "{you}，你已通过验证",
+    "body": "你的资料现已显示“已验证”徽章，告诉其他会员我们已核实你的身份。",
+    "retry": "你可以重试，或改为申请与真人视频通话。",
+    "ctaRetry": "重试",
+    "cta": "查看验证"
+  },
+  "membershipEnding": {
+    "titleFree": "你的免费月份将于 {date} 结束",
+    "title": "你的会员将于 {date} 结束",
+    "preheader": "不会扣费。已约定的换房照常进行。",
+    "introFree": "{you}，你好！你的房源是 Swapyx 最早的一批之一，随之赠送的免费月份即将结束。不会自动续订，也不会扣费。",
+    "intro": "{you}，你好！你已取消会员，因此不会续订，也不会再扣费。",
+    "afterHomes": "此后，你的{homes, plural, other {房源}}将对其他会员隐藏，你也无法申请或确认新的住宿。已确认的换房照常进行。",
+    "after": "此后，你无法申请或确认新的住宿。已确认的换房照常进行。",
+    "carryOnFree": "如需不间断使用，请在此之前开通会员。",
+    "carryOn": "改变主意了？请在此之前重新开启续订。",
+    "ctaFree": "查看会员",
+    "cta": "保留会员"
+  },
+  "membershipEnded": {
+    "subject": "你的会员已结束，{homes, plural, other {房源}}已隐藏",
+    "preheader": "一切都会保留：恢复会员后即可还原。",
+    "heading": "你的{homes, plural, other {房源}}暂时隐藏",
+    "body": "{you}，你好！你的会员已结束，其他会员无法再找到你的{homes, plural, other {房源}}。",
+    "kept": "已确认的换房照常进行。照片、文字和日历都会保留。",
+    "back": "重新开通会员后，你的{homes, plural, other {房源}}会立即重新公开。",
+    "cta": "开通会员"
+  },
+  "closing": {
+    "subject": "你的 Swapyx 账户将于 {date} 注销",
+    "preheader": "在此之前你可以选择保留。",
+    "heading": "你的账户将于 {date} 注销",
+    "body": "{you}，你好！你要求我们注销账户。你的资料和房源已隐藏，待处理的申请和尚未开始的换房已取消。",
+    "membership": "你的会员不会续订，因此不会再扣费。",
+    "undo": "改变主意，或并非你本人操作？请在此之前登录并保留账户。",
+    "cta": "保留我的账户"
+  },
+  "account": {
+    "resetSubject": "重置你的 Swapyx 密码",
+    "resetBody": "有人请求重置你的密码。如果是你本人，请在一小时内打开此链接：",
+    "resetNote": "如果不是，请忽略此邮件，你的密码不会改变。",
+    "resetCta": "设置新密码",
+    "existsSubject": "你已有 Swapyx 账户",
+    "existsBody": "有人（很可能是你）尝试用此邮箱注册 Swapyx，但该邮箱已有账户。请直接登录：",
+    "existsNote": "如果不是你，请忽略此邮件，一切保持不变。",
+    "existsCta": "登录",
+    "confirmSubject": "确认你的 Swapyx 邮箱",
+    "confirmBody": "欢迎加入 Swapyx！请确认邮箱地址以完成注册。链接 24 小时内有效：",
+    "confirmNote": "如果你没有注册，请忽略此邮件。",
+    "confirmCta": "确认邮箱",
+    "codeSubject": "{code} 是你的 Swapyx 验证码",
+    "codeBody": "你的登录验证码是 {code}，10 分钟内有效。如果不是你请求的，请忽略此邮件。"
+  }
+}

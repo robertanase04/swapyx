@@ -2,7 +2,8 @@
 
 The texts of the site in English, Romanian, French, German, Italian, Spanish
 and Simplified Chinese. One file per language in `messages/`; English is the
-source. The e-mails and the mobile app will read the same files.
+source. The mobile app will read the same files. The e-mails have their own
+files in `emails/`, so that the browser doesn't load them.
 
 ## Adding or changing a text
 
@@ -48,5 +49,6 @@ language may say it is "for digital nomads".
 
 ## Adding a language
 
-Add its code and name in `src/locales.ts` and its file in `messages/`. The
+Add its code and name in `src/locales.ts` and its files in `messages/`
+and `emails/`. The
 menu, the search for countries and the language links pick it up.

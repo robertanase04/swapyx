@@ -1,3 +1,4 @@
+import { knownTextIn, type Words } from "./words";
 import type { EmailContent } from "./layout";
 
 /**
@@ -5,8 +6,8 @@ import type { EmailContent } from "./layout";
  * read the database: dispatch.ts gathers what they need, which keeps them
  * easy to preview (each has a sample) and to test.
  *
- * English only for now; user_preferences.locale is passed in so other
- * languages can be added per template without changing the callers.
+ * The words are in packages/i18n/emails, one file per language; `words`
+ * has them in the reader's language.
  */
 
 export type EmailCategory =
@@ -47,66 +48,63 @@ type Template<D> = {
   category: EmailCategory;
   /** Contains a secret (a code, a reset link): the body is never stored. */
   sensitive?: boolean;
-  render(data: D, url: Url): Rendered;
+  render(data: D, url: Url, words: Words): Rendered;
   sample: D;
 };
-
-const DATE = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-export function formatDate(value: string): string {
-  return DATE.format(new Date(`${value}T00:00:00Z`));
-}
 
 export function nights(checkIn: string, checkOut: string): number {
   return Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000);
 }
 
-/** "€40.70", for an amount in euro cents. */
-function euros(cents: number): string {
-  return new Intl.NumberFormat("en-IE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(cents / 100);
+function stay({ t, date }: Words, checkIn: string, checkOut: string): string {
+  return t("details.stay", {
+    from: date(checkIn),
+    to: date(checkOut),
+    nights: nights(checkIn, checkOut),
+  });
 }
 
-function stay(checkIn: string, checkOut: string): string {
-  const n = nights(checkIn, checkOut);
-  return `${formatDate(checkIn)} → ${formatDate(checkOut)} (${n} night${n === 1 ? "" : "s"})`;
-}
-
-function swapDetails(data: SwapData): EmailContent["details"] {
+function swapDetails(data: SwapData, words: Words): EmailContent["details"] {
+  const { t } = words;
   const rows = [
-    { label: "Home", value: `${data.homeTitle}, ${data.homeCity}` },
-    { label: "Dates", value: stay(data.checkIn, data.checkOut) },
+    {
+      label: t("details.home"),
+      value: `${data.homeTitle}, ${data.homeCity}`,
+    },
+    {
+      label: t("details.dates"),
+      value: stay(words, data.checkIn, data.checkOut),
+    },
   ];
   if (data.kind === "points") {
     rows.push({
-      label: "Points",
-      value: `${data.pointsTotal.toLocaleString("en")} points`,
+      label: t("details.points"),
+      value: t("details.amount", { points: data.pointsTotal }),
     });
   } else if (data.otherHomeCity && data.otherCheckIn && data.otherCheckOut) {
     rows.push({
-      label: `In ${data.otherHomeCity}`,
-      value: stay(data.otherCheckIn, data.otherCheckOut),
+      label: t("details.otherHome", { city: data.otherHomeCity }),
+      value: stay(words, data.otherCheckIn, data.otherCheckOut),
     });
     if (data.pointsTotal > 0) {
       rows.push({
-        label: "Difference",
-        value: `You ${data.youPay ? "pay" : "get"} ${data.pointsTotal.toLocaleString("en")} points`,
+        label: t("details.difference"),
+        value: t(data.youPay ? "details.youPay" : "details.youGet", {
+          points: data.pointsTotal,
+        }),
       });
     }
   }
   return rows;
 }
 
-/** "home is" or "homes are". */
-const homesWord = (homes: number) => (homes === 1 ? "home is" : "homes are");
+/** Homes in the same place on the same dates. */
+const otherHomes = (data: SwapData, url: Url, { t }: Words) => ({
+  label: t("actions.homesIn", { city: data.homeCity }),
+  url: url(
+    `/explore?q=${encodeURIComponent(data.homeCity)}&checkIn=${data.checkIn}&checkOut=${data.checkOut}`,
+  ),
+});
 
 const swapUrl = (data: { exchangeId: string }, url: Url) =>
   url(`/swaps?exchange=${data.exchangeId}`);
@@ -127,6 +125,16 @@ const sampleSwap: SwapData = {
   youPay: false,
 };
 
+/** What core writes when a member closes their account. */
+const CLOSING_REASON = "They are closing their Swapyx account.";
+
+const ACCOUNT_LINKS = {
+  confirm_email: "confirm",
+  account_exists: "exists",
+  reset_password: "reset",
+} as const;
+type AccountLink = keyof typeof ACCOUNT_LINKS;
+
 function define<D>(template: Template<D>): Template<D> {
   return template;
 }
@@ -142,24 +150,37 @@ export const templates = {
       note: "Hi Ana! I work remotely and would love to spend March in Cluj. Happy to show you around Lisbon in return.",
       hoursToAnswer: 72,
     },
-    render: (d, url) => ({
-      subject: `${d.otherName} wants to ${d.kind === "points" ? "stay at" : "swap with"} your home`,
-      content: {
-        preheader: `${stay(d.checkIn, d.checkOut)}. Answer within ${d.hoursToAnswer} hours.`,
-        heading: `New request from ${d.otherName}`,
-        paragraphs: [
-          `Hi ${d.recipientName}, ${d.otherName} would like to stay at your home${
-            d.kind === "points"
-              ? ", paying in points"
-              : " and offers theirs in return"
-          }.`,
-        ],
-        details: swapDetails(d),
-        quote: { text: d.note, by: d.otherName },
-        cta: { label: "See the request", url: swapUrl(d, url) },
-        footnote: `The request closes by itself if you don't answer within ${d.hoursToAnswer} hours.`,
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const hours = d.hoursToAnswer;
+      const name = d.otherName;
+      const points = d.kind === "points";
+      return {
+        subject: t(
+          points ? "requested.subjectPoints" : "requested.subjectSwap",
+          {
+            name,
+          },
+        ),
+        content: {
+          preheader: t("requested.preheader", {
+            stay: stay(words, d.checkIn, d.checkOut),
+            hours,
+          }),
+          heading: t("requested.heading", { name }),
+          paragraphs: [
+            t(points ? "requested.bodyPoints" : "requested.bodySwap", {
+              you: d.recipientName,
+              name,
+            }),
+          ],
+          details: swapDetails(d, words),
+          quote: { text: d.note, by: name },
+          cta: { label: t("requested.cta"), url: swapUrl(d, url) },
+          footnote: t("requested.footnote", { hours }),
+        },
+      };
+    },
   }),
 
   exchange_dates_proposed: define<SwapData & { note: string | null }>({
@@ -168,29 +189,36 @@ export const templates = {
       ...sampleSwap,
       note: "The first week of March is hard for me. Would these dates work for you?",
     },
-    render: (d, url) => ({
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
       // In a swap the points may have changed instead of the dates.
-      subject:
-        d.kind === "points"
-          ? `${d.otherName} suggested other dates`
-          : `${d.otherName} suggested a change to your swap`,
-      content: {
-        preheader: `${stay(d.checkIn, d.checkOut)}. Accept or suggest your own.`,
-        heading:
-          d.kind === "points"
-            ? `${d.otherName} suggested other dates`
-            : `${d.otherName} suggested a change`,
-        paragraphs: [
-          d.kind === "points"
-            ? `Hi ${d.recipientName}, ${d.otherName} would like these dates instead. If they suit you, accept them and the swap is confirmed.`
-            : `Hi ${d.recipientName}, ${d.otherName} would like to swap like this instead. If it suits you, accept it and the swap is confirmed.`,
-        ],
-        details: swapDetails(d),
-        quote: d.note ? { text: d.note, by: d.otherName } : undefined,
-        cta: { label: "See the offer", url: swapUrl(d, url) },
-        footnote: "The request closes by itself if nobody answers in time.",
-      },
-    }),
+      const points = d.kind === "points";
+      return {
+        subject: t(points ? "proposed.subjectPoints" : "proposed.subjectSwap", {
+          name,
+        }),
+        content: {
+          preheader: t("proposed.preheader", {
+            stay: stay(words, d.checkIn, d.checkOut),
+          }),
+          heading: t(
+            points ? "proposed.subjectPoints" : "proposed.headingSwap",
+            { name },
+          ),
+          paragraphs: [
+            t(points ? "proposed.bodyPoints" : "proposed.bodySwap", {
+              you: d.recipientName,
+              name,
+            }),
+          ],
+          details: swapDetails(d, words),
+          quote: d.note ? { text: d.note, by: name } : undefined,
+          cta: { label: t("proposed.cta"), url: swapUrl(d, url) },
+          footnote: t("proposed.footnote"),
+        },
+      };
+    },
   }),
 
   exchange_awaiting_payment: define<
@@ -208,25 +236,34 @@ export const templates = {
       hoursToPay: 24,
       needsMembership: false,
     },
-    render: (d, url) => ({
-      subject: d.needsMembership
-        ? `${d.otherName} said yes. Pay for your membership to confirm`
-        : `${d.otherName} said yes. Buy the missing points to confirm`,
-      content: {
-        preheader: `You have ${d.hoursToPay} hours. Until then the stay isn't confirmed.`,
-        heading: `${d.otherName} said yes!`,
-        paragraphs: [
-          `Hi ${d.recipientName}, you can stay in ${d.homeCity} on these dates. ${
-            d.needsMembership
-              ? "Your membership still needs its first payment. Your swaps page shows what is left to do before the stay is confirmed."
-              : "You don't have enough points yet, so buy the missing ones to confirm the stay."
-          }`,
-        ],
-        details: swapDetails(d),
-        cta: { label: "See what's left", url: swapUrl(d, url) },
-        footnote: `If you don't within ${d.hoursToPay} hours, the request closes and you pay nothing. The dates are kept for you until then.`,
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
+      const hours = d.hoursToPay;
+      return {
+        subject: t(
+          d.needsMembership
+            ? "awaitingPayment.subjectMembership"
+            : "awaitingPayment.subjectPoints",
+          { name },
+        ),
+        content: {
+          preheader: t("awaitingPayment.preheader", { hours }),
+          heading: t("awaitingPayment.heading", { name }),
+          paragraphs: [
+            t(
+              d.needsMembership
+                ? "awaitingPayment.bodyMembership"
+                : "awaitingPayment.bodyPoints",
+              { you: d.recipientName, city: d.homeCity },
+            ),
+          ],
+          details: swapDetails(d, words),
+          cta: { label: t("awaitingPayment.cta"), url: swapUrl(d, url) },
+          footnote: t("awaitingPayment.footnote", { hours }),
+        },
+      };
+    },
   }),
 
   exchange_payment_returned: define<SwapData & { amount: number }>({
@@ -237,19 +274,23 @@ export const templates = {
       pointsTotal: 847,
       amount: 4070,
     },
-    render: (d, url) => ({
-      subject: `Your ${euros(d.amount)} is on its way back`,
-      content: {
-        preheader: "The stay could no longer be confirmed.",
-        heading: "We're returning your payment",
-        paragraphs: [
-          `Your payment for ${d.homeCity} arrived, but the stay could no longer be confirmed: the dates or the request had changed in the meantime.`,
-          `We're sending all ${euros(d.amount)} back the way you paid. Banks usually take 5 to 10 days.`,
-        ],
-        details: swapDetails(d),
-        cta: { label: "Open your swaps", url: swapUrl(d, url) },
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const amount = words.euros(d.amount);
+      return {
+        subject: t("paymentReturned.subject", { amount }),
+        content: {
+          preheader: t("paymentReturned.preheader"),
+          heading: t("paymentReturned.heading"),
+          paragraphs: [
+            t("paymentReturned.why", { city: d.homeCity }),
+            t("paymentReturned.how", { amount }),
+          ],
+          details: swapDetails(d, words),
+          cta: { label: t("actions.openSwaps"), url: swapUrl(d, url) },
+        },
+      };
+    },
   }),
 
   exchange_not_paid: define<SwapData & { youWereHost: boolean }>({
@@ -260,22 +301,26 @@ export const templates = {
       pointsTotal: 847,
       youWereHost: false,
     },
-    render: (d, url) => ({
-      subject: d.youWereHost
-        ? `${d.otherName}'s stay wasn't confirmed`
-        : `Your request for ${d.homeCity} expired`,
-      content: {
-        preheader: "What was left to pay wasn't paid in time.",
-        heading: "The stay wasn't confirmed",
-        paragraphs: [
-          d.youWereHost
-            ? `You said yes, but ${d.otherName} didn't pay in time, so the request closed. Your dates are free again.`
-            : `${d.otherName} said yes, but what was left to pay wasn't paid in time, so the request closed. You can ask again.`,
-        ],
-        details: swapDetails(d),
-        cta: { label: "Open your swaps", url: swapUrl(d, url) },
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
+      return {
+        subject: d.youWereHost
+          ? t("notPaid.subjectHost", { name })
+          : t("notPaid.subjectGuest", { city: d.homeCity }),
+        content: {
+          preheader: t("notPaid.preheader"),
+          heading: t("notPaid.heading"),
+          paragraphs: [
+            t(d.youWereHost ? "notPaid.bodyHost" : "notPaid.bodyGuest", {
+              name,
+            }),
+          ],
+          details: swapDetails(d, words),
+          cta: { label: t("actions.openSwaps"), url: swapUrl(d, url) },
+        },
+      };
+    },
   }),
 
   exchange_confirmed: define<
@@ -287,72 +332,84 @@ export const templates = {
   >({
     category: "swap_requests",
     sample: { ...sampleSwap, youWereHost: false, guestPaid: false },
-    render: (d, url) => ({
-      subject: d.youWereHost
-        ? `Confirmed: ${d.otherName}, ${formatDate(d.checkIn)}`
-        : `Confirmed: ${d.homeCity}, ${formatDate(d.checkIn)}`,
-      content: {
-        preheader: `${d.guestPaid ? "It's settled" : `${d.otherName} accepted`}. Addresses and contact details are now visible.`,
-        heading: d.youWereHost
-          ? `${d.otherName} is coming to ${d.homeCity}!`
-          : `You're going to ${d.homeCity}!`,
-        paragraphs: [
-          `${
-            d.guestPaid
-              ? `${d.otherName} has done the last step for the stay you agreed to.`
-              : `${d.otherName} accepted your ${d.youWereHost ? "dates" : "request"}.`
-          } The dates are fixed, and you can now see each other's contact details.`,
-        ],
-        details: swapDetails(d),
-        cta: { label: "Plan the handover", url: swapUrl(d, url) },
-        footnote:
-          d.pointsTotal === 0
-            ? undefined
-            : d.youPay
-              ? `Your points are set aside now and paid to ${d.otherName} at check-in.`
-              : "The points are set aside now and paid to you at check-in.",
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
+      const city = d.homeCity;
+      return {
+        subject: t("confirmed.subject", {
+          what: d.youWereHost ? name : city,
+          date: words.date(d.checkIn),
+        }),
+        content: {
+          preheader: d.guestPaid
+            ? t("confirmed.preheaderPaid")
+            : t("confirmed.preheaderAccepted", { name }),
+          heading: d.youWereHost
+            ? t("confirmed.headingHost", { name, city })
+            : t("confirmed.headingGuest", { city }),
+          paragraphs: [
+            t(
+              d.guestPaid
+                ? "confirmed.bodyPaid"
+                : d.youWereHost
+                  ? "confirmed.bodyDates"
+                  : "confirmed.bodyRequest",
+              { name },
+            ),
+          ],
+          details: swapDetails(d, words),
+          cta: { label: t("confirmed.cta"), url: swapUrl(d, url) },
+          footnote:
+            d.pointsTotal === 0
+              ? undefined
+              : d.youPay
+                ? t("confirmed.footnotePay", { name })
+                : t("confirmed.footnoteGet"),
+        },
+      };
+    },
   }),
 
   exchange_declined: define<SwapData>({
     category: "swap_requests",
     sample: sampleSwap,
-    render: (d, url) => ({
-      subject: `${d.otherName} can't host you this time`,
-      content: {
-        preheader: "Other homes in the same place are free on your dates.",
-        heading: "Not this time",
-        paragraphs: [
-          `${d.otherName} declined your request for ${d.homeCity}. It happens, often because plans changed.`,
-          "Other homes may be free on the same dates.",
-        ],
-        details: swapDetails(d),
-        cta: {
-          label: `Homes in ${d.homeCity}`,
-          url: url(
-            `/explore?q=${encodeURIComponent(d.homeCity)}&checkIn=${d.checkIn}&checkOut=${d.checkOut}`,
-          ),
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
+      return {
+        subject: t("declined.subject", { name }),
+        content: {
+          preheader: t("declined.preheader"),
+          heading: t("declined.heading"),
+          paragraphs: [
+            t("declined.why", { name, city: d.homeCity }),
+            t("declined.others"),
+          ],
+          details: swapDetails(d, words),
+          cta: otherHomes(d, url, words),
         },
-      },
-    }),
+      };
+    },
   }),
 
   exchange_withdrawn: define<SwapData>({
     category: "swap_requests",
     sample: sampleSwap,
-    render: (d, url) => ({
-      subject: `${d.otherName} withdrew their request`,
-      content: {
-        preheader: "Your dates are free again.",
-        heading: "Request withdrawn",
-        paragraphs: [
-          `${d.otherName} withdrew the request to stay at your home. Nothing for you to do: those dates are free again.`,
-        ],
-        details: swapDetails(d),
-        cta: { label: "Open your swaps", url: swapUrl(d, url) },
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
+      return {
+        subject: t("withdrawn.subject", { name }),
+        content: {
+          preheader: t("withdrawn.datesFree"),
+          heading: t("withdrawn.heading"),
+          paragraphs: [t("withdrawn.body", { name })],
+          details: swapDetails(d, words),
+          cta: { label: t("actions.openSwaps"), url: swapUrl(d, url) },
+        },
+      };
+    },
   }),
 
   exchange_expired: define<
@@ -370,72 +427,61 @@ export const templates = {
       missedByYou: false,
       youWereHost: false,
     },
-    render: (d, url) => {
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
+      const city = d.homeCity;
+      const details = swapDetails(d, words);
+      const cta = { label: t("actions.openSwaps"), url: swapUrl(d, url) };
       if (d.missedByYou && !d.youWereHost) {
         return {
-          subject: `Your request for ${d.homeCity} expired`,
+          subject: t("notPaid.subjectGuest", { city }),
           content: {
-            preheader: `${d.otherName}'s dates weren't answered in time.`,
-            heading: "The other dates weren't answered",
-            paragraphs: [
-              `${d.otherName} suggested other dates for ${d.homeCity} and didn't hear back in time, so the request closed. You can ask again.`,
-            ],
-            details: swapDetails(d),
-            cta: { label: "Open your swaps", url: swapUrl(d, url) },
+            preheader: t("expired.guestMissedPreheader", { name }),
+            heading: t("expired.guestMissedHeading"),
+            paragraphs: [t("expired.guestMissedBody", { name, city })],
+            details,
+            cta,
           },
         };
       }
       if (!d.missedByYou && d.youWereHost) {
         return {
-          subject: `${d.otherName} didn't answer your dates`,
+          subject: t("expired.hostUnansweredSubject", { name }),
           content: {
-            preheader: "The request closed. Your calendar is free again.",
-            heading: "No answer in time",
-            paragraphs: [
-              `${d.otherName} didn't answer the dates you suggested, so the request closed. Nothing for you to do.`,
-            ],
-            details: swapDetails(d),
-            cta: { label: "Open your swaps", url: swapUrl(d, url) },
+            preheader: t("expired.hostUnansweredPreheader"),
+            heading: t("expired.noAnswer"),
+            paragraphs: [t("expired.hostUnansweredBody", { name })],
+            details,
+            cta,
           },
         };
       }
       if (d.missedByYou) {
         return {
-          subject: `You missed a request from ${d.otherName}`,
+          subject: t("expired.hostMissedSubject", { name }),
           content: {
-            preheader: "Requests close after 72 hours without an answer.",
-            heading: "A request closed without an answer",
-            paragraphs: [
-              `${d.otherName}'s request closed because it wasn't answered in time. Answering quickly, even with a no, helps your home rank higher.`,
-            ],
-            details: swapDetails(d),
-            cta: { label: "Open your swaps", url: swapUrl(d, url) },
+            preheader: t("expired.hostMissedPreheader"),
+            heading: t("expired.hostMissedHeading"),
+            paragraphs: [t("expired.hostMissedBody", { name })],
+            details,
+            cta,
           },
         };
       }
+      const taken = d.reason === "dates_taken";
       return {
-        subject:
-          d.reason === "dates_taken"
-            ? `Those dates in ${d.homeCity} were taken`
-            : `Your request for ${d.homeCity} expired`,
+        subject: t(taken ? "expired.takenSubject" : "notPaid.subjectGuest", {
+          city,
+        }),
         content: {
-          preheader: "Other homes may be free on the same dates.",
-          heading:
-            d.reason === "dates_taken"
-              ? "Someone got there first"
-              : "No answer in time",
+          preheader: t("declined.others"),
+          heading: t(taken ? "expired.takenHeading" : "expired.noAnswer"),
           paragraphs: [
-            d.reason === "dates_taken"
-              ? `${d.otherName} confirmed another swap on these dates, so your request closed.`
-              : `${d.otherName} didn't answer in time, so your request closed. You can ask again or try another home.`,
+            t(taken ? "expired.takenBody" : "expired.unansweredBody", { name }),
           ],
-          details: swapDetails(d),
-          cta: {
-            label: `Homes in ${d.homeCity}`,
-            url: url(
-              `/explore?q=${encodeURIComponent(d.homeCity)}&checkIn=${d.checkIn}&checkOut=${d.checkOut}`,
-            ),
-          },
+          details,
+          cta: otherHomes(d, url, words),
         },
       };
     },
@@ -456,51 +502,58 @@ export const templates = {
       pointsReturned: 0,
       moneyReturned: 0,
     },
-    render: (d, url) => ({
-      subject: `${d.otherName} cancelled the swap`,
-      content: {
-        preheader: "Your dates are free again.",
-        heading: "Swap cancelled",
-        paragraphs: [
-          `${d.otherName} cancelled your confirmed swap. We're sorry: we know plans were made around it.`,
-          ...(d.pointsReturned > 0
-            ? [
-                `${d.pointsReturned.toLocaleString("en")} points are back in your wallet.`,
-              ]
-            : []),
-          ...(d.moneyReturned > 0
-            ? [
-                `We're also returning the ${euros(d.moneyReturned)} you paid for points for this stay. Banks usually take 5 to 10 days.`,
-              ]
-            : []),
-        ],
-        details: swapDetails(d),
-        quote: d.reason ? { text: d.reason, by: d.otherName } : undefined,
-        cta: { label: "Find another home", url: url("/explore") },
-        footnote:
-          "If this leaves you without a place to stay, reply to this e-mail and we'll help.",
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
+      const reason =
+        d.reason === CLOSING_REASON ? t("cancelled.closingReason") : d.reason;
+      return {
+        subject: t("cancelled.subject", { name }),
+        content: {
+          preheader: t("withdrawn.datesFree"),
+          heading: t("cancelled.heading"),
+          paragraphs: [
+            t("cancelled.body", { name }),
+            ...(d.pointsReturned > 0
+              ? [t("cancelled.pointsBack", { points: d.pointsReturned })]
+              : []),
+            ...(d.moneyReturned > 0
+              ? [
+                  t("cancelled.moneyBack", {
+                    amount: words.euros(d.moneyReturned),
+                  }),
+                ]
+              : []),
+          ],
+          details: swapDetails(d, words),
+          quote: reason ? { text: reason, by: name } : undefined,
+          cta: { label: t("cancelled.cta"), url: url("/explore") },
+          footnote: t("cancelled.footnote"),
+        },
+      };
+    },
   }),
 
   exchange_completed: define<SwapData & { reviewDays: number }>({
     category: "reviews",
     sample: { ...sampleSwap, reviewDays: 14 },
-    render: (d, url) => ({
-      subject: `How was ${d.homeCity}? Review ${d.otherName}`,
-      content: {
-        preheader: `You have ${d.reviewDays} days. Reviews stay hidden until you've both written.`,
-        heading: "Welcome back",
-        paragraphs: [
-          `Your swap with ${d.otherName} is complete. A few honest lines help the next members, and ${d.otherName} won't see yours until they've written theirs.`,
-        ],
-        cta: {
-          label: "Write your review",
-          url: url(`/account/history/${d.exchangeId}/review`),
+    render: (d, url, { t }) => {
+      const name = d.otherName;
+      const days = d.reviewDays;
+      return {
+        subject: t("completed.subject", { city: d.homeCity, name }),
+        content: {
+          preheader: t("completed.preheader", { days }),
+          heading: t("completed.heading"),
+          paragraphs: [t("completed.body", { name })],
+          cta: {
+            label: t("actions.writeReview"),
+            url: url(`/account/history/${d.exchangeId}/review`),
+          },
+          footnote: t("completed.footnote", { days }),
         },
-        footnote: `Reviews open for ${d.reviewDays} days.`,
-      },
-    }),
+      };
+    },
   }),
 
   trip_reminder: define<
@@ -508,31 +561,31 @@ export const templates = {
   >({
     category: "trip_reminders",
     sample: { ...sampleSwap, daysLeft: 7, role: "guest" },
-    render: (d, url) => {
-      const when = d.daysLeft === 1 ? "tomorrow" : `in ${d.daysLeft} days`;
+    render: (d, url, words) => {
+      const { t } = words;
+      const name = d.otherName;
+      const city = d.homeCity;
+      const days = d.daysLeft;
+      const details = swapDetails(d, words);
       return d.role === "guest"
         ? {
-            subject: `${d.homeCity} ${when}: check-in details`,
+            subject: t("trip.guestSubject", { city, days }),
             content: {
-              preheader: `Your stay at ${d.otherName}'s home starts ${when}.`,
-              heading: `${d.homeCity}, ${when}`,
-              paragraphs: [
-                `Your stay at ${d.otherName}'s home starts ${when}. Check the address and agree on how you'll get the keys.`,
-              ],
-              details: swapDetails(d),
-              cta: { label: "Address and handover", url: swapUrl(d, url) },
+              preheader: t("trip.guestPreheader", { name, days }),
+              heading: t("trip.guestHeading", { city, days }),
+              paragraphs: [t("trip.guestBody", { name, days })],
+              details,
+              cta: { label: t("trip.guestCta"), url: swapUrl(d, url) },
             },
           }
         : {
-            subject: `${d.otherName} arrives ${when}`,
+            subject: t("trip.hostSubject", { name, days }),
             content: {
-              preheader: "Time to get the home ready and plan the keys.",
-              heading: `Your guest arrives ${when}`,
-              paragraphs: [
-                `${d.otherName} checks in at your home ${when}. A tidy home, clear house notes and an easy key handover make the best first impression.`,
-              ],
-              details: swapDetails(d),
-              cta: { label: "Message your guest", url: swapUrl(d, url) },
+              preheader: t("trip.hostPreheader"),
+              heading: t("trip.hostHeading", { days }),
+              paragraphs: [t("trip.hostBody", { name, days })],
+              details,
+              cta: { label: t("trip.hostCta"), url: swapUrl(d, url) },
             },
           };
     },
@@ -557,21 +610,25 @@ export const templates = {
         "Great! I'll leave the keys with my neighbour on the second floor. Do you need a parking spot?",
       homeCity: "Lisbon",
     },
-    render: (d, url) => ({
-      subject: `New message from ${d.senderName}`,
-      content: {
-        preheader: d.preview.slice(0, 90),
-        heading: `${d.senderName} wrote to you`,
-        paragraphs: d.homeCity ? [`About the swap in ${d.homeCity}.`] : [],
-        quote: { text: d.preview, by: d.senderName },
-        cta: {
-          label: "Reply",
-          url: url(`/messages/${d.conversationId}`),
+    render: (d, url, { t }) => {
+      const name = d.senderName;
+      return {
+        subject: t("message.subject", { name }),
+        content: {
+          preheader: d.preview.slice(0, 90),
+          heading: t("message.heading", { name }),
+          paragraphs: d.homeCity
+            ? [t("message.about", { city: d.homeCity })]
+            : [],
+          quote: { text: d.preview, by: name },
+          cta: {
+            label: t("message.cta"),
+            url: url(`/messages/${d.conversationId}`),
+          },
+          footnote: t("message.footnote"),
         },
-        footnote:
-          "Reply on Swapyx: replying to this e-mail doesn't reach them.",
-      },
-    }),
+      };
+    },
   }),
 
   // ── Points ─────────────────────────────────────────────────────────
@@ -588,23 +645,24 @@ export const templates = {
       amount: 1680,
       balance: 2920,
     },
-    render: (d, url) => ({
-      subject: `You earned ${d.amount.toLocaleString("en")} points`,
-      content: {
-        preheader: `The stay has begun. Your balance is ${d.balance.toLocaleString("en")} points.`,
-        heading: `+${d.amount.toLocaleString("en")} points`,
-        paragraphs: [
-          `Your stay or swap with ${d.guestName} has begun, so the points are now yours. Spend them on a stay anywhere on Swapyx, no swap needed.`,
-        ],
-        details: [
-          {
-            label: "Balance",
-            value: `${d.balance.toLocaleString("en")} points`,
-          },
-        ],
-        cta: { label: "Open your wallet", url: url("/account/wallet") },
-      },
-    }),
+    render: (d, url, { t }) => {
+      const points = d.amount;
+      return {
+        subject: t("pointsEarned.subject", { points }),
+        content: {
+          preheader: t("pointsEarned.preheader", { points: d.balance }),
+          heading: t("pointsEarned.heading", { points }),
+          paragraphs: [t("pointsEarned.body", { name: d.guestName })],
+          details: [
+            {
+              label: t("pointsEarned.balance"),
+              value: t("details.amount", { points: d.balance }),
+            },
+          ],
+          cta: { label: t("pointsEarned.cta"), url: url("/account/wallet") },
+        },
+      };
+    },
   }),
 
   points_expiring: define<{
@@ -614,17 +672,22 @@ export const templates = {
   }>({
     category: "points",
     sample: { recipientName: "João", amount: 500, expiresOn: "2027-03-01" },
-    render: (d, url) => ({
-      subject: `${d.amount.toLocaleString("en")} points expire on ${formatDate(d.expiresOn)}`,
-      content: {
-        preheader: "Use them for a stay before then.",
-        heading: `${d.amount.toLocaleString("en")} points expire soon`,
-        paragraphs: [
-          `Hi ${d.recipientName}, ${d.amount.toLocaleString("en")} of your bonus points expire on ${formatDate(d.expiresOn)}. Points set aside for a confirmed stay are safe.`,
-        ],
-        cta: { label: "Find a home", url: url("/explore") },
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const points = d.amount;
+      const date = words.longDate(d.expiresOn);
+      return {
+        subject: t("pointsExpiring.subject", { points, date }),
+        content: {
+          preheader: t("pointsExpiring.preheader"),
+          heading: t("pointsExpiring.heading", { points }),
+          paragraphs: [
+            t("pointsExpiring.body", { you: d.recipientName, points, date }),
+          ],
+          cta: { label: t("pointsExpiring.cta"), url: url("/explore") },
+        },
+      };
+    },
   }),
 
   // ── Reviews ────────────────────────────────────────────────────────
@@ -641,21 +704,23 @@ export const templates = {
       exchangeId: sampleSwap.exchangeId,
       daysLeft: 11,
     },
-    render: (d, url) => ({
-      subject: `${d.authorName} reviewed you. Write yours to read it`,
-      content: {
-        preheader: `Both reviews appear together once you've written yours, or in ${d.daysLeft} days.`,
-        heading: `${d.authorName} wrote a review`,
-        paragraphs: [
-          `Reviews on Swapyx stay hidden until both of you have written, so nobody writes with the other's words in mind. Write yours and you'll both see each other's right away.`,
-        ],
-        cta: {
-          label: "Write your review",
-          url: url(`/account/history/${d.exchangeId}/review`),
+    render: (d, url, { t }) => {
+      const name = d.authorName;
+      const days = d.daysLeft;
+      return {
+        subject: t("reviewReceived.subject", { name }),
+        content: {
+          preheader: t("reviewReceived.preheader", { days }),
+          heading: t("reviewReceived.heading", { name }),
+          paragraphs: [t("reviewReceived.body")],
+          cta: {
+            label: t("actions.writeReview"),
+            url: url(`/account/history/${d.exchangeId}/review`),
+          },
+          footnote: t("reviewReceived.footnote", { name, days }),
         },
-        footnote: `If you don't, ${d.authorName}'s review is published in ${d.daysLeft} day${d.daysLeft === 1 ? "" : "s"}.`,
-      },
-    }),
+      };
+    },
   }),
 
   review_reminder: define<{
@@ -673,20 +738,24 @@ export const templates = {
       daysLeft: 3,
       homeCity: "Lisbon",
     },
-    render: (d, url) => ({
-      subject: `${d.daysLeft} days left to review ${d.otherName}`,
-      content: {
-        preheader: "A few lines are enough.",
-        heading: "Still time to write your review",
-        paragraphs: [
-          `Your review of ${d.otherName} (${d.homeCity}) closes in ${d.daysLeft} day${d.daysLeft === 1 ? "" : "s"}. A few honest lines are enough.`,
-        ],
-        cta: {
-          label: "Write your review",
-          url: url(`/account/history/${d.exchangeId}/review`),
+    render: (d, url, { t }) => {
+      const name = d.otherName;
+      const days = d.daysLeft;
+      return {
+        subject: t("reviewReminder.subject", { days, name }),
+        content: {
+          preheader: t("reviewReminder.preheader"),
+          heading: t("reviewReminder.heading"),
+          paragraphs: [
+            t("reviewReminder.body", { name, city: d.homeCity, days }),
+          ],
+          cta: {
+            label: t("actions.writeReview"),
+            url: url(`/account/history/${d.exchangeId}/review`),
+          },
         },
-      },
-    }),
+      };
+    },
   }),
 
   reviews_published: define<{
@@ -705,35 +774,34 @@ export const templates = {
       rating: 5,
       body: "Ana left the flat spotless and even fixed the wobbly desk. Welcome back any time!",
     },
-    render: (d, url) => ({
-      subject: d.body
-        ? `${d.otherName}'s review of you is live`
-        : `Your review of ${d.otherName} is live`,
-      content: {
-        preheader: d.body
-          ? `${"★".repeat(d.rating ?? 0)} ${d.body.slice(0, 70)}`
-          : "",
-        heading: d.body
-          ? `${d.otherName} reviewed you`
-          : "Your review is published",
-        paragraphs: d.body
-          ? [
-              "Reviews for your swap are now public. You can answer publicly, once.",
-            ]
-          : [
-              `${d.otherName} didn't write a review in time, so yours was published on its own.`,
-            ],
-        quote: d.body
-          ? { text: `${"★".repeat(d.rating ?? 0)}\n${d.body}`, by: d.otherName }
-          : undefined,
-        cta: d.body
-          ? {
-              label: "Read and answer",
-              url: url(`/account/history/${d.exchangeId}/review`),
-            }
-          : { label: "See your reviews", url: url("/profile") },
-      },
-    }),
+    render: (d, url, { t }) => {
+      const name = d.otherName;
+      const stars = "★".repeat(d.rating ?? 0);
+      if (!d.body) {
+        return {
+          subject: t("reviewsPublished.subjectMine", { name }),
+          content: {
+            preheader: "",
+            heading: t("reviewsPublished.headingMine"),
+            paragraphs: [t("reviewsPublished.bodyMine", { name })],
+            cta: { label: t("reviewsPublished.ctaMine"), url: url("/profile") },
+          },
+        };
+      }
+      return {
+        subject: t("reviewsPublished.subjectAbout", { name }),
+        content: {
+          preheader: `${stars} ${d.body.slice(0, 70)}`,
+          heading: t("reviewsPublished.headingAbout", { name }),
+          paragraphs: [t("reviewsPublished.bodyAbout")],
+          quote: { text: `${stars}\n${d.body}`, by: name },
+          cta: {
+            label: t("reviewsPublished.ctaAbout"),
+            url: url(`/account/history/${d.exchangeId}/review`),
+          },
+        },
+      };
+    },
   }),
 
   review_response: define<{
@@ -747,45 +815,45 @@ export const templates = {
       subjectName: "Ana",
       response: "Thank you João! Your neighbourhood tips made the month.",
     },
-    render: (d, url) => ({
-      subject: `${d.subjectName} answered your review`,
-      content: {
-        preheader: d.response.slice(0, 90),
-        heading: `${d.subjectName} answered your review`,
-        paragraphs: [],
-        quote: { text: d.response, by: d.subjectName },
-        cta: { label: "See it on their profile", url: url("/profile") },
-      },
-    }),
+    render: (d, url, { t }) => {
+      const name = d.subjectName;
+      return {
+        subject: t("reviewResponse.subject", { name }),
+        content: {
+          preheader: d.response.slice(0, 90),
+          heading: t("reviewResponse.subject", { name }),
+          paragraphs: [],
+          quote: { text: d.response, by: name },
+          cta: { label: t("reviewResponse.cta"), url: url("/profile") },
+        },
+      };
+    },
   }),
 
   // ── Account and security ───────────────────────────────────────────
   identity_decided: define<{ recipientName: string; reason: string | null }>({
     category: "security",
     sample: { recipientName: "João", reason: null },
-    render: (d, url) => ({
-      subject: d.reason
-        ? "We couldn't verify your identity yet"
-        : "Your identity is verified",
-      content: {
-        preheader: d.reason ?? "Your profile now shows the Verified badge.",
-        heading: d.reason
-          ? "We couldn't verify your identity yet"
-          : `You're verified, ${d.recipientName}`,
-        paragraphs: d.reason
-          ? [
-              d.reason,
-              "You can try again, or ask for a video call with a person instead.",
-            ]
-          : [
-              "Your profile now shows the Verified badge. It tells other members that we checked who you are.",
-            ],
-        cta: {
-          label: d.reason ? "Try again" : "See your verification",
-          url: url("/account/verification"),
+    render: (d, url, words) => {
+      const { t } = words;
+      const reason = d.reason && knownTextIn(words.locale, d.reason);
+      return {
+        subject: t(reason ? "identity.failed" : "identity.subject"),
+        content: {
+          preheader: reason ?? t("identity.preheader"),
+          heading: reason
+            ? t("identity.failed")
+            : t("identity.heading", { you: d.recipientName }),
+          paragraphs: reason
+            ? [reason, t("identity.retry")]
+            : [t("identity.body")],
+          cta: {
+            label: t(reason ? "identity.ctaRetry" : "identity.cta"),
+            url: url("/account/verification"),
+          },
         },
-      },
-    }),
+      };
+    },
   }),
 
   // Sent whatever the settings say: they are about what the member pays for.
@@ -804,47 +872,60 @@ export const templates = {
       free: true,
       homes: 1,
     },
-    render: (d, url) => ({
-      subject: `Your ${d.free ? "free months end" : "membership ends"} on ${formatDate(d.endsOn)}`,
-      content: {
-        preheader: "Nothing is charged. Swaps you've agreed go ahead.",
-        heading: `Your ${d.free ? "free months end" : "membership ends"} on ${formatDate(d.endsOn)}`,
-        paragraphs: [
-          d.free
-            ? `Hi ${d.recipientName}, your home was one of the first on Swapyx, and the free months that came with it are almost over. Nothing renews by itself and nothing is charged.`
-            : `Hi ${d.recipientName}, you cancelled your membership, so it won't renew and nothing more is charged.`,
-          `After that day ${
+    render: (d, url, words) => {
+      const { t } = words;
+      const you = d.recipientName;
+      const title = t(
+        d.free ? "membershipEnding.titleFree" : "membershipEnding.title",
+        { date: words.longDate(d.endsOn) },
+      );
+      return {
+        subject: title,
+        content: {
+          preheader: t("membershipEnding.preheader"),
+          heading: title,
+          paragraphs: [
+            t(
+              d.free ? "membershipEnding.introFree" : "membershipEnding.intro",
+              {
+                you,
+              },
+            ),
             d.homes > 0
-              ? `your ${homesWord(d.homes)} hidden from other members, and you can't`
-              : "you can't"
-          } ask for or confirm new stays. Swaps that are already confirmed go ahead as agreed.`,
-          d.free
-            ? "To carry on without a break, start a membership before then."
-            : "Changed your mind? Turn renewing back on before then.",
-        ],
-        cta: {
-          label: d.free ? "See the membership" : "Keep your membership",
-          url: url("/account/membership"),
+              ? t("membershipEnding.afterHomes", { homes: d.homes })
+              : t("membershipEnding.after"),
+            t(
+              d.free
+                ? "membershipEnding.carryOnFree"
+                : "membershipEnding.carryOn",
+            ),
+          ],
+          cta: {
+            label: t(
+              d.free ? "membershipEnding.ctaFree" : "membershipEnding.cta",
+            ),
+            url: url("/account/membership"),
+          },
         },
-      },
-    }),
+      };
+    },
   }),
 
   membership_ended: define<{ recipientName: string; homes: number }>({
     category: "security",
     sample: { recipientName: "Ana", homes: 1 },
-    render: (d, url) => ({
-      subject: `Your membership ended, and your ${homesWord(d.homes)} hidden`,
+    render: ({ recipientName: you, homes }, url, { t }) => ({
+      subject: t("membershipEnded.subject", { homes }),
       content: {
-        preheader: "Nothing is lost: it all comes back with your membership.",
-        heading: `Your ${homesWord(d.homes)} hidden for now`,
+        preheader: t("membershipEnded.preheader"),
+        heading: t("membershipEnded.heading", { homes }),
         paragraphs: [
-          `Hi ${d.recipientName}, your membership has ended, so other members can't find your ${d.homes === 1 ? "home" : "homes"} any more.`,
-          "Swaps that are already confirmed go ahead as agreed. Photos, texts and calendar are kept.",
-          `Start your membership again and your ${d.homes === 1 ? "home is" : "homes are"} public again right away.`,
+          t("membershipEnded.body", { you, homes }),
+          t("membershipEnded.kept"),
+          t("membershipEnded.back", { homes }),
         ],
         cta: {
-          label: "Start your membership",
+          label: t("membershipEnded.cta"),
           url: url("/account/membership"),
         },
       },
@@ -862,45 +943,52 @@ export const templates = {
       closesOn: "2027-02-09",
       hasMembership: true,
     },
-    render: (d, url) => ({
-      subject: `Your Swapyx account closes on ${formatDate(d.closesOn)}`,
-      content: {
-        preheader: "You can keep it until then.",
-        heading: `Your account closes on ${formatDate(d.closesOn)}`,
-        paragraphs: [
-          `Hi ${d.recipientName}, you asked us to close your account. Your profile and homes are hidden, and open requests and swaps that hadn't started are cancelled.`,
-          ...(d.hasMembership
-            ? ["Your membership won't renew, so you aren't charged again."]
-            : []),
-          "Changed your mind, or wasn't it you? Sign in before that day and keep your account.",
-        ],
-        cta: { label: "Keep my account", url: url("/account/privacy") },
-      },
-    }),
+    render: (d, url, words) => {
+      const { t } = words;
+      const date = words.longDate(d.closesOn);
+      return {
+        subject: t("closing.subject", { date }),
+        content: {
+          preheader: t("closing.preheader"),
+          heading: t("closing.heading", { date }),
+          paragraphs: [
+            t("closing.body", { you: d.recipientName }),
+            ...(d.hasMembership ? [t("closing.membership")] : []),
+            t("closing.undo"),
+          ],
+          cta: { label: t("closing.cta"), url: url("/account/privacy") },
+        },
+      };
+    },
   }),
 
-  account_email: define<{ subject: string; text: string }>({
+  /** For @swapyx/auth, which only knows what the e-mail is for. */
+  account_email: define<
+    { kind: "sign_in_code"; code: string } | { kind: AccountLink; link: string }
+  >({
     category: "security",
     sensitive: true,
-    sample: {
-      subject: "123456 is your Swapyx code",
-      text: "Your sign-in code is 123456. It works for 10 minutes. If you didn't ask for it, ignore this e-mail.",
-    },
-    render: (d) => {
-      // Sign-in mails are written in @swapyx/auth; give them the same look
-      // and turn a bare link into a button.
-      const link = d.text.match(/https?:\/\/\S+/)?.[0];
-      const paragraphs = d.text
-        .split(/\n{2,}/)
-        .map((part) => part.trim())
-        .filter((part) => part && part !== link);
+    sample: { kind: "sign_in_code", code: "123456" },
+    render: (d, _url, { t }) => {
+      if (d.kind === "sign_in_code") {
+        const subject = t("account.codeSubject", { code: d.code });
+        const body = t("account.codeBody", { code: d.code });
+        return {
+          subject,
+          content: { preheader: body, heading: subject, paragraphs: [body] },
+        };
+      }
+      const text = ACCOUNT_LINKS[d.kind];
+      const subject = t(`account.${text}Subject`);
+      const body = t(`account.${text}Body`);
       return {
-        subject: d.subject,
+        subject,
         content: {
-          preheader: paragraphs[0]?.slice(0, 90) ?? d.subject,
-          heading: d.subject,
-          paragraphs,
-          cta: link ? { label: "Continue", url: link } : undefined,
+          preheader: body,
+          heading: subject,
+          paragraphs: [body],
+          cta: { label: t(`account.${text}Cta`), url: d.link },
+          footnote: t(`account.${text}Note`),
         },
       };
     },
@@ -915,7 +1003,8 @@ export function renderTemplate<T extends TemplateId>(
   id: T,
   data: TemplateData<T>,
   url: Url,
+  words: Words,
 ): Rendered {
   const template = templates[id] as unknown as Template<TemplateData<T>>;
-  return template.render(data, url);
+  return template.render(data, url, words);
 }

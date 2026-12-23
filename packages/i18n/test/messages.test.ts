@@ -9,8 +9,8 @@ import { locales, matchLocale } from "../src";
 
 type Tree = { [key: string]: string | Tree };
 
+/** The site's texts and the e-mails', which the browser never loads. */
 function load(locale: string): Map<string, string> {
-  const file = new URL(`../messages/${locale}.json`, import.meta.url);
   const flat = new Map<string, string>();
   const walk = (tree: Tree, path: string) => {
     for (const [key, value] of Object.entries(tree)) {
@@ -19,7 +19,10 @@ function load(locale: string): Map<string, string> {
       else walk(value, at);
     }
   };
-  walk(JSON.parse(readFileSync(file, "utf8")) as Tree, "");
+  for (const folder of ["messages", "emails"]) {
+    const file = new URL(`../${folder}/${locale}.json`, import.meta.url);
+    walk(JSON.parse(readFileSync(file, "utf8")) as Tree, folder);
+  }
   return flat;
 }
 

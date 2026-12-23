@@ -1,0 +1,256 @@
+{
+  "layout": {
+    "unsubscribe": "Se désabonner",
+    "settings": "Réglages des e-mails",
+    "tagline": "Vivez partout, échangez vos logements."
+  },
+  "reason": {
+    "security": "Vous recevez cet e-mail en raison d’une activité sur votre compte Swapyx.",
+    "swap_requests": "Vous recevez cet e-mail car les e-mails sur les demandes d’échange sont activés dans vos réglages.",
+    "messages": "Vous recevez cet e-mail car les e-mails sur les messages sont activés dans vos réglages.",
+    "trip_reminders": "Vous recevez cet e-mail car les rappels de voyage sont activés dans vos réglages.",
+    "matches": "Vous recevez cet e-mail car les alertes de correspondance sont activées dans vos réglages.",
+    "reviews": "Vous recevez cet e-mail car les e-mails sur les avis sont activés dans vos réglages.",
+    "points": "Vous recevez cet e-mail car les e-mails sur les points sont activés dans vos réglages.",
+    "news": "Vous recevez cet e-mail car les e-mails d’actualités sont activés dans vos réglages."
+  },
+  "details": {
+    "home": "Logement",
+    "dates": "Dates",
+    "stay": "{from} → {to} ({nights, plural, one {# nuit} many {# nuits} other {# nuits}})",
+    "points": "Points",
+    "amount": "{points, plural, one {# point} many {# points} other {# points}}",
+    "otherHome": "À {city}",
+    "difference": "Différence",
+    "youPay": "Vous payez {points, plural, one {# point} many {# points} other {# points}}",
+    "youGet": "Vous recevez {points, plural, one {# point} many {# points} other {# points}}"
+  },
+  "actions": {
+    "openSwaps": "Voir vos échanges",
+    "homesIn": "Logements à {city}",
+    "writeReview": "Écrire votre avis"
+  },
+  "requested": {
+    "subjectPoints": "{name} souhaite séjourner chez vous",
+    "subjectSwap": "{name} souhaite échanger avec votre logement",
+    "preheader": "{stay}. Répondez sous {hours, plural, one {# heure} many {# heures} other {# heures}}.",
+    "heading": "Nouvelle demande de {name}",
+    "bodyPoints": "Bonjour {you}, {name} souhaite séjourner chez vous en payant avec des points.",
+    "bodySwap": "Bonjour {you}, {name} souhaite séjourner chez vous et propose son logement en échange.",
+    "cta": "Voir la demande",
+    "footnote": "La demande se ferme d’elle-même sans réponse sous {hours, plural, one {# heure} many {# heures} other {# heures}}."
+  },
+  "proposed": {
+    "subjectPoints": "{name} a proposé d’autres dates",
+    "subjectSwap": "{name} a proposé une modification de votre échange",
+    "preheader": "{stay}. Acceptez ou proposez les vôtres.",
+    "headingSwap": "{name} a proposé une modification",
+    "bodyPoints": "Bonjour {you}, {name} préférerait ces dates. Si elles vous conviennent, acceptez-les et l’échange est confirmé.",
+    "bodySwap": "Bonjour {you}, {name} préférerait échanger ainsi. Si cela vous convient, acceptez et l’échange est confirmé.",
+    "cta": "Voir l’offre",
+    "footnote": "La demande se ferme d’elle-même si personne ne répond à temps."
+  },
+  "awaitingPayment": {
+    "subjectMembership": "{name} a accepté. Payez votre abonnement pour confirmer",
+    "subjectPoints": "{name} a accepté. Achetez les points manquants pour confirmer",
+    "preheader": "Vous avez {hours, plural, one {# heure} many {# heures} other {# heures}}. D’ici là, le séjour n’est pas confirmé.",
+    "heading": "{name} a accepté !",
+    "bodyMembership": "Bonjour {you}, vous pouvez séjourner à {city} à ces dates. Il reste le premier paiement de votre abonnement. La page de vos échanges montre ce qu’il reste à faire avant la confirmation.",
+    "bodyPoints": "Bonjour {you}, vous pouvez séjourner à {city} à ces dates. Vous n’avez pas encore assez de points : achetez ceux qui manquent pour confirmer le séjour.",
+    "cta": "Voir ce qu’il reste à faire",
+    "footnote": "Sans cela sous {hours, plural, one {# heure} many {# heures} other {# heures}}, la demande se ferme et vous ne payez rien. Les dates vous sont réservées d’ici là."
+  },
+  "paymentReturned": {
+    "subject": "Vos {amount} vous sont remboursés",
+    "preheader": "Le séjour n’a plus pu être confirmé.",
+    "heading": "Nous vous remboursons",
+    "why": "Votre paiement pour {city} est arrivé, mais le séjour n’a plus pu être confirmé : les dates ou la demande avaient changé entre-temps.",
+    "how": "Nous vous renvoyons la totalité, {amount}, par le même moyen de paiement. Les banques mettent en général 5 à 10 jours."
+  },
+  "notPaid": {
+    "subjectHost": "Le séjour de {name} n’a pas été confirmé",
+    "subjectGuest": "Votre demande pour {city} a expiré",
+    "preheader": "Le reste à payer n’a pas été réglé à temps.",
+    "heading": "Le séjour n’a pas été confirmé",
+    "bodyHost": "Vous aviez accepté, mais {name} n’a pas payé à temps et la demande s’est fermée. Vos dates sont de nouveau libres.",
+    "bodyGuest": "{name} avait accepté, mais le reste à payer n’a pas été réglé à temps et la demande s’est fermée. Vous pouvez redemander."
+  },
+  "confirmed": {
+    "subject": "Confirmé : {what}, {date}",
+    "preheaderPaid": "C’est réglé. Les adresses et les coordonnées sont maintenant visibles.",
+    "preheaderAccepted": "{name} a accepté. Les adresses et les coordonnées sont maintenant visibles.",
+    "headingHost": "{name} vient à {city} !",
+    "headingGuest": "Vous partez à {city} !",
+    "bodyPaid": "{name} a terminé la dernière étape du séjour convenu. Les dates sont fixées et vous pouvez maintenant voir vos coordonnées respectives.",
+    "bodyDates": "{name} a accepté vos dates. Elles sont fixées et vous pouvez maintenant voir vos coordonnées respectives.",
+    "bodyRequest": "{name} a accepté votre demande. Les dates sont fixées et vous pouvez maintenant voir vos coordonnées respectives.",
+    "cta": "Organiser la remise des clés",
+    "footnotePay": "Vos points sont réservés dès maintenant et versés à {name} à l’arrivée.",
+    "footnoteGet": "Les points sont réservés dès maintenant et vous sont versés à l’arrivée."
+  },
+  "declined": {
+    "subject": "{name} ne peut pas vous accueillir cette fois",
+    "preheader": "D’autres logements au même endroit sont libres à vos dates.",
+    "heading": "Pas cette fois",
+    "why": "{name} a refusé votre demande pour {city}. Cela arrive, souvent parce que les projets ont changé.",
+    "others": "D’autres logements sont peut-être libres aux mêmes dates."
+  },
+  "withdrawn": {
+    "subject": "{name} a retiré sa demande",
+    "datesFree": "Vos dates sont de nouveau libres.",
+    "heading": "Demande retirée",
+    "body": "{name} a retiré sa demande de séjour chez vous. Vous n’avez rien à faire : ces dates sont de nouveau libres."
+  },
+  "expired": {
+    "guestMissedPreheader": "Les dates de {name} n’ont pas reçu de réponse à temps.",
+    "guestMissedHeading": "Les autres dates sont restées sans réponse",
+    "guestMissedBody": "{name} a proposé d’autres dates pour {city} sans recevoir de réponse à temps, et la demande s’est fermée. Vous pouvez redemander.",
+    "hostUnansweredSubject": "{name} n’a pas répondu à vos dates",
+    "hostUnansweredPreheader": "La demande s’est fermée. Votre calendrier est de nouveau libre.",
+    "noAnswer": "Pas de réponse à temps",
+    "hostUnansweredBody": "{name} n’a pas répondu aux dates que vous aviez proposées et la demande s’est fermée. Vous n’avez rien à faire.",
+    "hostMissedSubject": "Vous avez manqué une demande de {name}",
+    "hostMissedPreheader": "Les demandes se ferment après 72 heures sans réponse.",
+    "hostMissedHeading": "Une demande s’est fermée sans réponse",
+    "hostMissedBody": "La demande de {name} s’est fermée faute de réponse à temps. Répondre vite, même par un non, aide votre logement à mieux se classer.",
+    "takenSubject": "Ces dates à {city} ont été prises",
+    "takenHeading": "Quelqu’un a été plus rapide",
+    "takenBody": "{name} a confirmé un autre échange à ces dates et votre demande s’est fermée.",
+    "unansweredBody": "{name} n’a pas répondu à temps et votre demande s’est fermée. Vous pouvez redemander ou essayer un autre logement."
+  },
+  "cancelled": {
+    "subject": "{name} a annulé l’échange",
+    "heading": "Échange annulé",
+    "body": "{name} a annulé votre échange confirmé. Nous sommes désolés : nous savons que des projets en dépendaient.",
+    "pointsBack": "{points, plural, one {# point est revenu} many {# points sont revenus} other {# points sont revenus}} dans votre portefeuille.",
+    "moneyBack": "Nous vous remboursons aussi les {amount} payés pour les points de ce séjour. Les banques mettent en général 5 à 10 jours.",
+    "closingReason": "Cette personne ferme son compte Swapyx.",
+    "cta": "Trouver un autre logement",
+    "footnote": "Si cela vous laisse sans logement, répondez à cet e-mail et nous vous aiderons."
+  },
+  "completed": {
+    "subject": "Comment était {city} ? Donnez votre avis sur {name}",
+    "preheader": "Vous avez {days, plural, one {# jour} many {# jours} other {# jours}}. Les avis restent masqués tant que vous n’avez pas écrit tous les deux.",
+    "heading": "Bon retour",
+    "body": "Votre échange avec {name} est terminé. Quelques lignes sincères aident les prochains membres, et {name} ne verra les vôtres qu’après avoir écrit son avis.",
+    "footnote": "Les avis sont ouverts pendant {days, plural, one {# jour} many {# jours} other {# jours}}."
+  },
+  "trip": {
+    "guestSubject": "{city} {days, plural, one {demain} many {dans # jours} other {dans # jours}} : infos d’arrivée",
+    "guestPreheader": "Votre séjour chez {name} commence {days, plural, one {demain} many {dans # jours} other {dans # jours}}.",
+    "guestHeading": "{city}, {days, plural, one {demain} many {dans # jours} other {dans # jours}}",
+    "guestBody": "Votre séjour chez {name} commence {days, plural, one {demain} many {dans # jours} other {dans # jours}}. Vérifiez l’adresse et convenez de la remise des clés.",
+    "guestCta": "Adresse et clés",
+    "hostSubject": "{name} arrive {days, plural, one {demain} many {dans # jours} other {dans # jours}}",
+    "hostPreheader": "Il est temps de préparer le logement et la remise des clés.",
+    "hostHeading": "Votre voyageur arrive {days, plural, one {demain} many {dans # jours} other {dans # jours}}",
+    "hostBody": "{name} arrive chez vous {days, plural, one {demain} many {dans # jours} other {dans # jours}}. Un logement rangé, des consignes claires et une remise des clés simple font la meilleure première impression.",
+    "hostCta": "Écrire à votre voyageur"
+  },
+  "message": {
+    "subject": "Nouveau message de {name}",
+    "heading": "{name} vous a écrit",
+    "about": "À propos de l’échange à {city}.",
+    "cta": "Répondre",
+    "footnote": "Répondez sur Swapyx : une réponse à cet e-mail ne lui parviendra pas."
+  },
+  "pointsEarned": {
+    "subject": "Vous avez gagné {points, plural, one {# point} many {# points} other {# points}}",
+    "preheader": "Le séjour a commencé. Votre solde est de {points, plural, one {# point} many {# points} other {# points}}.",
+    "heading": "+{points, plural, one {# point} many {# points} other {# points}}",
+    "body": "Votre séjour ou échange avec {name} a commencé, les points sont donc à vous. Utilisez-les pour un séjour où vous voulez sur Swapyx, sans échange.",
+    "balance": "Solde",
+    "cta": "Ouvrir votre portefeuille"
+  },
+  "pointsExpiring": {
+    "subject": "{points, plural, one {# point expire} many {# points expirent} other {# points expirent}} le {date}",
+    "preheader": "Utilisez-les pour un séjour d’ici là.",
+    "heading": "{points, plural, one {# point expire} many {# points expirent} other {# points expirent}} bientôt",
+    "body": "Bonjour {you}, {points, plural, one {# de vos points bonus expire} many {# de vos points bonus expirent} other {# de vos points bonus expirent}} le {date}. Les points réservés pour un séjour confirmé ne risquent rien.",
+    "cta": "Trouver un logement"
+  },
+  "reviewReceived": {
+    "subject": "{name} a donné son avis sur vous. Écrivez le vôtre pour le lire",
+    "preheader": "Les deux avis paraissent ensemble une fois le vôtre écrit, ou dans {days, plural, one {# jour} many {# jours} other {# jours}}.",
+    "heading": "{name} a écrit un avis",
+    "body": "Sur Swapyx, les avis restent masqués tant que vous n’avez pas écrit tous les deux, pour que personne ne soit influencé. Écrivez le vôtre et vous verrez aussitôt celui de l’autre.",
+    "footnote": "Sinon, l’avis de {name} sera publié dans {days, plural, one {# jour} many {# jours} other {# jours}}."
+  },
+  "reviewReminder": {
+    "subject": "Plus que {days, plural, one {# jour} many {# jours} other {# jours}} pour donner votre avis sur {name}",
+    "preheader": "Quelques lignes suffisent.",
+    "heading": "Il est encore temps d’écrire votre avis",
+    "body": "Vous avez encore {days, plural, one {# jour} many {# jours} other {# jours}} pour donner votre avis sur {name} ({city}). Quelques lignes sincères suffisent."
+  },
+  "reviewsPublished": {
+    "subjectAbout": "L’avis de {name} sur vous est en ligne",
+    "subjectMine": "Votre avis sur {name} est en ligne",
+    "headingAbout": "{name} a donné son avis sur vous",
+    "headingMine": "Votre avis est publié",
+    "bodyAbout": "Les avis sur votre échange sont maintenant publics. Vous pouvez répondre publiquement, une seule fois.",
+    "bodyMine": "{name} n’a pas écrit d’avis à temps, le vôtre a donc été publié seul.",
+    "ctaAbout": "Lire et répondre",
+    "ctaMine": "Voir vos avis"
+  },
+  "reviewResponse": {
+    "subject": "{name} a répondu à votre avis",
+    "cta": "La voir sur son profil"
+  },
+  "identity": {
+    "failed": "Nous n’avons pas encore pu vérifier votre identité",
+    "subject": "Votre identité est vérifiée",
+    "preheader": "Votre profil affiche maintenant le badge Vérifié.",
+    "heading": "C’est vérifié, {you}",
+    "body": "Votre profil affiche maintenant le badge Vérifié. Il indique aux autres membres que nous avons vérifié votre identité.",
+    "retry": "Vous pouvez réessayer ou demander un appel vidéo avec une personne.",
+    "ctaRetry": "Réessayer",
+    "cta": "Voir votre vérification"
+  },
+  "membershipEnding": {
+    "titleFree": "Vos mois gratuits se terminent le {date}",
+    "title": "Votre abonnement se termine le {date}",
+    "preheader": "Rien n’est prélevé. Les échanges convenus sont maintenus.",
+    "introFree": "Bonjour {you}, votre logement a été l’un des premiers sur Swapyx, et les mois gratuits qui allaient avec se terminent bientôt. Rien ne se renouvelle tout seul et rien n’est prélevé.",
+    "intro": "Bonjour {you}, vous avez résilié votre abonnement : il ne sera pas renouvelé et plus rien ne sera prélevé.",
+    "afterHomes": "Après ce jour, {homes, plural, one {votre logement sera masqué} many {vos logements seront masqués} other {vos logements seront masqués}} pour les autres membres et vous ne pourrez plus demander ni confirmer de séjours. Les échanges déjà confirmés sont maintenus comme convenu.",
+    "after": "Après ce jour, vous ne pourrez plus demander ni confirmer de séjours. Les échanges déjà confirmés sont maintenus comme convenu.",
+    "carryOnFree": "Pour continuer sans interruption, prenez un abonnement avant cette date.",
+    "carryOn": "Vous avez changé d’avis ? Réactivez le renouvellement avant cette date.",
+    "ctaFree": "Voir l’abonnement",
+    "cta": "Garder votre abonnement"
+  },
+  "membershipEnded": {
+    "subject": "Votre abonnement est terminé et {homes, plural, one {votre logement est masqué} many {vos logements sont masqués} other {vos logements sont masqués}}",
+    "preheader": "Rien n’est perdu : tout revient avec votre abonnement.",
+    "heading": "{homes, plural, one {Votre logement est masqué} many {Vos logements sont masqués} other {Vos logements sont masqués}} pour l’instant",
+    "body": "Bonjour {you}, votre abonnement est terminé, les autres membres ne peuvent donc plus trouver {homes, plural, one {votre logement} many {vos logements} other {vos logements}}.",
+    "kept": "Les échanges déjà confirmés sont maintenus comme convenu. Les photos, les textes et le calendrier sont conservés.",
+    "back": "Reprenez votre abonnement et {homes, plural, one {votre logement redevient public} many {vos logements redeviennent publics} other {vos logements redeviennent publics}} aussitôt.",
+    "cta": "Reprendre votre abonnement"
+  },
+  "closing": {
+    "subject": "Votre compte Swapyx ferme le {date}",
+    "preheader": "Vous pouvez le garder jusque-là.",
+    "heading": "Votre compte ferme le {date}",
+    "body": "Bonjour {you}, vous nous avez demandé de fermer votre compte. Votre profil et vos logements sont masqués, et les demandes en cours ainsi que les échanges non commencés sont annulés.",
+    "membership": "Votre abonnement ne sera pas renouvelé, rien de plus ne sera prélevé.",
+    "undo": "Vous avez changé d’avis, ou ce n’était pas vous ? Connectez-vous avant ce jour et gardez votre compte.",
+    "cta": "Garder mon compte"
+  },
+  "account": {
+    "resetSubject": "Réinitialisez votre mot de passe Swapyx",
+    "resetBody": "Quelqu’un a demandé à réinitialiser votre mot de passe. Si c’est vous, ouvrez ce lien dans l’heure :",
+    "resetNote": "Sinon, ignorez cet e-mail ; votre mot de passe reste le même.",
+    "resetCta": "Choisir un nouveau mot de passe",
+    "existsSubject": "Vous avez déjà un compte Swapyx",
+    "existsBody": "Quelqu’un, sans doute vous, a essayé de rejoindre Swapyx avec cette adresse, qui a déjà un compte. Connectez-vous plutôt :",
+    "existsNote": "Si ce n’était pas vous, ignorez cet e-mail ; rien n’a changé.",
+    "existsCta": "Se connecter",
+    "confirmSubject": "Confirmez votre e-mail pour Swapyx",
+    "confirmBody": "Bienvenue sur Swapyx ! Confirmez votre adresse e-mail pour terminer l’inscription. Le lien est valable 24 heures :",
+    "confirmNote": "Si vous n’avez pas créé de compte, ignorez cet e-mail.",
+    "confirmCta": "Confirmer mon e-mail",
+    "codeSubject": "{code} est votre code Swapyx",
+    "codeBody": "Votre code de connexion est {code}. Il est valable 10 minutes. Si vous ne l’avez pas demandé, ignorez cet e-mail."
+  }
+}
