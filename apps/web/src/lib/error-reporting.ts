@@ -65,6 +65,9 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   if (event.message) event.message = scrubText(event.message);
   if (event.transaction) event.transaction = scrubText(event.transaction);
   for (const exception of event.exception?.values ?? []) {
+    // Our JSON log lines have no type: name them after their event, such as
+    // "billing.refund_failed", or Sentry titles them with minified code.
+    exception.type ||= /"event":"([\w.]+)"/.exec(exception.value ?? "")?.[1];
     if (exception.value) exception.value = scrubText(exception.value);
   }
   event.request = scrubDeep(event.request);
